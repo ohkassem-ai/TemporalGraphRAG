@@ -70,6 +70,14 @@
     })), { unit: 'h', height: 230, color: S(5), cols: ['Month', 'Turbine hours, average year', 'Most in any year', 'Turbine output, MWh'] }));
   }
 
+  if (D.season) {
+    R.register('fig-season', (fig) => R.lines(fig, [
+      { name: 'Hydrogen the unused solar output could make', color: S(3), points: D.season.possible.map((y, i) => ({ x: i, y: y })) },
+      { name: 'Hydrogen the turbine needs', color: S(5), points: D.season.needed.map((y, i) => ({ x: i, y: y })) },
+    ], { height: 300, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m })),
+      xName: 'Month', yUnit: 't', yMin: 0, yDigits: 0, xTitle: (x) => MON[x] }));
+  }
+
   /* 5. diesel price */
   R.register('fig-diesel', (fig) => R.lines(fig, [
     { name: 'Hydrogen plant with one LM6000', color: S(1), points: D.diesel.rec },

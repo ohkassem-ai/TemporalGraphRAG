@@ -18,3 +18,4 @@ F_no_h2_sales                    Optimal   1469s  PV    533  BESS   1521 MWh  EL
 E_csp_china_cost_heater          Optimal   1025s  PV    490  BESS    967 MWh  ELY    17  GT   50  obj/MWh  114.8
 B_pv_battery_95pct               Optimal     18s  PV    330  BESS   1328 MWh  ELY     0  GT    0  obj/MWh   59.4
 D_csp_h2_95pct                   Optimal    136s  PV      0  BESS      0 MWh  ELY     0  GT    0  obj/MWh  143.6
+E_csp_cost_x0.35                 Optimal    772s  PV    182  BESS    267 MWh  ELY     6  GT   50  obj/MWh  100.8

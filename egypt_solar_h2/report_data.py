@@ -183,6 +183,12 @@ def main():
             days=float(np.mean([r["days_with_turbine"] for r in rows])),
             days_min=int(min(r["days_with_turbine"] for r in rows)), days_max=int(max(r["days_with_turbine"] for r in rows)),
             longest_run_h=int(max(r["longest_run_h"] for r in rows)))
+        if "surplus_mwh" in rows[0]:
+            A0 = BASE
+            kwh_kg = A0.ely_kwh_per_kg / (1.0 - A0.h2_loss_frac) + A0.h2_comp_kwh_per_kg      # electricity per kg, with compression
+            S["turbine_months"]["surplus_mwh"] = [float(np.mean([r["surplus_mwh"][m] for r in rows])) for m in range(12)]
+            S["turbine_months"]["h2_possible_t"] = [x / kwh_kg for x in S["turbine_months"]["surplus_mwh"]]
+            S["turbine_months"]["h2_needed_t"] = [x * A0.gt_kg_h2_per_mwh / 1000.0 for x in S["turbine_months"]["mwh"]]
 
     # ---- assumptions snapshot ---------------------------------------------------------------------------
     a = BASE

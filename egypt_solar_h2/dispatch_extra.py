@@ -1,5 +1,5 @@
 """Hourly dispatch of the diesel-backed plant for the report: one full year saved hour by hour, and the turbine's
-running hours by month in every weather year.
+running hours and the unused PV output by month in every weather year.
 
     python dispatch_extra.py [case] [workers]
 
@@ -34,9 +34,11 @@ def one(job):
     gt = np.asarray(h["gt"], float)
     on = gt > 0.05 * d["gt_mw_iso"]
     lo = np.concatenate([[0], MONTH_END[:-1]])
+    spare = np.asarray(h["pv_avail"], float) - np.asarray(h["pv"], float)       # PV output with nowhere to go
     out = dict(year=year, status=r["status"], unserved_mwh=r["unserved_mwh"],
                gt_hours=[int(on[a:b].sum()) for a, b in zip(lo, MONTH_END)],
                gt_mwh=[float(gt[a:b].sum()) for a, b in zip(lo, MONTH_END)],
+               surplus_mwh=[float(spare[a:b].sum()) for a, b in zip(lo, MONTH_END)],
                gt_hours_by_hour_of_day=[int(on.reshape(365, 24)[:, k].sum()) for k in range(24)],
                days_with_turbine=int(on.reshape(365, 24).any(1).sum()),
                longest_run_h=int(max((len(s) for s in "".join("1" if x else "0" for x in on).split("0")), default=0)))

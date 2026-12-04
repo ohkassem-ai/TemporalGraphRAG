@@ -303,6 +303,16 @@ T["design_store"] = design_table([
     (DUAL, "One LM6000 on diesel plus an electrolyser selling hydrogen"),
 ])
 
+NS500, DUAL_NS_ = "L_lean_500_no_sales_robust", "L_dual_fuel_no_sales_robust"
+T["design_concept"] = design_table([
+    (NOSALE, "Hydrogen kept in steel tubes, 830 USD/kg"),
+    (NS500, "Buried pipe, 500 USD/kg"),
+    (CAV_NS, "Lined rock cavern, 100 USD/kg"),
+    (DUAL_NS_, "Storage at almost no cost, 5 USD/kg (a limit, not a real store)"),
+    (CAV, "For comparison: rock cavern with the spare hydrogen sold"),
+    (DIESEL, "For comparison: the same turbine on diesel"),
+])
+
 BM_SHORT = {"Grid cost of supply (subsidised gas)": "Subsidised grid", "CCGT on imported LNG": "CCGT on LNG",
             "Thermal fleet at LNG parity": "Fleet at LNG parity", "Diesel genset, Egyptian pump price": "Diesel genset, pump price",
             "Diesel genset, import-parity diesel": "Diesel genset, import parity"}
@@ -351,7 +361,7 @@ T["bank"] = bank_rows()
 F = {}
 KEYS = {REF: "rec", FREE: "free", PVB: "pvb", LIT: "lit", CSP: "csp", DUAL: "dual", DUAL_NS: "dual_ns", CAV: "cav", L300: "s300",
         L500: "pipe", CAV_NS: "cav_ns", NOSALE: "nosale", PUMP: "pump", PUMPF: "pumpf", HI: "hi", HIF: "hif", HI5: "hi5",
-        D100: "d100", D100F: "d100f", EXPORT: "export", DIESEL: "dsl", DIESEL2: "dsl2", DIESELP: "dslp", REF09: "rec09", FREE09: "free09", PVB09: "pvb09",
+        D100: "d100", D100F: "d100f", EXPORT: "export", "L_lean_500_no_sales_robust": "pipe_ns", DIESEL: "dsl", DIESEL2: "dsl2", DIESELP: "dslp", REF09: "rec09", FREE09: "free09", PVB09: "pvb09",
         "F_peak_block": "peak", "F_two_turbines": "two", "E_one_tower_forced": "tower", "E_csp_china_cost": "china",
         "E_csp_china_cost_heater": "chinah", "E_csp_cost_x0.45": "csp45", "E_csp_cost_x0.35": "csp35",
         "X_tower_reserve_china": "xtower", "X_tower_reserve_sam": "xtower_sam",
@@ -633,6 +643,47 @@ P("bank_paragraph", "Hydrogen brings {rec_h2_share} of the hydrogen plant's firs
   "they would allow on the high-price plant falls from 70% to {hi_bank_gearing} of cost and the tariff rises from USD "
   "{hi_tariff} to {hi_bank} per MWh. A take-or-pay hydrogen contract with a creditworthy buyer restores the 70%. The "
   "diesel-backed plant has no hydrogen revenue and carries 70% debt on its electricity contract alone.")
+if M_ and "h2_possible_t" in M_:
+    hp, hn, sm = M_["h2_possible_t"], M_["h2_needed_t"], M_["surplus_mwh"]
+    F["sur_gwh"] = n0(sum(sm) / 1e3)
+    F["sur_h2_t"] = n0(round(sum(hp), -2))
+    F["sur_need_t"] = n0(round(sum(hn), -1))
+    F["sur_ratio"] = f"{sum(hp) / sum(hn):.1f}"
+    F["sur_dec_possible"], F["sur_dec_need"] = n0(hp[11]), n0(hn[11])
+    F["sur_jan_possible"], F["sur_jan_need"] = n0(hp[0]), n0(hn[0])
+    F["sur_winter_possible"] = n0(sum(hp[m] for m in (10, 11, 0, 1)))
+    F["sur_winter_need"] = n0(sum(hn[m] for m in (10, 11, 0, 1)))
+    F["sur_jun_possible"] = n0(hp[5])
+    # smallest store that carries the summer surplus to the winter need (monthly balance, electrolyser large enough)
+    bal, lo_, s_ = 0.0, 0.0, []
+    for m in list(range(2, 12)) + [0, 1]:
+        bal += min(hp[m], 1e9) - hn[m]
+        s_.append(bal)
+    carry = sum(max(0.0, hn[m] - hp[m]) for m in range(12))
+    F["sur_carry_t"] = n0(round(carry, -1))
+    F["sur_carry_steel_m"] = n0(carry * 830 / 1e3)
+    F["sur_carry_cavern_m"] = n0(carry * 100 / 1e3)
+    D["season"] = dict(possible=hp, needed=hn, surplus_gwh=[x / 1e3 for x in sm])
+F["ely_annual_k"] = n0(S["base"]["lp_annual_cost"]["ely_mw"] / 1e3)
+_kwhkg = S["base"]["ely_kwh_per_kg"] / 0.995 + 1.4
+F["ely_breakeven_h"] = n0(round(S["base"]["lp_annual_cost"]["ely_mw"] / (S["base"]["h2_price_per_kg"] * 1000.0 / _kwhkg), -2))
+F["store_annual_cavern"] = n0(S["base"]["lp_annual_cost"]["h2_store_t"] / 1000.0 * 100.0 / S["base"]["h2_store_per_kg"])
+P("surplus_paragraph_1", "Surplus solar output is free, and the optimiser treats it that way. The diesel-backed plant leaves "
+  "{dsl_curtail_pct} of its PV output unused, {sur_gwh} GWh a year. Turned into hydrogen that is {sur_h2_t} t, "
+  "{sur_ratio} times what its turbine burns. The energy is there. The timing is not: the surplus comes in summer and the "
+  "turbine is needed in winter. In December the surplus could make {sur_dec_possible} t and the turbine needs "
+  "{sur_dec_need} t.")
+P("surplus_paragraph_2", "Carrying summer hydrogen into winter takes a store of about {sur_carry_t} t: USD "
+  "{sur_carry_steel_m} million in steel tubes, more than the rest of the plant, or USD {sur_carry_cavern_m} million in a "
+  "rock cavern. Even the cavern costs about USD {store_annual_cavern} a year for each kilogram it holds, to carry "
+  "hydrogen worth USD {h2_price}. The electrolyser is the second limit: it costs about USD {ely_annual_k},000 per MW a "
+  "year to own and needs about {ely_breakeven_h} full-load hours a year to pay for itself at USD {h2_price}/kg, and "
+  "surplus alone gives 2,100 to 2,700.")
+P("surplus_paragraph_3", "The table shows the concept as specified, with every kilogram going to the turbine and none "
+  "sold. In steel tubes the optimiser builds a {nosale_ely} MW electrolyser and a {nosale_store} t store, runs the "
+  "turbine {v_nosale_gt_h_mean} hours a year and needs USD {nosale_tariff} per MWh, more than PV with a battery alone. "
+  "With a rock cavern it needs USD {cav_ns_tariff}; selling the spare hydrogen as well brings that to USD {cav_tariff}.")
+F["season_title"] = "The surplus comes in summer; the turbine is needed in winter"
 P("store_paragraph", "The hydrogen plant keeps {rec_store} t in steel tubes at USD 830 per usable kg, {rec_store_h} hours "
   "of turbine fuel. More would cost more than the PV and battery it saves, so its turbine runs {v_rec_gt_h_mean} hours a "
   "year. At USD 100 per kg, the cost expected for a lined rock cavern, the optimiser stores {cav_store} t, runs the "
