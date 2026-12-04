@@ -45,7 +45,11 @@ def one(job):
 
 
 def main():
-    names = sys.argv[1:] or ["F_recommended"]
+    names = [a for a in sys.argv[1:] if not a.startswith("--")] or ["F_recommended"]
+    only = next((a.split("=", 1)[1].split(";") for a in sys.argv[1:] if a.startswith("--variants=")), None)
+    if only:                                   # e.g. --variants="PV 5% and battery 5% unavailable;turbine unavailable"
+        for k in [k for k in VARIANTS if k not in only]:
+            del VARIANTS[k]
     jobs = [(n, v, y) for n in names for v in VARIANTS for y in RS.YEARS]
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", "3"))) as ex:
         rows = list(ex.map(one, jobs))

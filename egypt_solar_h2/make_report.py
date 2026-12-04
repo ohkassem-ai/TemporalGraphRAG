@@ -617,10 +617,12 @@ if CSP in C:
     F["csp_sm"], F["csp_tes_h"] = f"{dcsp['csp_field_mwt'] / pb:.1f}", n0(dcsp["tes_mwht"] / pb)
     F["csp_mwe"] = n0(dcsp["pb_mwt"] * 0.412)
 
+F["spot_ccgt_kwh"] = kwh(S["spot"]["benchmarks"]["CCGT on imported LNG"]) if S.get("spot") else "??"
 P("lede_1", "A solar plant at Benban can hold a flat 100 MW around the clock. The lowest-cost design is "
   "{dsl_pv} MW of PV, a {dsl_bess_mwh} MWh battery and one LM6000 turbine that burns diesel before dawn on winter and "
   "dust-spell nights, for {dsl_gt_share} of the energy. It needs USD {dsl_tariff_kwh} per kWh in 2026 prices for a 14% "
-  "equity return, below the USD {bm_lng_kwh} that power from imported LNG costs Egypt.")
+  "equity return. Power from imported LNG costs Egypt USD {bm_lng_kwh} at long-run gas prices and about USD "
+  "{spot_ccgt_kwh} at late-2026 prices.")
 P("lede_2", "Running the same turbine on hydrogen made from the plant's surplus removes the diesel. With the hydrogen "
   "kept in steel tubes the price rises to USD {rec_tariff_kwh} per kWh. With a rock-cavern store, which is not yet proven "
   "at this scale, it is USD {cav_tariff_kwh}, the cost of LNG power. Hydrogen is also worth making for sale once a buyer "
@@ -727,7 +729,8 @@ if all(n in C for n in (PUMPF, FREE, HIF)):
     _h.append("At USD 0.80 per litre with no delivery cost the plant becomes a hydrogen exporter: a {hif_ely} MW "
               "electrolyser, {hif_h2_kt} thousand tonnes a year and a tariff of USD {hif_tariff} per MWh.")
     if D100F in C:
-        _h.append("At USD 1.00 per litre the tariff is USD {d100f_tariff}.")
+        _h.append("At USD 1.00 per litre, about the late-2026 spot price, the electrolyser is {d100f_ely} MW and the "
+                  "tariff is USD {d100f_tariff}.")
     P("h2_price_paragraph", " ".join(_h))
     _sl = (tar(FREE) - tar(D100F if D100F in C else HIF)) / ((1.00 if D100F in C else 0.80) - 0.65) / 10.0
     F["diesel_title"] = f"Above import parity, each USD 0.10 per litre on diesel takes about USD {_sl:.0f} per MWh off the tariff"
@@ -759,6 +762,8 @@ if M_ and "h2_possible_t" in M_:
     F["sur_carry_steel_m"] = n0(carry * 830 / 1e3)
     F["sur_carry_cavern_m"] = n0(carry * 100 / 1e3)
     D["season"] = dict(possible=hp, needed=hn, surplus_gwh=[x / 1e3 for x in sm])
+F["spot_h2"] = f"{S['spot']['diesel'] * L_PER_KG:.2f}" if S.get("spot") else "??"
+F["diesel_fuel_mwh_spot"] = n0(round(KG_MWH * L_PER_KG * S["spot"]["diesel"], 0)) if S.get("spot") else "??"
 CAPT = M_.get("capture")
 if CAPT:
     cr = {r["mw"]: r for r in CAPT["rows"]}
@@ -769,7 +774,7 @@ if CAPT:
         F[f"capt{X}_usd"] = f"{cr[X]['usd_per_kg']:.1f}"
     F["capt_fuel_low"] = n0(round(cr[10]["usd_per_kg"] * S["base"]["gt_kg_h2_per_mwh"], -1))
     F["capt_fuel_high"] = n0(round(cr[100]["usd_per_kg"] * S["base"]["gt_kg_h2_per_mwh"], -1))
-    F["diesel_fuel_mwh"] = n0(round(S["base"]["diesel_l_per_mwh"] * 0.65, 0)) if "diesel_l_per_mwh" in S["base"] else "174"
+    F["diesel_fuel_mwh"] = n0(round(KG_MWH * L_PER_KG * S["base"]["diesel"], 0))
     T["capture"] = ("<table><thead><tr><th>Electrolyser, MW</th><th>Share of the surplus it takes</th><th>Full-load hours a year</th>"
                     "<th>Hydrogen, t/yr</th><th>Electrolyser cost per kg, USD</th></tr></thead><tbody>" +
                     "".join(f"<tr><td>{n0(r['mw'])}</td><td>{pct(r['share'], 0)}</td><td>{n0(round(r['flh'], -1))}</td>"
@@ -786,9 +791,11 @@ P("surplus_paragraph_1", "The optimiser sizes the battery, the electrolyser and 
 P("surplus_paragraph_2", "The first is the electrolyser. The surplus is free but it exists in only about 3,000 hours a "
   "year, the daylight hours after the battery is full. A 10 MW electrolyser run on it takes {capt10_share} of the "
   "surplus and its hydrogen costs USD {capt10_usd} per kg for the equipment alone. A 100 MW unit takes {capt100_share} "
-  "and its hydrogen costs USD {capt100_usd}. Diesel with the same energy costs USD {h2_price}. Burned in the LM6000, "
-  "hydrogen made this way is USD {capt_fuel_low} to {capt_fuel_high} of fuel per MWh, against USD {diesel_fuel_mwh} "
-  "for diesel.")
+  "and its hydrogen costs USD {capt100_usd}. Diesel with the same energy costs USD {h2_price} at long-run prices and "
+  "USD {spot_h2} at late-2026 prices. Burned in the LM6000, hydrogen made this way is USD {capt_fuel_low} to "
+  "{capt_fuel_high} of fuel per MWh, against USD {diesel_fuel_mwh} for diesel at long-run prices and USD "
+  "{diesel_fuel_mwh_spot} at late-2026 prices. At the higher diesel price the first slice of surplus hydrogen costs "
+  "about the same as diesel, before storage.")
 P("surplus_paragraph_3", "The second is timing. The surplus comes in summer and the turbine is needed in winter. In "
   "December the surplus could make {sur_dec_possible} t of hydrogen and the turbine needs {sur_dec_need} t. Carrying "
   "summer hydrogen into winter takes a store of about {sur_carry_t} t: USD {sur_carry_steel_m} million in steel tubes, "
@@ -824,11 +831,19 @@ P("dual_paragraph", "Diesel is the cheapest fuel to hold: a tank costs about USD
   "USD {dsl_d100_delta}. A second LM6000 raises the tariff to USD {dsl2_tariff}. Adding an electrolyser to the "
   "diesel-backed plant, to sell hydrogen at the central price, gives USD {dual_tariff} per MWh.")
 F["storage_title"] = "Cheap bulk storage is what makes a hydrogen turbine pay"
+if M_ and "surplus_mwh" in M_:
+    # estimate with the design held fixed: revenue at 17 USD/MWh (indexed) after levies, less a 130 MW connection at 60 USD/kW
+    F["dsl_export_gain"] = n0((sum(M_["surplus_mwh"]) * 17.0 * 0.9675 - 130.0 * 60e3 * 0.146) / 876000.0)
 if EXPORT in C:
+    F["export_gwh"] = n0(round(ops(EXPORT)["ely_mwh"] / 1e3, -1))
+    F["export_pv"] = n0(C[EXPORT]["design"]["pv_mwac"])
     P("export_paragraph", "If the grid would take the midday surplus at USD 20 per MWh, fixed for 25 years (about USD 17 "
       "in today's indexed terms), the PV-and-battery plant's tariff falls from USD {pvb_tariff} to {export_tariff} per MWh. "
       "That is " + ("more" if tar(EXPORT) < tar(FREE) else "less") + " than the gain from an electrolyser at the central "
-      "hydrogen price, with a 60 USD/kW grid connection in place of a USD 1,500 per kW electrolyser.")
+      "hydrogen price, with a 60 USD/kW grid connection in place of a USD 1,500 per kW electrolyser. The optimiser then "
+      "builds {export_pv} MW of PV and a {export_ely} MW export connection and sells {export_gwh} GWh a year at midday, "
+      "which the grid around Benban would have to be able to take. The diesel-backed plant's {sur_gwh} GWh of surplus, "
+      "sold the same way, would take about USD {dsl_export_gain} per MWh off its tariff.")
 else:
     F["export_paragraph"] = "This case was not run."
 def _d(n, k):
@@ -882,13 +897,28 @@ P("validation_paragraph", "Each headline plant was sized on its hardest weather 
   "The NASA weather series is a harder test, with lower yield and deeper dust days. On it the diesel-backed plant is short "
   "in {v_dsl_nasa_short_h} hours over 19 years, the hydrogen plant in {v_rec_nasa_short_h} and PV with a battery alone in "
   "{v_pvb_nasa_short_h}.")
+_tk = os.path.join(HERE, "verify", "lean_rules", f"forecast_{DIESEL}_h72_s1.0_m0.15_b0_tank1.25.json")
+_tk = json.load(open(_tk)) if os.path.exists(_tk) else None
+_pf = FR.get("perfect")
+if _pf and _pf["total_hours_short"] == 0:
+    _pft = "With a perfect 72-hour forecast the plant is never short"
+elif _pf:
+    _pft = (f"With a perfect 72-hour forecast the plant is short in {_pf['total_hours_short']} "
+            f"hour{'s' if _pf['total_hours_short'] != 1 else ''} in 19 years"
+            + (", when the diesel tank ran dry in the May 2009 dust spell" if _pf.get("fuel_limited_h", 0) > 0 else "")
+            + ("; a tank a quarter larger, about USD 0.5 million more, removes that. It" if _tk and _tk["total_hours_short"] == 0 else ". It"))
+    _pft = _pft.replace(". It", ". The plant") if _pft.endswith(". It") else _pft
+else:
+    _pft = "??"
+_two = FR.get("two_clock")
 P("forecast_paragraph", "The optimiser sees each year's weather in advance; an operator does not. A separate hour-by-hour "
   "simulation ran the diesel-backed plant on a solar forecast, starting the turbine at the last moment that still protects "
-  "the battery. With a perfect 72-hour forecast the plant is never short and burns {fr_perfect_fuel_pct} more diesel than the "
+  "the battery. " + _pft + (" and" if _pft.endswith("never short") else "") + " burns {fr_perfect_fuel_pct} more diesel than the "
   "optimiser's schedule, about USD {fr_perfect_fuel_cost} per MWh. With a 48-hour forecast that sees only 80% of each departure "
   "from clear sky it is short in {fr_s08_short_h} hours over 19 years and still delivers {fr_s08_min_served} of the energy in "
-  "its worst year. The misses fall on unforecast dust days, when one 50 MW turbine cannot carry the load alone. With two "
-  "LM6000 units the plant is never short even with no forecast at all.")
+  "its worst year. The misses fall on unforecast dust days, when one 50 MW turbine cannot carry the load alone. "
+  + ("With two LM6000 units the plant is never short even with no forecast at all." if _two and _two["total_hours_short"] == 0
+     else "With two LM6000 units and no forecast at all the plant is short in {fr_two_clock_short_h} hours over 19 years."))
 # random turbine start failures in the forecast-driven simulation (verify/lean_rules/forecast_rule.py, last three arguments)
 def ffail(case, fail_p, repair_h):
     rs = []

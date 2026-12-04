@@ -13,6 +13,7 @@ Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a
 | PV + battery only | 646 | 404 / 2,869 | 0 | 0 | 0 | 0 | 0.0 | 801 | 0.112 | 0.127 | 0.147 | 5.1% | 12.4% | 9.8% |
 | PV + battery + electrolyser selling hydrogen, no turbine | 652 | 395 / 2,861 | 101 | 0 | 0 | 0 | 16.1 | 964 | 0.097 | 0.115 | 0.134 | 9.4% | 14.9% | 9.9% |
 | Same, hydrogen at 0.80 USD/L diesel parity | 659 | 386 / 2,850 | 117 | 0 | 0 | 0 | 17.8 | 991 | 0.086 | 0.105 | 0.122 | 11.7% | 16.8% | 9.9% |
+| PV + battery, surplus sold to the grid at 20 USD/MWh (618 MW connection, 2,166 GWh a year exported) | 965 | 227 / 2,389 | 0 | 0 | 0 | 0 | 0.0 | 934 | 0.088 | 0.104 | 0.120 | 11.7% | 17.4% | 9.8% |
 | Original concept: PV + nightly hydrogen turbine, no battery (2009 only) | 1,001 | 0 / 0 | 673 | 351 t | 3 | 4,700 | 9.5 | 2,195 | 0.287 | 0.334 | 0.387 | -14.7% | -8.4% | 10.0% |
 | CSP tower alone (2009 only) | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0.1 | 1,896 | 0.247 | 0.288 | 0.334 | -10.7% | -5.1% | 10.0% |
 
