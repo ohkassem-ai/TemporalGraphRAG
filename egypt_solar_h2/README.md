@@ -43,7 +43,17 @@ IRR, and project and equity IRR at benchmark tariffs.
   kg), buried pipe (500) or a lined rock cavern (100). Surplus hydrogen is sold at the plant gate at the energy
   price of diesel (1 kg = 3.343 L; 0.65 USD/L gives 2.17 USD/kg).
 - **Bought diesel** (`gt_fuel_buy_diesel_per_l`): the same LM6000 as a dual-fuel machine with a diesel tank. No
-  electrolyser is needed. Cases `L_diesel_*`.
+  electrolyser is needed. Diesel arrives by road at no more than `gt_fuel_delivery_m3_per_day` (100 m3/day,
+  about three tankers), so the optimiser sizes the tank to ride through a dust spell; the tank costs
+  1.50 USD per litre of capacity plus its first fill. Cases `L_diesel_*`.
+
+## Fuel prices: long run and late 2026
+
+The central case uses long-run planning prices: diesel 0.65 USD/L (hydrogen 2.17 USD/kg) and LNG
+12.5 USD/MMBtu. Spot prices in late 2026 are far higher: US Gulf Coast diesel 0.99 USD/L on 1 December 2026 and
+LNG in Asia / gas in Europe about 29 USD/MMBtu in October 2026 (FRED series DDFUELUSGULF, PNGASJPUSDM,
+PNGASEUUSDM). `params.py` holds both sets (`benchmark_tariffs`, `benchmark_tariffs_spot`), the cases
+`*_d100_robust` re-size the main plants at diesel 1.00 USD/L, and the report shows both.
 
 ## Running it
 
@@ -55,11 +65,15 @@ python run_study.py validate --workers 4     # re-dispatch the main designs on 2
 python dispatch_extra.py                     # hourly dispatch and monthly turbine hours of the diesel-backed plant
 python verify/outage/outage_check.py F_recommended B_pv_battery L_diesel_turbine_robust L_lean_cavern_robust
 python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300   # horizon, skill, margin, buffer
+python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300 1.0 0.02 24 1   # + start failures
 python report_data.py && python make_report.py   # results/summary.json, results/RESULTS.md, report/index.html
 ```
 
 A single-year design takes 10 s (PV + battery) to 5 minutes (tower cases); a robustly sized case takes 5 to 15
-minutes. Results are written to `results/cases/<name>.json`.
+minutes. Results are written to `results/cases/<name>.json`. Each validation row carries a signature of the
+design it was run on (`design_sig`); `report_data.py` ignores rows whose signature no longer matches the case, and
+`run_study.py validate` re-runs them. A robustly sized case that is still short in some year is written with
+`robust_ok: false` and flagged in the report tables.
 
 `build_resource.py` and `build_nasa.py` rebuild the weather files in `data/` from raw PVGIS and NASA POWER
 downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`).
@@ -88,32 +102,41 @@ sizing method. The audit scripts under `verify/dispatch`, `verify/finance`, `ver
 ## Sources and their status
 
 Web search was available for the site, PV, battery, tower and diesel-price research. The search allowance ran
-out before the electrolyser, turbine, benchmark and financing research, so those inputs are recalled from
-published sources up to mid-2026 and were not re-checked online in this study.
+out before the electrolyser, turbine, benchmark and financing research, so those inputs were first recalled from
+published sources up to mid-2026. On 4 December 2026 a second pass compared the inputs with pages fetched
+directly from FRED, the US Treasury, PwC tax summaries, Damodaran's country-risk tables and Wikipedia.
 
 | Input | Base | Basis | Status |
 |---|---|---|---|
 | Resource | GHI 2,370, DNI 2,500 kWh/m2/yr | PVGIS-SARAH3 scaled to ground measurements at Benban / Kom Ombo; NASA POWER cross-check | sourced online |
-| PV | 450 USD/kWdc, 8 USD/kWac-yr, 2,604 kWh/kWp | Egyptian projects 2024-26 at 0.41-0.49 USD/Wdc; yield is at the top of the published range | sourced online |
-| Battery | 110 USD/kWh + 150 USD/kW + 10 % owner's cost; 86 % round trip; 97.5 % available; cells replaced in year 20 at 55 USD/kWh | 2025-26 utility LFP pricing | sourced online |
-| CSP tower | NREL SAM 2025 default cost set + 6 % for a 36-month build; 96 % available | SAM and PySAM runs at the site; Chinese towers about 58 % of this | sourced online |
-| Egyptian diesel | EGP 20.50/L, about 0.37 USD/L | Regulated pump price, 2026 | sourced online |
-| Electrolyser | 49 kWh/kg (owner's figure), 1,500 USD/kW installed, 97 % available | Low end of published figures for Chinese pressurised alkaline installed abroad; plant-level consumption is typically 52-56 kWh/kg | recalled |
+| PV | 450 USD/kWdc, 8 USD/kWac-yr, 2,604 kWh/kWp | Egyptian projects 2024-26 at 0.41-0.49 USD/Wdc; the Benban park's reported output implies 2,100-2,500 kWh/kW | sourced online |
+| Battery | 110 USD/kWh + 150 USD/kW + 10 % owner's cost; 86 % round trip; 97.5 % available; cells replaced in year 20 at 55 USD/kWh | 2025-26 utility LFP pricing; 2025 world average system price about 120 USD/kWh | sourced online |
+| CSP tower | NREL SAM 2025 default cost set + 6 % for a 36-month build; 96 % available | SAM and PySAM runs at the site; towers outside China 7,150-8,860 USD/kW; Chinese towers about 58 % of SAM (not re-checked) | sourced online |
+| Egyptian diesel | EGP 20.50/L, about 0.37 USD/L | Regulated pump price, 2026 | sourced online in the first pass |
+| Electrolyser | 49 kWh/kg (owner's figure), 1,500 USD/kW installed, 97 % available | Published plant-level consumption is 50-56 kWh/kg, so 49 is a stack-level number; Chinese stack life quoted at 60,000 h against 80,000 h here | premise; cost recalled |
 | Hydrogen storage | 830 USD per usable kg (steel tubes) | Buried pipe about 500, lined rock cavern about 100 USD/kg | recalled |
-| LM6000 | 50 MW ISO, 37.5 % average efficiency, 1,515 USD/kW; 80 kg H2 or 267 L diesel per MWh | Water-injected combustor variants are rated for 100 % H2; no commercial 100 % H2 reference yet; diesel operation is standard | recalled |
-| Hydrogen and diesel price | 0.65 USD/L diesel (import parity), hydrogen 2.17 USD/kg at the gate | Owner's premise of diesel parity; scenarios at 0.37, 0.80 and 1.00 USD/L | premise |
-| Benchmarks | 50 / 93 / 120 / 138 / 200 USD/MWh | Regulated gas price, LNG at about 12.5 USD/MMBtu, diesel gensets at 0.37 and 0.65 USD/L | recalled |
-| Finance | 70 % debt at 7.5 % / 18 yr, 14 % equity hurdle, 22.5 % tax, 2.3 % inflation | DFI-led Egyptian renewable financings | recalled |
+| LM6000 | 50 MW ISO, 37.5 % average efficiency, 1,515 USD/kW; 80 kg H2 or 267 L diesel per MWh | 50 MW needs spray intercooling (basic unit about 43 MW); about 48 MW at the site; no commercial 100 % H2 reference yet; diesel operation is standard | recalled |
+| Hydrogen and diesel price | 0.65 USD/L diesel, hydrogen 2.17 USD/kg at the gate | Owner's premise of diesel parity at a long-run price; scenarios at 0.37, 0.80 and 1.00 USD/L; spot 0.99 USD/L on 1 Dec 2026 | premise; spot checked |
+| Benchmarks | 50 / 93 / 120 / 138 / 212 USD/MWh long run; 199 / 259 / 304 at late-2026 prices | Regulated gas 4 USD/MMBtu, LNG 12.5 (long run) and 29 (Oct 2026) USD/MMBtu, diesel gensets at 0.37, 0.65 and 1.00 USD/L | spot prices checked; heat rates and regulated prices recalled |
+| Finance | 70 % debt at 7.5 % / 18 yr, 14 % equity hurdle, 22.5 % tax, 2.3 % inflation | 7.5 % is 2.4 points over the 10-year US Treasury (5.08 % on 3 Dec 2026): development-bank terms. Tax rate and health levy confirmed (PwC, Aug 2026) | tax and base rates checked; loan terms recalled |
+
+Not in the model, found by the second pass: Egypt's thin-capitalisation limit is now 2:1 (Law 151 of 2026), which
+disallows part of the interest at 70 % gearing (about +0.5 % on the tariff); the health levy became deductible in
+August 2026 (about -0.1 %); tax losses expire after five years (no effect with straight-line depreciation).
 
 ## Limits
 
 - The optimiser has perfect foresight within each year. `verify/lean_rules/forecast_rule.py` shows what the
   diesel-backed plant does on a 48-hour forecast of limited skill: with one turbine it can fall short in a few
-  tens of hours over 19 years on unforecast dust days; with two turbines it is never short.
-- Average equipment availability is in the sizing; coincident forced outages are tested in `verify/outage` but
-  not costed.
+  tens of hours over 19 years on unforecast dust days; with two turbines it is never short. The same script
+  tracks the diesel tank and can draw random turbine start failures.
+- Average availability of PV, battery and electrolyser is in the sizing; the turbine's is not. Coincident forced
+  outages are tested in `verify/outage` and by the start-failure simulation, but not costed.
+- Tariffs are in first-operating-year dollars with no inflation between the 2026 cost base and the start of
+  operation, which overstates them by 2 to 5 % in 2026 money.
 - Hourly steps; no minimum loads, start costs or standby consumption for the electrolyser and turbine.
 - The hydrogen price is a premise of the brief (diesel energy parity at the plant gate). Lenders would want it
   under contract; `finance.bank_case` shows the tariff if debt is sized on electricity revenue alone.
-- A 100 % hydrogen LM6000 and a lined rock cavern for hydrogen are not yet commercially proven.
+- A 100 % hydrogen LM6000 and a lined rock cavern for hydrogen are not yet commercially proven. Benban stands
+  on Nubian sandstone; the nearest granite is around Aswan, about 40 km away.
 - Grid connection beyond the fence, VAT and customs duty are not costed.

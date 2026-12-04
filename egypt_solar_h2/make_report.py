@@ -628,6 +628,20 @@ P("lede_2", "Running the same turbine on hydrogen made from the plant's surplus 
   "at this scale, it is USD {cav_tariff_kwh}, the cost of LNG power. Hydrogen is also worth making for sale once a buyer "
   "is signed. A solar tower costs {csp_ratio} times as much as PV with batteries at this site.")
 F["dsl2_premium"] = n0(tar(DIESEL2) - tar(DIESEL)) if DIESEL2 in C and DIESEL in C else "??"
+def _per_point(lo, hi, span):
+    """Tariff change per percentage point of a financing input, as a share of the base tariff."""
+    if lo in C and hi in C:
+        return pct((C[hi]["fin"]["tariff"] - C[lo]["fin"]["tariff"]) / span / base_t, 0)
+    return "??"
+
+
+F["debt_pt_pct"] = _per_point("S_debt_6", "S_debt_9", 3.0)
+F["eq_pt_pct"] = _per_point("S_equity_11", "S_equity_17", 6.0)
+for _k, _n in (("dsl", DIESEL), ("rec", REF)):          # PV and battery per firm kW, to set against published projects
+    if _n in C:
+        _d = C[_n]["design"]
+        F[_k + "_kwdc_per_kw"] = f"{_d['pv_mwac'] * 1.25 / 100.0:.1f}"
+        F[_k + "_kwh_per_kw"] = n0(_d["bess_mwh"] / 100.0)
 P("plant_paragraph", "Build PV, a battery and one dual-fuel LM6000. The battery carries ordinary nights. The turbine runs "
   "on about {dsl_days} days a year, {v_dsl_gt_h_mean} hours in all, when the battery would otherwise empty before sunrise. "
   "On diesel it burns {dsl_litres_m} million litres a year, and {dsl_solar_share} of the energy is still solar. A second "

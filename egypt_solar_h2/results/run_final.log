@@ -23,3 +23,7 @@ S_diesel_0.37                    Optimal    820s  PV    533  BESS   1521 MWh  EL
 S_diesel_0.80                    Optimal   1100s  PV    642  BESS   2443 MWh  ELY    92  GT   50  obj/MWh  116.4
 S_diesel_0.80_free               Optimal   1048s  PV    659  BESS   2850 MWh  ELY   117  GT    0  obj/MWh  102.6
 S_diesel_0.80_cap5kt             Optimal    242s  PV    590  BESS   1778 MWh  ELY    32  GT   50  obj/MWh  121.4
+S_bess_low                       Optimal    227s  PV    649  BESS   2464 MWh  ELY    84  GT   50  obj/MWh  107.4
+S_bess_high                      Optimal     50s  PV    524  BESS   1459 MWh  ELY    14  GT   50  obj/MWh  138.3
+S_pv_low                         Optimal    104s  PV    665  BESS   2091 MWh  ELY    62  GT   50  obj/MWh  115.2
+S_pv_high                        Optimal     53s  PV    501  BESS   1550 MWh  ELY    20  GT   50  obj/MWh  134.8

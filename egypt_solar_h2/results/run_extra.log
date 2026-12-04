@@ -1,1 +1,3 @@
 X_surplus_export_20              Optimal    254s  PV    965  BESS   2389 MWh  ELY   618  GT    0  obj/MWh  100.9
+X_tower_reserve_china            Optimal     81s  PV    475  BESS    957 MWh  ELY     0  GT    0  obj/MWh   99.7
+X_tower_reserve_sam              Optimal     52s  PV    701  BESS   1633 MWh  ELY     0  GT    0  obj/MWh  117.1

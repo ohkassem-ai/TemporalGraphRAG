@@ -1,6 +1,6 @@
 """Base-case assumptions for the Benban firm solar + hydrogen plant (USD, 2026-27 price level).
 
-Every number is traceable to the research log in SOURCES.md. Capex figures are overnight costs including EPC,
+The basis and check status of each group of inputs is in README.md, "Sources and their status". Capex figures are overnight costs including EPC,
 owner's and development costs but excluding interest during construction (the finance model adds IDC).
 """
 from __future__ import annotations
@@ -136,7 +136,7 @@ class Assumptions:
     # Everything is priced in today's money: the tariff and the hydrogen price both rise with inflation.
     fin: Fin = field(default_factory=lambda: Fin(
         target_equity_irr=0.14, gearing=0.70, debt_rate=0.075, debt_tenor=18, inflation=0.023, tariff_escalation=0.023,
-        revenue_levy_nondeductible=0.0025,      # health-insurance contribution on revenue
+        revenue_levy_nondeductible=0.0025,      # health-insurance contribution on revenue (deductible since Law 155 of 2026; kept non-deductible, about +0.1% on the tariff)
         receivable_days=45.0, commitment_fee=0.0075, dsra_months=6.0, dsra_lc_fee=0.0175, decommissioning_frac=0.02))
 
     # ---- derived ---------------------------------------------------------------------------------------
