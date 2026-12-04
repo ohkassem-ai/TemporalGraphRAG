@@ -51,10 +51,16 @@ ALL above + WHT 10 % + VAT/customs on non-PV capex                              
   tariff for 14 %: flat nominal, no H2 credit                         188.91
   LCOE at WACC 8.27 %: indexed 2.3 %, no H2 credit                        142.28
   tariff for 14 %: indexed 2.3 %, no H2 credit                        162.77
-Traceback (most recent call last):
-  File "/home/user/TemporalGraphRAG/egypt_solar_h2/verify/finance/03_conventions.py", line 93, in <module>
-    print('  project IRR at the 14 % tariff: %.3f %% vs WACC %.3f %% ; LCOE at that rate = %.2f ; equity IRR at tariff = LCOE(WACC): %.2f %%' % (
-          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
-        s['project_irr'] * 100, wacc * 100, X.tariff_for_project(S, F, s['project_irr'], **base_kw), X.summary(S, F, l0, **base_kw)['equity_irr'] * 100))
-        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ValueError: unsupported format character 't' (0x74) at index 26
+  project IRR at the 14 pct tariff: 9.623 pct vs WACC 8.269 pct ; LCOE discounted at that project IRR = 130.75 ; equity IRR if tariff = LCOE(WACC) 112.13: 10.67 pct
+  equity IRR at benchmark tariffs:   flat nominal (report)   indexed 2.3 %/yr (same basis as the H2/diesel price)   flat tariff AND flat H2 price
+        50:  -1.08 % (proj  3.07 %, minDSCR 0.56)     1.74 % (proj  4.31 %, minDSCR 0.75)    -6.01 % (proj  1.48 %, minDSCR 0.38)
+        93:   7.11 % (proj  6.80 %, minDSCR 1.03)    10.40 % (proj  8.34 %, minDSCR 1.27)     4.65 % (proj  5.80 %, minDSCR 0.85)
+       120:  12.08 % (proj  8.85 %, minDSCR 1.25)    15.30 % (proj 10.49 %, minDSCR 1.53)    10.33 % (proj  8.03 %, minDSCR 1.11)
+       138:  15.29 % (proj 10.13 %, minDSCR 1.41)    18.44 % (proj 11.83 %, minDSCR 1.69)    13.85 % (proj  9.41 %, minDSCR 1.26)
+       240:  32.65 % (proj 16.71 %, minDSCR 2.27)    35.33 % (proj 18.55 %, minDSCR 2.57)    32.02 % (proj 16.27 %, minDSCR 2.12)
+  flat-nominal equivalents of benchmarks that escalate 2.3 %/yr, levelised at equity hurdle 14 %: factor 1.1606 -> 50->58, 93->108, 120->139, 138->160, 240->279
+  flat-nominal equivalents of benchmarks that escalate 2.3 %/yr, levelised at WACC: factor 1.2167 -> 50->61, 93->113, 120->146, 138->168, 240->292
+  sponsor-level equity IRR at 130.75 with 5 % dividend WHT on all distributions: 13.33 %
+  sponsor-level equity IRR at 130.75 with 10 % dividend WHT on all distributions: 12.64 %
+  levelisation factor of a 2.3 %-escalating stream at 14.00 %: 1.1606
+  levelisation factor of a 2.3 %-escalating stream at 8.27 %: 1.2167

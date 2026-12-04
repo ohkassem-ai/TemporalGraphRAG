@@ -1,0 +1,932 @@
+[
+ {
+  "metric": "F_recommended WACC",
+  "independent": 0.08268750000000001,
+  "finance_py": 0.08268750000000001,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended LCOE (H2 credited)",
+  "independent": 112.12815410324578,
+  "finance_py": 112.12815344333649,
+  "rel": 5.885313095903799e-09
+ },
+ {
+  "metric": "F_recommended LCOE no H2",
+  "independent": 173.10490885637182,
+  "finance_py": 173.1049120426178,
+  "rel": -1.840644461671794e-08
+ },
+ {
+  "metric": "F_recommended tariff for 14% equity IRR",
+  "independent": 130.7469607146775,
+  "finance_py": 130.7469666004181,
+  "rel": -4.501626878871348e-08
+ },
+ {
+  "metric": "F_recommended tariff 14% no H2",
+  "independent": 188.91444415379834,
+  "finance_py": 188.9144480228424,
+  "rel": -2.0480403194033104e-08
+ },
+ {
+  "metric": "F_recommended project IRR at hurdle",
+  "independent": 0.09623069280080782,
+  "finance_py": 0.0962306971498765,
+  "rel": -4.5194192885669074e-08
+ },
+ {
+  "metric": "F_recommended min DSCR at hurdle",
+  "independent": 1.3454367097246729,
+  "finance_py": 1.345436759569297,
+  "rel": -3.704716988840939e-08
+ },
+ {
+  "metric": "F_recommended avg DSCR at hurdle",
+  "independent": 1.5668341712060518,
+  "finance_py": 1.5668342210506752,
+  "rel": -3.1812314696746884e-08
+ },
+ {
+  "metric": "F_recommended debt",
+  "independent": 762527249.1687264,
+  "finance_py": 762527249.1687264,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended IDC (finance.py \"idc\" = interest + fees)",
+  "independent": 65323675.31136136,
+  "finance_py": 65323675.31136125,
+  "rel": 1.5967890333750414e-15
+ },
+ {
+  "metric": "F_recommended equity",
+  "independent": 326797392.50088286,
+  "finance_py": 326797392.50088286,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended equity IRR @ 93",
+  "independent": 0.07108046838399026,
+  "finance_py": 0.07108046864857898,
+  "rel": -3.722382773800689e-09
+ },
+ {
+  "metric": "F_recommended project IRR @ 93",
+  "independent": 0.06801136815994235,
+  "finance_py": 0.06801136858994139,
+  "rel": -6.322458219745816e-09
+ },
+ {
+  "metric": "F_recommended min DSCR @ 93",
+  "independent": 1.0257686841280738,
+  "finance_py": 1.0257686841280738,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended avg DSCR @ 93",
+  "independent": 1.2471661456094525,
+  "finance_py": 1.2471661456094516,
+  "rel": 7.121572557328357e-16
+ },
+ {
+  "metric": "F_recommended equity IRR @ 120",
+  "independent": 0.12082330906505521,
+  "finance_py": 0.12082330904202535,
+  "rel": 1.9060783768087455e-10
+ },
+ {
+  "metric": "F_recommended project IRR @ 120",
+  "independent": 0.0884921367579958,
+  "finance_py": 0.08849213657667862,
+  "rel": 2.0489637893709387e-09
+ },
+ {
+  "metric": "F_recommended min DSCR @ 120",
+  "independent": 1.2544238268917158,
+  "finance_py": 1.2544238268917158,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended avg DSCR @ 120",
+  "independent": 1.4758212883730948,
+  "finance_py": 1.4758212883730935,
+  "rel": 9.027296462289446e-16
+ },
+ {
+  "metric": "F_recommended equity IRR @ 138",
+  "independent": 0.15287033383952045,
+  "finance_py": 0.1528703342168592,
+  "rel": -2.4683582038180244e-09
+ },
+ {
+  "metric": "F_recommended project IRR @ 138",
+  "independent": 0.10134455778238868,
+  "finance_py": 0.1013445579330437,
+  "rel": -1.4865624687962387e-09
+ },
+ {
+  "metric": "F_recommended min DSCR @ 138",
+  "independent": 1.4068605887341439,
+  "finance_py": 1.4068605887341439,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended avg DSCR @ 138",
+  "independent": 1.628258050215523,
+  "finance_py": 1.6282580502155222,
+  "rel": 5.454776775601157e-16
+ },
+ {
+  "metric": "F_recommended equity IRR @ 50",
+  "independent": -0.010807222932461827,
+  "finance_py": -0.010807223191950465,
+  "rel": -2.4010667152950167e-08
+ },
+ {
+  "metric": "F_recommended project IRR @ 50",
+  "independent": 0.03067981887166194,
+  "finance_py": 0.030679818561766298,
+  "rel": 1.010096077473925e-08
+ },
+ {
+  "metric": "F_recommended min DSCR @ 50",
+  "independent": 0.5643231718569973,
+  "finance_py": 0.5643231718569973,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended avg DSCR @ 50",
+  "independent": 0.8043191494888415,
+  "finance_py": 0.8043191494888409,
+  "rel": 8.281958911439991e-16
+ },
+ {
+  "metric": "F_recommended equity IRR @ 240",
+  "independent": 0.32648757665621864,
+  "finance_py": 0.3264875766844488,
+  "rel": -8.646620105483968e-11
+ },
+ {
+  "metric": "F_recommended project IRR @ 240",
+  "independent": 0.16707452216935884,
+  "finance_py": 0.1670745221315883,
+  "rel": 2.260699968876241e-10
+ },
+ {
+  "metric": "F_recommended min DSCR @ 240",
+  "independent": 2.2706689058412364,
+  "finance_py": 2.2706689058412364,
+  "rel": 0.0
+ },
+ {
+  "metric": "F_recommended avg DSCR @ 240",
+  "independent": 2.492066367322616,
+  "finance_py": 2.4920663673226136,
+  "rel": 1.0692071824568045e-15
+ },
+ {
+  "metric": "C_pv_battery_h2_free WACC",
+  "independent": 0.08268750000000001,
+  "finance_py": 0.08268750000000001,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free LCOE (H2 credited)",
+  "independent": 96.28272253437325,
+  "finance_py": 96.28272354602814,
+  "rel": -1.0507127868871978e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free LCOE no H2",
+  "independent": 158.9355190642925,
+  "finance_py": 158.9355170726776,
+  "rel": 1.253096171836192e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free tariff for 14% equity IRR",
+  "independent": 113.44045230846744,
+  "finance_py": 113.44045102596283,
+  "rel": 1.1305531678803919e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free tariff 14% no H2",
+  "independent": 173.20676029457516,
+  "finance_py": 173.20676445960999,
+  "rel": -2.4046606012729605e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR at hurdle",
+  "independent": 0.09635586762301093,
+  "finance_py": 0.09635586655465886,
+  "rel": 1.1087566452099827e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR at hurdle",
+  "independent": 1.3278133971700694,
+  "finance_py": 1.3278133852296163,
+  "rel": 8.992568687406941e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR at hurdle",
+  "independent": 1.5683451527985743,
+  "finance_py": 1.5683451408581206,
+  "rel": 7.613409463134019e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free debt",
+  "independent": 693602583.2687957,
+  "finance_py": 693602583.2687957,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free IDC (finance.py \"idc\" = interest + fees)",
+  "independent": 59419083.04780688,
+  "finance_py": 59419083.0478068,
+  "rel": 1.379294030845654e-15
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity",
+  "independent": 297258249.97234106,
+  "finance_py": 297258249.97234106,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity IRR @ 93",
+  "independent": 0.10003669247485635,
+  "finance_py": 0.10003669217461719,
+  "rel": 3.001290291163875e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR @ 93",
+  "independent": 0.07999443165247924,
+  "finance_py": 0.07999443178763613,
+  "rel": -1.6895786702021348e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR @ 93",
+  "independent": 1.1375074426562524,
+  "finance_py": 1.1375074426562524,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR @ 93",
+  "independent": 1.3780391982847573,
+  "finance_py": 1.3780391982847564,
+  "rel": 6.445233348990651e-16
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity IRR @ 120",
+  "independent": 0.15272394280102577,
+  "finance_py": 0.15272394323488697,
+  "rel": -2.8408197678716623e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR @ 120",
+  "independent": 0.10142215468413104,
+  "finance_py": 0.10142215508734806,
+  "rel": -3.975630521605843e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR @ 120",
+  "independent": 1.3888845009684376,
+  "finance_py": 1.3888845009684376,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR @ 120",
+  "independent": 1.6294162565969428,
+  "finance_py": 1.6294162565969417,
+  "rel": 6.813624327916506e-16
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity IRR @ 138",
+  "independent": 0.18737320916078065,
+  "finance_py": 0.18737320952350273,
+  "rel": -1.93582676798207e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR @ 138",
+  "independent": 0.11494799855163122,
+  "finance_py": 0.11494799849810075,
+  "rel": 4.656929430819763e-10
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR @ 138",
+  "independent": 1.5564692065098944,
+  "finance_py": 1.5564692065098944,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR @ 138",
+  "independent": 1.7970009621383995,
+  "finance_py": 1.7970009621383989,
+  "rel": 3.70691963337853e-16
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity IRR @ 50",
+  "independent": 0.011586211403789175,
+  "finance_py": 0.011586211139801893,
+  "rel": 2.2784608229728798e-08
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR @ 50",
+  "independent": 0.041435368292416244,
+  "finance_py": 0.04143536813324318,
+  "rel": 3.8414782054479775e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR @ 50",
+  "independent": 0.6618096288067447,
+  "finance_py": 0.6618096288067447,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR @ 50",
+  "independent": 0.9264950182413322,
+  "finance_py": 0.9264950182413316,
+  "rel": 5.991521825625012e-16
+ },
+ {
+  "metric": "C_pv_battery_h2_free equity IRR @ 240",
+  "independent": 0.37383264083156614,
+  "finance_py": 0.3738326411019079,
+  "rel": -7.231625044565967e-10
+ },
+ {
+  "metric": "C_pv_battery_h2_free project IRR @ 240",
+  "independent": 0.1848227262166928,
+  "finance_py": 0.18482272641034792,
+  "rel": -1.0477884591311528e-09
+ },
+ {
+  "metric": "C_pv_battery_h2_free min DSCR @ 240",
+  "independent": 2.506115871244816,
+  "finance_py": 2.506115871244816,
+  "rel": 0.0
+ },
+ {
+  "metric": "C_pv_battery_h2_free avg DSCR @ 240",
+  "independent": 2.7466476268733224,
+  "finance_py": 2.7466476268733206,
+  "rel": 6.467363421577262e-16
+ },
+ {
+  "metric": "B_pv_battery WACC",
+  "independent": 0.08268750000000001,
+  "finance_py": 0.08268750000000001,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery LCOE (H2 credited)",
+  "independent": 130.39225207196262,
+  "finance_py": 130.3922474384308,
+  "rel": 3.5535332209152386e-08
+ },
+ {
+  "metric": "B_pv_battery LCOE no H2",
+  "independent": 130.39225207196262,
+  "finance_py": 130.3922474384308,
+  "rel": 3.5535332209152386e-08
+ },
+ {
+  "metric": "B_pv_battery tariff for 14% equity IRR",
+  "independent": 142.70796970366118,
+  "finance_py": 142.7079737186432,
+  "rel": -2.8134251410323515e-08
+ },
+ {
+  "metric": "B_pv_battery tariff 14% no H2",
+  "independent": 142.70796970366118,
+  "finance_py": 142.7079737186432,
+  "rel": -2.8134251410323515e-08
+ },
+ {
+  "metric": "B_pv_battery project IRR at hurdle",
+  "independent": 0.09475751173449341,
+  "finance_py": 0.09475751603720708,
+  "rel": -4.540762412743444e-08
+ },
+ {
+  "metric": "B_pv_battery min DSCR at hurdle",
+  "independent": 1.1387297697964935,
+  "finance_py": 1.1387298137007646,
+  "rel": -3.855547697032678e-08
+ },
+ {
+  "metric": "B_pv_battery avg DSCR at hurdle",
+  "independent": 1.5384597898784764,
+  "finance_py": 1.5384598337827469,
+  "rel": -2.8537807407996622e-08
+ },
+ {
+  "metric": "B_pv_battery debt",
+  "independent": 590540121.8117981,
+  "finance_py": 590540121.8117981,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery IDC (finance.py \"idc\" = interest + fees)",
+  "independent": 50589996.90518577,
+  "finance_py": 50589996.90518576,
+  "rel": 1.4727379032830306e-16
+ },
+ {
+  "metric": "B_pv_battery equity",
+  "independent": 253088623.6336278,
+  "finance_py": 253088623.63362783,
+  "rel": -1.1775449231901186e-16
+ },
+ {
+  "metric": "B_pv_battery equity IRR @ 93",
+  "independent": 0.007002167741908081,
+  "finance_py": 0.007002167913597083,
+  "rel": -2.451940651466003e-08
+ },
+ {
+  "metric": "B_pv_battery project IRR @ 93",
+  "independent": 0.04127184993461371,
+  "finance_py": 0.04127184958430008,
+  "rel": 8.487955732480116e-09
+ },
+ {
+  "metric": "B_pv_battery min DSCR @ 93",
+  "independent": 0.4785856758330873,
+  "finance_py": 0.4785856758330873,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery avg DSCR @ 93",
+  "independent": 0.9486881806915173,
+  "finance_py": 0.948688180691517,
+  "rel": 3.510815399268157e-16
+ },
+ {
+  "metric": "B_pv_battery equity IRR @ 120",
+  "independent": 0.08237157585870021,
+  "finance_py": 0.08237157554598526,
+  "rel": 3.796393951230997e-09
+ },
+ {
+  "metric": "B_pv_battery project IRR @ 120",
+  "independent": 0.07201287171467932,
+  "finance_py": 0.07201287159929054,
+  "rel": 1.6023355172511628e-09
+ },
+ {
+  "metric": "B_pv_battery min DSCR @ 120",
+  "independent": 0.8595508090138838,
+  "finance_py": 0.8595508090138838,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery avg DSCR @ 120",
+  "independent": 1.2901456363830652,
+  "finance_py": 1.2901456363830648,
+  "rel": 3.442163406412557e-16
+ },
+ {
+  "metric": "B_pv_battery equity IRR @ 138",
+  "independent": 0.12831007509414352,
+  "finance_py": 0.12831007501343267,
+  "rel": 6.29029752011851e-10
+ },
+ {
+  "metric": "B_pv_battery project IRR @ 138",
+  "independent": 0.09020968493252128,
+  "finance_py": 0.09020968506345528,
+  "rel": -1.4514406037600108e-09
+ },
+ {
+  "metric": "B_pv_battery min DSCR @ 138",
+  "independent": 1.0872476017778272,
+  "finance_py": 1.0872476017778272,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery avg DSCR @ 138",
+  "independent": 1.4869776218598103,
+  "finance_py": 1.4869776218598096,
+  "rel": 4.479783723590537e-16
+ },
+ {
+  "metric": "B_pv_battery equity IRR @ 50",
+  "independent": -0.17564044444994545,
+  "finance_py": -0.17564044425496833,
+  "rel": 1.1100923742908043e-09
+ },
+ {
+  "metric": "B_pv_battery project IRR @ 50",
+  "independent": -0.037712727246365846,
+  "finance_py": -0.03771272753132507,
+  "rel": -7.556049152057671e-09
+ },
+ {
+  "metric": "B_pv_battery min DSCR @ 50",
+  "independent": -0.12813657330669953,
+  "finance_py": -0.12813657330669953,
+  "rel": -0.0
+ },
+ {
+  "metric": "B_pv_battery avg DSCR @ 50",
+  "independent": 0.3419659315517303,
+  "finance_py": 0.3419659315517301,
+  "rel": 4.869884346025315e-16
+ },
+ {
+  "metric": "B_pv_battery equity IRR @ 240",
+  "independent": 0.3602466704699446,
+  "finance_py": 0.36024667004356165,
+  "rel": 1.1835860381792615e-09
+ },
+ {
+  "metric": "B_pv_battery project IRR @ 240",
+  "independent": 0.17768445887888762,
+  "finance_py": 0.1776844591205008,
+  "rel": -1.3597878796401315e-09
+ },
+ {
+  "metric": "B_pv_battery min DSCR @ 240",
+  "independent": 2.2026288528127145,
+  "finance_py": 2.2026288528127145,
+  "rel": 0.0
+ },
+ {
+  "metric": "B_pv_battery avg DSCR @ 240",
+  "independent": 2.6023588728946976,
+  "finance_py": 2.602358872894696,
+  "rel": 6.82594878785625e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery WACC",
+  "independent": 0.08268750000000001,
+  "finance_py": 0.08268750000000001,
+  "rel": 0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery LCOE (H2 credited)",
+  "independent": 298.1681732322588,
+  "finance_py": 298.1681704521179,
+  "rel": 9.324070034214176e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery LCOE no H2",
+  "independent": 334.9091696556372,
+  "finance_py": 334.9091738462448,
+  "rel": -1.251266896667935e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery tariff for 14% equity IRR",
+  "independent": 329.3700938299051,
+  "finance_py": 329.37009036540985,
+  "rel": 1.0518548441477471e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery tariff 14% no H2",
+  "independent": 364.4183890310218,
+  "finance_py": 364.4183814525604,
+  "rel": 2.0796045797180463e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR at hurdle",
+  "independent": 0.09518748315301856,
+  "finance_py": 0.09518748163012786,
+  "rel": 1.5998854853097266e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR at hurdle",
+  "independent": 1.3339546706408496,
+  "finance_py": 1.3339546549756602,
+  "rel": 1.1743419695322488e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR at hurdle",
+  "independent": 1.550798691835185,
+  "finance_py": 1.5507986761699948,
+  "rel": 1.0101369376181697e-08
+ },
+ {
+  "metric": "A_pv_h2_no_battery debt",
+  "independent": 1428160127.3123171,
+  "finance_py": 1428160127.3123171,
+  "rel": 0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery IDC (finance.py \"idc\" = interest + fees)",
+  "independent": 122346668.33334264,
+  "finance_py": 122346668.33334255,
+  "rel": 7.3076748538415475e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity",
+  "independent": 612068625.9909931,
+  "finance_py": 612068625.9909933,
+  "rel": -1.9476458110848414e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity IRR @ 93",
+  "independent": -0.19295616849339933,
+  "finance_py": -0.192956168896053,
+  "rel": -2.086762308340318e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR @ 93",
+  "independent": -0.048140846708330735,
+  "finance_py": -0.04814084709854795,
+  "rel": -8.10574047253965e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR @ 93",
+  "independent": 0.05278867023531469,
+  "finance_py": 0.05278867023531469,
+  "rel": 0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR @ 93",
+  "independent": 0.28690924104516674,
+  "finance_py": 0.2869092410451666,
+  "rel": 5.804394905061877e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity IRR @ 120",
+  "independent": -0.12412840874807914,
+  "finance_py": -0.12412840857403354,
+  "rel": 1.402141535350891e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR @ 120",
+  "independent": -0.015414628604093868,
+  "finance_py": -0.015414628593716763,
+  "rel": 6.73198537471235e-10
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR @ 120",
+  "independent": 0.2103166615663853,
+  "finance_py": 0.2103166615663853,
+  "rel": 0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR @ 120",
+  "independent": 0.44443723237623745,
+  "finance_py": 0.4444372323762372,
+  "rel": 4.996084683046087e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity IRR @ 138",
+  "independent": -0.09004065077176224,
+  "finance_py": -0.09004065089160576,
+  "rel": -1.3309935324412041e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR @ 138",
+  "independent": 0.001096382267863789,
+  "finance_py": 0.0010963821061886893,
+  "rel": 1.4746236629333786e-07
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR @ 138",
+  "independent": 0.3153353224537657,
+  "finance_py": 0.3153353224537659,
+  "rel": -5.281154435789236e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR @ 138",
+  "independent": 0.549455893263618,
+  "finance_py": 0.5494558932636177,
+  "rel": 6.061758759365027e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity IRR @ 50",
+  "independent": NaN,
+  "finance_py": NaN,
+  "rel": NaN
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR @ 50",
+  "independent": NaN,
+  "finance_py": NaN,
+  "rel": NaN
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR @ 50",
+  "independent": -0.1980892418845385,
+  "finance_py": -0.1980892418845385,
+  "rel": -0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR @ 50",
+  "independent": 0.03603132892531342,
+  "finance_py": 0.036031328925313424,
+  "rel": -1.925794610098986e-16
+ },
+ {
+  "metric": "A_pv_h2_no_battery equity IRR @ 240",
+  "independent": 0.04527032293101659,
+  "finance_py": 0.04527032332262024,
+  "rel": -8.650339043386828e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery project IRR @ 240",
+  "independent": 0.057435369305059415,
+  "finance_py": 0.05743536888854578,
+  "rel": 7.251866648396498e-09
+ },
+ {
+  "metric": "A_pv_h2_no_battery min DSCR @ 240",
+  "independent": 0.9104410674822547,
+  "finance_py": 0.9104410674822547,
+  "rel": 0.0
+ },
+ {
+  "metric": "A_pv_h2_no_battery avg DSCR @ 240",
+  "independent": 1.1445616382921073,
+  "finance_py": 1.1445616382921067,
+  "rel": 5.819990750075166e-16
+ },
+ {
+  "metric": "D_csp_h2 WACC",
+  "independent": 0.08268750000000001,
+  "finance_py": 0.08268750000000001,
+  "rel": 0.0
+ },
+ {
+  "metric": "D_csp_h2 LCOE (H2 credited)",
+  "independent": 275.26983693526535,
+  "finance_py": 275.2698302268982,
+  "rel": 2.4370150360873014e-08
+ },
+ {
+  "metric": "D_csp_h2 LCOE no H2",
+  "independent": 275.26983721423045,
+  "finance_py": 275.2698302268982,
+  "rel": 2.5383574546269108e-08
+ },
+ {
+  "metric": "D_csp_h2 tariff for 14% equity IRR",
+  "independent": 304.08528109920184,
+  "finance_py": 304.0852814912796,
+  "rel": -1.2893677848750513e-09
+ },
+ {
+  "metric": "D_csp_h2 tariff 14% no H2",
+  "independent": 304.08528136531464,
+  "finance_py": 304.0852814912796,
+  "rel": -4.1424221104810053e-10
+ },
+ {
+  "metric": "D_csp_h2 project IRR at hurdle",
+  "independent": 0.09526282972597638,
+  "finance_py": 0.09526282976614314,
+  "rel": -4.2164146190615257e-10
+ },
+ {
+  "metric": "D_csp_h2 min DSCR at hurdle",
+  "independent": 1.4265271264912003,
+  "finance_py": 1.4265271284256233,
+  "rel": -1.3560366484648142e-09
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR at hurdle",
+  "independent": 1.5562334181249495,
+  "finance_py": 1.5562334200593835,
+  "rel": -1.2430230076194123e-09
+ },
+ {
+  "metric": "D_csp_h2 debt",
+  "independent": 1308852431.3661656,
+  "finance_py": 1308852431.3661656,
+  "rel": 0.0
+ },
+ {
+  "metric": "D_csp_h2 IDC (finance.py \"idc\" = interest + fees)",
+  "independent": 112125896.28797734,
+  "finance_py": 112125896.28797734,
+  "rel": 0.0
+ },
+ {
+  "metric": "D_csp_h2 equity",
+  "independent": 560936756.2997855,
+  "finance_py": 560936756.2997854,
+  "rel": 2.1251823527690418e-16
+ },
+ {
+  "metric": "D_csp_h2 equity IRR @ 93",
+  "independent": -0.1772921600963223,
+  "finance_py": -0.17729216053849084,
+  "rel": -2.4940107358951168e-09
+ },
+ {
+  "metric": "D_csp_h2 project IRR @ 93",
+  "independent": -0.039346754301225126,
+  "finance_py": -0.03934675468830391,
+  "rel": -9.837629272277369e-09
+ },
+ {
+  "metric": "D_csp_h2 min DSCR @ 93",
+  "independent": 0.2753375673112408,
+  "finance_py": 0.27533756731123854,
+  "rel": 8.266061266927858e-15
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR @ 93",
+  "independent": 0.32918154087826057,
+  "finance_py": 0.3291815408782604,
+  "rel": 5.059015558693242e-16
+ },
+ {
+  "metric": "D_csp_h2 equity IRR @ 120",
+  "independent": -0.10784033781018035,
+  "finance_py": -0.10784033795120196,
+  "rel": -1.3076888827921612e-09
+ },
+ {
+  "metric": "D_csp_h2 project IRR @ 120",
+  "independent": -0.006815331572180107,
+  "finance_py": -0.00681533156195655,
+  "rel": 1.500082153142241e-09
+ },
+ {
+  "metric": "D_csp_h2 min DSCR @ 120",
+  "independent": 0.4472249327339498,
+  "finance_py": 0.44722493273394615,
+  "rel": 8.192155027820355e-15
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR @ 120",
+  "independent": 0.5010689063009682,
+  "finance_py": 0.5010689063009681,
+  "rel": 2.215709278033506e-16
+ },
+ {
+  "metric": "D_csp_h2 equity IRR @ 138",
+  "independent": -0.07302822610444032,
+  "finance_py": -0.07302822587313126,
+  "rel": 3.167392504439151e-09
+ },
+ {
+  "metric": "D_csp_h2 project IRR @ 138",
+  "independent": 0.008135932388230693,
+  "finance_py": 0.008135932597797369,
+  "rel": -2.5758162815781035e-08
+ },
+ {
+  "metric": "D_csp_h2 min DSCR @ 138",
+  "independent": 0.5618165096824225,
+  "finance_py": 0.5618165096824179,
+  "rel": 8.102137125760572e-15
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR @ 138",
+  "independent": 0.6156604832494399,
+  "finance_py": 0.6156604832494398,
+  "rel": 1.8033040203675713e-16
+ },
+ {
+  "metric": "D_csp_h2 equity IRR @ 50",
+  "independent": NaN,
+  "finance_py": NaN,
+  "rel": NaN
+ },
+ {
+  "metric": "D_csp_h2 project IRR @ 50",
+  "independent": NaN,
+  "finance_py": NaN,
+  "rel": NaN
+ },
+ {
+  "metric": "D_csp_h2 min DSCR @ 50",
+  "independent": 0.0015910223787784163,
+  "finance_py": 0.0015910223787784033,
+  "rel": 8.177399792337012e-15
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR @ 50",
+  "independent": 0.05543499594580022,
+  "finance_py": 0.05543499594580022,
+  "rel": 0.0
+ },
+ {
+  "metric": "D_csp_h2 equity IRR @ 240",
+  "independent": 0.06774578824075166,
+  "finance_py": 0.06774578797863795,
+  "rel": 3.8690775258646735e-09
+ },
+ {
+  "metric": "D_csp_h2 project IRR @ 240",
+  "independent": 0.06634649699223749,
+  "finance_py": 0.06634649735642598,
+  "rel": -5.489189323263297e-09
+ },
+ {
+  "metric": "D_csp_h2 min DSCR @ 240",
+  "independent": 1.110342909781958,
+  "finance_py": 1.1103429097819488,
+  "rel": 8.19911463541845e-15
+ },
+ {
+  "metric": "D_csp_h2 avg DSCR @ 240",
+  "independent": 1.2400492014157098,
+  "finance_py": 1.2400492014157092,
+  "rel": 5.371833746714231e-16
+ }
+]

@@ -1,0 +1,74 @@
+base: mean CF 0.3713  kWh/kWac 3255  kWh/kWp 2604
+kWh/kWp by year: min 2569 (2019) max 2647 (2007) CV 0.74 %
+time_utc
+2005    2584.0
+2006    2596.0
+2007    2647.0
+2008    2610.0
+2009    2587.0
+2010    2613.0
+2011    2642.0
+2012    2604.0
+2013    2618.0
+2014    2599.0
+2015    2593.0
+2016    2602.0
+2017    2605.0
+2018    2586.0
+2019    2569.0
+2020    2614.0
+2021    2613.0
+2022    2608.0
+2023    2583.0
+
+GHI 2370  POA front (Perez) 3125  tracker gain 1.319
+  POA components: direct 2201  sky diffuse 861  ground-reflected 63 (2.01 % of POA)
+  IAM/diffuse factor: 0.985
+  check vs module function: max abs diff 0.00e+00
+  temperature loss (energy-weighted) 6.83 % ; mean cell T weighted by POA 48.5 C ; mean (Tcell - Tamb) weighted 17.3 C ; at POA>900: Tcell-Tamb mean 19.5 C
+  clipping loss 2.75 % of unclipped AC ; hours/yr at clip 1430
+  performance ratio vs front POA: 0.833 ; vs front POA x(1+bif): 0.786
+
+monthly:
+          kwh_kwp_day  cf_ac  poa_day  ghi_day  t_cell_w  temp_loss_%  clip_%  ground_refl_%  pr_front
+time_utc                                                                                              
+1               5.663  0.295    6.364    4.697    34.397        2.740   0.004          2.101     0.890
+2               6.607  0.345    7.526    5.611    38.627        3.966   0.449          2.093     0.878
+3               7.391  0.385    8.892    6.695    44.662        5.709   4.302          2.010     0.831
+4               7.796  0.406    9.731    7.450    50.548        7.419   6.078          2.000     0.801
+5               7.922  0.413    9.890    7.758    54.156        8.462   4.978          1.964     0.801
+6               8.395  0.437   10.448    8.063    54.743        8.634   4.523          1.939     0.804
+7               8.348  0.435   10.342    7.937    55.406        8.827   3.865          1.954     0.807
+8               7.945  0.414    9.746    7.491    55.053        8.723   3.030          1.988     0.815
+9               7.567  0.394    9.104    6.863    52.593        8.012   1.825          2.049     0.831
+10              6.650  0.346    7.788    5.845    49.275        7.048   0.093          2.020     0.854
+11              5.888  0.307    6.750    4.966    41.746        4.863   0.005          2.045     0.872
+12              5.364  0.279    6.062    4.454    35.625        3.094   0.004          2.097     0.885
+Dec/Jun daily yield ratio: 0.639  (research log: 0.66 [0.62-0.70]); Dec/Jun GHI 0.552 ; Dec/Jun POA 0.580
+
+cell-temperature model sensitivity (everything else as in the model):
+                                model  Tcell-Tamb at POA>900  kWh/kWp  annual %  Dec %  Jun %
+            faiman, 10 m wind (model)                  19.45  2603.82      0.00   0.00   0.00
+   faiman, wind scaled to 2 m (x0.72)                  22.47  2593.52     -0.40  -0.61  -0.24
+ pvsyst free-standing U=29, eta 0.215                  23.87  2593.13     -0.41  -0.53  -0.38
+sapm open-rack glass/glass, 10 m wind                  26.98  2578.87     -0.96  -1.38  -0.66
+                     noct 45 C (ross)                  30.62  2566.66     -1.43  -1.92  -1.08
+
+infinite-sheds (Hay-Davies) vs open-field Hay-Davies, front side: 3020 vs 3075 kWh/m2 -> row-shading/view-factor loss 1.80 %
+   open-field Perez front POA 3125 (model) vs open-field Hay-Davies 3075
+   month 12: front loss 1.88 %
+   month  6: front loss 1.71 %
+   rear irradiance 383 kWh/m2 = 12.7 % of front; x bifaciality 0.80 x (1 - 5-10 % structure shading/mismatch) -> gain 9.1-9.6 % (model assumes 6.0 % on open-field POA)
+   month 12: rear/front 11.9 %
+   month  6: rear/front 13.1 %
+   in-array front + rear(0.8 bifaciality, 7.5 % rear losses) instead of open-field x1.06: kWh/kWp 2589 (-0.58 % vs model); Dec 0.73 %, Jun -1.25 %
+   ... and PVsyst U=29 cell temperature: kWh/kWp 2579 (-0.96 % vs model); Dec 0.18 %, Jun -1.68 %; AC CF 0.368
+DNI target 2320 (GHI 2370, k_dhi 1.256): kWh/kWp 2588 (-0.62 % vs base)  Dec kWh/kWp/d 5.29
+DNI target 2500 (GHI 2370, k_dhi 1.078): kWh/kWp 2604 (0.00 % vs base)  Dec kWh/kWp/d 5.36
+DNI target 2744 (GHI 2370, k_dhi 0.837): kWh/kWp 2622 (0.71 % vs base)  Dec kWh/kWp/d 5.46
+uncalibrated SARAH-3 (GHI 2479, DNI 2744): kWh/kWp 2669 (2.51 %)
+NASA raw (GHI 2380, DNI 2308, T mean 25.9): kWh/kWp 2496 (-4.16 %), AC CF 0.356, Dec 5.25 Jun 7.94 kWh/kWp/d
+model weather with research-log loss stack (bif 5 %, DC loss 6.5 %): kWh/kWp 2573, AC CF 0.367
+DC/AC 1.20: AC CF 0.3620 kWh/kWp 2644
+DC/AC 1.25: AC CF 0.3713 kWh/kWp 2604
+DC/AC 1.30: AC CF 0.3792 kWh/kWp 2556

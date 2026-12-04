@@ -352,6 +352,7 @@ for nme, key in ((PIPE, "pipe"), (LEAN300, "s300"), ("S_store_cavern", "lean1yr"
                  ("R_pv_battery_unserved_0.005", "pvb995"), ("R_pv_battery_unserved_0.010", "pvb99"),
                  ("R_pv_battery_unserved_0.050", "pvb95"), ("R_h2_unserved_0.005", "h2995"), ("D_csp_h2_95pct", "csp95"),
                  ("B_pv_battery_95pct", "pvb95b"), ("S_ely_53p5", "ely535"), ("S_diesel_1.10", "d110"),
+                 ("F_pv_only_electrolysis", "pvonly"), ("F_flat_h2_offtake", "flat"),
                  ("S_bess_low", "bess_low"), ("S_bess_high", "bess_high")):
     if nme in C:
         F[f"{key}_tariff"] = n0(fin(nme)["tariff"])
@@ -468,6 +469,20 @@ F["validation_paragraph"] = (
     f"The lean plants in this report were therefore sized on 2009 together with the years that defeated the first attempt "
     f"({F['lean_sizing_years']} for the cavern plant). Result: cavern plant, {firm_note('v_lean')}; buried-pipe plant, {firm_note('v_pipe')}."
 )
+# equipment-outage check (verify/outage/outage_check.py)
+OUT = os.path.join(HERE, "verify", "outage", "outage_summary.json")
+if os.path.exists(OUT):
+    oj = json.load(open(OUT))
+    for v, key in (("battery 10% unavailable", "out_b10"), ("battery 5% unavailable", "out_b5"), ("PV 5% unavailable", "out_pv5"),
+                   ("PV 5% and battery 5% unavailable", "out_both"), ("turbine unavailable", "out_gt")):
+        o = oj.get(f"{REF}|{v}")
+        if o:
+            F[f"{key}_short_h"] = n0(o["hours_short"])
+            F[f"{key}_years_short"] = str(o["years_short"])
+            F[f"{key}_unserved"] = n0(o["unserved_mwh"])
+            F[f"{key}_gt_h"] = n0(o["gt_hours_mean"])
+            F[f"{key}_gt_h_max"] = n0(o["gt_hours_max"])
+            F[f"{key}_h2_kt"] = f"{o['h2_sold_t_mean'] / 1000:.1f}"
 CHECKS = os.path.join(SRC, "checks.html")
 F["checks_html"] = open(CHECKS).read() if os.path.exists(CHECKS) else "<p>Audit results pending.</p>"
 F.update({f"table_{k}": v for k, v in T.items()})

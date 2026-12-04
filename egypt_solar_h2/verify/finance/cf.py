@@ -46,6 +46,9 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
           linear_tax=False,
           tax_rate=None, debt_rate=None, tenor=None,
           lender_h2_credit=1.0,        # share of H2 revenue counted in lender-case CFADS (reporting only)
+          ds_given=None,               # externally fixed debt-service schedule (array, length N); PV at rd must equal debt0
+          dsra_geared=False,           # True: DSRA is part of funded cost (g by debt, 1-g by equity) instead of all-equity
+          dsra_lc_fee=0.0,             # alternative: DSRA covered by a letter of credit at this p.a. fee (deductible), no cash
           ) -> dict:
     C = len(F['constr_split']); N = int(F['life'])
     g = F['gearing'] if gearing is None else gearing
@@ -213,6 +216,12 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
         for i in range(n):
             interest[i] = rd * b; principal[i] = debt0 / n; b -= principal[i]
         tax_l, pool, expired = tax_calc(ebitda_tax - dep_l - interest)
+    elif debt_profile == 'given':
+        b = debt0
+        for i in range(n):
+            interest[i] = rd * b; principal[i] = ds_given[i] - interest[i]; b -= principal[i]
+        assert abs(b) < 1e-3 * max(debt0, 1.0), ('ds_given inconsistent with debt0', b, debt0)
+        tax_l, pool, expired = tax_calc(ebitda_tax - dep_l - interest)
     elif debt_profile == 'sculpt':
         # DS_t proportional to CFADS_t (lender case), scaled so PV at rd equals debt0. Tax depends on interest -> iterate.
         tax_l = np.zeros(N)
@@ -273,12 +282,12 @@ def npv_t(cf, t, r):
 def tariff_for_equity(S, F, target=None, **kw):
     k = F['target_equity_irr'] if target is None else target
     f = lambda p: (lambda r: npv_t(r['eq_cf'], r['eq_t'], k))(build(S, F, p, **kw))
-    return brentq(f, -500.0, 5000.0, xtol=1e-10)
+    return brentq(f, -1e6, 1e9, xtol=1e-9, rtol=1e-14, maxiter=500)
 
 
 def tariff_for_project(S, F, rate, **kw):
     f = lambda p: (lambda r: npv_t(r['pr_cf'], r['pr_t'], rate))(build(S, F, p, **kw))
-    return brentq(f, -500.0, 5000.0, xtol=1e-10)
+    return brentq(f, -1e6, 1e9, xtol=1e-9, rtol=1e-14, maxiter=500)
 
 
 def summary(S, F, tariff, **kw):

@@ -1,0 +1,162 @@
+max abs diff, equity_cf   : 0.000001 USD (max |value| 198.8 M)
+max abs diff, project_cf  : 0.000000 USD (max |value| 614.4 M)
+max abs diff, tax         : 0.000000 USD (max |value| 32.0 M)
+max abs diff, debt_service: 0.000001 USD (max |value| 78.6 M)
+max abs diff, ebitda      : 0.000000 USD (max |value| 142.3 M)
+metric                                                          independent       finance.py   rel diff
+F_recommended WACC                                                 0.082688         0.082688   0.00000%
+F_recommended LCOE (H2 credited)                                 112.128154       112.128153   0.00000%
+F_recommended LCOE no H2                                         173.104909       173.104912  -0.00000%
+F_recommended tariff for 14% equity IRR                          130.746961       130.746967  -0.00000%
+F_recommended tariff 14% no H2                                   188.914444       188.914448  -0.00000%
+F_recommended project IRR at hurdle                                0.096231         0.096231  -0.00000%
+F_recommended min DSCR at hurdle                                   1.345437         1.345437  -0.00000%
+F_recommended avg DSCR at hurdle                                   1.566834         1.566834  -0.00000%
+F_recommended debt                                         762527249.168726 762527249.168726   0.00000%
+F_recommended IDC (finance.py "idc" = interest + fees)      65323675.311361  65323675.311361   0.00000%
+F_recommended equity                                       326797392.500883 326797392.500883   0.00000%
+F_recommended equity IRR @ 93                                      0.071080         0.071080  -0.00000%
+F_recommended project IRR @ 93                                     0.068011         0.068011  -0.00000%
+F_recommended min DSCR @ 93                                        1.025769         1.025769   0.00000%
+F_recommended avg DSCR @ 93                                        1.247166         1.247166   0.00000%
+F_recommended equity IRR @ 120                                     0.120823         0.120823   0.00000%
+F_recommended project IRR @ 120                                    0.088492         0.088492   0.00000%
+F_recommended min DSCR @ 120                                       1.254424         1.254424   0.00000%
+F_recommended avg DSCR @ 120                                       1.475821         1.475821   0.00000%
+F_recommended equity IRR @ 138                                     0.152870         0.152870  -0.00000%
+F_recommended project IRR @ 138                                    0.101345         0.101345  -0.00000%
+F_recommended min DSCR @ 138                                       1.406861         1.406861   0.00000%
+F_recommended avg DSCR @ 138                                       1.628258         1.628258   0.00000%
+F_recommended equity IRR @ 50                                     -0.010807        -0.010807  -0.00000%
+F_recommended project IRR @ 50                                     0.030680         0.030680   0.00000%
+F_recommended min DSCR @ 50                                        0.564323         0.564323   0.00000%
+F_recommended avg DSCR @ 50                                        0.804319         0.804319   0.00000%
+F_recommended equity IRR @ 240                                     0.326488         0.326488  -0.00000%
+F_recommended project IRR @ 240                                    0.167075         0.167075   0.00000%
+F_recommended min DSCR @ 240                                       2.270669         2.270669   0.00000%
+F_recommended avg DSCR @ 240                                       2.492066         2.492066   0.00000%
+C_pv_battery_h2_free WACC                                          0.082688         0.082688   0.00000%
+C_pv_battery_h2_free LCOE (H2 credited)                           96.282723        96.282724  -0.00000%
+C_pv_battery_h2_free LCOE no H2                                  158.935519       158.935517   0.00000%
+C_pv_battery_h2_free tariff for 14% equity IRR                   113.440452       113.440451   0.00000%
+C_pv_battery_h2_free tariff 14% no H2                            173.206760       173.206764  -0.00000%
+C_pv_battery_h2_free project IRR at hurdle                         0.096356         0.096356   0.00000%
+C_pv_battery_h2_free min DSCR at hurdle                            1.327813         1.327813   0.00000%
+C_pv_battery_h2_free avg DSCR at hurdle                            1.568345         1.568345   0.00000%
+C_pv_battery_h2_free debt                                  693602583.268796 693602583.268796   0.00000%
+C_pv_battery_h2_free IDC (finance.py "idc" = interest + fees)  59419083.047807  59419083.047807   0.00000%
+C_pv_battery_h2_free equity                                297258249.972341 297258249.972341   0.00000%
+C_pv_battery_h2_free equity IRR @ 93                               0.100037         0.100037   0.00000%
+C_pv_battery_h2_free project IRR @ 93                              0.079994         0.079994  -0.00000%
+C_pv_battery_h2_free min DSCR @ 93                                 1.137507         1.137507   0.00000%
+C_pv_battery_h2_free avg DSCR @ 93                                 1.378039         1.378039   0.00000%
+C_pv_battery_h2_free equity IRR @ 120                              0.152724         0.152724  -0.00000%
+C_pv_battery_h2_free project IRR @ 120                             0.101422         0.101422  -0.00000%
+C_pv_battery_h2_free min DSCR @ 120                                1.388885         1.388885   0.00000%
+C_pv_battery_h2_free avg DSCR @ 120                                1.629416         1.629416   0.00000%
+C_pv_battery_h2_free equity IRR @ 138                              0.187373         0.187373  -0.00000%
+C_pv_battery_h2_free project IRR @ 138                             0.114948         0.114948   0.00000%
+C_pv_battery_h2_free min DSCR @ 138                                1.556469         1.556469   0.00000%
+C_pv_battery_h2_free avg DSCR @ 138                                1.797001         1.797001   0.00000%
+C_pv_battery_h2_free equity IRR @ 50                               0.011586         0.011586   0.00000%
+C_pv_battery_h2_free project IRR @ 50                              0.041435         0.041435   0.00000%
+C_pv_battery_h2_free min DSCR @ 50                                 0.661810         0.661810   0.00000%
+C_pv_battery_h2_free avg DSCR @ 50                                 0.926495         0.926495   0.00000%
+C_pv_battery_h2_free equity IRR @ 240                              0.373833         0.373833  -0.00000%
+C_pv_battery_h2_free project IRR @ 240                             0.184823         0.184823  -0.00000%
+C_pv_battery_h2_free min DSCR @ 240                                2.506116         2.506116   0.00000%
+C_pv_battery_h2_free avg DSCR @ 240                                2.746648         2.746648   0.00000%
+B_pv_battery WACC                                                  0.082688         0.082688   0.00000%
+B_pv_battery LCOE (H2 credited)                                  130.392252       130.392247   0.00000%
+B_pv_battery LCOE no H2                                          130.392252       130.392247   0.00000%
+B_pv_battery tariff for 14% equity IRR                           142.707970       142.707974  -0.00000%
+B_pv_battery tariff 14% no H2                                    142.707970       142.707974  -0.00000%
+B_pv_battery project IRR at hurdle                                 0.094758         0.094758  -0.00000%
+B_pv_battery min DSCR at hurdle                                    1.138730         1.138730  -0.00000%
+B_pv_battery avg DSCR at hurdle                                    1.538460         1.538460  -0.00000%
+B_pv_battery debt                                          590540121.811798 590540121.811798   0.00000%
+B_pv_battery IDC (finance.py "idc" = interest + fees)       50589996.905186  50589996.905186   0.00000%
+B_pv_battery equity                                        253088623.633628 253088623.633628  -0.00000%
+B_pv_battery equity IRR @ 93                                       0.007002         0.007002  -0.00000%
+B_pv_battery project IRR @ 93                                      0.041272         0.041272   0.00000%
+B_pv_battery min DSCR @ 93                                         0.478586         0.478586   0.00000%
+B_pv_battery avg DSCR @ 93                                         0.948688         0.948688   0.00000%
+B_pv_battery equity IRR @ 120                                      0.082372         0.082372   0.00000%
+B_pv_battery project IRR @ 120                                     0.072013         0.072013   0.00000%
+B_pv_battery min DSCR @ 120                                        0.859551         0.859551   0.00000%
+B_pv_battery avg DSCR @ 120                                        1.290146         1.290146   0.00000%
+B_pv_battery equity IRR @ 138                                      0.128310         0.128310   0.00000%
+B_pv_battery project IRR @ 138                                     0.090210         0.090210  -0.00000%
+B_pv_battery min DSCR @ 138                                        1.087248         1.087248   0.00000%
+B_pv_battery avg DSCR @ 138                                        1.486978         1.486978   0.00000%
+B_pv_battery equity IRR @ 50                                      -0.175640        -0.175640   0.00000%
+B_pv_battery project IRR @ 50                                     -0.037713        -0.037713  -0.00000%
+B_pv_battery min DSCR @ 50                                        -0.128137        -0.128137  -0.00000%
+B_pv_battery avg DSCR @ 50                                         0.341966         0.341966   0.00000%
+B_pv_battery equity IRR @ 240                                      0.360247         0.360247   0.00000%
+B_pv_battery project IRR @ 240                                     0.177684         0.177684  -0.00000%
+B_pv_battery min DSCR @ 240                                        2.202629         2.202629   0.00000%
+B_pv_battery avg DSCR @ 240                                        2.602359         2.602359   0.00000%
+A_pv_h2_no_battery WACC                                            0.082688         0.082688   0.00000%
+A_pv_h2_no_battery LCOE (H2 credited)                            298.168173       298.168170   0.00000%
+A_pv_h2_no_battery LCOE no H2                                    334.909170       334.909174  -0.00000%
+A_pv_h2_no_battery tariff for 14% equity IRR                     329.370094       329.370090   0.00000%
+A_pv_h2_no_battery tariff 14% no H2                              364.418389       364.418381   0.00000%
+A_pv_h2_no_battery project IRR at hurdle                           0.095187         0.095187   0.00000%
+A_pv_h2_no_battery min DSCR at hurdle                              1.333955         1.333955   0.00000%
+A_pv_h2_no_battery avg DSCR at hurdle                              1.550799         1.550799   0.00000%
+A_pv_h2_no_battery debt                                    1428160127.312317 1428160127.312317   0.00000%
+A_pv_h2_no_battery IDC (finance.py "idc" = interest + fees) 122346668.333343 122346668.333343   0.00000%
+A_pv_h2_no_battery equity                                  612068625.990993 612068625.990993  -0.00000%
+A_pv_h2_no_battery equity IRR @ 93                                -0.192956        -0.192956  -0.00000%
+A_pv_h2_no_battery project IRR @ 93                               -0.048141        -0.048141  -0.00000%
+A_pv_h2_no_battery min DSCR @ 93                                   0.052789         0.052789   0.00000%
+A_pv_h2_no_battery avg DSCR @ 93                                   0.286909         0.286909   0.00000%
+A_pv_h2_no_battery equity IRR @ 120                               -0.124128        -0.124128   0.00000%
+A_pv_h2_no_battery project IRR @ 120                              -0.015415        -0.015415   0.00000%
+A_pv_h2_no_battery min DSCR @ 120                                  0.210317         0.210317   0.00000%
+A_pv_h2_no_battery avg DSCR @ 120                                  0.444437         0.444437   0.00000%
+A_pv_h2_no_battery equity IRR @ 138                               -0.090041        -0.090041  -0.00000%
+A_pv_h2_no_battery project IRR @ 138                               0.001096         0.001096   0.00001%
+A_pv_h2_no_battery min DSCR @ 138                                  0.315335         0.315335  -0.00000%
+A_pv_h2_no_battery avg DSCR @ 138                                  0.549456         0.549456   0.00000%
+A_pv_h2_no_battery equity IRR @ 50                                      nan              nan       nan%
+A_pv_h2_no_battery project IRR @ 50                                     nan              nan       nan%
+A_pv_h2_no_battery min DSCR @ 50                                  -0.198089        -0.198089  -0.00000%
+A_pv_h2_no_battery avg DSCR @ 50                                   0.036031         0.036031  -0.00000%
+A_pv_h2_no_battery equity IRR @ 240                                0.045270         0.045270  -0.00000%
+A_pv_h2_no_battery project IRR @ 240                               0.057435         0.057435   0.00000%
+A_pv_h2_no_battery min DSCR @ 240                                  0.910441         0.910441   0.00000%
+A_pv_h2_no_battery avg DSCR @ 240                                  1.144562         1.144562   0.00000%
+D_csp_h2 WACC                                                      0.082688         0.082688   0.00000%
+D_csp_h2 LCOE (H2 credited)                                      275.269837       275.269830   0.00000%
+D_csp_h2 LCOE no H2                                              275.269837       275.269830   0.00000%
+D_csp_h2 tariff for 14% equity IRR                               304.085281       304.085281  -0.00000%
+D_csp_h2 tariff 14% no H2                                        304.085281       304.085281  -0.00000%
+D_csp_h2 project IRR at hurdle                                     0.095263         0.095263  -0.00000%
+D_csp_h2 min DSCR at hurdle                                        1.426527         1.426527  -0.00000%
+D_csp_h2 avg DSCR at hurdle                                        1.556233         1.556233  -0.00000%
+D_csp_h2 debt                                              1308852431.366166 1308852431.366166   0.00000%
+D_csp_h2 IDC (finance.py "idc" = interest + fees)          112125896.287977 112125896.287977   0.00000%
+D_csp_h2 equity                                            560936756.299785 560936756.299785   0.00000%
+D_csp_h2 equity IRR @ 93                                          -0.177292        -0.177292  -0.00000%
+D_csp_h2 project IRR @ 93                                         -0.039347        -0.039347  -0.00000%
+D_csp_h2 min DSCR @ 93                                             0.275338         0.275338   0.00000%
+D_csp_h2 avg DSCR @ 93                                             0.329182         0.329182   0.00000%
+D_csp_h2 equity IRR @ 120                                         -0.107840        -0.107840  -0.00000%
+D_csp_h2 project IRR @ 120                                        -0.006815        -0.006815   0.00000%
+D_csp_h2 min DSCR @ 120                                            0.447225         0.447225   0.00000%
+D_csp_h2 avg DSCR @ 120                                            0.501069         0.501069   0.00000%
+D_csp_h2 equity IRR @ 138                                         -0.073028        -0.073028   0.00000%
+D_csp_h2 project IRR @ 138                                         0.008136         0.008136  -0.00000%
+D_csp_h2 min DSCR @ 138                                            0.561817         0.561817   0.00000%
+D_csp_h2 avg DSCR @ 138                                            0.615660         0.615660   0.00000%
+D_csp_h2 equity IRR @ 50                                                nan              nan       nan%
+D_csp_h2 project IRR @ 50                                               nan              nan       nan%
+D_csp_h2 min DSCR @ 50                                             0.001591         0.001591   0.00000%
+D_csp_h2 avg DSCR @ 50                                             0.055435         0.055435   0.00000%
+D_csp_h2 equity IRR @ 240                                          0.067746         0.067746   0.00000%
+D_csp_h2 project IRR @ 240                                         0.066346         0.066346  -0.00000%
+D_csp_h2 min DSCR @ 240                                            1.110343         1.110343   0.00000%
+D_csp_h2 avg DSCR @ 240                                            1.240049         1.240049   0.00000%
+metrics compared: 155, above 0.5 %: 0, max |rel diff| 1.47e-07

@@ -1,0 +1,21 @@
+F_recommended at tariff 130.75, gearing 70.0 %: equity IRR 14.00 %, project IRR 9.62 %, min DSCR (all rev) 1.35
+F_recommended at tariff 130.75, gearing 57.9 %: equity IRR 12.39 %, project IRR 9.62 %, min DSCR (all rev) 1.63
+F_recommended at tariff 130.75, gearing 43.8 %: equity IRR 11.28 %, project IRR 9.62 %, min DSCR (all rev) 2.15
+F_recommended built, tariff fixed at 130.75, diesel 0.65: equity IRR 12.03 %, min DSCR 1.24
+F_recommended built, tariff fixed at 130.75, diesel 0.41: equity IRR 8.68 %, min DSCR 1.07
+  no hydrogen buyer at all: equity IRR 1.90 %, min DSCR 0.71
+F_no_h2_sales: store 750 -> 833 USD/usable kg (0.72 usable instead of 0.80): tariff 144.93 -> 148.83 (+3.90, +2.7 %)
+   FOM net of insurance: 142.10 (-2.83)
+S_store_500: store 500 -> 556 USD/usable kg (0.72 usable instead of 0.80): tariff 127.44 -> 130.68 (+3.23, +2.5 %)
+   FOM net of insurance: 124.82 (-2.63)
+S_store_500 + 10 M fuel booster compressor: 127.44 -> 129.39
+  or pipe at 516/0.52 = 990 USD per turbine-usable kg: 155.97251057624817
+IDC+fees / overnight capex in the model: 0.064
+Dandara ph1                    model 294 M (PV 256 + BESS 20, +IDC) vs reported 271 M  ratio 1.08
+Obelisk                        model 582 M (PV 506 + BESS 41, +IDC) vs reported 590 M  ratio 0.99
+Nefer Minya                    model 704 M (PV 540 + BESS 122, +IDC) vs reported 750 M  ratio 0.94
+Nefer Benban                   model 150 M (PV 116 + BESS 24, +IDC) vs reported 175 M  ratio 0.86
+Abydos II (1.2 DC/AC assumed)  model 704 M (PV 540 + BESS 122, +IDC) vs reported 718 M  ratio 0.98
+mean ratio 0.969 (without the 3 % integration adder)
+Masdar RTC with model unit costs: 5.09 bn overnight, 5.42 bn with IDC vs ~6.0 bn reported
+B per firm kW: 7930 USD/kW overnight; F_no_h2_sales: 8186

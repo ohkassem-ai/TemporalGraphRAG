@@ -90,8 +90,19 @@ for lab, kw in (('flat nominal, no H2 credit', {}), ('indexed 2.3 %, no H2 credi
     print(f'  tariff for 14 %: {lab:50s} {X.tariff_for_equity(S0, F, **dict(base_kw, **kw)):.2f}')
 # LCOE at the project IRR actually needed
 s = X.summary(S, F, p0, **base_kw)
-print('  project IRR at the 14 % tariff: %.3f %% vs WACC %.3f %% ; LCOE at that rate = %.2f ; equity IRR at tariff = LCOE(WACC): %.2f %%' % (
-    s['project_irr'] * 100, wacc * 100, X.tariff_for_project(S, F, s['project_irr'], **base_kw), X.summary(S, F, l0, **base_kw)['equity_irr'] * 100))
+print(f"  project IRR at the 14 pct tariff: {s['project_irr']*100:.3f} pct vs WACC {wacc*100:.3f} pct ; LCOE discounted at that project IRR = {X.tariff_for_project(S, F, s['project_irr'], **base_kw):.2f} ; equity IRR if tariff = LCOE(WACC) {l0:.2f}: {X.summary(S, F, l0, **base_kw)['equity_irr']*100:.2f} pct")
+# like-for-like benchmark comparison: equity IRR at benchmark tariffs when the tariff is indexed like the H2 price
+print('  equity IRR at benchmark tariffs:   flat nominal (report)   indexed 2.3 %/yr (same basis as the H2/diesel price)   flat tariff AND flat H2 price')
+for p in (50.0, 93.0, 120.0, 138.0, 240.0):
+    a = X.summary(S, F, p, **base_kw); b = X.summary(S, F, p, **dict(base_kw, tariff_esc=F['inflation'])); c = X.summary(S, F, p, **dict(base_kw, h2_esc=0.0))
+    print(f"    {p:6.0f}: {a['equity_irr']*100:6.2f} % (proj {a['project_irr']*100:5.2f} %, minDSCR {a['min_dscr']:.2f})   {b['equity_irr']*100:6.2f} % (proj {b['project_irr']*100:5.2f} %, minDSCR {b['min_dscr']:.2f})   {c['equity_irr']*100:6.2f} % (proj {c['project_irr']*100:5.2f} %, minDSCR {c['min_dscr']:.2f})")
+yy = np.arange(1, 26)
+for r, lab in ((0.14, 'equity hurdle 14 %'), (wacc, 'WACC')):
+    d = (1 + r) ** (-yy); lf = np.sum(1.023 ** (yy - 1) * d) / np.sum(d)
+    print(f'  flat-nominal equivalents of benchmarks that escalate 2.3 %/yr, levelised at {lab}: factor {lf:.4f} -> ' + ', '.join(f'{b:.0f}->{b*lf:.0f}' for b in (50, 93, 120, 138, 240)))
+# WHT: sponsor-level IRR at the base tariff
+for w in (0.05, 0.10):
+    print(f"  sponsor-level equity IRR at {p0:.2f} with {w*100:.0f} % dividend WHT on all distributions: {X.summary(S, F, p0, **dict(base_kw, div_wht=w))['equity_irr']*100:.2f} %")
 # levelisation factors
 y = np.arange(1, 26)
 for r in (0.14, wacc):

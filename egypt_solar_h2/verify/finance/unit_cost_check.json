@@ -1,0 +1,506 @@
+[
+ {
+  "case": "A_pv_h2_no_battery",
+  "full": 329.3700938299039,
+  "linear": 329.37009382992983,
+  "parts": 329.3700938299039,
+  "lp": 329.3700954132152,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "B_pv_battery",
+  "full": 142.70796970365922,
+  "linear": 142.70796970371157,
+  "parts": 142.7079697036584,
+  "lp": 142.7079707821697,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "C_pv_battery_h2_free",
+  "full": 113.4404523084655,
+  "linear": 113.4404523082776,
+  "parts": 113.4404523084644,
+  "lp": 113.4404547664231,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "D_csp_h2",
+  "full": 304.0852810992006,
+  "linear": 304.0852810993092,
+  "parts": 304.0852810992005,
+  "lp": 304.0852788303247,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "E_csp_china_cost",
+  "full": 130.7459045136642,
+  "linear": 130.74590451375116,
+  "parts": 130.74590451366308,
+  "lp": 130.74590653775806,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "E_csp_cost_x0.35",
+  "full": 110.52742422958454,
+  "linear": 110.52742422942538,
+  "parts": 110.52742422958748,
+  "lp": 110.52742338571801,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "E_csp_cost_x0.45",
+  "full": 124.56071143102416,
+  "linear": 124.5607114310842,
+  "parts": 124.56071143102234,
+  "lp": 124.56071156904838,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "E_full_hybrid_free",
+  "full": 113.44043791179769,
+  "linear": 113.44043791177683,
+  "parts": 113.44043791179662,
+  "lp": 113.44044036975534,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "E_one_tower_forced",
+  "full": 197.94929533226792,
+  "linear": 197.94929533218965,
+  "parts": 197.94929533226713,
+  "lp": 197.9492970815208,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "F_no_h2_sales",
+  "full": 144.9286417115507,
+  "linear": 144.92864171147812,
+  "parts": 144.92864171155003,
+  "lp": 144.92864139611237,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "F_peak_block",
+  "full": 131.71230424314538,
+  "linear": 131.71230424300302,
+  "parts": 131.71230424314433,
+  "lp": 131.71230635217535,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "F_recommended",
+  "full": 130.74696071467565,
+  "linear": 130.74696071457583,
+  "parts": 130.74696071467463,
+  "lp": 130.74696274923357,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "F_two_turbines",
+  "full": 148.4613634793387,
+  "linear": 148.4613634794137,
+  "parts": 148.46136347933756,
+  "lp": 148.46136515137525,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_h2_unserved_0.001",
+  "full": 106.50070625535116,
+  "linear": 106.50070625516824,
+  "parts": 106.50070625535021,
+  "lp": 106.50070836839569,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_h2_unserved_0.005",
+  "full": 83.08336386835674,
+  "linear": 83.08336386841256,
+  "parts": 83.08336386835606,
+  "lp": 83.08336513511662,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_h2_unserved_0.010",
+  "full": 79.70008649439649,
+  "linear": 79.70008649455849,
+  "parts": 79.70008649439588,
+  "lp": 79.70008762670297,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_h2_unserved_0.030",
+  "full": 76.50341377590989,
+  "linear": 76.50341377593577,
+  "parts": 76.50341377590931,
+  "lp": 76.50341481190063,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_h2_unserved_0.050",
+  "full": 74.31213847722118,
+  "linear": 74.31213847722393,
+  "parts": 74.31213847722061,
+  "lp": 74.31213946058867,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_pv_battery_unserved_0.001",
+  "full": 125.54033224814522,
+  "linear": 125.54033224796876,
+  "parts": 125.54033224814434,
+  "lp": 125.54033358131542,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_pv_battery_unserved_0.005",
+  "full": 87.50625784623189,
+  "linear": 87.50625784613658,
+  "parts": 87.50625784623125,
+  "lp": 87.50625886825178,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_pv_battery_unserved_0.010",
+  "full": 82.022955920153,
+  "linear": 82.02295591996517,
+  "parts": 82.0229559201524,
+  "lp": 82.02295691637569,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_pv_battery_unserved_0.030",
+  "full": 77.30207143086866,
+  "linear": 77.30207143080207,
+  "parts": 77.30207143086807,
+  "lp": 77.30207237770331,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "R_pv_battery_unserved_0.050",
+  "full": 74.57484336165172,
+  "linear": 74.5748433615898,
+  "parts": 74.57484336165116,
+  "lp": 74.57484429680224,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_bess_high",
+  "full": 155.6572876553574,
+  "linear": 155.65728765528183,
+  "parts": 155.65728765535738,
+  "lp": 155.65728845108293,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_bess_low",
+  "full": 110.19492145439432,
+  "linear": 110.19492145429831,
+  "parts": 110.19492145439489,
+  "lp": 110.19492283626326,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_debt_6",
+  "full": 120.91546310780608,
+  "linear": 120.91546310775448,
+  "parts": 120.91546310780586,
+  "lp": 120.91546599977319,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_debt_9",
+  "full": 141.15296643176904,
+  "linear": 141.1529664316913,
+  "parts": 141.15296643176893,
+  "lp": 141.1529680328384,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_0.37",
+  "full": 144.92864490983752,
+  "linear": 144.92864490987267,
+  "parts": 144.9286449098369,
+  "lp": 144.92864459439951,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_0.37_free",
+  "full": 140.74509241883734,
+  "linear": 140.7450924188597,
+  "parts": 140.7450924188367,
+  "lp": 140.74509222699916,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_0.60",
+  "full": 143.44019132364986,
+  "linear": 143.44019132340327,
+  "parts": 143.44019132364892,
+  "lp": 143.44019263959004,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_0.60_free",
+  "full": 127.86390999691777,
+  "linear": 127.863909997046,
+  "parts": 127.86390999691673,
+  "lp": 127.86391236349556,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_1.00",
+  "full": 115.51444287486699,
+  "linear": 115.5144428749336,
+  "parts": 115.51444287486586,
+  "lp": 115.51444513750997,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_1.00_free",
+  "full": 97.99465458849039,
+  "linear": 97.99465458840132,
+  "parts": 97.99465458848927,
+  "lp": 97.99465726627487,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_1.20",
+  "full": 85.18556774739332,
+  "linear": 85.1855677474523,
+  "parts": 85.18556774739267,
+  "lp": 85.18558128103379,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_diesel_1.20_free",
+  "full": 67.47115761877853,
+  "linear": 67.4711576186819,
+  "parts": 67.47115761877751,
+  "lp": 67.47117151493934,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_ely_53p5",
+  "full": 135.46713345820507,
+  "linear": 135.4671334583545,
+  "parts": 135.467133458204,
+  "lp": 135.4671353532338,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_ely_high",
+  "full": 144.856764681872,
+  "linear": 144.85676468187012,
+  "parts": 144.8567646818713,
+  "lp": 144.8567644208798,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_ely_low",
+  "full": 117.1614390107857,
+  "linear": 117.1614390106406,
+  "parts": 117.1614390107848,
+  "lp": 117.161439225159,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_equity_11",
+  "full": 113.85765733955388,
+  "linear": 113.85765733977314,
+  "parts": 113.85765733955283,
+  "lp": 113.85765522749884,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_equity_17",
+  "full": 147.55084951861448,
+  "linear": 147.55084951850586,
+  "parts": 147.55084951861448,
+  "lp": 147.55085093674816,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_gt_combined_cycle",
+  "full": 144.47546610184853,
+  "linear": 144.4754661017796,
+  "parts": 144.47546610184756,
+  "lp": 144.47546917067268,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_h2cap_10000",
+  "full": 134.4161393303558,
+  "linear": 134.41613933051713,
+  "parts": 134.41613933035492,
+  "lp": 134.41614058615647,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_h2cap_2500",
+  "full": 141.57859645177612,
+  "linear": 141.578596451669,
+  "parts": 141.57859645177547,
+  "lp": 141.57859637707423,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_h2cap_5000",
+  "full": 139.17675580490442,
+  "linear": 139.17675580480136,
+  "parts": 139.17675580490368,
+  "lp": 139.17675617170312,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_pv_high",
+  "full": 145.46580958942602,
+  "linear": 145.46580958925188,
+  "parts": 145.4658095894248,
+  "lp": 145.4658100570087,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_pv_low",
+  "full": 121.21823066426326,
+  "linear": 121.218230664148,
+  "parts": 121.21823066426226,
+  "lp": 121.2182326499271,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_reserve_24h",
+  "full": 139.11406575886846,
+  "linear": 139.11406575876754,
+  "parts": 139.11406575886738,
+  "lp": 139.11406754622652,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_300",
+  "full": 115.12855835310222,
+  "linear": 115.12855835293885,
+  "parts": 115.12855835310158,
+  "lp": 115.1285587930697,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_500",
+  "full": 127.44354057595163,
+  "linear": 127.44354057614692,
+  "parts": 127.44354057595109,
+  "lp": 127.44354214022269,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_500_peak_block",
+  "full": 128.4332739122816,
+  "linear": 128.4332739120582,
+  "parts": 128.433273912281,
+  "lp": 128.43327554176108,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_cavern",
+  "full": 101.8202875829366,
+  "linear": 101.82028758293018,
+  "parts": 101.82028758293595,
+  "lp": 101.8202883073726,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_cavern_diesel_0.37",
+  "full": 103.0887369163732,
+  "linear": 103.08873691631015,
+  "parts": 103.08873691637257,
+  "lp": 103.08873755865065,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_cavern_no_h2_sales",
+  "full": 103.51663630131763,
+  "linear": 103.51663630153053,
+  "parts": 103.516636301317,
+  "lp": 103.51663693330241,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_cavern_peak_block",
+  "full": 102.92380926047659,
+  "linear": 102.92380926047917,
+  "parts": 102.92380926047595,
+  "lp": 102.9238100404645,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_high",
+  "full": 132.33760961646163,
+  "linear": 132.33760961645748,
+  "parts": 132.33760961646055,
+  "lp": 132.33761193898698,
+  "first_tax_year": 1,
+  "loss_years": 0
+ },
+ {
+  "case": "S_store_liquid_fuel_proxy",
+  "full": 95.33641163308766,
+  "linear": 95.33641163333075,
+  "parts": 95.33641163308707,
+  "lp": 95.33641251572944,
+  "first_tax_year": 1,
+  "loss_years": 0
+ }
+]
