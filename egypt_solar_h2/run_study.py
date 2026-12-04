@@ -26,24 +26,38 @@ ARCH_FULL = "CSP tower + PV + battery + H2 turbine"
 ARCH_PBH = "PV + battery + H2 turbine"
 ARCH_PB = "PV + battery (no H2)"
 
-# The recommended plant: PV + battery + electrolyser + one hydrogen LM6000 with 8 h of fuel always in reserve.
+# The reference plant: PV + battery + electrolyser + one hydrogen LM6000 with 8 h of fuel always in reserve.
 REC = dict(gt_units=1, h2_reserve_hours=8.0)
-VALIDATE = ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "F_no_h2_sales", "S_store_cavern", "S_store_500",
-            "L_lean_cavern_robust", "L_lean_300_robust", "S_store_300", "S_store_high")
+# single-year designs whose behaviour over the whole record is reported
+VALIDATE = ("B_pv_battery_2009", "C_pv_battery_h2_free_2009", "F_recommended_2009")
+# independent weather series (NASA POWER: deeper dust days); the reserve may be used here
+VALIDATE_NASA = ("F_recommended", "B_pv_battery", "C_pv_battery_h2_free", "L_dual_fuel_robust", "L_lean_cavern_robust",
+                 "L_diesel_turbine_robust")
 
 
 def cases() -> dict:
+    """robust=True: sized on a growing set of weather years until the plant holds the load in all of 2005-2023
+    with its reserve untouched. Other cases are sized on the 2009 design year only and are compared with the
+    2009-only twin of the reference plant."""
     c = {}
-    # ---- architectures (diesel-parity hydrogen at the base price) --------------------------------------------
+    R = dict(robust=True)
+    # ---- architectures (hydrogen at the central gate price) --------------------------------------------------
     c["A_pv_h2_no_battery"] = dict(arch="PV + H2 turbine (no battery)")
-    c["B_pv_battery"] = dict(arch=ARCH_PB)
-    c["C_pv_battery_h2_free"] = dict(arch=ARCH_PBH)
+    c["B_pv_battery"] = dict(arch=ARCH_PB, **R)
+    c["B_pv_battery_2009"] = dict(arch=ARCH_PB)
+    c["C_pv_battery_h2_free"] = dict(arch=ARCH_PBH, **R)
+    c["C_pv_battery_h2_free_2009"] = dict(arch=ARCH_PBH)
     c["D_csp_h2"] = dict(arch="CSP tower + H2 turbine")
     c["E_full_hybrid_free"] = dict(arch=ARCH_FULL)
-    c["F_recommended"] = dict(arch=ARCH_PBH, over=REC, hourly=True)
-    c["F_two_turbines"] = dict(arch=ARCH_PBH, over=dict(gt_units=2, h2_reserve_hours=8.0))
-    c["F_peak_block"] = dict(arch=ARCH_PBH, over=dict(**REC, peak_mw=40.0))
-    c["F_no_h2_sales"] = dict(arch=ARCH_PBH, over=dict(**REC, h2_sale_cap_t=0.0), hourly=True)
+    c["F_recommended"] = dict(arch=ARCH_PBH, over=REC, hourly=True, **R)
+    c["F_recommended_2009"] = dict(arch=ARCH_PBH, over=REC)
+    c["F_two_turbines"] = dict(arch=ARCH_PBH, over=dict(gt_units=2, h2_reserve_hours=8.0), **R)
+    c["F_peak_block"] = dict(arch=ARCH_PBH, over=dict(**REC, peak_mw=40.0), **R)
+    c["F_no_h2_sales"] = dict(arch=ARCH_PBH, over=dict(**REC, h2_sale_cap_t=0.0), hourly=True, **R)
+    # operating rules that need no weather forecast: the electrolyser takes concurrent PV surplus only
+    c["F_pv_only_electrolysis"] = dict(arch=ARCH_PBH, over=dict(**REC, ely_pv_only=True))
+    # the hydrogen buyer takes a constant flow all year instead of whatever is produced
+    c["F_flat_h2_offtake"] = dict(arch=ARCH_PBH, over=dict(**REC, h2_sale_flat=True))
     # CSP variants in the full hybrid
     # one real tower: 110 MWe-gross steam turbine, solar multiple 2.4, 10 h of salt storage (SAM reference plant)
     pb = 110.0 / BASE.csp_pb_gross_eff
@@ -51,60 +65,75 @@ def cases() -> dict:
     c["E_one_tower_forced"] = dict(arch=ARCH_FULL, over=REC, lower=one_tower)
     c["E_csp_china_cost"] = dict(arch=ARCH_FULL, over=dict(**REC, csp_cost_mult=0.58))
     c["E_csp_china_cost_heater"] = dict(arch=ARCH_FULL, over=dict(**REC, csp_cost_mult=0.58, allow_heater=True))
-    # ---- sensitivities around the recommended plant ---------------------------------------------------------
+    # tower cost at which CSP starts to displace PV + battery
+    for m in (0.45, 0.35):
+        c[f"E_csp_cost_x{m:.2f}"] = dict(arch=ARCH_FULL, over=dict(**REC, csp_cost_mult=m))
+    # tower hardware as the poor-weather reserve instead of the hydrogen loop: salt store, steam turbine, electric
+    # heater fed by PV surplus, no hydrogen at all
+    c["X_tower_reserve_china"] = dict(arch=ARCH_FULL, over=dict(csp_cost_mult=0.58, h2_sale_cap_t=0.0, gt_units=0,
+                                                                allow_heater=True))
+    c["X_tower_reserve_sam"] = dict(arch=ARCH_FULL, over=dict(h2_sale_cap_t=0.0, gt_units=0, allow_heater=True))
+    # ---- hydrogen price scenarios (diesel-equivalent price at the plant gate) -----------------------------------
+    for d in (0.37, 0.80, 1.00):         # Egyptian pump price; delivered price with no delivery cost; high-price world
+        c[f"S_diesel_{d:.2f}"] = dict(arch=ARCH_PBH, over={**REC, "diesel_price_per_l": d}, **R)
+        c[f"S_diesel_{d:.2f}_free"] = dict(arch=ARCH_PBH, over=dict(diesel_price_per_l=d), **R)
+    # a buyer who takes at most 5,000 t a year at the higher price
+    c["S_diesel_0.80_cap5kt"] = dict(arch=ARCH_PBH, over={**REC, "diesel_price_per_l": 0.80, "h2_sale_cap_t": 5000.0}, **R)
+    # ---- sensitivities around the reference plant (2009 designs, compared with F_recommended_2009) -----------
     s = {}
-    for d in (0.37, 0.60, 1.00, 1.20):
-        s[f"S_diesel_{d:.2f}"] = dict(diesel_price_per_l=d)
-    for cap in (2500.0, 5000.0, 10000.0):
-        s[f"S_h2cap_{int(cap)}"] = dict(h2_sale_cap_t=cap)
     s["S_bess_low"] = dict(bess_energy_per_kwh=85.0, bess_power_per_kw=80.0, bess_owner_adder=0.06)
     s["S_bess_high"] = dict(bess_energy_per_kwh=140.0, bess_power_per_kw=230.0, bess_owner_adder=0.15)
     s["S_pv_low"] = dict(pv_capex_per_kwdc=380.0)
     s["S_pv_high"] = dict(pv_capex_per_kwdc=560.0)
-    s["S_ely_low"] = dict(ely_capex_per_kw=800.0)
-    s["S_ely_high"] = dict(ely_capex_per_kw=2000.0)
+    s["S_pv_yield_m4"] = dict(pv_yield_factor=0.96)      # yield at the NASA POWER level
+    s["S_pv_yield_m8"] = dict(pv_yield_factor=0.92)      # yield at the low end of published Benban figures
+    s["S_ely_low"] = dict(ely_capex_per_kw=1000.0, ely_fom_pct=0.03, ely_stack_repl_frac=0.24)      # same O&M in USD
+    s["S_ely_high"] = dict(ely_capex_per_kw=2000.0, ely_fom_pct=0.015, ely_stack_repl_frac=0.12)
     s["S_ely_53p5"] = dict(ely_kwh_per_kg=53.5)
     s["S_equity_11"] = dict(fin_target_equity_irr=0.11)
     s["S_equity_17"] = dict(fin_target_equity_irr=0.17)
     s["S_debt_6"] = dict(fin_debt_rate=0.06)
     s["S_debt_9"] = dict(fin_debt_rate=0.09)
     s["S_gt_combined_cycle"] = dict(gt_eff_lhv=0.50, gt_capex_per_kw=2500.0, gt_unit_mw_iso=65.0)
-    s["S_store_cavern"] = dict(h2_store_per_kg=100.0)
-    s["S_store_high"] = dict(h2_store_per_kg=1000.0)
+    s["S_store_high"] = dict(h2_store_per_kg=1200.0)
     s["S_reserve_24h"] = dict(h2_reserve_hours=24.0)
-    s["S_store_300"] = dict(h2_store_per_kg=300.0)
-    s["S_store_500"] = dict(h2_store_per_kg=500.0)
-    s["S_store_cavern_no_h2_sales"] = dict(h2_store_per_kg=100.0, h2_sale_cap_t=0.0)
-    s["S_store_cavern_diesel_0.37"] = dict(h2_store_per_kg=100.0, diesel_price_per_l=0.37)
-    s["S_store_cavern_peak_block"] = dict(h2_store_per_kg=100.0, peak_mw=40.0)
-    s["S_store_500_peak_block"] = dict(h2_store_per_kg=500.0, peak_mw=40.0)
-    # proxy for a liquid-fuel fallback on the dual-fuel LM6000: storing the rare-event fuel costs next to nothing
-    # (hydrogen is priced at diesel energy parity, so burning bought diesel costs the same per MWh as burning H2)
-    s["S_store_liquid_fuel_proxy"] = dict(h2_store_per_kg=5.0)
+    s["S_gearing_50"] = dict(fin_gearing=0.50)
     s["S_gearing_60"] = dict(fin_gearing=0.60)
     s["S_gearing_80"] = dict(fin_gearing=0.80)
-    s["S_diesel_1.10"] = dict(diesel_price_per_l=1.10)
-    # above ~1.1 USD/L hydrogen export pays on its own and only offtake limits it: hold offtake at the base volume
-    s["S_diesel_1.20_cap16kt"] = dict(diesel_price_per_l=1.20, h2_sale_cap_t=16000.0)
-    s["S_diesel_1.00_cap16kt"] = dict(diesel_price_per_l=1.00, h2_sale_cap_t=16000.0)
+    s["S_h2_price_flat"] = dict(fin_h2_escalation=0.0)   # hydrogen price does not rise with inflation
     for k, v in s.items():
         c[k] = dict(arch=ARCH_PBH, over={**REC, **v})
-    # lean hydrogen-reserve plants sized on the five hardest weather years together (2009 alone is not the
-    # binding year for them: long poor winters drain the hydrogen store)
-    hard = [2005, 2008, 2013, 2022, 2009]
-    c["L_lean_cavern_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0}, year=hard)
-    c["L_lean_300_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 300.0}, year=hard)
-    c["L_lean_cavern_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, "h2_sale_cap_t": 0.0}, year=hard)
-    # CSP + hydrogen turbine when 5 % of the energy may be missed (fair test of the tower without the 100 % rule)
+    # ---- cheaper ways to hold the rare-event fuel -------------------------------------------------------------
+    c["L_lean_cavern_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0}, **R)
+    c["L_lean_300_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 300.0}, **R)
+    c["L_lean_500_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 500.0}, **R)
+    c["L_lean_cavern_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, "h2_sale_cap_t": 0.0}, **R)
+    # Proxy for a dual-fuel LM6000 with a diesel tank: holding the rare-event fuel costs next to nothing. Hydrogen is
+    # priced at diesel energy parity, so burning bought diesel costs the same per MWh as burning hydrogen that
+    # could have been sold; the turbine's fuel use is then the diesel the plant would buy.
+    c["L_dual_fuel_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0}, **R)
+    # The same machine with no hydrogen anywhere: PV + battery + an LM6000 on bought diesel (import-parity price).
+    # Sales from the fuel tank are switched off so that bought fuel can only be burned.
+    c["L_diesel_turbine_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.65, "h2_sale_cap_t": 0.0}, **R)
+    c["L_diesel_two_turbines_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        "gt_units": 2, "h2_reserve_hours": 8.0, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.65,
+        "h2_sale_cap_t": 0.0}, **R)
+    # the same single machine buying diesel at the Egyptian pump price
+    c["L_diesel_turbine_pump_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.37, "h2_sale_cap_t": 0.0}, **R)
+    c["L_dual_fuel_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0, "h2_sale_cap_t": 0.0}, **R)
+    # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
+    # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
+    # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.
+    c["X_surplus_export_20"] = dict(arch=ARCH_PBH, over=dict(
+        gt_units=0, ely_capex_per_kw=60.0, h2_comp_capex_per_kw_ely=0.0, ely_fom_pct=0.01, ely_stack_repl_frac=0.0,
+        water_cost_per_kg_h2=0.0, h2_comp_kwh_per_kg=0.0, h2_loss_frac=0.0, ely_availability=1.0,
+        diesel_price_per_l=0.2931, fin_h2_escalation=0.0), **R)
+    # ---- CSP + hydrogen turbine when 5 % of the energy may be missed (fair test of the tower without the 100 % rule)
     c["D_csp_h2_95pct"] = dict(arch="CSP tower + H2 turbine", over=dict(max_unserved_frac=0.05))
     c["B_pv_battery_95pct"] = dict(arch=ARCH_PB, over=dict(max_unserved_frac=0.05))
-    # diesel at the Egyptian pump price, optimiser free to drop the hydrogen loop
-    for d in (0.37, 0.60, 1.00, 1.20):
-        c[f"S_diesel_{d:.2f}_free"] = dict(arch=ARCH_PBH, over=dict(diesel_price_per_l=d))
-    # tower cost at which CSP starts to displace PV + battery
-    for m in (0.45, 0.35):
-        c[f"E_csp_cost_x{m:.2f}"] = dict(arch=ARCH_FULL, over=dict(**REC, csp_cost_mult=m))
-    # ---- value of firmness: PV + battery only, allowing a small share of unserved energy ------------------
+    # ---- value of firmness: share of the year's energy that may be left to the grid (2009 designs) -----------
     for f in (0.001, 0.005, 0.01, 0.03, 0.05):
         c[f"R_pv_battery_unserved_{f:.3f}"] = dict(arch=ARCH_PB, over=dict(max_unserved_frac=f))
     for f in (0.001, 0.005, 0.01, 0.03, 0.05):
@@ -112,18 +141,52 @@ def cases() -> dict:
     return c
 
 
+def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> dict:
+    """Size on the design year, re-dispatch the result on every weather year with the hydrogen reserve held, add
+    the year with the most unserved energy to the sizing set and repeat until no year is short. Returns the last
+    successful optimise() result with the list of sizing years and the per-year re-dispatch of that design."""
+    from optimize import Design
+    years, trail, best = [DESIGN_YEAR], [], None
+    while True:
+        r = M.optimise(A, spec["arch"], years if len(years) > 1 else years[0], lower=spec.get("lower"), fixed=spec.get("fixed"))
+        if "design" not in r:
+            trail.append(dict(years=list(years), status=r.get("status"), failed=True))
+            if best is None:
+                r["robust_trail"] = trail
+                return r
+            best["robust_trail"] = trail
+            return best
+        d = Design(**r["design"].as_dict())
+        val = [M.simulate(A, d, y, keep_reserve=True) for y in YEARS]
+        short = {v["year"]: v.get("unserved_mwh", float("inf")) for v in val}
+        worst = max(short, key=short.get)
+        trail.append(dict(years=list(years), objective=r["objective"], worst_year=worst, worst_unserved_mwh=short[worst]))
+        r["robust_trail"], r["robust_years"], r["robust_validation"] = trail, list(years), val
+        best = r
+        if short[worst] <= tol_mwh or len(years) >= max_years or worst in years:
+            return r
+        years = [worst] + years            # the design year stays last: it is the one reported as res["annual"]
+
+
 def run_case(name: str, spec: dict) -> dict:
     t0 = time.time()
     A = BASE.with_(**spec.get("over", {}))
-    r = M.optimise(A, spec["arch"], spec.get("year", DESIGN_YEAR), lower=spec.get("lower"), fixed=spec.get("fixed"))
+    if spec.get("robust"):
+        r = robust_design(A, spec)
+    else:
+        r = M.optimise(A, spec["arch"], spec.get("year", DESIGN_YEAR), lower=spec.get("lower"), fixed=spec.get("fixed"))
     out = dict(name=name, arch=spec["arch"], over=spec.get("over", {}), status=r.get("status"),
                seconds=round(time.time() - t0, 1))
+    for k in ("robust_trail", "robust_years", "robust_validation"):
+        if k in r:
+            out[k] = r[k]
     if "design" in r:
         out.update(design=r["design"].as_dict(), ops=r["annual"], gt_units=r["gt_units"],
-                   relaxed_gt_mw=r.get("relaxed_gt_mw"), lp_objective=r["objective"])
+                   relaxed_gt_mw=r.get("relaxed_gt_mw"), lp_objective=r["objective"], polished=r.get("polished"),
+                   polish_note=r.get("polish_note"))
         if spec.get("hourly"):
             np.savez_compressed(os.path.join(OUT, name + "_hourly.npz"),
-                                **{k: v.astype(np.float32) for k, v in r["hourly"].items()})
+                                **{k: v[-8760:].astype(np.float32) for k, v in r["hourly"].items()})   # design year
     json.dump(out, open(os.path.join(OUT, name + ".json"), "w"), indent=1)
     return out
 
@@ -133,7 +196,7 @@ def run_validation(name: str, year: int, source: str) -> dict:
     A = BASE.with_(**spec.get("over", {}))
     d = json.load(open(os.path.join(OUT, name + ".json")))["design"]
     from optimize import Design
-    r = M.simulate(A, Design(**d), year, source)
+    r = M.simulate(A, Design(**d), year, source, keep_reserve=(source == "pvgis"))
     r["case"] = name
     return r
 
@@ -145,12 +208,11 @@ def main():
     allc = cases()
     core = [k for k in allc if k[0] in "ABCDEF"]
     sens = [k for k in allc if k[0] in "SR"]
-    todo = {"core": core, "sens": sens, "all": core + sens}.get(what, [])
+    lean = [k for k in allc if k[0] == "L"]
+    todo = {"core": core, "sens": sens, "lean": lean, "all": core + sens + lean}.get(what, [])
     if what == "only":                       # python run_study.py only NAME1,NAME2 [--force]
         todo = [k for k in sys.argv[2].split(",") if k in allc]
     todo = [k for k in todo if not os.path.exists(os.path.join(OUT, k + ".json")) or "--force" in sys.argv]
-    if what in ("core", "sens", "all"):
-        todo = [k for k in todo if not k.startswith("L_")] + [k for k in todo if k.startswith("L_")]   # slow ones last
     with ProcessPoolExecutor(workers) as ex:
         futs = {ex.submit(run_case, k, allc[k]): k for k in todo}
         for f in as_completed(futs):
@@ -164,9 +226,10 @@ def main():
                 print("FAILED", futs[f], repr(e), flush=True)
         if what in ("validate", "all"):
             jobs = [(n, y, "pvgis") for n in VALIDATE for y in YEARS]
-            jobs += [(n, y, "nasa") for n in ("F_recommended", "S_store_500", "L_lean_cavern_robust") for y in YEARS]
+            jobs += [(n, y, "nasa") for n in VALIDATE_NASA for y in YEARS]
             path = os.path.join(HERE, "results", "validation.json")
             done = json.load(open(path)) if os.path.exists(path) else []
+            done = [r for r in done if "served_frac" in r]          # failed solves are retried
             seen = {(r["case"], r["year"], r["source"]) for r in done}
             futs = {ex.submit(run_validation, *j): j for j in jobs if j not in seen}
             for f in as_completed(futs):

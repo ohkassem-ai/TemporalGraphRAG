@@ -37,10 +37,10 @@ def _round(o, nd=4):
 
 
 def load_cases() -> dict:
-    out = {}
+    out, current = {}, RS.cases()
     for f in sorted(glob.glob(os.path.join(CASES, "*.json"))):
         j = json.load(open(f))
-        if "design" in j:
+        if "design" in j and j["name"] in current:
             out[j["name"]] = j
     return out
 
@@ -52,7 +52,12 @@ def assumptions(name: str):
 def fin_summary(A, design: dict, ops: dict) -> dict:
     f = M.financials(A, Design(**design), ops)
     ah = f["at_hurdle"]
+    bk = f["bank_case"]
     return dict(
+        tariff_flat=f["tariff_flat_for_equity_hurdle"], lcoe_flat=f["lcoe_flat"],
+        bank_tariff=bk["tariff"], bank_gearing=bk["gearing"], bank_constrained=bk["constrained"],
+        min_dscr_elec_only=ah["min_dscr_elec_only"], avg_dscr_elec_only=ah["avg_dscr_elec_only"],
+        h2_share_y1=ah["rev_h2_y1"] / ah["revenue_y1"] if ah["revenue_y1"] else 0.0,
         capex_total=f["capex_total"], capex=f["capex"], fixed_opex_y1=f["fixed_opex_y1"], var_opex_y1=f["var_opex_y1"],
         energy_mwh=f["energy_mwh"], h2_sold_t=f["h2_sold_t"], h2_price_per_kg=f["h2_price_per_kg"],
         h2_revenue_y1=f["h2_revenue_y1"], lcoe=f["lcoe"], lcoe_no_h2=f["lcoe_no_h2_credit"],
@@ -130,35 +135,54 @@ def main():
     # ---- IRR versus tariff for the main designs (19-year mean operation where available) ------------------
     grid = np.arange(40.0, 260.1, 5.0)
     S["irr_curves"] = {}
-    for name in ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "F_no_h2_sales", "A_pv_h2_no_battery", "D_csp_h2"):
+    for name in ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "F_no_h2_sales", "L_dual_fuel_robust",
+                 "L_lean_cavern_robust", "L_lean_500_robust", "L_diesel_turbine_robust", "S_diesel_0.80",
+                 "S_diesel_0.80_free", "S_diesel_0.37", "X_surplus_export_20"):
         if name not in cases:
             continue
         ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
         S["irr_curves"][name] = irr_curve(assumptions(name), cases[name]["design"], ops, grid)
 
-    # ---- hourly dispatch windows for the recommended plant ----------------------------------------------
-    hp = os.path.join(CASES, "F_recommended_hourly.npz")
-    if os.path.exists(hp) and "F_recommended" in cases:
+    # ---- hourly dispatch windows: the diesel-backed plant if its hourly file exists, else the hydrogen plant ----
+    for shown in ("L_diesel_turbine_robust", "F_recommended"):
+        hp = os.path.join(CASES, shown + "_hourly.npz")
+        if os.path.exists(hp) and shown in cases:
+            break
+    else:
+        shown = None
+    if shown:
         h = {k: v.astype(float) for k, v in np.load(hp).items()}
-        A = assumptions("F_recommended")
+        A = assumptions(shown)
         comp = A.h2_comp_kwh_per_kg / (A.ely_kwh_per_kg / (1.0 - A.h2_loss_frac))
-        d = cases["F_recommended"]["design"]
+        d = cases[shown]["design"]
         day_pv = h["pv_avail"].reshape(365, 24).sum(1)
-        roll = np.convolve(day_pv, np.ones(7), "valid")
-        worst = int(np.argmin(roll))                         # start day of the poorest 7-day PV window
-        best = 171                                           # 21 June
+        day_gt = h["gt"].reshape(365, 24).sum(1)
+        worst = int(np.argmin(np.convolve(day_pv, np.ones(7), "valid")))     # start day of the poorest 7-day PV window
+        winter = np.convolve(day_gt, np.ones(7), "valid")
+        winter[60:300] = -1.0                                                # busiest turbine week of the winter
+        busy = int(np.argmax(winter))
+        best = 171                                                           # 21 June
         S["dispatch"] = dict(
-            design=d,
+            case=shown, design=d,
             stress=dispatch_window(h, worst * 24, 7 * 24, comp),
+            winter=dispatch_window(h, busy * 24, 7 * 24, comp),
             summer=dispatch_window(h, best * 24, 7 * 24, comp),
-            daily=dict(pv_avail=day_pv, pv_used=h["pv"].reshape(365, 24).sum(1),
-                       ely=h["el"].reshape(365, 24).sum(1) * (1 + comp), gt=h["gt"].reshape(365, 24).sum(1),
-                       soc_min=h["be"].reshape(365, 24).min(1), h2_store_min=h["hs"].reshape(365, 24).min(1),
-                       h2_sold=h["hx"].reshape(365, 24).sum(1)),
             monthly_pv_cf=[float(h["pv_avail"][a:b].mean() / d["pv_mwac"]) for a, b in
                            zip(np.cumsum([0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30]) * 24,
                                np.cumsum([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24)],
         )
+    mp = os.path.join(HERE, "results", "L_diesel_turbine_robust_monthly.json")
+    if os.path.exists(mp):
+        rows = [r for r in json.load(open(mp))["years"] if "gt_hours" in r]
+        S["turbine_months"] = dict(
+            n_years=len(rows),
+            hours=[float(np.mean([r["gt_hours"][m] for r in rows])) for m in range(12)],
+            hours_max=[int(max(r["gt_hours"][m] for r in rows)) for m in range(12)],
+            mwh=[float(np.mean([r["gt_mwh"][m] for r in rows])) for m in range(12)],
+            by_hour=[float(np.mean([r["gt_hours_by_hour_of_day"][k] for r in rows])) for k in range(24)],
+            days=float(np.mean([r["days_with_turbine"] for r in rows])),
+            days_min=int(min(r["days_with_turbine"] for r in rows)), days_max=int(max(r["days_with_turbine"] for r in rows)),
+            longest_run_h=int(max(r["longest_run_h"] for r in rows)))
 
     # ---- assumptions snapshot ---------------------------------------------------------------------------
     a = BASE
@@ -167,6 +191,11 @@ def main():
         wacc=a.fin.wacc, equity_hurdle=a.fin.target_equity_irr, gearing=a.fin.gearing, debt_rate=a.fin.debt_rate,
         debt_tenor=a.fin.debt_tenor, tax=a.fin.tax, inflation=a.fin.inflation, life=a.fin.life,
         benchmarks=a.benchmark_tariffs, bess_eta_d=float(np.sqrt(a.bess_rte)),
+        tariff_escalation=a.fin.tariff_escalation,
+        flat_factor=F.levelisation_factor(a.fin, a.fin.tariff_escalation),
+        revenue_share_elec=replace(a.fin, elec_revenue_levy=a.land_levy).revenue_shares()[0],
+        ely_capex_per_kw=a.ely_capex_per_kw, h2_store_per_kg=a.h2_store_per_kg, ely_kwh_per_kg=a.ely_kwh_per_kg,
+        h2_per_l_diesel=a.h2_price_per_kg / a.diesel_price_per_l,
         unit_costs={k: dict(capex=v["capex"], fom=v["fom"]) for k, v in M.component_costs(a).items()},
         lp_annual_cost={k: v for k, v in M.lp_inputs(a)[1].cap.items()},
     )

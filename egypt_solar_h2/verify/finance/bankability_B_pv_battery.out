@@ -1,0 +1,25 @@
+=== B_pv_battery: base tariff 142.71, gearing 0.70, annuity 18 yr at 7.5 % ===
+revenue share of hydrogen: year 1 0.0 %, year 18 0.0 %, year 25 0.0 %, 25-yr nominal sum 0.0 %, PV at 7.5 % over tenor 0.0 %
+DSCR sponsor case (all revenue):           [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 avg 1.54
+DSCR lender case (zero H2 credit, all costs kept): [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 ; years below 1.30x: 1, below 1.00x: 0 ; cumulative shortfall to 1.0x 0 M
+DSCR lender case (zero H2 credit, electrolyser variable cost removed): [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 ; years below 1.30x: 1, below 1.00x: 0 ; cumulative shortfall to 1.0x 0 M
+DSCR lender case (50 % H2 credit): [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 ; years below 1.30x: 1, below 1.00x: 0 ; cumulative shortfall to 1.0x 0 M
+  ... with a maintenance reserve smoothing year 14 (zero H2 credit): min 1.41 avg 1.54
+  no solution no MRA
+  no solution MRA
+
+--- (b) debt capacity at the base tariff, min DSCR 1.30x on electricity-only CFADS ---
+  annuity, no MRA       : gearing 61.2 %  debt 513 M (base 763)  -> equity IRR at base tariff incl. H2 12.67 %  equity 324 M
+  annuity, MRA          : gearing 75.8 %  debt 643 M (base 763)  -> equity IRR at base tariff incl. H2 15.27 %  equity 205 M
+  sculpted, no MRA      : gearing 84.8 %  debt 725 M  -> equity IRR at base tariff incl. H2 17.75 %
+  sculpted, MRA         : gearing 84.7 %  debt 724 M  -> equity IRR at base tariff incl. H2 17.62 %
+
+--- (c) tariff for a 14 % equity IRR when debt is limited to 1.30x on electricity-only CFADS (equity keeps H2 revenue) ---
+  annuity, no MRA, 0 % H2 credit, 1.30x                         : tariff  147.31 ( +4.61,  +3.2 %)  gearing  64.0 %  debt   537 M  equity   302 M  sponsor-case DSCR min 1.30 avg 1.74  project IRR 9.91 %
+  annuity, MRA, 0 % H2 credit, 1.30x                            : tariff  139.73 ( -2.98,  -2.1 %)  gearing  74.2 %  debt   628 M  equity   219 M  sponsor-case DSCR min 1.30 avg 1.42  project IRR 9.17 %
+  sculpted, MRA, 0 % H2 credit, 1.30x                           : tariff  136.55 ( -6.16,  -4.3 %)  gearing  81.1 %  debt   691 M  equity   161 M  sponsor-case DSCR min 1.30 avg 1.30  project IRR 8.86 %
+  sculpted, MRA, 0 % H2 credit, 1.20x                           : tariff  133.09 ( -9.62,  -6.7 %)  gearing  85.8 %  debt   734 M  equity   122 M  sponsor-case DSCR min 1.20 avg 1.20  project IRR 8.52 %
+  sculpted, MRA, 0 % H2 credit, 1.45x                           : tariff  141.06 ( -1.65,  -1.2 %)  gearing  74.9 %  debt   635 M  equity   213 M  sponsor-case DSCR min 1.45 avg 1.45  project IRR 9.30 %
+  sculpted, MRA, 50 % H2 credit, 1.30x                          : tariff  136.55 ( -6.16,  -4.3 %)  gearing  81.1 %  debt   691 M  equity   161 M  sponsor-case DSCR min 1.30 avg 1.30  project IRR 8.86 %
+  annuity, MRA, 50 % H2 credit, 1.30x                           : tariff  139.73 ( -2.98,  -2.1 %)  gearing  74.2 %  debt   628 M  equity   219 M  sponsor-case DSCR min 1.30 avg 1.42  project IRR 9.17 %
+  sculpted, MRA, 100 % H2 credit, 1.30x (all revenue contracted): tariff  136.55 ( -6.16,  -4.3 %)  gearing  81.1 %  debt   691 M  equity   161 M  sponsor-case DSCR min 1.30 avg 1.30  project IRR 8.86 %

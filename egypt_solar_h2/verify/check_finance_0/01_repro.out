@@ -1,0 +1,33 @@
+model.financials: tariff 130.747  capex 1024.0 M  debt 762.5 M  equity 326.8 M  min DSCR 1.345  avg 1.567  eq IRR 0.1400  proj IRR 0.0962
+regression  max |equity_cf diff| = 0.000000 USD ; debt diff 0.000000 ; my fixed-gearing tariff 130.7470
+H2 share of revenue: y1 27.7 %  y18 36.1 %  y25 39.8 %  PV over tenor at 7.5 % 31.0 %
+sponsor DSCR [1.64 1.6  1.6  1.6  1.59 1.59 1.59 1.59 1.58 1.58 1.58 1.57 1.57 1.35 1.56 1.55 1.54 1.53]
+lender DSCR (finance.py, h2_t=0): [1.16 1.09 1.09 1.08 1.07 1.06 1.05 1.05 1.04 1.03 1.02 1.01 1.   0.71 0.98 0.97 0.96 0.95]
+   y1 1.16  min 0.71 (yr 14)  avg 1.02  years <1.0x: 5  cumulative shortfall to 1.0x 33.9 M
+   same with electrolyser variable cost removed: min 0.76 avg 1.06 years<1.0x 2
+   50 % credit: min 1.06 avg 1.31
+
+Debt capacity at the base tariff, 1.30x on electricity-only CFADS
+  annuity          gearing 39.3 %  debt 417 M
+  annuity + MRA    gearing 49.3 %  debt 527 M
+  sculpted         gearing 56.8 %  debt 611 M  (check: lender DSCR min 1.300 max 1.300, residual balance 0.0)
+  sculpted + MRA   gearing 56.7 %  debt 610 M  (check: lender DSCR min 1.300 max 1.300, residual balance -0.0)
+
+Gearing slope with finance.py (fixed gearing, no sizing):
+  g 0.60  tariff 140.61
+  g 0.65  tariff 135.70
+  g 0.69  tariff 131.74
+  g 0.70  tariff 130.75
+  g 0.71  tariff 129.75
+
+Tariff for 14 %% equity IRR with lender sizing (cap = none, i.e. 95 %%, as the reviewer; and cap 70 %%)
+  annuity, 0 % credit, 1.30x                   cap 95 %:  150.11 (+14.8 %) g 50.2 % debt  537 M | cap 70 %:  150.11 (+14.8 %) g 50.2 % debt  537 M
+  annuity + MRA, 0 % credit, 1.30x             cap 95 %:  144.97 (+10.9 %) g 55.7 % debt  599 M | cap 70 %:  144.97 (+10.9 %) g 55.7 % debt  599 M
+  sculpted, 0 % credit, 1.30x                  cap 95 %:  140.80 ( +7.7 %) g 62.1 % debt  671 M | cap 70 %:  140.80 ( +7.7 %) g 62.1 % debt  671 M
+  sculpted + MRA, 0 % credit, 1.30x            cap 95 %:  140.95 ( +7.8 %) g 62.1 % debt  671 M | cap 70 %:  140.95 ( +7.8 %) g 62.1 % debt  671 M
+  sculpted + MRA, 0 % credit, 1.20x            cap 95 %:  137.58 ( +5.2 %) g 65.3 % debt  708 M | cap 70 %:  137.58 ( +5.2 %) g 65.3 % debt  708 M
+  sculpted + MRA, 0 % credit, 1.45x            cap 95 %:  145.42 (+11.2 %) g 57.5 % debt  619 M | cap 70 %:  145.42 (+11.2 %) g 57.5 % debt  619 M
+  annuity + MRA, 50 % credit, 1.30x            cap 95 %:  133.78 ( +2.3 %) g 67.1 % debt  729 M | cap 70 %:  133.78 ( +2.3 %) g 67.1 % debt  729 M
+  sculpted + MRA, 50 % credit, 1.30x           cap 95 %:  131.10 ( +0.3 %) g 71.6 % debt  781 M | cap 70 %:  132.65 ( +1.5 %) g 70.0 % debt  763 M
+  sculpted + MRA, 65 % credit (=2.0x on H2)    cap 95 %:  128.12 ( -2.0 %) g 74.4 % debt  814 M | cap 70 %:  132.33 ( +1.2 %) g 70.0 % debt  763 M
+  sculpted + MRA, 100 % credit, 1.30x          cap 95 %:  121.16 ( -7.3 %) g 80.8 % debt  889 M | cap 70 %:  131.69 ( +0.7 %) g 70.0 % debt  763 M

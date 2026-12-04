@@ -1,0 +1,534 @@
+{
+ "F_recommended": {
+  "base": 130.74696071467565,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.5020391474159623,
+   "tariff": 150.1071228246393,
+   "pct": 14.807351546941593
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.5572491793989683,
+   "tariff": 144.96785961682235,
+   "pct": 10.876657342101016
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.5572491793991958,
+   "tariff": 144.96785961680024,
+   "pct": 10.876657342084094
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.6040256263705032,
+   "tariff": 140.21866764692356,
+   "pct": 7.244303714957989
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.6206598322095837,
+   "tariff": 140.9474458390062,
+   "pct": 7.8016996101276215
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.6206598322095769,
+   "tariff": 140.9474458390062,
+   "pct": 7.8016996101276215
+  },
+  "c0 | sculpted 1.20x, maintenance reserve, cap 70 %": {
+   "gearing": 0.6530509263557592,
+   "tariff": 137.581853663863,
+   "pct": 5.227573101376248
+  },
+  "c0 | sculpted 1.45x, maintenance reserve, cap 70 %": {
+   "gearing": 0.5746760528931208,
+   "tariff": 145.42122803972092,
+   "pct": 11.223409894068892
+  },
+  "c0 | annuity, min, MRA, cap 70 %, electrolyser var. cost of sold H2 removed": {
+   "gearing": 0.5717021164340622,
+   "tariff": 143.56367137779387,
+   "pct": 9.802683437581127
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6104427868790935,
+   "tariff": 139.590416310936,
+   "pct": 6.76379439179402
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.67138935977282,
+   "tariff": 133.77898047971757,
+   "pct": 2.3189982761118166
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.6713893597728202,
+   "tariff": 133.77898047971752,
+   "pct": 2.3189982761117722
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 130.74696071467565,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 132.68008580065697,
+   "pct": 1.4785239178139786
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7162325801491845,
+   "tariff": 131.09783774332385,
+   "pct": 0.2683634301939186
+  },
+  "c50 | sculpted 1.20x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 132.60361419818622,
+   "pct": 1.4200356729991537
+  },
+  "c50 | sculpted 1.45x, maintenance reserve, cap 70 %": {
+   "gearing": 0.6616609382583586,
+   "tariff": 136.26502495246456,
+   "pct": 4.220414920260196
+  }
+ },
+ "C_pv_battery_h2_free": {
+  "base": 113.4404523084655,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.4640194956793494,
+   "tariff": 134.36199641609056,
+   "pct": 18.4427544864997
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.532433401553635,
+   "tariff": 128.58194166255674,
+   "pct": 13.347522022319481
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.5324334015536352,
+   "tariff": 128.58194166255674,
+   "pct": 13.347522022319481
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.5787095121675974,
+   "tariff": 124.30408910166136,
+   "pct": 9.576510470582079
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.5943621246094274,
+   "tariff": 124.98091214997572,
+   "pct": 10.17314335994499
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.5943621246094228,
+   "tariff": 124.98091214997572,
+   "pct": 10.17314335994499
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.5898562342429614,
+   "tariff": 123.31551238268861,
+   "pct": 8.705060561087151
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.661756579091343,
+   "tariff": 117.08601414956232,
+   "pct": 3.2136347898048534
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.6617565790912068,
+   "tariff": 117.08601414957454,
+   "pct": 3.2136347898156226
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.6907218740492682,
+   "tariff": 114.2798133256398,
+   "pct": 0.7399133202430574
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 115.18373117779134,
+   "pct": 1.5367347659947184
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7036715793022925,
+   "tariff": 114.8550312242233,
+   "pct": 1.246979262663106
+  }
+ },
+ "F_no_h2_sales": {
+  "base": 144.9286417115507,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6954317677309062,
+   "tariff": 145.29202237147467,
+   "pct": 0.25073074282113694
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 145.07556435411811,
+   "pct": 0.10137585009581951
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.742860791166595,
+   "tariff": 141.65170814605733,
+   "pct": -2.261066913202303
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 144.9286417115507,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 146.7644020388073,
+   "pct": 1.266664963927755
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.8,
+   "tariff": 139.04368010132401,
+   "pct": -4.060592537629271
+  }
+ },
+ "B_pv_battery": {
+  "base": 142.70796970365922,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6399207562724765,
+   "tariff": 147.31458346301298,
+   "pct": 3.2280003484876474
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 142.95093743147044,
+   "pct": 0.17025519199507233
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.741660636453662,
+   "tariff": 139.72741293382273,
+   "pct": -2.088570649576027
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 142.70796970365922,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 144.77795623907667,
+   "pct": 1.450505209846309
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.8,
+   "tariff": 137.3404093371957,
+   "pct": -3.7612197676202275
+  }
+ },
+ "S_store_500": {
+  "base": 127.44354057595166,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6511806006047207,
+   "tariff": 131.13690779809536,
+   "pct": 2.8980419136602764
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.6910301318663189,
+   "tariff": 128.24905624309497,
+   "pct": 0.6320568806413851
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.6910301318658185,
+   "tariff": 128.24905624313294,
+   "pct": 0.6320568806711835
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 127.44354057595166,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 129.2842050053727,
+   "pct": 1.444297938602923
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.758503463301349,
+   "tariff": 125.00110293986864,
+   "pct": -1.9164860180790444
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6810955695623306,
+   "tariff": 128.8775555333018,
+   "pct": 1.1252158805926449
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 127.56803355942003,
+   "pct": 0.09768481235357118
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7226251323627821,
+   "tariff": 125.84539917552684,
+   "pct": -1.2539995304606144
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 127.44354057595166,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 129.09050130592476,
+   "pct": 1.29230616360001
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7843529208800155,
+   "tariff": 122.86478983608305,
+   "pct": -3.592767996852575
+  }
+ },
+ "S_h2cap_2500": {
+  "base": 141.57859645177615,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6605668540836633,
+   "tariff": 144.80675906622605,
+   "pct": 2.280120509281547
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.729760222329,
+   "pct": 0.10677021410105958
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7086200673111762,
+   "tariff": 141.02104966126961,
+   "pct": -0.39380725934548
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.57859645177615,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 143.5502729938733,
+   "pct": 1.392637440623834
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7757826616900847,
+   "tariff": 137.5366239575331,
+   "pct": -2.8549318862754913
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6805703303341033,
+   "tariff": 143.17203444074698,
+   "pct": 1.1254794360908704
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.729760222329,
+   "pct": 0.10677021410105958
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7297175066908494,
+   "tariff": 139.28188179419925,
+   "pct": -1.6222188347227995
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.57859645177615,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 143.4134635244996,
+   "pct": 1.2960059773925225
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7930415594894966,
+   "tariff": 135.9908960979098,
+   "pct": -3.9467126344691628
+  }
+ },
+ "S_h2cap_5000": {
+  "base": 139.17675580490442,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6242137469042519,
+   "tariff": 145.58158324878548,
+   "pct": 4.601937591403016
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.6762646222545754,
+   "tariff": 141.3551125769958,
+   "pct": 1.565172833274664
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.6762646222546664,
+   "tariff": 141.35511257698806,
+   "pct": 1.5651728332691128
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 139.17675580490442,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.33356732457315,
+   "pct": 1.549692337053843
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.743084545058851,
+   "tariff": 137.813121713194,
+   "pct": -0.9797858010298421
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6630258405371475,
+   "tariff": 142.31234721777378,
+   "pct": 2.252956245987492
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 139.33985428524937,
+   "pct": 0.11718801706628312
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7171667932573655,
+   "tariff": 137.8769662699571,
+   "pct": -0.9339127984627882
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 139.17675580490442,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 141.04458482659226,
+   "pct": 1.3420552957177145
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7765575287777053,
+   "tariff": 134.72182962562357,
+   "pct": -3.2009125040431963
+  }
+ },
+ "S_h2cap_10000": {
+  "base": 134.41613933035586,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.5578659427711953,
+   "tariff": 147.18286831993896,
+   "pct": 9.497913757369702
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.6173549562827702,
+   "tariff": 142.0661229187612,
+   "pct": 5.691268642676839
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.617354956283225,
+   "tariff": 142.06612291872045,
+   "pct": 5.691268642646508
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.6645787263078999,
+   "tariff": 137.62815650267794,
+   "pct": 2.389606775141684
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.6834562321880381,
+   "tariff": 138.400834983955,
+   "pct": 2.964447330097708
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.683456232188056,
+   "tariff": 138.400834983955,
+   "pct": 2.964447330097708
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6311022244646208,
+   "tariff": 140.64518285574206,
+   "pct": 4.634148515511982
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.6944218416296736,
+   "tariff": 135.11052585405912,
+   "pct": 0.5165946047569925
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.6944218416297645,
+   "tariff": 135.11052585405088,
+   "pct": 0.516594604750864
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 134.41613933035586,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 136.34426956333897,
+   "pct": 1.4344484543216351
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.7466686766924739,
+   "tariff": 132.2261882813578,
+   "pct": -1.6292322186220565
+  }
+ },
+ "S_diesel_0.37": {
+  "base": 144.92864490983754,
+  "c0 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6954317337503649,
+   "tariff": 145.29202829825584,
+   "pct": 0.25073261993471263
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 145.075567552589,
+   "pct": 0.10137584798566301
+  },
+  "c0 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7428607520947026,
+   "tariff": 141.6517142269521,
+   "pct": -2.261064874320795
+  },
+  "c0 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 144.92864490983754,
+   "pct": 0.0
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 146.76440544887583,
+   "pct": 1.2666650821032244
+  },
+  "c0 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.8,
+   "tariff": 139.0436829688187,
+   "pct": -4.060592676264907
+  },
+  "c50 | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)": {
+   "gearing": 0.6954317558069758,
+   "tariff": 145.2920265444758,
+   "pct": 0.25073140983571385
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 145.075567552589,
+   "pct": 0.10137584798566301
+  },
+  "c50 | annuity, min DSCR, maintenance reserve, cap 80 %": {
+   "gearing": 0.7428607753625329,
+   "tariff": 141.65171236111638,
+   "pct": -2.2610661617375905
+  },
+  "c50 | annuity, AVERAGE DSCR 1.30x, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 144.92864490983754,
+   "pct": 0.0
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 70 %": {
+   "gearing": 0.7,
+   "tariff": 146.76440530926783,
+   "pct": 1.266664985774435
+  },
+  "c50 | sculpted 1.30x, maintenance reserve, cap 80 %": {
+   "gearing": 0.8,
+   "tariff": 139.04368279693387,
+   "pct": -4.060592794864537
+  }
+ }
+}

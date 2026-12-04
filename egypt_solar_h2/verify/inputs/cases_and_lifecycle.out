@@ -38,8 +38,8 @@ break-even diesel price 0.605 USD/L = H2 2.02 USD/kg (base 0.80 / 2.67)
 break-even consumption 64.9 kWh/kg (base 49)
 
 --- combinations at fixed F_recommended design ---
-ely 1500 + diesel 0.65                                                 tariff  130.75 ( +0.0 %)
-ely 1500 + diesel 0.65 + 53.5 kWh/kg                                   tariff  135.61 ( +3.7 %)
+ely 1500 + diesel 0.65                                                 tariff  148.67 (+13.7 %)
+ely 1500 + diesel 0.65 + 53.5 kWh/kg                                   tariff  152.62 (+16.7 %)
 ely 1500 + 53.5 kWh/kg                                                 tariff  142.63 ( +9.1 %)
 ely 1800 + diesel 0.65 + 53.5 kWh/kg                                   tariff  159.64 (+22.1 %)
 ely 1500 + diesel 0.41 (Egyptian pump)                                 tariff  166.12 (+27.1 %)

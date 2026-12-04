@@ -1,0 +1,40 @@
+<h3>How the work was checked</h3>
+<p>Six independent reviews re-derived the results with their own code before the numbers in this report were fixed.</p>
+<ul>
+  <li><strong>Optimiser.</strong> 120 small test problems with known answers, and the energy and hydrogen balances of the full-year solutions, all closed to solver tolerance. The optimiser's objective equals the tariff from the cash-flow model.</li>
+  <li><strong>Dispatch.</strong> A separate hour-by-hour simulator reproduced the optimiser's hydrogen output and turbine energy for the same plant.</li>
+  <li><strong>Finance.</strong> A cash-flow model rebuilt from scratch matched tariff, LCOE, IRR and debt cover to better than 0.001%.</li>
+  <li><strong>Solar resource.</strong> Timestamps, sun position, gap filling (0.6% of daylight hours) and calibration were verified. Two other PV temperature and shading models gave yields within 1%. The tower model is within 1% of NREL SAM on the same weather.</li>
+  <li><strong>Inputs.</strong> Every cost and performance number was compared with its research source.</li>
+  <li><strong>Red team.</strong> A reviewer tried to overturn each conclusion with separate calculations.</li>
+</ul>
+<h3>What the reviews changed</h3>
+<ul>
+  <li><strong>Hydrogen was priced too kindly.</strong> The first draft sold hydrogen at USD 2.67/kg with no delivery cost and built the electrolyser for USD 1,200 per kW. The central case is now USD 2.17/kg at the gate and USD 1,500 per kW. The first draft's lead plant, a large hydrogen exporter, survives only as the higher-price scenario.</li>
+  <li><strong>One weather year was not enough.</strong> Sized on 2009 alone, PV and battery ran short in {{v_pvb09_years_short}} of the 19 years. Every headline plant is now sized on several years together and holds 100 MW in all 19 with its fuel reserve untouched.</li>
+  <li><strong>One price basis.</strong> The first draft compared a tariff fixed for 25 years with benchmark costs at today's prices, while the hydrogen price rose with inflation. Tariff, hydrogen price and benchmarks are now all in 2026 money.</li>
+  <li><strong>Financing and upkeep.</strong> A commitment fee, a debt-service reserve, receivables, the health-insurance levy and decommissioning were added, about 3% on the tariff together. Battery cells are replaced in year 20. Insurance had been counted twice on PV and batteries. Battery and electrolyser availability and the site's own consumption are now in the sizing.</li>
+  <li><strong>Turbine hours.</strong> The solver spreads slivers of turbine output over many hours. Running hours are now counted above 5% of rating.</li>
+</ul>
+<h3>What the numbers assume</h3>
+<ul>
+  <li><strong>The operator dispatches on a weather forecast.</strong> The optimiser sees each whole year in advance. {{forecast_text}}</li>
+  <li><strong>No equipment failure in the worst week.</strong> Average availability is in the sizing; a failure that coincides with the hardest weather is not. {{outage_text}}</li>
+  <li><strong>The base weather series smooths dust.</strong> It uses a monthly aerosol climatology, so single dust days are milder than in the NASA series. {{nasa_text}}</li>
+  <li><strong>PV yield is at the top of the published range for Benban.</strong> A yield 4% lower adds USD {{pvm4_delta_abs}} per MWh and 8% lower adds USD {{pvm8_delta_abs}}.</li>
+  <li><strong>49 kWh/kg is the owner's figure.</strong> Plants usually measure 52 to 56 kWh/kg at the fence over their life. At 53.5 the hydrogen plant's tariff moves by USD {{ely535_delta_abs}} per MWh.</li>
+  <li><strong>No LM6000 runs on 100% hydrogen commercially.</strong> The dual-fuel option removes that risk; an all-hydrogen plant needs a manufacturer's guarantee.</li>
+  <li><strong>Hourly steps.</strong> Ramps, minimum loads and start-up fuel inside the hour are not modelled. The turbine makes about {{turbine_starts_text}} starts a year.</li>
+  <li><strong>Financing conventions that roughly cancel.</strong> Paying equity twice a year instead of continuously adds about 2%. Monthly interest during construction takes off about 1%, and Egypt's accelerated tax depreciation another 0.5 to 1.5%. The 14% return is at project level, before any withholding tax on dividends.</li>
+  <li><strong>Not costed.</strong> The grid connection beyond the plant fence, and VAT and customs duty on imported equipment, which would add about 4% if charged in full.</li>
+  <li><strong>Benchmarks are estimates.</strong> They are built from fuel prices, not quoted tariffs. Published figures for firm solar elsewhere are lower than this plant: recalled values are USD 54 to 82 per MWh for round-the-clock solar with storage in IRENA's 2025 analysis and about USD 70 for Masdar's 1 GW round-the-clock project in Abu Dhabi. Those plants are far larger, are financed more cheaply and are not held to every hour of 19 years.</li>
+</ul>
+<h3>What to settle next</h3>
+<ol>
+  <li><strong>The firmness clause.</strong> {{next_firm_text}}</li>
+  <li><strong>The turbine's fuel.</strong> Whether the offtaker accepts diesel for a few percent of the energy, at what price, and whether GE Vernova will guarantee the LM6000 on 100% hydrogen.</li>
+  <li><strong>Hydrogen storage.</strong> Quotes for buried pipe, and a geotechnical view on a lined rock cavern in Aswan granite.</li>
+  <li><strong>A hydrogen buyer.</strong> A take-or-pay price and volume, starting with the KIMA fertiliser works in Aswan. Without one the electrolyser should be left out.</li>
+  <li><strong>Dust.</strong> A year of ground measurements of direct and global irradiance with soiling stations, to settle the gap between the two satellite series.</li>
+  <li><strong>Tariff structure.</strong> Whether the buyer will index the tariff to inflation or wants a fixed price, and current lender terms.</li>
+</ol>

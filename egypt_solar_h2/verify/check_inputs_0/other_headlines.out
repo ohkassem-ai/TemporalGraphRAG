@@ -1,0 +1,14 @@
+case                                  own          ely1500  ely1500 abs O&M       diesel0.65             both     both abs O&M          H2 flat   ely MW  H2 sold t  H2 share y1 rev
+A_pv_h2_no_battery                 329.37           369.92           360.69           335.94           376.49           367.26           334.22    654.8       9694     8.4 %
+B_pv_battery                       142.71           142.71           142.71           142.71           142.71           142.71           142.71      0.0          0     0.0 %
+C_pv_battery_h2_free               113.44           120.62           118.65           124.65           131.83           129.85           121.71    108.8      16530    31.2 %
+D_csp_h2                           304.09           304.53           304.42           304.09           304.53           304.42           304.09      7.0          0     0.0 %
+F_recommended                      130.75           137.77           135.84           141.65           148.67           146.75           138.80    106.5      16088    27.7 %
+F_no_h2_sales                      144.93           145.07           145.03           144.93           145.07           145.03           144.93      2.2          0     0.0 %
+F_peak_block                       131.71           138.70           136.78           142.60           149.59           147.67           139.75    112.9      17138    27.5 %
+F_two_turbines                     148.46           155.48           153.56           159.37           166.39           164.46           156.51    106.5      16088    25.2 %
+S_store_500                        127.44           129.40           128.89           129.79           131.74           131.23           129.17     30.3       3455     7.8 %
+S_store_300                        115.13           116.50           116.15           116.36           117.72           117.38           116.03     21.4       1810     4.7 %
+S_store_cavern                     101.82           103.09           102.77           102.79           104.05           103.74           102.53     19.9       1423     4.2 %
+ely 1500 (FOM 2.5 %, stack 20 %): F_recommended design breaks even with no-sales design (145.07) at diesel 0.700 USD/L = H2 2.34 USD/kg at the gate
+ely 1500 (FOM 2.0 %, stack 16 %): F_recommended design breaks even with no-sales design (145.03) at diesel 0.674 USD/L = H2 2.25 USD/kg at the gate

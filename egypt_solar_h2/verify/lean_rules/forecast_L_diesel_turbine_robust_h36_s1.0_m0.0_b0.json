@@ -1,0 +1,206 @@
+{
+ "case": "L_diesel_turbine_robust",
+ "horizon_h": 36,
+ "skill": 1.0,
+ "margin": 0.0,
+ "buffer_mwh": 0.0,
+ "years": [
+  {
+   "year": 2005,
+   "served": 0.999981818037335,
+   "unserved_mwh": 16.086673287518426,
+   "hours_short": 1,
+   "gt_mwh": 23746.471999999998,
+   "gt_hours": 475,
+   "gt_starts": 138,
+   "fuel_t": 1899.9077507750774
+  },
+  {
+   "year": 2006,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 17581.17875,
+   "gt_hours": 352,
+   "gt_starts": 138,
+   "fuel_t": 1406.6349634963497
+  },
+  {
+   "year": 2007,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 11350.0,
+   "gt_hours": 227,
+   "gt_starts": 123,
+   "fuel_t": 908.0908090809081
+  },
+  {
+   "year": 2008,
+   "served": 0.9998913617418548,
+   "unserved_mwh": 96.11878527658027,
+   "hours_short": 3,
+   "gt_mwh": 22249.41725,
+   "gt_hours": 445,
+   "gt_starts": 124,
+   "fuel_t": 1780.131393139314
+  },
+  {
+   "year": 2009,
+   "served": 0.999603830678812,
+   "unserved_mwh": 350.51476861431706,
+   "hours_short": 9,
+   "gt_mwh": 20719.36625,
+   "gt_hours": 415,
+   "gt_starts": 130,
+   "fuel_t": 1657.7150715071507
+  },
+  {
+   "year": 2010,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 12847.90525,
+   "gt_hours": 257,
+   "gt_starts": 125,
+   "fuel_t": 1027.9352135213521
+  },
+  {
+   "year": 2011,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 13800.0,
+   "gt_hours": 276,
+   "gt_starts": 138,
+   "fuel_t": 1104.1104110411043
+  },
+  {
+   "year": 2012,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 16110.530499999997,
+   "gt_hours": 323,
+   "gt_starts": 130,
+   "fuel_t": 1288.9713371337132
+  },
+  {
+   "year": 2013,
+   "served": 0.9999060912883607,
+   "unserved_mwh": 83.08667170993647,
+   "hours_short": 2,
+   "gt_mwh": 20744.8655,
+   "gt_hours": 415,
+   "gt_starts": 133,
+   "fuel_t": 1659.7552155215521
+  },
+  {
+   "year": 2014,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 19206.089,
+   "gt_hours": 385,
+   "gt_starts": 130,
+   "fuel_t": 1536.640784078408
+  },
+  {
+   "year": 2015,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 12497.243749999998,
+   "gt_hours": 250,
+   "gt_starts": 143,
+   "fuel_t": 999.8794879487948
+  },
+  {
+   "year": 2016,
+   "served": 0.9999770829449481,
+   "unserved_mwh": 20.276093627711447,
+   "hours_short": 1,
+   "gt_mwh": 21761.554249999994,
+   "gt_hours": 436,
+   "gt_starts": 134,
+   "fuel_t": 1741.098449844984
+  },
+  {
+   "year": 2017,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 18745.98375,
+   "gt_hours": 375,
+   "gt_starts": 130,
+   "fuel_t": 1499.828682868287
+  },
+  {
+   "year": 2018,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 18118.86225,
+   "gt_hours": 363,
+   "gt_starts": 143,
+   "fuel_t": 1449.6539453945393
+  },
+  {
+   "year": 2019,
+   "served": 0.9995042630231846,
+   "unserved_mwh": 438.6082476071313,
+   "hours_short": 9,
+   "gt_mwh": 23029.250999999997,
+   "gt_hours": 462,
+   "gt_starts": 137,
+   "fuel_t": 1842.5243324332432
+  },
+  {
+   "year": 2020,
+   "served": 0.9999167097313256,
+   "unserved_mwh": 73.69189811229072,
+   "hours_short": 2,
+   "gt_mwh": 15395.42625,
+   "gt_hours": 309,
+   "gt_starts": 127,
+   "fuel_t": 1231.757275727573
+  },
+  {
+   "year": 2021,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 19970.02775,
+   "gt_hours": 400,
+   "gt_starts": 138,
+   "fuel_t": 1597.7619961996202
+  },
+  {
+   "year": 2022,
+   "served": 0.9998742190555058,
+   "unserved_mwh": 111.28594845070509,
+   "hours_short": 3,
+   "gt_mwh": 20242.172250000003,
+   "gt_hours": 405,
+   "gt_starts": 121,
+   "fuel_t": 1619.5357335733577
+  },
+  {
+   "year": 2023,
+   "served": 1.0,
+   "unserved_mwh": 0.0,
+   "hours_short": 0,
+   "gt_mwh": 17945.6215,
+   "gt_hours": 359,
+   "gt_starts": 133,
+   "fuel_t": 1435.7932993299332
+  }
+ ],
+ "mean_gt_hours": 364.6842105263158,
+ "mean_gt_mwh": 18213.78775,
+ "mean_starts": 132.3684210526316,
+ "total_hours_short": 30,
+ "total_unserved_mwh": 1189.669086686191,
+ "years_short": 8,
+ "min_served": 0.9995042630231846
+}

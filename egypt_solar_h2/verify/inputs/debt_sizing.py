@@ -20,11 +20,11 @@ res = {}
 
 
 def dscr_profile(s, fin, tariff, h2_credit=1.0):
-    """DSCR by year with only a share `h2_credit` of the hydrogen revenue counted in CFADS (tax as modelled)."""
-    cf = F.cashflows(s, fin, tariff)
+    """DSCR by year in a lender sizing case that counts only a share `h2_credit` of the hydrogen revenue.
+    Tax is recomputed for that case (finance.cashflows on the reduced hydrogen volume)."""
+    cf = F.cashflows(replace(s, h2_t=s.h2_t * h2_credit), fin, tariff)
     n = min(fin.debt_tenor, fin.life)
-    cfads = cf['ebitda'] - cf['tax'] - (1.0 - h2_credit) * cf['rev_h2']
-    return (cfads / np.where(cf['debt_service'] > 0, cf['debt_service'], np.nan))[:n]
+    return cf['dscr'][:n]
 
 
 def analyse(name, A, d, ops):
@@ -38,8 +38,8 @@ def analyse(name, A, d, ops):
     share = cf['rev_h2'][0] / cf['revenue'][0]
     print('\n%s: tariff %.2f at 70 %% gearing; H2 = %.0f %% of year-1 revenue (%.0f %% in year 18)' %
           (name, t, 100 * share, 100 * cf['rev_h2'][17] / cf['revenue'][17]))
-    print('  DSCR with all revenue: min %.2f avg %.2f | H2 at 50 %% credit: min %.2f | electricity only: min %.2f avg %.2f (y1 %.2f, y18 %.2f)'
-          % (full.min(), full.mean(), half.min(), none.min(), none.mean(), none[0], none[-1]))
+    print('  DSCR with all revenue: min %.2f avg %.2f | H2 at 50 %% credit: min %.2f | electricity only: min %.2f avg %.2f (y1 %.2f, y18 %.2f, worst year %d)'
+          % (full.min(), full.mean(), half.min(), none.min(), none.mean(), none[0], none[-1], int(np.argmin(none)) + 1))
     out = dict(tariff_70=t, h2_rev_share_y1=share, dscr_min_all=float(full.min()), dscr_min_h2_half=float(half.min()),
                dscr_min_elec_only=float(none.min()))
     # gearing at which min DSCR (given credit) = 1.30, with the tariff re-solved for the 14 % equity IRR

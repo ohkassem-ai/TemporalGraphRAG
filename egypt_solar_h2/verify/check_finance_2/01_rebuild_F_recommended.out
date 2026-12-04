@@ -1,0 +1,38 @@
+=== F_recommended ===
+capex 1024.0 M  energy 876000 MWh  H2 sold 16088 t at 2674 USD/t  fixed opex 18.62 M  var opex 2.70 M
+tariff for 14 %: finance.py 130.747 | my builder 130.747 | stored None
+max abs diff of equity cash flow vs finance.py at the same tariff: 0.000e+00 USD
+debt at COD 762.5 M, equity 326.8 M, IDC+fees 65.3 M, debt service 78.56 M/yr, 6 months = 39.28 M
+year-1 gross revenue 157.6 M (elec 114.5, H2 43.0); 45 days = 19.4 M; tax yr1 5.0 M, yr10 9.3 M
+-- single items
+  base                                                                                    130.75  +0.00  +0.00 %   IRR at reported tariff 14.00 %   minDSCR 1.35
+  commitment fee 0.50 % on undrawn debt                                                   131.40  +0.65  +0.50 %   IRR at reported tariff 13.88 %   minDSCR 1.35
+  commitment fee 0.75 % on undrawn debt                                                   131.73  +0.98  +0.75 %   IRR at reported tariff 13.83 %   minDSCR 1.35
+  commitment fee 1.00 % on undrawn debt                                                   132.06  +1.31  +1.00 %   IRR at reported tariff 13.77 %   minDSCR 1.35
+  DSRA 6 mo, letter of credit 1.5 %                                                       131.39  +0.65  +0.49 %   IRR at reported tariff 13.89 %   minDSCR 1.35
+  DSRA 6 mo, letter of credit 2.0 %                                                       131.61  +0.86  +0.66 %   IRR at reported tariff 13.85 %   minDSCR 1.34
+  DSRA 6 mo, cash in funded cost (70 % debt), yield 3.5 %                                 134.51  +3.77  +2.88 %   IRR at reported tariff 13.36 %   minDSCR 1.34
+  DSRA 6 mo, cash in funded cost (70 % debt), yield 0 %                                   136.08  +5.33  +4.08 %   IRR at reported tariff 13.09 %   minDSCR 1.34
+  DSRA 6 mo, all-equity cash at COD, yield 3.5 %                                          136.52  +5.78  +4.42 %   IRR at reported tariff 13.06 %   minDSCR 1.41
+  DSRA 6 mo, all-equity cash, paid in with last construction draw (index C-1), 3.5 %      137.07  +6.32  +4.84 %   IRR at reported tariff 12.98 %   minDSCR 1.41
+  receivables 45 d of revenue, revolver 7.5 %                                             132.54  +1.79  +1.37 %   IRR at reported tariff 13.68 %   minDSCR 1.34
+  receivables 45 d, in funded cost (70 % debt)                                            133.70  +2.96  +2.26 %   IRR at reported tariff 13.49 %   minDSCR 1.35
+  receivables 45 d, equity                                                                134.54  +3.79  +2.90 %   IRR at reported tariff 13.36 %   minDSCR 1.38
+  receivables 30 d, equity                                                                133.26  +2.51  +1.92 %   IRR at reported tariff 13.57 %   minDSCR 1.37
+  receivables 45 d less payables 30 d of opex, equity                                     134.09  +3.34  +2.55 %   IRR at reported tariff 13.44 %   minDSCR 1.37
+  receivables 45 d less payables 30 d of opex, revolver                                   132.32  +1.57  +1.20 %   IRR at reported tariff 13.72 %   minDSCR 1.35
+  tax paid 10 months after accrual (offset, alone)                                        129.52  -1.23  -0.94 %   IRR at reported tariff 14.23 %   minDSCR 1.29
+  receivables 45 d, payables 30 d, tax lag 10 mo, equity                                  132.74  +1.99  +1.52 %   IRR at reported tariff 13.65 %   minDSCR 1.32
+  health levy 0.25 % of gross revenue, not deductible                                     131.37  +0.62  +0.47 %   IRR at reported tariff 13.89 %   minDSCR 1.35
+  decommissioning 2 % of capex in year 25                                                 130.97  +0.23  +0.17 %   IRR at reported tariff 13.96 %   minDSCR 1.35
+  decommissioning 5 % of capex in year 25                                                 131.31  +0.57  +0.43 %   IRR at reported tariff 13.90 %   minDSCR 1.35
+-- combinations
+  LOW: LC 2 %, revolver on net WC (45 d - 30 d payables), levy, decom, NO commitment fee  134.05  +3.31  +2.53 %   IRR at reported tariff 13.42 %   minDSCR 1.35
+  reviewer "cheap" re-done: LC 2 %, revolver 45 d, levy, decom, commitment fee 0.75 %     135.27  +4.52  +3.46 %   IRR at reported tariff 13.21 %   minDSCR 1.35
+  same without commitment fee (what the reviewer's +3.5 actually contains net of the monthly-IDC switch)  134.27  +3.52  +2.69 %   IRR at reported tariff 13.38 %   minDSCR 1.35
+  reviewer "middle" re-done: DSRA in funded cost 3.5 %, equity WC 45 d, levy, decom, no commitment fee  139.28  +8.53  +6.52 %   IRR at reported tariff 12.62 %   minDSCR 1.38
+  same + commitment fee 0.75 %                                                            140.30  +9.56  +7.31 %   IRR at reported tariff 12.46 %   minDSCR 1.38
+  reviewer "cash" re-done: equity DSRA 3.5 %, equity WC 45 d, levy, decom, commitment fee 0.75 %  142.37 +11.63  +8.89 %   IRR at reported tariff 12.22 %   minDSCR 1.44
+  CENTRAL (mine): DSRA and WC both in funded cost at 70 % debt, 3.5 % yield, fee 0.75 %, levy, decom  139.06  +8.31  +6.35 %   IRR at reported tariff 12.63 %   minDSCR 1.35
+  CENTRAL + tax paid 10 months in arrears                                                 137.62  +6.87  +5.25 %   IRR at reported tariff 12.82 %   minDSCR 1.30
+  FLOOR: only items that are not structure-dependent: commitment fee 0.75 %, levy, LC 1.5 %  133.00  +2.26  +1.73 %   IRR at reported tariff 13.60 %   minDSCR 1.35

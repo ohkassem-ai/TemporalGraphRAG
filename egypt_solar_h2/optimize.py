@@ -87,8 +87,15 @@ class LP:
         h.passModel(lp)
         h.run()
         status = h.modelStatusToString(h.getModelStatus())
+        info = h.getInfo()
+        # HiGHS downgrades an interior-point solution to "Unknown" when the primal and dual objectives differ by
+        # more than 1e-7 in relative terms, which happens when the objective is small. A point that is primal and
+        # dual feasible with a gap below 0.01 % is optimal for every purpose here.
+        if ("ptimal" not in status and info.primal_solution_status == 2 and info.dual_solution_status == 2
+                and abs(info.primal_dual_objective_error) <= 1e-4):
+            status = "Optimal (gap %.0e)" % abs(info.primal_dual_objective_error)
         sol = np.array(h.getSolution().col_value)
-        return status, sol, h.getInfo().objective_function_value / obj_scale
+        return status, sol, info.objective_function_value / obj_scale
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -141,6 +148,9 @@ class Tech:
     heater_eff: float = 0.98
     pb_gross_eff_design: float = 0.412
     h2_reserve_hours: float = 0.0      # inventory always held back, in hours of full turbine output
+    ely_pv_only: bool = False          # electrolyser may run on concurrent PV surplus only (never from the battery)
+    bess_avail: float = 1.0            # average share of battery power and energy in service
+    ely_avail: float = 1.0             # average share of electrolyser capacity in service
     site_aux_mw_per_mw_load: float = 0.0
 
 
@@ -153,14 +163,16 @@ class Costs:
     ely_vom: float = 0.0                           # $/MWh of electrolyser input (stack wear, water)
     bess_vom: float = 0.0                          # $/MWh discharged
     h2_price_per_t: float = 0.0                    # $/tonne sold
+    fuel_buy_per_t: float | None = None            # $/tonne of hydrogen-equivalent liquid fuel bought for a dual-fuel
+                                                   # turbine; None = the turbine burns only hydrogen made on site
     voll: float = 10000.0                          # $/MWh unserved (only used when unserved energy is allowed)
 
 
 def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None = None,
                  upper: dict | None = None, lower: dict | None = None, max_unserved_frac: float = 0.0,
                  h2_sale_cap_t: float | None = None, h2_sale_flat: bool = False,
-                 objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1800.0,
-                 solver_opts: dict | None = None):
+                 objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1200.0,
+                 solver_opts: dict | None = None, tie_break: float | None = None):
     """Solve the joint sizing + dispatch LP.
 
     fixed / upper / lower: dicts keyed by CAP_KEYS to pin or bound capacities.
@@ -171,6 +183,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     weights: per-hour probability weights for operating costs and hydrogen revenue. The horizon may hold several
              weather years back to back (each a scenario); weights must then sum to 8,760 so that the objective
              is annual capacity cost + expected annual operating cost. Default: one year, all ones.
+    tie_break: token cost in USD per MWh discharged from the battery. Where surplus PV is free an interior-point
+               solution can charge and discharge in the same hour, or cycle for nothing; a token cost removes that
+               without moving the economics. Default 0.01 when re-dispatching a fixed design, else 0.
     Returns dict with design, hourly arrays and annual totals.
     """
     T = len(prof.load)
@@ -196,17 +211,24 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     tes = lp.var("tes", T)
     qh = lp.var("qh", T)
     bc = lp.var("bc", T)
-    bd = lp.var("bd", T, cost=sc * costs.bess_vom)
+    if tie_break is None:
+        tie_break = 0.01 if rel else 0.0
+    bd = lp.var("bd", T, cost=sc * (costs.bess_vom + tie_break))
     be = lp.var("be", T)
     el = lp.var("el", T, cost=sc * costs.ely_vom)
     hs = lp.var("hs", T)
     gt = lp.var("gt", T, cost=sc * costs.gt_vom)
     hx = lp.var("hx", T, cost=-sc * costs.h2_price_per_t)
+    buy = costs.fuel_buy_per_t is not None
+    hb = lp.var("hb", T, 0.0, np.inf if buy else 0.0, cost=sc * (costs.fuel_buy_per_t if buy else 0.0))
     allow_ue = max_unserved_frac > 0.0 or rel
-    ue = lp.var("ue", T, 0.0, np.inf if allow_ue else 0.0, cost=(1e4 * w if rel else 0.0))
+    ue = lp.var("ue", T, 0.0, prof.load if allow_ue else 0.0, cost=(1e4 * w if rel else 0.0))
 
     t = np.arange(T)
-    nxt = (t + 1) % T
+    # Stores are cyclic within each weather year: when several years are stacked as scenarios, every one of them
+    # must balance on its own, so no year can lean on fuel or charge carried over from another.
+    blk = 8760 if T % 8760 == 0 else T
+    nxt = np.where((t + 1) % blk == 0, t + 1 - blk, t + 1)
     # --- electricity balance -------------------------------------------------------------------------
     aux = tech.site_aux_mw_per_mw_load * prof.load
     lp.rows([(pv, 1.0), (qpb, prof.pb_eff), (bd, 1.0), (gt, 1.0), (ue, 1.0),
@@ -216,7 +238,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
             0.0, 0.0, T)
     lp.rows([(be[nxt], 1.0), (be, -(1.0 - tech.bess_self_discharge_per_h)), (bc, -tech.bess_eta_c),
              (bd, 1.0 / tech.bess_eta_d)], 0.0, 0.0, T)
-    lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (gt, tech.gt_kg_h2_per_mwh / 1000.0), (hx, 1.0)],
+    # one fuel inventory in tonnes of hydrogen-equivalent: electrolysis and (if allowed) bought fuel in, turbine
+    # and sales out
+    lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (hb, -1.0), (gt, tech.gt_kg_h2_per_mwh / 1000.0), (hx, 1.0)],
             0.0, 0.0, T)
     # --- capacity limits ---------------------------------------------------------------------------
     lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], -np.inf, 0.0, T)
@@ -224,11 +248,15 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     lp.rows([(qpb, 1.0), (cap["pb_mwt"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(tes, 1.0), (cap["tes_mwht"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(qh, 1.0), (cap["heater_mw"], -1.0)], -np.inf, 0.0, T)
-    lp.rows([(bc, 1.0), (bd, 1.0), (cap["bess_mw"], -1.0)], -np.inf, 0.0, T)   # charge+discharge share the PCS
-    lp.rows([(be, 1.0), (cap["bess_mwh"], -1.0)], -np.inf, 0.0, T)
-    lp.rows([(el, 1.0), (cap["ely_mw"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(bc, 1.0), (bd, 1.0), (cap["bess_mw"], -tech.bess_avail)], -np.inf, 0.0, T)   # charge+discharge share the PCS
+    # bess_mwh is AC energy deliverable from full to empty (how batteries are bought and quoted), so the cells may
+    # hold bess_mwh / eta_d
+    lp.rows([(be, 1.0), (cap["bess_mwh"], -tech.bess_avail / tech.bess_eta_d)], -np.inf, 0.0, T)
+    lp.rows([(el, 1.0), (cap["ely_mw"], -tech.ely_avail)], -np.inf, 0.0, T)
     lp.rows([(hs, 1.0), (cap["h2_store_t"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(gt, 1.0), (cap["gt_mw_iso"], -prof.gt_avail)], -np.inf, 0.0, T)
+    if tech.ely_pv_only:              # an operating rule that needs no weather forecast
+        lp.rows([(el, 1.0 + comp), (bc, 1.0), (pv, -1.0)], -np.inf, 0.0, T)
     if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand
         lp.rows([(hs, 1.0), (cap["gt_mw_iso"], -tech.h2_reserve_hours * tech.gt_kg_h2_per_mwh / 1000.0)], 0.0, np.inf, T)
     # battery duration window
@@ -247,14 +275,21 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     so = dict(solver_opts or {})
     if rel:
         so.setdefault("obj_scale", 1e-3)   # no capacity costs in a re-dispatch: keep hourly prices well above tolerances
-    status, x, obj = lp.solve(time_limit=time_limit, verbose=verbose, **so)
+    # The interior-point method without crossover occasionally stops short of its tolerances ("Unknown"), mostly
+    # on degenerate re-dispatch problems. Retry with a different objective scaling, then with crossover.
+    base_scale = so.get("obj_scale", 1e-6)
+    for attempt in (so, {**so, "obj_scale": base_scale * 10.0}, {**so, "obj_scale": base_scale * 0.1},
+                    {**so, "crossover": "on"}):
+        status, x, obj = lp.solve(time_limit=time_limit, verbose=verbose, **attempt)
+        if "ptimal" in status:
+            break
     if "ptimal" not in status:
         return dict(status=status)
     g = lambda idx: np.maximum(x[idx], 0.0)
     design = Design(**{k: float(max(x[cap[k]], 0.0)) for k in CAP_KEYS})
     hourly = dict(pv=g(pv), pv_avail=design.pv_mwac * prof.pv_cf, qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
-                  el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), ue=g(ue), load=prof.load)
+                  el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
                 for a in range(0, T, 8760)]
     return dict(status=status, objective=obj, design=design, hourly=hourly, annual=per_year[-1], per_year=per_year)
@@ -265,6 +300,7 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
     scale = 8760.0 / T
     comp = tech.h2_comp_kwh_per_kg / tech.ely_kwh_per_kg
     s = lambda a: float(np.sum(a)) * scale
+    gt_on = max(0.05 * design.gt_mw_iso, 1e-3)
     out = dict(
         load_mwh=s(h["load"]), unserved_mwh=s(h["ue"]),
         pv_avail_mwh=s(h["pv_avail"]), pv_used_mwh=s(h["pv"]),
@@ -274,9 +310,12 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         ely_mwh=s(h["el"]), comp_mwh=s(h["el"]) * comp,
         h2_prod_t=s(h["el"]) / tech.ely_kwh_per_kg,
         h2_to_gt_t=s(h["gt"]) * tech.gt_kg_h2_per_mwh / 1000.0, h2_sold_t=s(h["hx"]),
-        gt_mwh=s(h["gt"]),
-        gt_hours=float(np.sum(h["gt"] > 1e-3)) * scale,
-        gt_starts=float(np.sum((h["gt"][1:] > 1e-3) & (h["gt"][:-1] <= 1e-3))) * scale,
+        gt_mwh=s(h["gt"]), fuel_bought_t=s(h["hb"]) if "hb" in h else 0.0,
+        # an interior-point solution spreads slivers of turbine output over many hours: count an hour as running
+        # only above 5 % of rating, and report full-load-equivalent hours alongside
+        gt_hours=float(np.sum(h["gt"] > gt_on)) * scale,
+        gt_starts=float(np.sum((h["gt"][1:] > gt_on) & (h["gt"][:-1] <= gt_on))) * scale,
+        gt_flh=s(h["gt"]) / design.gt_mw_iso if design.gt_mw_iso > 1e-6 else 0.0,
         ely_hours_fl=s(h["el"]) / design.ely_mw if design.ely_mw > 1e-6 else 0.0,
         bess_cycles=s(h["bd"]) / design.bess_mwh if design.bess_mwh > 1e-6 else 0.0,
     )

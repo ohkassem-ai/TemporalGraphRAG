@@ -1,0 +1,2 @@
+{'unserved_mwh': 0.0, 'ely_mwh': 92746.89796, 'h2_sold_t': 1490.18846, 'gt_mwh': 4913.77612, 'gt_hours': 130.0, 'served_frac': 1.0, 'hours_short': 0.0, 'year': 2005, 'status': 'Optimal', 'seconds': 3.2}
+tariff with 2005 operations (lower H2 sales): 145.19

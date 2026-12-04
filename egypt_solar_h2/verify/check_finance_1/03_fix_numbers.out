@@ -1,0 +1,24 @@
+
+F_recommended: flat tariff 130.75 (H2 +2.3 %/yr) | flat tariff 138.80 (H2 flat) | indexed year-1 112.65
+  benchmark                                 today  flat-eq  plant vs flat-eq  eqIRR @flat-eq  eqIRR indexed@today |  report eqIRR @today |  fuel flat: plant vs today   eqIRR
+  Grid cost of supply (subsidised gas)         50     50.0           +161.5%          -1.08%                1.74% |               -1.08% |                    +177.6%  -6.01%
+  CCGT on imported LNG                         93    105.8            +23.5%           9.54%               10.40% |                7.11% |                     +49.2%   4.65%
+  Thermal fleet at LNG parity                 120    136.9             -4.5%          15.09%               15.30% |               12.08% |                     +15.7%  10.33%
+  Diesel genset, Egyptian pump price          138    154.6            -15.4%          18.21%               18.44% |               15.29% |                      +0.6%  13.85%
+  Diesel genset, unsubsidised diesel          240    273.4            -52.2%          38.00%               35.33% |               32.65% |                     -42.2%  32.02%
+
+C_pv_battery_h2_free: flat tariff 113.44 (H2 +2.3 %/yr) | flat tariff 121.71 (H2 flat) | indexed year-1 97.74
+  benchmark                                 today  flat-eq  plant vs flat-eq  eqIRR @flat-eq  eqIRR indexed@today |  report eqIRR @today |  fuel flat: plant vs today   eqIRR
+  Grid cost of supply (subsidised gas)         50     50.0           +126.9%           1.16%                3.81% |                1.16% |                    +143.4%  -3.23%
+  CCGT on imported LNG                         93    105.8             +7.2%          12.52%               13.07% |               10.00% |                     +30.9%   7.73%
+  Thermal fleet at LNG parity                 120    136.9            -17.1%          18.52%               18.29% |               15.27% |                      +1.4%  13.64%
+  Diesel genset, Egyptian pump price          138    154.6            -26.6%          21.90%               21.68% |               18.74% |                     -11.8%  17.39%
+  Diesel genset, unsubsidised diesel          240    273.4            -58.5%          43.09%               39.91% |               37.38% |                     -49.3%  36.79%
+
+S_store_500: flat tariff 127.44 (H2 +2.3 %/yr) | flat tariff 129.17 (H2 flat) | indexed year-1 109.81
+  benchmark                                 today  flat-eq  plant vs flat-eq  eqIRR @flat-eq  eqIRR indexed@today |  report eqIRR @today |  fuel flat: plant vs today   eqIRR
+  Grid cost of supply (subsidised gas)         50     50.0           +154.9%          -8.19%               -1.79% |               -8.19% |                    +158.3% -10.40%
+  CCGT on imported LNG                         93    105.8            +20.4%           8.64%                9.95% |                5.18% |                     +38.9%   4.42%
+  Thermal fleet at LNG parity                 120    136.9             -6.9%          16.28%               16.35% |               12.18% |                      +7.6%  11.70%
+  Diesel genset, Egyptian pump price          138    154.6            -17.6%          20.48%               20.42% |               16.55% |                      -6.4%  16.18%
+  Diesel genset, unsubsidised diesel          240    273.4            -53.4%          45.95%               42.03% |               39.20% |                     -46.2%  39.06%

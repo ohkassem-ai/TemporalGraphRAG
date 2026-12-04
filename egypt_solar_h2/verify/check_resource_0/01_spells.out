@@ -1,0 +1,53 @@
+
+=== pvgis: mean daily PV 8.91 kWh/kWac/day; record days 6939
+10 darkest days:
+   2019-10-16   1.65   gap-repaired hours that day: 0
+   2005-01-21   1.90   gap-repaired hours that day: 0
+   2013-01-28   2.57   gap-repaired hours that day: 0
+   2009-05-06   2.60   gap-repaired hours that day: 0
+   2022-01-09   2.69   gap-repaired hours that day: 0
+   2008-01-21   2.76   gap-repaired hours that day: 2
+   2009-05-08   2.83   gap-repaired hours that day: 0
+   2016-03-15   2.84   gap-repaired hours that day: 0
+   2009-05-09   3.01   gap-repaired hours that day: 0
+   2016-03-13   3.01   gap-repaired hours that day: 0
+   1-day min: 2019 1.65 (ends 2019-10-16); 2005 1.90 (ends 2005-01-21); 2013 2.57 (ends 2013-01-28) | 2009 = 2.60, rank 4/19
+   2-day min: 2009 2.92 (ends 2009-05-09); 2019 3.22 (ends 2019-10-16); 2022 4.10 (ends 2022-01-09) | 2009 = 2.92, rank 1/19
+   3-day min: 2009 3.74 (ends 2009-05-08); 2013 4.38 (ends 2013-01-28); 2008 4.63 (ends 2008-01-21) | 2009 = 3.74, rank 1/19
+   5-day min: 2009 4.30 (ends 2009-05-09); 2013 4.91 (ends 2013-01-30); 2008 4.95 (ends 2008-01-21) | 2009 = 4.30, rank 1/19
+   7-day min: 2013 5.22 (ends 2013-01-30); 2008 5.49 (ends 2008-01-21); 2009 5.50 (ends 2009-05-09) | 2009 = 5.50, rank 3/19
+  14-day min: 2005 5.86 (ends 2005-12-24); 2008 5.95 (ends 2008-01-21); 2013 5.96 (ends 2013-01-30) | 2009 = 6.67, rank 15/19
+  30-day min: 2005 6.11 (ends 2005-12-31); 2013 6.33 (ends 2013-01-30); 2008 6.35 (ends 2008-01-30) | 2009 = 6.80, rank 16/19
+
+=== nasa: mean daily PV 8.54 kWh/kWac/day; record days 6939
+10 darkest days:
+   2019-10-16   1.75   gap-repaired hours that day: 0
+   2019-01-27   1.81   gap-repaired hours that day: 0
+   2020-03-12   1.81   gap-repaired hours that day: 0
+   2005-01-21   1.97   gap-repaired hours that day: 0
+   2016-03-13   2.08   gap-repaired hours that day: 0
+   2009-05-09   2.22   gap-repaired hours that day: 0
+   2013-01-28   2.46   gap-repaired hours that day: 0
+   2016-04-11   2.55   gap-repaired hours that day: 0
+   2016-03-15   2.59   gap-repaired hours that day: 0
+   2019-02-06   2.59   gap-repaired hours that day: 0
+   1-day min: 2019 1.75 (ends 2019-10-16); 2020 1.81 (ends 2020-03-12); 2005 1.97 (ends 2005-01-21) | 2009 = 2.22, rank 5/19
+   2-day min: 2019 2.38 (ends 2019-10-16); 2020 2.61 (ends 2020-03-12); 2014 2.66 (ends 2014-03-03) | 2009 = 2.69, rank 4/19
+   3-day min: 2013 3.23 (ends 2013-01-28); 2009 3.24 (ends 2009-05-09); 2019 3.34 (ends 2019-10-17) | 2009 = 3.24, rank 2/19
+   5-day min: 2009 3.60 (ends 2009-05-09); 2008 3.98 (ends 2008-01-21); 2013 4.01 (ends 2013-01-28) | 2009 = 3.60, rank 1/19
+   7-day min: 2013 4.49 (ends 2013-01-31); 2008 4.84 (ends 2008-01-22); 2009 4.89 (ends 2009-05-09) | 2009 = 4.89, rank 3/19
+  14-day min: 2013 5.42 (ends 2013-01-28); 2019 5.55 (ends 2019-01-14); 2021 5.58 (ends 2021-12-18) | 2009 = 6.46, rank 18/19
+  30-day min: 2017 5.94 (ends 2017-12-31); 2019 6.05 (ends 2019-01-30); 2021 6.06 (ends 2021-12-29) | 2009 = 6.63, rank 14/19
+
+Dark PVGIS days and the NASA value for the same local day:
+   2019-10-16  pvgis 1.65  nasa 1.75
+   2005-01-21  pvgis 1.90  nasa 1.97
+   2013-01-28  pvgis 2.57  nasa 2.46
+   2009-05-06  pvgis 2.60  nasa 2.72
+   2022-01-09  pvgis 2.69  nasa 2.66
+   2008-01-21  pvgis 2.76  nasa 2.91
+   2009-05-08  pvgis 2.83  nasa 3.16
+   2016-03-15  pvgis 2.84  nasa 2.59
+raw PVGIS 2019-10-16: GHI sum 1.48 kWh/m2, DNI sum 0.04, zero-GHI daylight hours 0; hourly GHI: 7 49 75 136 279 110 163 199 202 130 119 7
+raw PVGIS 2005-01-21: GHI sum 1.65 kWh/m2, DNI sum 0.17, zero-GHI daylight hours 0; hourly GHI: 0 8 89 210 280 433 134 232 126 60 51 31
+raw PVGIS 2009-05-06: GHI sum 2.25 kWh/m2, DNI sum 0.30, zero-GHI daylight hours 0; hourly GHI: 13 39 224 246 647 493 139 87 75 72 80 125

@@ -1,0 +1,5 @@
+F_recommended          reported  130.75 | lender sizing only (cap 70 %):  140.95 ( +7.8 %, gearing 62 %) | missing items + 0.25 yr only:  136.75 ( +4.6 %) | both:  146.49 (+12.0 %, gearing 63 %)
+S_store_500            reported  127.44 | lender sizing only (cap 70 %):  129.20 ( +1.4 %, gearing 70 %) | missing items + 0.25 yr only:  131.98 ( +3.6 %) | both:  133.72 ( +4.9 %, gearing 70 %)
+F_no_h2_sales          reported  144.93 | lender sizing only (cap 70 %):  146.60 ( +1.2 %, gearing 70 %) | missing items + 0.25 yr only:  149.67 ( +3.3 %) | both:  151.32 ( +4.4 %, gearing 70 %)
+C_pv_battery_h2_free   reported  113.44 | lender sizing only (cap 70 %):  124.98 (+10.2 %, gearing 59 %) | missing items + 0.25 yr only:  118.92 ( +4.8 %) | both:  130.16 (+14.7 %, gearing 61 %)
+B_pv_battery           reported  142.71 | lender sizing only (cap 70 %):  144.62 ( +1.3 %, gearing 70 %) | missing items + 0.25 yr only:  147.33 ( +3.2 %) | both:  149.22 ( +4.6 %, gearing 70 %)

@@ -1,0 +1,11 @@
+levelisation factor 1.1606; flat H2 at diesel 0.80 == escalating H2 at diesel 0.689 USD/L in the LP
+stored design                own-case tariff  LP obj/0.98/E  H2 sold t     PV  BESS MWh   ELY  tariff @ flat 2.674
+F_recommended                         130.75         130.75      16088    654      2673   107               138.80
+S_diesel_0.60                         143.44         143.44      10398    644      2201    66               139.24
+S_diesel_0.37                         144.93         144.93          0    502      1510     2               144.93
+F_no_h2_sales                         144.93         144.93          0    502      1510     2               144.93
+S_h2cap_10000                         134.42         134.42      10000    639      2177    64               139.42
+S_h2cap_5000                          139.18         139.18       5000    557      1777    35               141.68
+S_h2cap_2500                          141.58         141.58       2500    516      1579    20               142.83
+S_diesel_1.00                         115.51         115.51      17873    656      2845   123               140.61
+chord lower bound for the re-optimised flat-H2 tariff: 137.77  (S_diesel_0.60 143.44 at LP-equivalent diesel 0.696; F_recommended 130.75 at 0.928; target 0.800)

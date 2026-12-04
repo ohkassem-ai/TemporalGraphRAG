@@ -103,8 +103,8 @@ def combo(label, capex=1200.0, diesel=0.80, kwh=49.0, extra=None):
     return t
 
 
-combo('ely 1500 + diesel 0.65')
-combo('ely 1500 + diesel 0.65 + 53.5 kWh/kg', kwh=53.5)
+combo('ely 1500 + diesel 0.65', 1500, 0.65)
+combo('ely 1500 + diesel 0.65 + 53.5 kWh/kg', 1500, 0.65, 53.5)
 combo('ely 1500 + 53.5 kWh/kg', 1500, 0.80, 53.5)
 combo('ely 1800 + diesel 0.65 + 53.5 kWh/kg', 1800, 0.65, 53.5)
 combo('ely 1500 + diesel 0.41 (Egyptian pump)', 1500, 0.41)

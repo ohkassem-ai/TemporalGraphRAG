@@ -1,0 +1,24 @@
+F_recommended
+  gearing 0.50: tariff  150.30  debt   535 M  equity  535 M  DSCR all revenue min 2.12 avg 2.42 | electricity only min 1.31 avg 1.68
+  gearing 0.55: tariff  145.48  debt   591 M  equity  484 M  DSCR all revenue min 1.87 avg 2.15 | electricity only min 1.12 avg 1.48
+  gearing 0.60: tariff  140.61  debt   648 M  equity  432 M  DSCR all revenue min 1.67 avg 1.92 | electricity only min 0.96 avg 1.31
+  gearing 0.65: tariff  135.70  debt   705 M  equity  380 M  DSCR all revenue min 1.49 avg 1.73 | electricity only min 0.83 avg 1.16
+  gearing 0.70: tariff  130.75  debt   763 M  equity  327 M  DSCR all revenue min 1.35 avg 1.57 | electricity only min 0.71 avg 1.02
+  gearing 0.75: tariff  125.75  debt   821 M  equity  274 M  DSCR all revenue min 1.22 avg 1.42 | electricity only min 0.61 avg 0.89
+  gearing 0.80: tariff  120.70  debt   879 M  equity  220 M  DSCR all revenue min 1.10 avg 1.30 | electricity only min 0.52 avg 0.79
+S_store_500
+  gearing 0.50: tariff  142.37  debt   408 M  equity  408 M  DSCR all revenue min 2.10 avg 2.40 | electricity only min 1.87 avg 2.19
+  gearing 0.55: tariff  138.69  debt   451 M  equity  369 M  DSCR all revenue min 1.85 avg 2.13 | electricity only min 1.65 avg 1.94
+  gearing 0.60: tariff  134.97  debt   495 M  equity  330 M  DSCR all revenue min 1.65 avg 1.91 | electricity only min 1.46 avg 1.73
+  gearing 0.65: tariff  131.23  debt   538 M  equity  290 M  DSCR all revenue min 1.48 avg 1.72 | electricity only min 1.30 avg 1.56
+  gearing 0.70: tariff  127.44  debt   582 M  equity  249 M  DSCR all revenue min 1.33 avg 1.55 | electricity only min 1.17 avg 1.41
+  gearing 0.75: tariff  123.63  debt   626 M  equity  209 M  DSCR all revenue min 1.20 avg 1.41 | electricity only min 1.05 avg 1.28
+  gearing 0.80: tariff  119.78  debt   671 M  equity  168 M  DSCR all revenue min 1.09 avg 1.29 | electricity only min 0.95 avg 1.16
+F_no_h2_sales
+  gearing 0.50: tariff  160.56  debt   428 M  equity  428 M  DSCR all revenue min 2.04 avg 2.39 | electricity only min 2.04 avg 2.39
+  gearing 0.55: tariff  156.71  debt   473 M  equity  387 M  DSCR all revenue min 1.80 avg 2.12 | electricity only min 1.80 avg 2.12
+  gearing 0.60: tariff  152.82  debt   518 M  equity  345 M  DSCR all revenue min 1.60 avg 1.90 | electricity only min 1.60 avg 1.90
+  gearing 0.65: tariff  148.89  debt   564 M  equity  303 M  DSCR all revenue min 1.43 avg 1.71 | electricity only min 1.43 avg 1.71
+  gearing 0.70: tariff  144.93  debt   610 M  equity  261 M  DSCR all revenue min 1.29 avg 1.55 | electricity only min 1.29 avg 1.55
+  gearing 0.75: tariff  140.93  debt   656 M  equity  219 M  DSCR all revenue min 1.16 avg 1.40 | electricity only min 1.16 avg 1.40
+  gearing 0.80: tariff  136.90  debt   703 M  equity  176 M  DSCR all revenue min 1.05 avg 1.28 | electricity only min 1.05 avg 1.28

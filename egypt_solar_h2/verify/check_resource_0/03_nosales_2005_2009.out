@@ -1,0 +1,7 @@
+stored 2009 design: tariff 144.93  lcoe 131.95  capex 818.6 M  obj/MWh 142.03
+status Optimal seconds 78.9
+2005 ops: tariff 145.61 (+0.47 % vs stored)  lcoe 132.58  capex 821.9 M (+0.4 %)  GT 4582 MWh  unserved 0.0 MWh
+2009 ops: tariff 145.61 (+0.47 % vs stored)  lcoe 132.59  capex 821.9 M (+0.4 %)  GT 2987 MWh  unserved 0.0 MWh
+design {'pv_mwac': 509.7, 'bess_mw': 308.7, 'bess_mwh': 1547.4, 'ely_mw': 2.9, 'h2_store_t': 258.2, 'gt_mw_iso': 50.0}  obj/MWh 142.70
+stored {'pv_mwac': 501.7, 'bess_mw': 302.3, 'bess_mwh': 1509.9, 'ely_mw': 2.2, 'h2_store_t': 268.8, 'gt_mw_iso': 50.0}
+H2 store min/max t: 2005 48.8 / 258.2 ; 2009 32.0 / 258.2

@@ -1,0 +1,18 @@
+=== PV yield haircut -> tariff (PV capacity scaled so that hourly output is unchanged)
+F_recommended            base tariff  130.7 capex  1024.0 M (PV share 37.0 %) LCOE  112.1 |  -1.0%:  131.4 (+0.7, +0.5 %)  -2.5%:  132.5 (+1.7, +1.3 %)  -4.2%:  133.7 (+3.0, +2.3 %)  -7.8%:  136.5 (+5.8, +4.4 %)
+B_pv_battery             base tariff  142.7 capex   793.0 M (PV share 60.6 %) LCOE  130.4 |  -1.0%:  143.6 (+0.9, +0.6 %)  -2.5%:  144.9 (+2.2, +1.6 %)  -4.2%:  146.5 (+3.8, +2.7 %)  -7.8%:  150.0 (+7.3, +5.1 %)
+C_pv_battery_h2_free     base tariff  113.4 capex   931.4 M (PV share 41.4 %) LCOE   96.3 |  -1.0%:  114.1 (+0.7, +0.6 %)  -2.5%:  115.2 (+1.8, +1.6 %)  -4.2%:  116.5 (+3.0, +2.7 %)  -7.8%:  119.3 (+5.9, +5.2 %)
+S_store_500              base tariff  127.4 capex   781.7 M (PV share 31.5 %) LCOE  114.5 |  -1.0%:  127.9 (+0.4, +0.4 %)  -2.5%:  128.6 (+1.1, +0.9 %)  -4.2%:  129.4 (+1.9, +1.5 %)  -7.8%:  131.2 (+3.7, +2.9 %)
+F_no_h2_sales            base tariff  144.9 capex   818.6 M (PV share 35.5 %) LCOE  131.9 |  -1.0%:  145.5 (+0.5, +0.4 %)  -2.5%:  146.3 (+1.3, +0.9 %)  -4.2%:  147.2 (+2.3, +1.6 %)  -7.8%:  149.4 (+4.4, +3.1 %)
+
+=== tower: SAM's 4 % availability and the research-log 0.9 real-world factor are not in the model
+D_csp_h2                 base tariff  304.1 capex  1757.7 M |  x0.96:  312.5 (+8.4, +2.8 %)  x0.96x0.90:  336.0 (+31.9, +10.5 %)  PB +10 %:  307.2 (+3.2)
+     design: field 1166 MWt, TES 13249 MWht, PB 271.8 MWt -> SM 4.29, TES 48.7 h, PB 112.0 MWe gross at design
+E_one_tower_forced       base tariff  197.9 capex  1536.2 M |  x0.96:  202.5 (+4.5, +2.3 %)  x0.96x0.90:  215.0 (+17.1, +8.6 %)  PB +10 %:  201.1 (+3.1)
+     design: field 641 MWt, TES 3747 MWht, PB 267.0 MWt -> SM 2.40, TES 14.0 h, PB 110.0 MWe gross at design
+
+=== tower cost roll-up against SAM (overnight, USD M)
+SM 2.4 / 10 h: model field 367.8 + TES 76.5 + PB 190.5 = 634.7 (of which 3 % integration adder 18.5; without it 616.2) | SAM total 658.3, excl. US land and sales tax 617.7 -> model without adder / SAM excl. = 0.998 ; with adder 1.028
+        model mirror area 1.339 Mm2 vs SAM 1.323 Mm2 ; model fixed O&M 9.3 M/yr (incl. insurance 2.5) = 92 USD/kWe-net-yr on 101.7 MWe (SAM 66 + 0.5 % insurance)
+SM 3.0 / 15 h: model field 459.7 + TES 114.7 + PB 190.5 = 764.9 (of which 3 % integration adder 22.3; without it 742.6) | SAM total 790.4, excl. US land and sales tax 739.2 -> model without adder / SAM excl. = 1.005 ; with adder 1.035
+        model mirror area 1.674 Mm2 vs SAM 1.691 Mm2 ; model fixed O&M 11.2 M/yr (incl. insurance 3.1) = 110 USD/kWe-net-yr on 101.7 MWe (SAM 66 + 0.5 % insurance)

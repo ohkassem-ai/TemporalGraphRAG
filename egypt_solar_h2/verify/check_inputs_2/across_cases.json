@@ -1,0 +1,142 @@
+{
+ "A_pv_h2_no_battery": {
+  "model": 329.37009036540985,
+  "capex": 1917882084.9699678,
+  "h2_sold_t": 9693.565869088376,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 335.8534902334213,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 341.94619953632355,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 345.87222039699554,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 350.29026567935944,
+  "irr_at_model_tariff_CENT": 0.12804379106266423
+ },
+ "B_pv_battery": {
+  "model": 142.7079737186432,
+  "capex": 793038748.5402402,
+  "h2_sold_t": 0.0,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 145.28849720954895,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 147.80781865119934,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 149.3478238582611,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 151.17467045783997,
+  "irr_at_model_tariff_CENT": 0.1280145630915649
+ },
+ "C_pv_battery_h2_free": {
+  "model": 113.44045102596283,
+  "capex": 931441750.1933299,
+  "h2_sold_t": 16530.00923129349,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 116.53837859630585,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 119.49737668037415,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 121.36191725730896,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 123.50758910179138,
+  "irr_at_model_tariff_CENT": 0.12879317285260183
+ },
+ "D_csp_h2": {
+  "model": 304.0852814912796,
+  "capex": 1757663291.3779738,
+  "h2_sold_t": 7.3600784682521e-05,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 309.6496671438217,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 315.2334004640579,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 318.5178190469742,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 322.5667744874954,
+  "irr_at_model_tariff_CENT": 0.12849004095653072
+ },
+ "F_recommended": {
+  "model": 130.7469666004181,
+  "capex": 1024000966.3582481,
+  "h2_sold_t": 16087.81051747876,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 134.13413166999817,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 137.38717436790466,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 139.42154049873352,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 141.78043007850647,
+  "irr_at_model_tariff_CENT": 0.12875774919288235
+ },
+ "F_no_h2_sales": {
+  "model": 144.928640127182,
+  "capex": 818649566.6573038,
+  "h2_sold_t": 0.0,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 147.56218791007996,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 150.16286969184875,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 151.72740817070007,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 153.6132514476776,
+  "irr_at_model_tariff_CENT": 0.12820363445440308
+ },
+ "S_diesel_0.37": {
+  "model": 144.928640127182,
+  "capex": 818649626.607663,
+  "h2_sold_t": 0.005798797411709764,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 147.56218791007996,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 150.16286969184875,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 151.72742009162903,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 153.61326336860657,
+  "irr_at_model_tariff_CENT": 0.12820362796774132
+ },
+ "S_store_500": {
+  "model": 127.44354605674744,
+  "capex": 781683108.2783558,
+  "h2_sold_t": 3455.2859348624233,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 129.97704148292542,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 132.46029019355774,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 133.9698851108551,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 135.77057719230652,
+  "irr_at_model_tariff_CENT": 0.12838023845339197
+ },
+ "S_store_cavern": {
+  "model": 101.82028710842133,
+  "capex": 593122858.9343213,
+  "h2_sold_t": 1423.207575822371,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 103.75291407108307,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 105.6371420621872,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 106.79111182689667,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 108.15742909908295,
+  "irr_at_model_tariff_CENT": 0.12818874478572978
+ },
+ "R_pv_battery_unserved_0.001": {
+  "model": 125.54033398628235,
+  "capex": 695081988.9647299,
+  "h2_sold_t": 0.0,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 127.8086245059967,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 130.01896739006042,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 131.3736379146576,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 132.97643065452576,
+  "irr_at_model_tariff_CENT": 0.12799558404600242
+ },
+ "R_pv_battery_unserved_0.005": {
+  "model": 87.50625550746918,
+  "capex": 481996102.54421395,
+  "h2_sold_t": 0.0,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 89.08679783344269,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 90.62569439411163,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 91.56992137432098,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 92.68582761287689,
+  "irr_at_model_tariff_CENT": 0.1279863118263893
+ },
+ "R_pv_battery_unserved_0.030": {
+  "model": 77.30207145214081,
+  "capex": 414879891.4227215,
+  "h2_sold_t": 0.0,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 78.69808971881866,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 80.05683720111847,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 80.89095056056976,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 81.87622725963593,
+  "irr_at_model_tariff_CENT": 0.1279826199891977
+ },
+ "centred_h2": {
+  "model": 144.50731873512268,
+  "capex": 840378723.7126455,
+  "h2_sold_t": 1723.5103116709192,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 147.22052216529846,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 149.89022612571716,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 151.50441527366638,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 153.4403145313263,
+  "irr_at_model_tariff_CENT": 0.1282634627888911
+ },
+ "recommended_set": {
+  "model": 142.6153838634491,
+  "capex": 959273513.5689504,
+  "h2_sold_t": 9847.62488582003,
+  "LOW  (DSRA LC, WC revolver, decom, health)": 145.7212269306183,
+  "CENT (DSRA pro-rata, WC revolver, decom, health)": 148.76864552497864,
+  "UPPER(DSRA pro-rata, WC equity, decom, health)": 150.6185233592987,
+  "HIGH (DSRA sponsor cash, WC equity, decom, health)": 152.82830595970154,
+  "irr_at_model_tariff_CENT": 0.12858121654717253
+ }
+}

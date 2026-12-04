@@ -1,0 +1,23 @@
+{
+ "DSRA 6 mo pro-rata, reserve earns 0 %": 136.2769067287445,
+ "DSRA 6 mo pro-rata, reserve earns 5 %": 134.04234051704407,
+ "DSRA 12 mo pro-rata": 138.99142146110535,
+ "DSRA 6 mo LC at 1.0 %": 131.1775267124176,
+ "DSRA 6 mo LC at 2.5 %": 131.82339072227478,
+ "DSRA 12 mo LC at 1.75 %": 132.2539508342743,
+ "receivables 30 d equity": 133.22394490242004,
+ "receivables 60 d equity": 135.7667863368988,
+ "receivables 90 d equity": 138.37817311286926,
+ "receivables 90 d revolver": 134.30641293525696,
+ "decommissioning 5 %": 131.31292462348938,
+ "decommissioning 0 % (salvage covers it)": 130.7469666004181,
+ "LOW  set": 134.13413166999817,
+ "CENT set": 137.38717436790466,
+ "LOW  set without decommissioning (unsourced)": 133.9048683643341,
+ "CENT set without decommissioning (unsourced)": 137.1579110622406,
+ "floor: health levy + 30 d receivables on revolver + DSRA on LC at 1 %": 132.98121094703674,
+ "bound: cash DSRA carved OUT of the calibrated capex (pro-rata), other 3 items added": 130.99624514579773,
+ "bound: cash DSRA carved OUT of capex, nothing else": 128.41092944145203,
+ "lcoe_model": 112.12815344333649,
+ "lcoe_with_items": 115.35612642765045
+}

@@ -1,0 +1,182 @@
+{
+ "base": {
+  "tariff": 130.74696071467756,
+  "d": 0.0,
+  "pct": 0.0,
+  "irr_at_reported": 0.1400000000000034
+ },
+ "commitment fee 0.50 % on undrawn debt": {
+  "tariff": 131.40045588371208,
+  "d": 0.6534951690345281,
+  "pct": 0.49981671884566925,
+  "irr_at_reported": 0.1388426257508172
+ },
+ "commitment fee 0.75 % on undrawn debt": {
+  "tariff": 131.72869081763707,
+  "d": 0.9817301029595171,
+  "pct": 0.7508626568397903,
+  "irr_at_reported": 0.13826493428200554
+ },
+ "commitment fee 1.00 % on undrawn debt": {
+  "tariff": 132.05792273811412,
+  "d": 1.3109620234365593,
+  "pct": 1.0026711261743149,
+  "irr_at_reported": 0.13768790443905182
+ },
+ "DSRA 6 mo, letter of credit 1.5 %": {
+  "tariff": 131.39281581588628,
+  "d": 0.6458551012087241,
+  "pct": 0.49397331890423946,
+  "irr_at_reported": 0.13885218742782404
+ },
+ "DSRA 6 mo, letter of credit 2.0 %": {
+  "tariff": 131.60810084962253,
+  "d": 0.861140134944975,
+  "pct": 0.6586310918723415,
+  "irr_at_reported": 0.13846995048511315
+ },
+ "DSRA 6 mo, cash in funded cost (70 % debt), yield 3.5 %": {
+  "tariff": 134.51462397537935,
+  "d": 3.767663260701795,
+  "pct": 2.8816450035299646,
+  "irr_at_reported": 0.1335640123560314
+ },
+ "DSRA 6 mo, cash in funded cost (70 % debt), yield 0 %": {
+  "tariff": 136.07799456648564,
+  "d": 5.331033851808087,
+  "pct": 4.077367322856351,
+  "irr_at_reported": 0.13091110451615356
+ },
+ "DSRA 6 mo, all-equity cash at COD, yield 3.5 %": {
+  "tariff": 136.52476731750554,
+  "d": 5.7778066028279795,
+  "pct": 4.419075266641648,
+  "irr_at_reported": 0.13060259496271456
+ },
+ "DSRA 6 mo, all-equity cash, paid in with last construction draw (index C-1), 3.5 %": {
+  "tariff": 137.06951761327275,
+  "d": 6.322556898595195,
+  "pct": 4.835719976996322,
+  "irr_at_reported": 0.12982665698361165
+ },
+ "receivables 45 d of revenue, revolver 7.5 %": {
+  "tariff": 132.53531870208263,
+  "d": 1.7883579874050781,
+  "pct": 1.3678008097700367,
+  "irr_at_reported": 0.13684563006698866
+ },
+ "receivables 45 d, in funded cost (70 % debt)": {
+  "tariff": 133.70251776304522,
+  "d": 2.955557048367666,
+  "pct": 2.2605168274751897,
+  "irr_at_reported": 0.13491857780942068
+ },
+ "receivables 45 d, equity": {
+  "tariff": 134.54137120604514,
+  "d": 3.794410491367586,
+  "pct": 2.9021022520347106,
+  "irr_at_reported": 0.1336390841525744
+ },
+ "receivables 30 d, equity": {
+  "tariff": 133.25962703709317,
+  "d": 2.512666322415612,
+  "pct": 1.921777996735896,
+  "irr_at_reported": 0.13570422765844972
+ },
+ "receivables 45 d less payables 30 d of opex, equity": {
+  "tariff": 134.08524752175003,
+  "d": 3.3382868070724783,
+  "pct": 2.5532423765914247,
+  "irr_at_reported": 0.1343804620110046
+ },
+ "receivables 45 d less payables 30 d of opex, revolver": {
+  "tariff": 132.31993470541718,
+  "d": 1.5729739907396265,
+  "pct": 1.2030673463777397,
+  "irr_at_reported": 0.13722667465835697
+ },
+ "tax paid 10 months after accrual (offset, alone)": {
+  "tariff": 129.5205328344157,
+  "d": -1.2264278802618662,
+  "pct": -0.9380163588951329,
+  "irr_at_reported": 0.1422621149227306
+ },
+ "receivables 45 d, payables 30 d, tax lag 10 mo, equity": {
+  "tariff": 132.737049497422,
+  "d": 1.9900887827444365,
+  "pct": 1.5220918114397408,
+  "irr_at_reported": 0.13652361916410863
+ },
+ "health levy 0.25 % of gross revenue, not deductible": {
+  "tariff": 131.36701056436394,
+  "d": 0.6200498496863815,
+  "pct": 0.4742365300861362,
+  "irr_at_reported": 0.1389004272596905
+ },
+ "decommissioning 2 % of capex in year 25": {
+  "tariff": 130.97334816444217,
+  "d": 0.22638744976461567,
+  "pct": 0.17314930192422473,
+  "irr_at_reported": 0.1395947889656887
+ },
+ "decommissioning 5 % of capex in year 25": {
+  "tariff": 131.3129293390891,
+  "d": 0.5659686244115392,
+  "pct": 0.43287325481058403,
+  "irr_at_reported": 0.13897702786285515
+ },
+ "LOW: LC 2 %, revolver on net WC (45 d - 30 d payables), levy, decom, NO commitment fee": {
+  "tariff": 134.0527016084012,
+  "d": 3.3057408937236517,
+  "pct": 2.5283500860395547,
+  "irr_at_reported": 0.13415526745222114
+ },
+ "reviewer \"cheap\" re-done: LC 2 %, revolver 45 d, levy, decom, commitment fee 0.75 %": {
+  "tariff": 135.26863042220361,
+  "d": 4.521669707526058,
+  "pct": 3.4583363795304356,
+  "irr_at_reported": 0.13205158893706762
+ },
+ "same without commitment fee (what the reviewer's +3.5 actually contains net of the monthly-IDC switch)": {
+  "tariff": 134.26880371075475,
+  "d": 3.521842996077197,
+  "pct": 2.6936327826103224,
+  "irr_at_reported": 0.13377047981312104
+ },
+ "reviewer \"middle\" re-done: DSRA in funded cost 3.5 %, equity WC 45 d, levy, decom, no commitment fee": {
+  "tariff": 139.2753560220401,
+  "d": 8.528395307362558,
+  "pct": 6.522824898372703,
+  "irr_at_reported": 0.12620878366261437
+ },
+ "same + commitment fee 0.75 %": {
+  "tariff": 140.30437710683654,
+  "d": 9.557416392158984,
+  "pct": 7.309857406946274,
+  "irr_at_reported": 0.12463940818680164
+ },
+ "reviewer \"cash\" re-done: equity DSRA 3.5 %, equity WC 45 d, levy, decom, commitment fee 0.75 %": {
+  "tariff": 142.3749247572276,
+  "d": 11.627964042550047,
+  "pct": 8.893487067684248,
+  "irr_at_reported": 0.12217233146006833
+ },
+ "CENTRAL (mine): DSRA and WC both in funded cost at 70 % debt, 3.5 % yield, fee 0.75 %, levy, decom": {
+  "tariff": 139.05511069631572,
+  "d": 8.308149981638167,
+  "pct": 6.354373314855577,
+  "irr_at_reported": 0.12628502009279557
+ },
+ "CENTRAL + tax paid 10 months in arrears": {
+  "tariff": 137.61712205186794,
+  "d": 6.870161337190382,
+  "pct": 5.254547638918194,
+  "irr_at_reported": 0.12824084088299093
+ },
+ "FLOOR: only items that are not structure-dependent: commitment fee 0.75 %, levy, LC 1.5 %": {
+  "tariff": 133.00401311063413,
+  "d": 2.2570523959565776,
+  "pct": 1.7262752293585093,
+  "irr_at_reported": 0.13602530726930262
+ }
+}

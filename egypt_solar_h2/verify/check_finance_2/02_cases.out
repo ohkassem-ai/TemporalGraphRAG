@@ -1,0 +1,54 @@
+=== F_recommended: capex 1024 M, tariff 130.75, LCOE 112.13
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       133.00  +2.26 +1.73 %   equity IRR at reported tariff 13.60 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 135.27  +4.52 +3.46 %   equity IRR at reported tariff 13.21 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     139.06  +8.31 +6.35 %   equity IRR at reported tariff 12.63 %
+   central + tax paid 10 months in arrears                                   137.62  +6.87 +5.25 %   equity IRR at reported tariff 12.82 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        139.28  +8.53 +6.52 %   equity IRR at reported tariff 12.62 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      142.37 +11.63 +8.89 %   equity IRR at reported tariff 12.22 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 115.09 (+2.96, +2.64 %); with gross 45 d receivables: 115.38 (+3.26, +2.90 %)
+=== C_pv_battery_h2_free: capex 931 M, tariff 113.44, LCOE 96.28
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       115.50  +2.06 +1.81 %   equity IRR at reported tariff 13.60 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 117.57  +4.13 +3.64 %   equity IRR at reported tariff 13.21 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     121.01  +7.57 +6.67 %   equity IRR at reported tariff 12.63 %
+   central + tax paid 10 months in arrears                                   119.70  +6.26 +5.52 %   equity IRR at reported tariff 12.83 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        121.23  +7.79 +6.86 %   equity IRR at reported tariff 12.62 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      124.05 +10.61 +9.35 %   equity IRR at reported tariff 12.22 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 98.98 (+2.70, +2.81 %); with gross 45 d receivables: 99.27 (+2.98, +3.10 %)
+=== B_pv_battery: capex 793 M, tariff 142.71, LCOE 130.39
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       144.45  +1.74 +1.22 %   equity IRR at reported tariff 13.57 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 146.18  +3.47 +2.43 %   equity IRR at reported tariff 13.15 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     149.10  +6.39 +4.48 %   equity IRR at reported tariff 12.54 %
+   central + tax paid 10 months in arrears                                   147.99  +5.28 +3.70 %   equity IRR at reported tariff 12.74 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        149.25  +6.54 +4.59 %   equity IRR at reported tariff 12.53 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      151.65  +8.94 +6.27 %   equity IRR at reported tariff 12.11 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 132.67 (+2.28, +1.75 %); with gross 45 d receivables: 132.87 (+2.48, +1.90 %)
+=== F_no_h2_sales: capex 819 M, tariff 144.93, LCOE 131.95
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       146.72  +1.79 +1.23 %   equity IRR at reported tariff 13.58 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 148.48  +3.55 +2.45 %   equity IRR at reported tariff 13.17 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     151.51  +6.58 +4.54 %   equity IRR at reported tariff 12.55 %
+   central + tax paid 10 months in arrears                                   150.36  +5.43 +3.75 %   equity IRR at reported tariff 12.76 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        151.63  +6.70 +4.62 %   equity IRR at reported tariff 12.56 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      154.10  +9.18 +6.33 %   equity IRR at reported tariff 12.13 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 134.28 (+2.34, +1.77 %); with gross 45 d receivables: 134.47 (+2.52, +1.91 %)
+=== S_store_500: capex 782 M, tariff 127.44, LCOE 114.51
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       129.15  +1.71 +1.34 %   equity IRR at reported tariff 13.59 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 130.85  +3.40 +2.67 %   equity IRR at reported tariff 13.18 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     133.75  +6.30 +4.95 %   equity IRR at reported tariff 12.58 %
+   central + tax paid 10 months in arrears                                   132.65  +5.20 +4.08 %   equity IRR at reported tariff 12.78 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        133.87  +6.43 +5.04 %   equity IRR at reported tariff 12.58 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      136.24  +8.79 +6.90 %   equity IRR at reported tariff 12.16 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 116.75 (+2.24, +1.95 %); with gross 45 d receivables: 116.94 (+2.43, +2.12 %)
+=== S_diesel_0.37: capex 819 M, tariff 144.93, LCOE 131.95
+   floor (fee 0.75 %, levy, LC 1.5 %; no WC, no decom)                       146.72  +1.79 +1.23 %   equity IRR at reported tariff 13.58 %
+   cheap (LC 2 %, revolver on 45 d, fee 0.75 %, levy, decom)                 148.48  +3.55 +2.45 %   equity IRR at reported tariff 13.17 %
+   central (DSRA + net WC in funded cost at 70 % debt, fee, levy, decom)     151.51  +6.58 +4.54 %   equity IRR at reported tariff 12.55 %
+   central + tax paid 10 months in arrears                                   150.36  +5.43 +3.75 %   equity IRR at reported tariff 12.76 %
+   reviewer middle (DSRA funded, equity WC 45 d, levy, decom, no fee)        151.63  +6.70 +4.62 %   equity IRR at reported tariff 12.56 %
+   cash (equity DSRA, equity WC 45 d, fee, levy, decom)                      154.10  +9.18 +6.33 %   equity IRR at reported tariff 12.13 %
+   LCOE at WACC with net WC (45 d - 30 d), levy, decom: 134.28 (+2.34, +1.77 %); with gross 45 d receivables: 134.47 (+2.52, +1.91 %)
+
+capex breakdown (M): {'PV': 378.7, 'Battery': 399.3, 'Electrolyser + compression': 138.2, 'H2 storage': 29.7, 'LM6000 turbines': 78.0}
+   5.5 % on all non-PV capex                            + 35.5 M  tariff  136.10 +5.35 (+4.09 %)
+   5.5 % on battery only                                + 22.0 M  tariff  134.06 +3.31 (+2.53 %)
+   5.5 % on electrolyser, H2 store and turbine only     + 13.5 M  tariff  132.79 +2.04 (+1.56 %)
+   7 % on all non-PV capex                              + 45.2 M  tariff  137.55 +6.81 (+5.21 %)

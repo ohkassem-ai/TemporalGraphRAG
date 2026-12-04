@@ -1,0 +1,27 @@
+--- escalation decomposition (F_recommended, tariff for 14 pct; base 130.75) ---
+  base: tariff flat, H2 price +2.3 %/yr, costs +2.3 %/yr                                  130.75   +0.00   +0.00 %
+  H2 price flat, costs +2.3 %/yr                                                          138.80   +8.05   +6.16 %
+  H2 price +2.3 %/yr, costs flat (inflation 0 on opex and sustaining)                     125.80   -4.95   -3.78 %
+  nothing escalates (inflation 0, H2 flat): pure constant-price economics                 133.85   +3.10   +2.37 %
+  everything indexed 2.3 % incl. tariff (year-1 tariff)                                   112.65  -18.09  -13.84 %
+  opex and H2 price both moved from 2027 to 2029 price level (x1.023^2) before escalation  129.65   -1.10   -0.84 %
+--- combined missing items ---
+  cheap structures: DSRA by LC 2 %, WC revolver 7.5 %, decom 2 %, health levy, commitment fee  134.24   +3.49   +2.67 %
+  cash structures: equity-funded DSRA (3.5 %), equity-funded WC 45 d, decom, health levy, commitment fee  141.30  +10.55   +8.07 %
+  middle: DSRA inside funded cost (70 % debt), equity WC, decom, health levy (annual IDC)  139.22   +8.47   +6.48 %
+  cheap structures + operating flows 0.25 yr later                                        136.75   +6.00   +4.59 %
+  cash structures + operating flows 0.25 yr later                                         144.14  +13.39  +10.24 %
+  cheap + 0.25 yr + VAT/customs 5.5 % on non-PV capex                                     142.20  +11.46   +8.76 %
+    equity IRR at the reported tariff 130.75 with cheap structures: 13.37 %
+    equity IRR at the reported tariff 130.75 with cash structures: 12.37 %
+    equity IRR at the reported tariff with flows 0.25 yr later: 13.58 % ; 0.5 yr: 13.19 %
+--- battery cell replacement sensitivity (not in the sustaining schedule) ---
+  cells replaced in year 15 at 60 USD/kWh (year-1 dollars) = 160 M, augmentation kept     136.18   +5.43   +4.15 %
+  cells replaced in year 15 at 80 USD/kWh (year-1 dollars) = 214 M, augmentation kept     138.08   +7.33   +5.61 %
+  cells replaced in year 13 at 60 USD/kWh (year-1 dollars) = 160 M, augmentation kept     137.56   +6.81   +5.21 %
+  battery PCS replaced in year 14 at 40 USD/kW                                            131.31   +0.57   +0.43 %
+    sustaining schedule in the model (year-1 M USD): yr2 4.31, yr14 20.65, total 119.8 = 11.7 % of capex; battery augmentation 3.21 M/yr = 0.96 % of battery energy capex per year
+--- CSP cases: 24-month (model) vs 36-month construction (research log: 25/45/30) ---
+  D_csp_h2               tariff  304.09 ->  321.82  (+17.74, +5.8 %)
+  E_one_tower_forced     tariff  197.95 ->  213.45  (+15.50, +7.8 %)
+  E_csp_cost_x0.45       tariff  124.56 ->  132.64  (+8.08, +6.5 %)

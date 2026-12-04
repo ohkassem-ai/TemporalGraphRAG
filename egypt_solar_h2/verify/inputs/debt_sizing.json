@@ -3,23 +3,23 @@
   "tariff_70": 130.7469666004181,
   "h2_rev_share_y1": 0.27710321955879874,
   "dscr_min_all": 1.345436759569297,
-  "dscr_min_h2_half": 0.9774216476606026,
-  "dscr_min_elec_only": 0.6094065357519081,
-  "gearing_at_130_credit0": 0.4381304308510152,
-  "tariff_at_130_credit0": 156.2122642993927,
-  "gearing_at_130_credit50": 0.5791837363642116,
-  "tariff_at_130_credit50": 142.64394640922546
+  "dscr_min_h2_half": 1.0602250478400588,
+  "dscr_min_elec_only": 0.7106446410264488,
+  "gearing_at_130_credit0": 0.502039161540506,
+  "tariff_at_130_credit0": 150.1071274280548,
+  "gearing_at_130_credit50": 0.6104427686470444,
+  "tariff_at_130_credit50": 139.59041237831116
  },
  "C_pv_battery_h2_free": {
   "tariff_70": 113.44045102596283,
   "h2_rev_share_y1": 0.31221700136192226,
   "dscr_min_all": 1.3278133852296163,
-  "dscr_min_h2_half": 0.9121072135491097,
-  "dscr_min_elec_only": 0.4964010418686032,
-  "gearing_at_130_credit0": 0.3941035547142746,
-  "tariff_at_130_credit0": 140.39284586906433,
-  "gearing_at_130_credit50": 0.5544047835162018,
-  "tariff_at_130_credit50": 126.4527976512909
+  "dscr_min_h2_half": 1.0056411021772236,
+  "dscr_min_elec_only": 0.5925226836251721,
+  "gearing_at_130_credit0": 0.4640195198587207,
+  "tariff_at_130_credit0": 134.3620002269745,
+  "gearing_at_130_credit50": 0.5898562257795674,
+  "tariff_at_130_credit50": 123.31551909446716
  },
  "F_no_h2_sales": {
   "tariff_70": 144.928640127182,
@@ -47,34 +47,34 @@
   "tariff_70": 127.44354605674744,
   "h2_rev_share_y1": 0.07788456479640453,
   "dscr_min_all": 1.329316812800048,
-  "dscr_min_h2_half": 1.2257734318433098,
-  "dscr_min_elec_only": 1.1222300508865715,
-  "gearing_at_130_credit0": 0.6337379196977053,
-  "tariff_at_130_credit0": 132.44871497154236,
-  "gearing_at_130_credit50": 0.6724268135068996,
-  "tariff_at_130_credit50": 129.53351140022278
+  "dscr_min_h2_half": 1.2490706925585762,
+  "dscr_min_elec_only": 1.1688245723171038,
+  "gearing_at_130_credit0": 0.6511806225241343,
+  "tariff_at_130_credit0": 131.13691210746765,
+  "gearing_at_130_credit50": 0.6810955591206038,
+  "tariff_at_130_credit50": 128.8775622844696
  },
  "reopt_centred_h2": {
   "tariff_70": 144.50731873512268,
   "h2_rev_share_y1": 0.02930424284102831,
   "dscr_min_all": 1.2972419655229164,
-  "dscr_min_h2_half": 1.2582090237499182,
-  "dscr_min_elec_only": 1.21917608197692,
-  "gearing_at_130_credit0": 0.6699696053203297,
-  "tariff_at_130_credit0": 146.9539225101471,
-  "gearing_at_130_credit50": 0.6844922563861473,
-  "tariff_at_130_credit50": 145.77239155769348
+  "dscr_min_h2_half": 1.2669914356488428,
+  "dscr_min_elec_only": 1.236740905774769,
+  "gearing_at_130_credit0": 0.6765094168656105,
+  "tariff_at_130_credit0": 146.42223715782166,
+  "gearing_at_130_credit50": 0.6877547405485529,
+  "tariff_at_130_credit50": 145.50653100013733
  },
  "reopt_recommended_set": {
   "tariff_70": 142.6153838634491,
   "h2_rev_share_y1": 0.14877583493535085,
   "dscr_min_all": 1.3059736736527356,
-  "dscr_min_h2_half": 1.1105930506698598,
-  "dscr_min_elec_only": 0.9152124276869835,
-  "gearing_at_130_credit0": 0.555585295973924,
-  "tariff_at_130_credit0": 155.90928196907043,
-  "gearing_at_130_credit50": 0.6293732210421694,
-  "tariff_at_130_credit50": 149.15972352027893
+  "dscr_min_h2_half": 1.1545536908410068,
+  "dscr_min_elec_only": 1.0031337080292777,
+  "gearing_at_130_credit0": 0.5889087509228375,
+  "tariff_at_130_credit0": 152.87213921546936,
+  "gearing_at_130_credit50": 0.6458440180392244,
+  "tariff_at_130_credit50": 147.6409137248993
  },
  "lev_WACC": 1.216654884625856,
  "lev_equity hurdle": 1.1606021530519703

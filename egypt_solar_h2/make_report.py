@@ -15,6 +15,8 @@ S = json.load(open(os.path.join(HERE, "results", "summary.json")))
 C = S["cases"]
 V = S["validation"]
 BM = S["base"]["benchmarks"]
+KG_MWH = S["base"]["gt_kg_h2_per_mwh"]
+L_PER_KG = 3.343                      # litres of diesel with the energy of 1 kg of hydrogen
 
 SLOT = {k: f"var(--s{i + 1})" for i, k in enumerate(
     ["PV", "Battery", "Electrolyser + compression", "H2 storage", "LM6000 turbines", "CSP field + receiver",
@@ -55,52 +57,67 @@ def esc(s):
 
 
 # ------------------------------------------------------------------------------------------------------------
-# chart data
+# cases
 # ------------------------------------------------------------------------------------------------------------
 REF, FREE, PVB, LIT, CSP = ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "A_pv_h2_no_battery", "D_csp_h2")
-
-
-def first(*names):
-    """First of the candidate case names that has been run."""
-    for n in names:
-        if n in C:
-            return n
-    return names[0]
-
-
-LEAN = first("L_lean_cavern_robust", "S_store_cavern")
-LEAN300 = first("L_lean_300_robust", "S_store_300")
-PIPE = first("L_lean_500_robust", "S_store_500")
-NOSALE = first("L_no_h2_sales_robust", "F_no_h2_sales")
-LEAN_NOSALE = first("L_lean_cavern_no_sales_robust", "S_store_cavern_no_h2_sales")
-DUAL = first("L_dual_fuel_robust", "S_store_liquid_fuel_proxy")
+REF09, FREE09, PVB09 = "F_recommended_2009", "C_pv_battery_h2_free_2009", "B_pv_battery_2009"
+DUAL, DUAL_NS = "L_dual_fuel_robust", "L_dual_fuel_no_sales_robust"
+CAV, L300, L500, CAV_NS = "L_lean_cavern_robust", "L_lean_300_robust", "L_lean_500_robust", "L_lean_cavern_no_sales_robust"
+NOSALE, PUMP, PUMPF = "F_no_h2_sales", "S_diesel_0.37", "S_diesel_0.37_free"
+HI, HIF, HI5, D100, D100F = "S_diesel_0.80", "S_diesel_0.80_free", "S_diesel_0.80_cap5kt", "S_diesel_1.00", "S_diesel_1.00_free"
+EXPORT = "X_surplus_export_20"
+DIESEL, DIESEL2, DIESELP = "L_diesel_turbine_robust", "L_diesel_two_turbines_robust", "L_diesel_turbine_pump_robust"
 D: dict = {}
 
-ladder = [
-    dict(label="Original concept: PV + nightly hydrogen turbine, no battery", value=fin(LIT)["tariff"], kind="Plant option"),
-    dict(label="CSP tower + hydrogen turbine", value=fin(CSP)["tariff"], kind="Plant option"),
-    dict(label="PV + battery only", value=fin(PVB)["tariff"], kind="Plant option"),
-    dict(label="Reference plant: PV + battery + electrolyser + one LM6000", value=fin(REF)["tariff"], kind="Plant option", strong=True),
-    dict(label="Reference plant without the turbine", value=fin(FREE)["tariff"], kind="Plant option"),
-    dict(label="Lean plant, hydrogen stored in buried pipe", value=fin(PIPE)["tariff"], kind="Plant option"),
-    dict(label="Lean plant, hydrogen stored in a rock cavern", value=fin(LEAN)["tariff"], kind="Plant option"),
-    dict(label="Lean plant, turbine on diesel in poor weeks", value=fin(DUAL)["tariff"], kind="Plant option"),
-]
-for r in ladder:
-    r["color"] = "var(--s1)"
-    r["note"] = "tariff for a 14% equity return"
+
+def has_gt(name):
+    return C[name]["design"]["gt_mw_iso"] > 1.0
+
+
+def has_ely(name):
+    return C[name]["design"]["ely_mw"] > 1.0
+
+
+FREE_LABEL = "Optimiser free to choose: " + ("PV + battery + electrolyser + turbine" if FREE in C and has_gt(FREE) else
+                                              "PV + battery + electrolyser, no turbine" if FREE in C and has_ely(FREE) else
+                                              "PV + battery")
+LABEL = {
+    REF: "Hydrogen plant: PV + battery + electrolyser + one hydrogen LM6000",
+    FREE: FREE_LABEL,
+    PVB: "PV + battery only",
+    DUAL: "Dual-fuel LM6000 on diesel, electrolyser selling hydrogen",
+    DIESEL: "Diesel-backed plant: PV + battery + one LM6000 on diesel",
+    DIESEL2: "Diesel-backed plant with two LM6000",
+    CAV: "Hydrogen plant with a rock-cavern hydrogen store",
+    L500: "Hydrogen plant with buried-pipe hydrogen storage",
+    NOSALE: "Hydrogen plant with no hydrogen buyer",
+    HI: "Hydrogen plant, hydrogen sold at 0.80 USD/L diesel parity",
+    HIF: "Hydrogen at 0.80 USD/L parity, no turbine required",
+    PUMP: "Hydrogen plant, hydrogen at the Egyptian pump price",
+    EXPORT: "PV + battery, midday surplus sold to the grid at 20 USD/MWh",
+    LIT: "Original concept: PV + nightly hydrogen turbine, no battery",
+    CSP: "CSP tower + hydrogen turbine",
+}
+
+# ------------------------------------------------------------------------------------------------------------
+# chart data
+# ------------------------------------------------------------------------------------------------------------
+ladder = []
+for n in (LIT, CSP, PVB, REF, FREE, DIESEL, CAV, L500, HIF, EXPORT):
+    if n in C:
+        ladder.append(dict(label=LABEL[n], value=fin(n)["tariff"], kind="Plant option", strong=(n == DIESEL), color="var(--s1)",
+                           note="tariff for a 14% equity return, 2026 prices"))
 for k, v in BM.items():
     ladder.append(dict(label=k, value=v, kind="Existing cost benchmark", color=MUTED, note="existing cost of firm power"))
 ladder.sort(key=lambda r: r["value"])
 D["ladder"] = ladder
 
-capex_cases = [(REF, "Reference plant"), (FREE, "Reference without turbine"), (PIPE, "Lean plant, buried-pipe store"),
-               (LEAN, "Lean plant, cavern store"),
-               (PVB, "PV + battery only"), ("E_one_tower_forced", "One tower added to the mix"),
+capex_cases = [(DIESEL, "Diesel-backed plant"), (PVB, "PV + battery only"), (REF, "Hydrogen plant"), (CAV, "Hydrogen plant, rock-cavern store"),
+               (HI, "Hydrogen at 0.80 USD/L parity"), ("E_one_tower_forced", "One tower added to the mix"),
                (CSP, "CSP tower + hydrogen turbine"), (LIT, "Original concept, no battery")]
 D["capex"] = dict(
     keys=[dict(key=k, name=k.replace("H2", "Hydrogen"), color=c) for k, c in SLOT.items()],
-    rows=[dict(label=lab, strong=(n == REF), values={k: v / 1e6 for k, v in C[n]["fin"]["capex"].items()},
+    rows=[dict(label=lab, strong=(n == DIESEL), values={k: v / 1e6 for k, v in C[n]["fin"]["capex"].items()},
                total=C[n]["fin"]["capex_total"] / 1e6) for n, lab in capex_cases if n in C])
 
 
@@ -115,30 +132,36 @@ def week(w: dict, label: str) -> dict:
     cap = S["dispatch"]["design"]["bess_mwh"] / S["base"].get("bess_eta_d", 1.0)   # cells hold nameplate / discharge efficiency
     return dict(label=label, start_hour=w["start_hour"], n=n,
                 pv_grid=pv_grid, bat_grid=bat_grid, gt=gt, pv_bat=pv_bat, pv_ely=pv_ely, curt=curt,
-                soc=[100.0 * s / cap for s in w["soc"]], ely=ely, h2_store=w["h2_store"])
+                soc=[min(100.0, 100.0 * s / cap) for s in w["soc"]], ely=ely, h2_store=w["h2_store"])
 
 
 if "dispatch" in S:
     D["dispatch"] = dict(stress=week(S["dispatch"]["stress"], "Dust spell, May 2009"),
-                         summer=week(S["dispatch"]["summer"], "Clear week in June"))
+                         winter=week(S["dispatch"]["winter"], "Busiest winter week"),
+                         summer=week(S["dispatch"]["summer"], "Clear week in June"),
+                         pv_max=10 * int(S["dispatch"]["design"]["pv_mwac"] / 10) + 20,
+                         has_ely=S["dispatch"]["design"]["ely_mw"] > 1.0)
+if "turbine_months" in S:
+    D["months"] = S["turbine_months"]
 
 
 def sens(name):
     return C[name]["fin"]["tariff"] if name in C else None
 
 
-base_t = C[REF]["fin"]["tariff"]
+BASE09 = REF09 if REF09 in C else REF
+base_t = C[BASE09]["fin"]["tariff"]
 tor = [
     ("Battery cost", "S_bess_low", "85 USD/kWh + 80 USD/kW", "S_bess_high", "140 USD/kWh + 230 USD/kW"),
     ("PV cost", "S_pv_low", "380 USD/kWdc", "S_pv_high", "560 USD/kWdc"),
+    ("PV yield", "S_pv_yield_m4", "4% lower", "S_pv_yield_m8", "8% lower"),
     ("Equity return required", "S_equity_11", "11%", "S_equity_17", "17%"),
     ("Interest rate on debt", "S_debt_6", "6.0%", "S_debt_9", "9.0%"),
-    ("Share of debt", "S_gearing_80", "80% debt", "S_gearing_60", "60% debt"),
-    ("Diesel price setting the hydrogen price", "S_diesel_1.00", "1.00 USD/L", "S_diesel_0.60", "0.60 USD/L"),
-    ("Electrolyser cost", "S_ely_low", "800 USD/kW", "S_ely_high", "2,000 USD/kW"),
-    ("Hydrogen storage cost", PIPE, "500 USD/kg (buried pipe)", "S_store_high", "1,000 USD/kg"),
+    ("Share of debt", "S_gearing_80", "80% debt", "S_gearing_50", "50% debt"),
+    ("Electrolyser cost", "S_ely_low", "1,000 USD/kW", "S_ely_high", "2,000 USD/kW"),
+    ("Hydrogen storage cost", None, "830 USD/kg (base)", "S_store_high", "1,200 USD/kg"),
     ("Electrolyser consumption", None, "49 kWh/kg (base)", "S_ely_53p5", "53.5 kWh/kg"),
-    ("Hydrogen the market will take", None, "no limit (base)", "S_h2cap_5000", "5,000 t a year"),
+    ("Hydrogen price over time", None, "rises with inflation (base)", "S_h2_price_flat", "fixed in nominal dollars"),
     ("Fuel held in reserve for the turbine", None, "8 h (base)", "S_reserve_24h", "24 h"),
     ("Turbine type", None, "simple cycle (base)", "S_gt_combined_cycle", "combined cycle"),
 ]
@@ -149,35 +172,49 @@ for lab, lo, lol, hi, hil in tor:
     if a is None or b is None:
         continue
     rows.append(dict(label=lab, low=a, high=b, lowLabel=lol, highLabel=hil))
-rows.sort(key=lambda r: -abs(r["high"] - r["low"]))
+rows.sort(key=lambda r: -max(abs(r["high"] - base_t), abs(r["low"] - base_t)))
 D["tornado"] = dict(base=base_t, rows=rows)
 
-dz = [(0.37, "S_diesel_0.37"), (0.60, "S_diesel_0.60"), (0.80, REF), (1.00, "S_diesel_1.00")]
-dzf = [(0.37, "S_diesel_0.37_free"), (0.60, "S_diesel_0.60_free"), (0.80, FREE), (1.00, "S_diesel_1.00_free")]
-dzc = [(0.80, REF), (1.00, "S_diesel_1.00_cap16kt"), (1.20, "S_diesel_1.20_cap16kt")]
-D["diesel"] = dict(
-    rec=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dz if n in C],
-    free=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dzf if n in C],
-    capped=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dzc if n in C],
-    refs=[dict(value=BM["Thermal fleet at LNG parity"], label="Fleet at LNG parity"), dict(value=BM["CCGT on imported LNG"], label="CCGT on LNG")])
 
-st = [(100, LEAN), (300, LEAN300), (500, PIPE), (750, REF), (1000, "S_store_high")]
+def dpoint(x, n):
+    return dict(x=x, y=fin(n)["tariff"], h2=ops(n)["h2_sold_t"], ely=C[n]["design"]["ely_mw"], gt=C[n]["design"]["gt_mw_iso"])
+
+
+dz = [(0.37, PUMP), (0.65, REF), (0.80, HI), (1.00, D100)]
+dzf = [(0.37, PUMPF), (0.65, FREE), (0.80, HIF), (1.00, D100F)]
+D["diesel"] = dict(
+    rec=[dpoint(x, n) for x, n in dz if n in C], free=[dpoint(x, n) for x, n in dzf if n in C],
+    refs=[dict(value=BM["Thermal fleet at LNG parity"], label="Fleet at LNG parity"), dict(value=BM["CCGT on imported LNG"], label="CCGT on LNG")],
+    pvb=fin(PVB)["tariff"] if PVB in C else None)
+_ys = [p["y"] for p in D["diesel"]["rec"] + D["diesel"]["free"]] + [r["value"] for r in D["diesel"]["refs"]]
+D["diesel"]["ymin"], D["diesel"]["ymax"] = 10 * int(min(_ys) / 10) - 10, 10 * int(max(_ys) / 10) + 20
+
+st = [(100, CAV), (300, L300), (500, L500), (830, REF)]
 D["storage"] = [dict(x=x, y=fin(n)["tariff"], pv=C[n]["design"]["pv_mwac"], bess=C[n]["design"]["bess_mwh"],
                      ely=C[n]["design"]["ely_mw"], store=C[n]["design"]["h2_store_t"], gt_h=ops(n)["gt_hours"],
                      h2=ops(n)["h2_sold_t"], capex=C[n]["fin"]["capex_total"] / 1e6) for x, n in st if n in C]
+_ys = [p["y"] for p in D["storage"]] or [100, 130]
+D["storage_range"] = [10 * int(min(_ys) / 10) - 10, 10 * int(max(_ys) / 10) + 20]
 
 curves = S["irr_curves"]
+IRR_BM = {k: v for k, v in BM.items() if v <= 150}
+IRR_SHORT = {"Grid cost of supply (subsidised gas)": "Grid", "CCGT on imported LNG": "LNG CCGT",
+             "Thermal fleet at LNG parity": "LNG fleet", "Diesel genset, Egyptian pump price": "Diesel genset"}
 D["irr"] = dict(
     series=[dict(name=lab, pts=[dict(x=p["tariff"], y=None if p["equity_irr"] is None else 100 * p["equity_irr"])
                                 for p in curves[n] if 40 <= p["tariff"] <= 200])
-            for n, lab in ((REF, "Reference plant"), (FREE, "Reference without turbine"), (PVB, "PV + battery only")) if n in curves],
-    benchmarks=[dict(name=k, value=v) for k, v in BM.items() if v <= 200], hurdle=100 * S["base"]["equity_hurdle"])
+            for n, lab in ((DIESEL, "Diesel-backed plant"), (REF, "Hydrogen plant"), (PVB, "PV + battery only"),
+                           (CAV, "Hydrogen plant, rock-cavern store")) if n in curves],
+    benchmarks=[dict(name=k, value=v, short=IRR_SHORT.get(k, k)) for k, v in IRR_BM.items()], hurdle=100 * S["base"]["equity_hurdle"])
 
 fr = [(95, "0.050"), (97, "0.030"), (99, "0.010"), (99.5, "0.005"), (99.9, "0.001")]
+P09, F09 = (PVB09 if PVB09 in C else PVB), (FREE09 if FREE09 in C else FREE)
 D["firm"] = dict(
     labels=["95%", "97%", "99%", "99.5%", "99.9%", "100%"],
-    pvb=[C[f"R_pv_battery_unserved_{s}"]["fin"]["tariff"] if f"R_pv_battery_unserved_{s}" in C else None for _, s in fr] + [C[PVB]["fin"]["tariff"]],
-    h2=[C[f"R_h2_unserved_{s}"]["fin"]["tariff"] if f"R_h2_unserved_{s}" in C else None for _, s in fr] + [C[FREE]["fin"]["tariff"]])
+    pvb=[C[f"R_pv_battery_unserved_{s}"]["fin"]["tariff"] if f"R_pv_battery_unserved_{s}" in C else None for _, s in fr] + [C[P09]["fin"]["tariff"]],
+    h2=[C[f"R_h2_unserved_{s}"]["fin"]["tariff"] if f"R_h2_unserved_{s}" in C else None for _, s in fr] + [C[F09]["fin"]["tariff"]])
+_ys = [y for y in D["firm"]["pvb"] + D["firm"]["h2"] if y is not None]
+D["firm"]["ymin"], D["firm"]["ymax"] = 10 * int(min(_ys) / 10) - 10, 10 * int(max(_ys) / 10) + 20
 
 
 def years(key):
@@ -185,9 +222,9 @@ def years(key):
     return v["years"] if v else []
 
 
-D["years"] = dict(ref=years(f"{REF}|pvgis"), ref_nasa=years(f"{REF}|nasa"), lean=years(f"{LEAN}|pvgis"),
-                  lean_nasa=years(f"{LEAN}|nasa"), free=years(f"{FREE}|pvgis"), pvb=years(f"{PVB}|pvgis"),
-                  design_year=S["meta"]["design_year"])
+D["years"] = dict(ref=years(f"{REF}|pvgis"), ref_nasa=years(f"{REF}|nasa"), dual=years(f"{DIESEL}|pvgis"),
+                  dual_nasa=years(f"{DIESEL}|nasa"), pvb=years(f"{PVB}|pvgis"), pvb_nasa=years(f"{PVB}|nasa"),
+                  design_year=S["meta"]["design_year"], litres_per_mwh=KG_MWH * L_PER_KG)
 
 # ------------------------------------------------------------------------------------------------------------
 # tables (HTML strings)
@@ -196,18 +233,19 @@ def design_row(name, label, mean=True):
     c, f, o = C[name], fin(name, mean), ops(name, mean)
     d = c["design"]
     bess = f"{d['bess_mw']:,.0f} / {d['bess_mwh']:,.0f}" if d["bess_mwh"] > 1 else "none"
-    csp = f"{d['pb_mwt'] * 0.412 * 0.91:,.0f}" if d["pb_mwt"] > 1 else ""
     return (f"<tr><th scope=\"row\">{esc(label)}</th><td class=\"num\">{d['pv_mwac']:,.0f}</td><td class=\"num\">{bess}</td>"
             f"<td class=\"num\">{d['ely_mw']:,.0f}</td><td class=\"num\">{d['h2_store_t']:,.0f}</td>"
             f"<td class=\"num\">{d['gt_mw_iso'] / 50:,.0f}</td><td class=\"num\">{o['gt_hours']:,.0f}</td>"
             f"<td class=\"num\">{o['h2_sold_t'] / 1000:,.1f}</td><td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td>"
-            f"<td class=\"num\">{kwh(f['lcoe'])}</td><td class=\"num key\">{kwh(f['tariff'])}</td></tr>")
+            f"<td class=\"num\">{kwh(f['lcoe'])}</td><td class=\"num key\">{kwh(f['tariff'])}</td>"
+            f"<td class=\"num\">{kwh(f['tariff_flat'])}</td></tr>")
 
 
 DESIGN_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">PV<br>MWac</th><th class=\"num\">Battery<br>MW / MWh</th>"
                "<th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">H2 store<br>t</th><th class=\"num\">LM6000<br>units</th>"
                "<th class=\"num\">Turbine<br>h/yr</th><th class=\"num\">H2 sold<br>kt/yr</th><th class=\"num\">Capex<br>USD m</th>"
-               "<th class=\"num\">LCOE<br>USD/kWh</th><th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead>")
+               "<th class=\"num\">LCOE<br>USD/kWh</th><th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th>"
+               "<th class=\"num\">Same, fixed<br>for 25 years</th></tr></thead>")
 
 
 def design_table(pairs):
@@ -215,165 +253,202 @@ def design_table(pairs):
 
 
 T = {}
-T["design_main"] = design_table([
-    (REF, "Reference plant (hydrogen sold, steel-tube store)"),
-    (FREE, "Reference without the turbine"),
-    (PIPE, "Lean plant, buried-pipe hydrogen store at 500 USD/kg"),
-    (LEAN, "Lean plant, rock-cavern hydrogen store at 100 USD/kg"),
-    (PVB, "PV + battery only"),
-    (DUAL, "Lean plant, turbine burning diesel in poor weeks"),
-    (NOSALE, "PV + battery + turbine, no hydrogen buyer"),
-    (LIT, "Original concept: PV + nightly hydrogen turbine, no battery"),
-    (CSP, "CSP tower + hydrogen turbine"),
-])
+main_rows = [(DIESEL, LABEL[DIESEL]), (REF, LABEL[REF] + ", steel-tube store"), (CAV, LABEL[CAV] + ", 100 USD/kg"),
+             (PVB, LABEL[PVB])]
+if FREE in C and (has_gt(FREE) or has_ely(FREE)):
+    main_rows.append((FREE, FREE_LABEL))
+main_rows += [(NOSALE, LABEL[NOSALE]), (LIT, LABEL[LIT]), (CSP, LABEL[CSP])]
+T["design_main"] = design_table(main_rows)
 T["design_csp"] = design_table([
     (CSP, "CSP tower + hydrogen turbine, 100% firm"),
     ("D_csp_h2_95pct", "CSP tower + hydrogen turbine, 95% of energy served"),
     ("B_pv_battery_95pct", "PV + battery, 95% of energy served"),
-    ("E_one_tower_forced", "One 110 MW tower forced into the reference mix"),
+    (REF09, "Hydrogen plant, for comparison"),
+    ("E_one_tower_forced", "One 110 MW tower forced into the hydrogen plant"),
     ("E_csp_china_cost", "Tower offered at Chinese cost (58% of base)"),
     ("E_csp_china_cost_heater", "Same, with PV-fed salt heater allowed"),
     ("E_csp_cost_x0.45", "Tower offered at 45% of base cost"),
     ("E_csp_cost_x0.35", "Tower offered at 35% of base cost"),
+    (PVB09, "PV + battery only, for comparison"),
+    ("X_tower_reserve_sam", "PV + battery + salt store and steam turbine as reserve, no hydrogen"),
+    ("X_tower_reserve_china", "Same, tower hardware at Chinese cost"),
 ])
 T["design_peak"] = design_table([
-    (REF, "Reference plant: one LM6000, 8 h of fuel in reserve"),
+    (REF, "Hydrogen plant: one LM6000, 8 h of fuel in reserve"),
     ("F_peak_block", "Plus a contracted 40 MW block, 18:00 to 22:00 every day"),
     ("F_two_turbines", "Two LM6000 units (100 MW of reserve)"),
-    ("S_reserve_24h", "One unit with 24 h of fuel in reserve"),
-    ("S_gt_combined_cycle", "Combined-cycle turbine instead of simple cycle"),
+    (REF09, "Hydrogen plant, sized on 2009 only"),
+    ("S_reserve_24h", "24 h of fuel in reserve (sized on 2009 only)"),
+    ("S_gt_combined_cycle", "Combined-cycle turbine (sized on 2009 only)"),
 ])
 T["design_h2"] = design_table([
-    (REF, "Diesel 0.80 USD/L, no limit on hydrogen sales (reference)"),
-    ("S_h2cap_10000", "Market takes 10,000 t a year"),
-    ("S_h2cap_5000", "Market takes 5,000 t a year"),
-    ("S_h2cap_2500", "Market takes 2,500 t a year"),
-    (NOSALE, "No hydrogen buyer"),
-    ("S_diesel_0.37", "Hydrogen at Egyptian pump-price parity (diesel 0.37 USD/L)"),
-    ("S_diesel_0.60", "Diesel 0.60 USD/L"),
-    ("S_diesel_1.00", "Diesel 1.00 USD/L"),
-    ("S_diesel_1.00_cap16kt", "Diesel 1.00 USD/L, market takes 16,000 t a year"),
-    ("S_diesel_1.20_cap16kt", "Diesel 1.20 USD/L, market takes 16,000 t a year"),
-    (LEAN_NOSALE, "Lean cavern plant, no hydrogen buyer"),
+    (PUMP, "Egyptian pump price, 0.37 USD/L (hydrogen 1.24 USD/kg)"),
+    (NOSALE, "No hydrogen buyer at all"),
+    (REF, "Central case, 0.65 USD/L (2.17 USD/kg at the gate)"),
+    (HI5, "0.80 USD/L (2.67 USD/kg), buyer takes at most 5,000 t a year"),
+    (HI, "0.80 USD/L (2.67 USD/kg), no limit on volume"),
+    (HIF, "0.80 USD/L, no turbine required"),
+    (D100, "1.00 USD/L (3.34 USD/kg)"),
+    (D100F, "1.00 USD/L, no turbine required"),
 ])
+T["design_store"] = design_table([
+    (REF, "Steel tubes, 830 USD per usable kg (base)"),
+    (L500, "Buried pipe, 500 USD/kg"),
+    (L300, "300 USD/kg"),
+    (CAV, "Lined rock cavern, 100 USD/kg"),
+    (CAV_NS, "Lined rock cavern, no hydrogen buyer"),
+    (DIESEL, "No hydrogen: one LM6000 on bought diesel at 0.65 USD/L"),
+    (DIESELP, "Same, diesel bought at the Egyptian pump price"),
+    (DIESEL2, "Same, two LM6000 units"),
+    (DUAL, "One LM6000 on diesel plus an electrolyser selling hydrogen"),
+])
+
+BM_SHORT = {"Grid cost of supply (subsidised gas)": "Subsidised grid", "CCGT on imported LNG": "CCGT on LNG",
+            "Thermal fleet at LNG parity": "Fleet at LNG parity", "Diesel genset, Egyptian pump price": "Diesel genset, pump price",
+            "Diesel genset, import-parity diesel": "Diesel genset, import parity"}
 
 
 def irr_rows():
-    bm = {k: v for k, v in BM.items() if v <= 200}
-    short = {"Grid cost of supply (subsidised gas)": "Subsidised grid", "CCGT on imported LNG": "CCGT on LNG",
-             "Thermal fleet at LNG parity": "Fleet at LNG parity", "Diesel genset, Egyptian pump price": "Diesel genset"}
     out = []
-    for name, lab in ((REF, "Reference plant"), (FREE, "Reference without turbine"), (PIPE, "Lean plant, buried-pipe store"),
-                      (LEAN, "Lean plant, cavern store"), (PVB, "PV + battery only")):
+    for name in (DIESEL, REF, CAV, PVB, FREE, HIF, EXPORT):
         if name not in C:
             continue
         f = fin(name)
-        cells = "".join(f"<td class=\"num key\">{pct(f['at_tariff'][k]['equity_irr'])}</td><td class=\"num\">{pct(f['at_tariff'][k]['project_irr'])}</td>" for k in bm)
-        out.append(f"<tr><th scope=\"row\">{esc(lab)}</th>{cells}</tr>")
-    head = ("<thead><tr><th rowspan=\"2\">Plant</th>" + "".join(f"<th class=\"num\" colspan=\"2\">{esc(short.get(k, k))}<br>USD {v / 1000:.3f}/kWh</th>" for k, v in bm.items())
-            + "</tr><tr>" + "<th class=\"num\">Equity</th><th class=\"num\">Project</th>" * len(bm) + "</tr></thead>")
+        cells = "".join(f"<td class=\"num key\">{pct(f['at_tariff'][k]['equity_irr'])}</td><td class=\"num\">{pct(f['at_tariff'][k]['project_irr'])}</td>" for k in IRR_BM)
+        out.append(f"<tr><th scope=\"row\">{esc(LABEL[name])}</th><td class=\"num\">{kwh(f['tariff'])}</td>{cells}</tr>")
+    head = ("<thead><tr><th rowspan=\"2\">Plant</th><th class=\"num\" rowspan=\"2\">Tariff for 14%<br>USD/kWh</th>"
+            + "".join(f"<th class=\"num\" colspan=\"2\">{esc(BM_SHORT.get(k, k))}<br>USD {v / 1000:.3f}/kWh</th>" for k, v in IRR_BM.items())
+            + "</tr><tr>" + "<th class=\"num\">Equity</th><th class=\"num\">Project</th>" * len(IRR_BM) + "</tr></thead>")
     return "<table class=\"wide irr\">" + head + "<tbody>" + "".join(out) + "</tbody></table>"
 
 
 T["irr"] = irr_rows()
 
+
+def bank_rows():
+    out = []
+    for name in (PVB, DIESEL, CAV, REF, FREE, HI5, HI, HIF, D100):
+        if name not in C:
+            continue
+        f = fin(name)
+        out.append(f"<tr><th scope=\"row\">{esc(LABEL.get(name, name))}</th><td class=\"num\">{pct(f['h2_share_y1'], 0)}</td>"
+                   f"<td class=\"num\">{kwh(f['tariff'])}</td><td class=\"num\">{f['avg_dscr']:.2f}</td>"
+                   f"<td class=\"num\">{f['avg_dscr_elec_only']:.2f}</td><td class=\"num\">{pct(f['bank_gearing'], 0)}</td>"
+                   f"<td class=\"num key\">{kwh(f['bank_tariff'])}</td></tr>")
+    head = ("<thead><tr><th>Plant</th><th class=\"num\">Hydrogen share<br>of revenue</th><th class=\"num\">Tariff with<br>70% debt</th>"
+            "<th class=\"num\">Debt cover,<br>all revenue</th><th class=\"num\">Debt cover,<br>electricity only</th>"
+            "<th class=\"num\">Debt lenders<br>would allow</th><th class=\"num\">Tariff with<br>that debt</th></tr></thead>")
+    return "<table class=\"wide irr\">" + head + "<tbody>" + "".join(out) + "</tbody></table>"
+
+
+LABEL[HI5] = "Hydrogen at 0.80 USD/L parity, 5,000 t a year"
+LABEL[D100] = "Hydrogen at 1.00 USD/L parity"
+T["bank"] = bank_rows()
+
 # ------------------------------------------------------------------------------------------------------------
 # facts used in the text
 # ------------------------------------------------------------------------------------------------------------
-r, rf, ro = C[REF], fin(REF), ops(REF)
-d = r["design"]
 F = {}
-F["rec_pv"] = n0(d["pv_mwac"])
-F["rec_pv_dc"] = n0(d["pv_mwac"] * 1.25)
-F["rec_bess_mw"] = n0(d["bess_mw"])
-F["rec_bess_mwh"] = n0(d["bess_mwh"])
-F["rec_bess_h"] = f"{d['bess_mwh'] / d['bess_mw']:.1f}"
-F["rec_ely"] = n0(d["ely_mw"])
-F["rec_store"] = f"{d['h2_store_t']:.0f}"
-F["rec_capex_bn"] = f"{rf['capex_total'] / 1e9:.2f}"
-F["rec_capex_per_kw"] = n0(rf["capex_total"] / 100e3)
-F["rec_tariff"] = n0(rf["tariff"])
-F["rec_tariff_kwh"] = kwh(rf["tariff"])
-F["rec_lcoe"] = n0(rf["lcoe"])
-F["rec_lcoe_kwh"] = kwh(rf["lcoe"])
-F["rec_lcoe_noh2_kwh"] = kwh(rf["lcoe_no_h2"])
-F["rec_tariff_design_year"] = n0(C[REF]["fin"]["tariff"])
-F["rec_project_irr"] = pct(rf["project_irr_at_hurdle"])
-F["rec_min_dscr"] = f"{rf['min_dscr']:.2f}"
-F["rec_h2_t"] = n0(round(ro["h2_sold_t"], -2))
-F["rec_h2_rev_m"] = n0(rf["h2_revenue_y1"] / 1e6)
-F["rec_elec_rev_m"] = n0(rf["tariff"] * rf["energy_mwh"] / 1e6)
-F["rec_h2_share"] = pct(rf["h2_revenue_y1"] / (rf["h2_revenue_y1"] + rf["tariff"] * rf["energy_mwh"]), 0)
-F["rec_gt_hours_design"] = n0(C[REF]["ops"]["gt_hours"])
-F["rec_ely_hours"] = n0(round(ro["ely_hours_fl"], -1))
-F["rec_cycles"] = n0(ro["bess_cycles"])
-F["rec_curtail_pct"] = pct(ro["pv_curtailed_mwh"] / ro["pv_avail_mwh"], 0)
-F["rec_pv_gwh"] = n0(ro["pv_avail_mwh"] / 1e3)
-F["rec_equity_m"] = n0(rf["equity"] / 1e6)
-F["rec_debt_m"] = n0(rf["debt"] / 1e6)
+KEYS = {REF: "rec", FREE: "free", PVB: "pvb", LIT: "lit", CSP: "csp", DUAL: "dual", DUAL_NS: "dual_ns", CAV: "cav", L300: "s300",
+        L500: "pipe", CAV_NS: "cav_ns", NOSALE: "nosale", PUMP: "pump", PUMPF: "pumpf", HI: "hi", HIF: "hif", HI5: "hi5",
+        D100: "d100", D100F: "d100f", EXPORT: "export", DIESEL: "dsl", DIESEL2: "dsl2", DIESELP: "dslp", REF09: "rec09", FREE09: "free09", PVB09: "pvb09",
+        "F_peak_block": "peak", "F_two_turbines": "two", "E_one_tower_forced": "tower", "E_csp_china_cost": "china",
+        "E_csp_china_cost_heater": "chinah", "E_csp_cost_x0.45": "csp45", "E_csp_cost_x0.35": "csp35",
+        "X_tower_reserve_china": "xtower", "X_tower_reserve_sam": "xtower_sam",
+        "R_pv_battery_unserved_0.005": "pvb995", "R_pv_battery_unserved_0.010": "pvb99", "R_pv_battery_unserved_0.050": "pvb95",
+        "R_h2_unserved_0.005": "h2995", "D_csp_h2_95pct": "csp95", "B_pv_battery_95pct": "pvb95b",
+        "S_ely_53p5": "ely535", "F_pv_only_electrolysis": "pvonly", "F_flat_h2_offtake": "flat", "S_bess_low": "bess_low",
+        "S_bess_high": "bess_high", "S_gearing_50": "g50", "S_h2_price_flat": "h2flat", "S_pv_yield_m4": "pvm4",
+        "S_pv_yield_m8": "pvm8", "S_reserve_24h": "res24", "S_gt_combined_cycle": "ccgt", "S_store_high": "store_high",
+        "S_ely_low": "ely_low", "S_ely_high": "ely_high", "S_equity_11": "eq11", "S_equity_17": "eq17"}
+for nme, key in KEYS.items():
+    if nme not in C:
+        continue
+    f, o, d = fin(nme), ops(nme), C[nme]["design"]
+    F[f"{key}_tariff"] = n0(f["tariff"])
+    F[f"{key}_tariff_kwh"] = kwh(f["tariff"])
+    F[f"{key}_flat"] = n0(f["tariff_flat"])
+    F[f"{key}_flat_kwh"] = kwh(f["tariff_flat"])
+    F[f"{key}_lcoe"] = n0(f["lcoe"])
+    F[f"{key}_lcoe_kwh"] = kwh(f["lcoe"])
+    F[f"{key}_lcoe_flat_kwh"] = kwh(f["lcoe_flat"])
+    F[f"{key}_lcoe_noh2_kwh"] = kwh(f["lcoe_no_h2"])
+    F[f"{key}_bank"] = n0(f["bank_tariff"])
+    F[f"{key}_bank_gearing"] = pct(f["bank_gearing"], 0)
+    F[f"{key}_capex_m"] = n0(f["capex_total"] / 1e6)
+    F[f"{key}_capex_bn"] = f"{f['capex_total'] / 1e9:.2f}"
+    F[f"{key}_capex_per_kw"] = n0(f["capex_total"] / 100e3)
+    F[f"{key}_project_irr"] = pct(f["project_irr_at_hurdle"])
+    F[f"{key}_min_dscr"] = f"{f['min_dscr']:.2f}"
+    F[f"{key}_equity_m"] = n0(f["equity"] / 1e6)
+    F[f"{key}_debt_m"] = n0(f["debt"] / 1e6)
+    F[f"{key}_h2_share"] = pct(f["h2_share_y1"], 0)
+    F[f"{key}_h2_rev_m"] = n0(f["h2_revenue_y1"] / 1e6)
+    F[f"{key}_gt_hours"] = n0(o["gt_hours"])
+    F[f"{key}_gt_gwh"] = f"{o['gt_mwh'] / 1e3:.1f}"
+    F[f"{key}_gt_share"] = pct(o["gt_mwh"] / o["load_mwh"], 1)
+    F[f"{key}_h2_kt"] = f"{o['h2_sold_t'] / 1000:.1f}"
+    F[f"{key}_h2_t"] = n0(round(o["h2_sold_t"], -2))
+    F[f"{key}_pv"] = n0(d["pv_mwac"])
+    F[f"{key}_pv_dc"] = n0(d["pv_mwac"] * 1.25)
+    F[f"{key}_bess_mw"] = n0(d["bess_mw"])
+    F[f"{key}_bess_mwh"] = n0(d["bess_mwh"])
+    F[f"{key}_bess_h"] = f"{d['bess_mwh'] / d['bess_mw']:.1f}" if d["bess_mw"] > 1 else "0"
+    F[f"{key}_ely"] = n0(d["ely_mw"])
+    F[f"{key}_store"] = n0(d["h2_store_t"])
+    F[f"{key}_store_h"] = n0(d["h2_store_t"] * 1000 / KG_MWH / 50) if d["gt_mw_iso"] > 1 else "0"
+    F[f"{key}_units"] = n0(d["gt_mw_iso"] / 50)
+    F[f"{key}_curtail_pct"] = pct(o["pv_curtailed_mwh"] / max(o["pv_avail_mwh"], 1.0), 0)
+    F[f"{key}_pv_gwh"] = n0(o["pv_avail_mwh"] / 1e3)
+    F[f"{key}_cycles"] = n0(o["bess_cycles"])
+    F[f"{key}_ely_hours"] = n0(round(o["ely_hours_fl"], -1))
+    F[f"{key}_litres_m"] = f"{o['gt_mwh'] * KG_MWH * L_PER_KG / 1e6:.1f}"
+    F[f"{key}_gt_starts"] = n0(o.get("gt_starts", 0))
+    F[f"{key}_solar_share"] = pct(1 - o["gt_mwh"] / o["load_mwh"], 1)
+    for k, lab in (("CCGT on imported LNG", "lng"), ("Thermal fleet at LNG parity", "fleet"),
+                   ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset"),
+                   ("Diesel genset, import-parity diesel", "genset_ip")):
+        F[f"{key}_eq_{lab}"] = pct(f["at_tariff"][k]["equity_irr"])
+        F[f"{key}_pr_{lab}"] = pct(f["at_tariff"][k]["project_irr"])
 for k, lab in (("CCGT on imported LNG", "lng"), ("Thermal fleet at LNG parity", "fleet"),
-               ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset")):
-    F[f"rec_eq_{lab}"] = pct(rf["at_tariff"][k]["equity_irr"])
-    F[f"rec_pr_{lab}"] = pct(rf["at_tariff"][k]["project_irr"])
-    F[f"free_eq_{lab}"] = pct(fin(FREE)["at_tariff"][k]["equity_irr"])
-    F[f"lean_eq_{lab}"] = pct(fin(LEAN)["at_tariff"][k]["equity_irr"])
+               ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset"),
+               ("Diesel genset, import-parity diesel", "genset_ip")):
     F[f"bm_{lab}"] = n0(BM[k])
-F["free_tariff"] = n0(fin(FREE)["tariff"])
-F["free_tariff_kwh"] = kwh(fin(FREE)["tariff"])
-F["free_lcoe_kwh"] = kwh(fin(FREE)["lcoe"])
-F["turbine_premium"] = n0(fin(REF)["tariff"] - fin(FREE)["tariff"])
-F["pvb_tariff"] = n0(fin(PVB)["tariff"])
-F["pvb_pv"] = n0(C[PVB]["design"]["pv_mwac"])
-F["pvb_bess_mwh"] = n0(C[PVB]["design"]["bess_mwh"])
-F["pvb_curtail_pct"] = pct(C[PVB]["ops"]["pv_curtailed_mwh"] / C[PVB]["ops"]["pv_avail_mwh"], 0)
-F["lit_tariff"] = n0(fin(LIT)["tariff"])
-F["lit_tariff_kwh"] = kwh(fin(LIT)["tariff"])
-F["lit_pv"] = n0(C[LIT]["design"]["pv_mwac"])
-F["lit_ely"] = n0(C[LIT]["design"]["ely_mw"])
-F["lit_capex_bn"] = f"{fin(LIT)['capex_total'] / 1e9:.2f}"
-F["lit_gt_hours"] = n0(C[LIT]["ops"]["gt_hours"])
-F["csp_tariff"] = n0(fin(CSP)["tariff"])
-F["csp_capex_bn"] = f"{fin(CSP)['capex_total'] / 1e9:.2f}"
-F["csp_tes_h"] = n0(C[CSP]["design"]["tes_mwht"] / C[CSP]["design"]["pb_mwt"])
-F["csp_sm"] = f"{C[CSP]['design']['csp_field_mwt'] / C[CSP]['design']['pb_mwt']:.1f}"
-F["lean_tariff"] = n0(fin(LEAN)["tariff"])
-F["lean_tariff_kwh"] = kwh(fin(LEAN)["tariff"])
-F["lean_lcoe_kwh"] = kwh(fin(LEAN)["lcoe"])
-F["lean_capex_m"] = n0(fin(LEAN)["capex_total"] / 1e6)
-F["lean_pv"] = n0(C[LEAN]["design"]["pv_mwac"])
-F["lean_bess_mwh"] = n0(C[LEAN]["design"]["bess_mwh"])
-F["lean_ely"] = n0(C[LEAN]["design"]["ely_mw"])
-F["lean_store"] = n0(C[LEAN]["design"]["h2_store_t"])
-F["lean_gt_hours_design"] = n0(C[LEAN]["ops"]["gt_hours"])
-F["lean_gt_share"] = pct(C[LEAN]["ops"]["gt_mwh"] / C[LEAN]["ops"]["load_mwh"], 1)
-for nme, key in ((PIPE, "pipe"), (LEAN300, "s300"), ("S_store_cavern", "lean1yr"), (NOSALE, "nosale"), ("S_diesel_0.37", "pump"),
-                 ("S_diesel_0.60", "d060"), ("S_diesel_1.00", "d100"), ("F_peak_block", "peak"), ("F_two_turbines", "two"),
-                 (LEAN_NOSALE, "lean_nosale"), (DUAL, "dual"), ("E_one_tower_forced", "tower"), ("S_h2cap_5000", "cap5"),
-                 ("R_pv_battery_unserved_0.005", "pvb995"), ("R_pv_battery_unserved_0.010", "pvb99"),
-                 ("R_pv_battery_unserved_0.050", "pvb95"), ("R_h2_unserved_0.005", "h2995"), ("D_csp_h2_95pct", "csp95"),
-                 ("B_pv_battery_95pct", "pvb95b"), ("S_ely_53p5", "ely535"), ("S_diesel_1.10", "d110"),
-                 ("F_pv_only_electrolysis", "pvonly"), ("F_flat_h2_offtake", "flat"),
-                 ("S_bess_low", "bess_low"), ("S_bess_high", "bess_high")):
+
+
+def delta(a, b, mean=True):
+    return fin(a, mean)["tariff"] - fin(b, mean)["tariff"]
+
+
+def signed(x):
+    return ("+" if x >= 0 else "−") + n0(abs(x))
+
+
+F["turbine_premium"] = n0(delta(REF, PVB))
+F["turbine_premium_signed"] = signed(delta(REF, PVB))
+F["dual_saving"] = n0(-delta(DUAL, PVB)) if DUAL in C else "??"
+F["dual_saving_pct"] = pct(-delta(DUAL, PVB) / fin(PVB)["tariff"], 0) if DUAL in C else "??"
+F["two_premium"] = n0(delta("F_two_turbines", REF)) if "F_two_turbines" in C else "??"
+for nme, key in (("S_ely_53p5", "ely535"), ("S_reserve_24h", "res24"), ("S_gt_combined_cycle", "ccgt"), ("S_h2_price_flat", "h2flat"),
+                 ("S_pv_yield_m4", "pvm4"), ("S_pv_yield_m8", "pvm8"), ("S_gearing_50", "g50"), ("E_one_tower_forced", "tower"),
+                 ("F_pv_only_electrolysis", "pvonly"), ("F_flat_h2_offtake", "flat"), ("S_store_high", "store_high")):
     if nme in C:
-        F[f"{key}_tariff"] = n0(fin(nme)["tariff"])
-        F[f"{key}_tariff_kwh"] = kwh(fin(nme)["tariff"])
-        F[f"{key}_capex_m"] = n0(C[nme]["fin"]["capex_total"] / 1e6)
-        F[f"{key}_gt_hours"] = n0(ops(nme)["gt_hours"])
-        F[f"{key}_gt_share"] = pct(ops(nme)["gt_mwh"] / ops(nme)["load_mwh"], 1)
-        F[f"{key}_h2_kt"] = f"{ops(nme)['h2_sold_t'] / 1000:.1f}"
-        F[f"{key}_pv"] = n0(C[nme]["design"]["pv_mwac"])
-        F[f"{key}_bess_mwh"] = n0(C[nme]["design"]["bess_mwh"])
-        F[f"{key}_store"] = n0(C[nme]["design"]["h2_store_t"])
+        F[f"{key}_delta"] = signed(C[nme]["fin"]["tariff"] - base_t)
+        F[f"{key}_delta_abs"] = f"{abs(C[nme]['fin']['tariff'] - base_t):.1f}"
 if "F_peak_block" in C:
-    pk, bs = C["F_peak_block"]["fin"], C[REF]["fin"]
+    pk, bs = fin("F_peak_block"), fin(REF)
     extra_e = pk["energy_mwh"] - bs["energy_mwh"]
     F["peak_block_cost"] = n0((pk["tariff"] * pk["energy_mwh"] - bs["tariff"] * bs["energy_mwh"]) / extra_e)
     F["peak_block_gwh"] = n0(extra_e / 1e3)
+    F["peak_block_capex_m"] = n0((pk["capex_total"] - bs["capex_total"]) / 1e6)
 F["h2_price"] = f"{S['base']['h2_price_per_kg']:.2f}"
-F["gt_kg_mwh"] = n0(S["base"]["gt_kg_h2_per_mwh"])
-F["gt_fuel_cost"] = n0(S["base"]["gt_kg_h2_per_mwh"] * S["base"]["h2_price_per_kg"])
+F["diesel"] = f"{S['base']['diesel']:.2f}"
+F["gt_kg_mwh"] = n0(KG_MWH)
+F["gt_fuel_cost"] = n0(KG_MWH * S["base"]["h2_price_per_kg"])
 F["wacc"] = pct(S["base"]["wacc"])
-F["reserve_hours_full"] = f"{d['h2_store_t'] * 1000 / S['base']['gt_kg_h2_per_mwh'] / 50:.0f}"
+F["flat_factor"] = f"{S['base']['flat_factor']:.2f}"
+F["rev_share"] = pct(S["base"]["revenue_share_elec"], 1)
+F["rec09_tariff_design"] = n0(base_t)
 
 
 def vstat(key):
@@ -383,17 +458,17 @@ def vstat(key):
     return dict(n=len(ys), min_served=min(y["served_frac"] for y in ys), short_h=sum(y["hours_short"] for y in ys),
                 unserved=sum(y["unserved_mwh"] for y in ys), gt_mean=sum(y["gt_mwh"] for y in ys) / len(ys),
                 gt_h_mean=sum(y["gt_hours"] for y in ys) / len(ys), gt_h_max=max(y["gt_hours"] for y in ys),
+                gt_h_min=min(y["gt_hours"] for y in ys), gt_years=sum(1 for y in ys if y["gt_hours"] >= 1),
                 h2_mean=sum(y["h2_sold_t"] for y in ys) / len(ys), h2_min=min(y["h2_sold_t"] for y in ys),
                 h2_max=max(y["h2_sold_t"] for y in ys), years_short=sum(1 for y in ys if y["hours_short"] > 0))
 
 
-for key, lab in ((f"{REF}|pvgis", "v_ref"), (f"{REF}|nasa", "v_ref_nasa"), (f"{FREE}|pvgis", "v_free"),
-                 (f"{PVB}|pvgis", "v_pvb"), (f"{LEAN}|pvgis", "v_lean"), (f"{LEAN}|nasa", "v_lean_nasa"),
-                 (f"{PIPE}|pvgis", "v_pipe"), (f"{PIPE}|nasa", "v_pipe_nasa"), (f"{NOSALE}|pvgis", "v_nosale"),
-                 ("F_no_h2_sales|pvgis", "v_nosale1yr"), ("S_store_cavern|pvgis", "v_lean1yr"), (f"{LEAN300}|pvgis", "v_s300"),
-                 (f"{DUAL}|pvgis", "v_dual"), ("F_peak_block|pvgis", "v_peak")):
-    st_ = vstat(key)
-    if st_:
+for nme, key in KEYS.items():
+    for src in ("pvgis", "nasa"):
+        st_ = vstat(f"{nme}|{src}")
+        if not st_:
+            continue
+        lab = f"v_{key}" + ("_nasa" if src == "nasa" else "")
         F[f"{lab}_n"] = str(st_["n"])
         F[f"{lab}_short_h"] = n0(st_["short_h"])
         F[f"{lab}_years_short"] = str(st_["years_short"])
@@ -401,88 +476,236 @@ for key, lab in ((f"{REF}|pvgis", "v_ref"), (f"{REF}|nasa", "v_ref_nasa"), (f"{F
         F[f"{lab}_min_served"] = f"{100 * st_['min_served']:.2f}%"
         F[f"{lab}_gt_h_mean"] = n0(st_["gt_h_mean"])
         F[f"{lab}_gt_h_max"] = n0(st_["gt_h_max"])
+        F[f"{lab}_gt_h_min"] = n0(st_["gt_h_min"])
+        F[f"{lab}_gt_years"] = str(st_["gt_years"])
         F[f"{lab}_h2_min"] = n0(round(st_["h2_min"], -2))
         F[f"{lab}_h2_max"] = n0(round(st_["h2_max"], -2))
         F[f"{lab}_h2_mean"] = n0(round(st_["h2_mean"], -2))
 
-F["two_premium"] = n0(C["F_two_turbines"]["fin"]["tariff"] - C[REF]["fin"]["tariff"])
-F["ely535_delta"] = n0(C["S_ely_53p5"]["fin"]["tariff"] - C[REF]["fin"]["tariff"])
-F["lean_gt_share_mean"] = pct(ops(LEAN)["gt_mwh"] / ops(LEAN)["load_mwh"], 1)
-F["pipe_tariff_mean"] = n0(fin(PIPE)["tariff"])
-F["pipe_tariff_mean_kwh"] = kwh(fin(PIPE)["tariff"])
-F["pipe_h2_mean_kt"] = f"{ops(PIPE)['h2_sold_t'] / 1000:.1f}"
-F["pipe_ely"] = n0(C[PIPE]["design"]["ely_mw"])
-F["pipe_eq_fleet"] = pct(fin(PIPE)["at_tariff"]["Thermal fleet at LNG parity"]["equity_irr"])
-F["pipe_eq_lng"] = pct(fin(PIPE)["at_tariff"]["CCGT on imported LNG"]["equity_irr"])
-F["pipe_reserve_h"] = n0(C[PIPE]["design"]["h2_store_t"] * 1000 / S["base"]["gt_kg_h2_per_mwh"] / 50)
-F["lean_reserve_h"] = n0(C[LEAN]["design"]["h2_store_t"] * 1000 / S["base"]["gt_kg_h2_per_mwh"] / 50)
 
 def yrs(name):
     ys = sorted(C[name].get("sizing_years") or [S["meta"]["design_year"]])
     return ", ".join(str(y) for y in ys[:-1]) + (" and " if len(ys) > 1 else "") + str(ys[-1])
 
 
-def firm_note(key):
-    """Short clause on the 19-year result of a validated case."""
-    h = F.get(f"{key}_short_h")
-    if h is None:
-        return "not yet re-run on all 19 years"
-    return "no hour short in 19 years" if h == "0" else f"{h} hours short across 19 years"
+for nme, key in KEYS.items():
+    if nme in C:
+        F[f"{key}_sizing_years"] = yrs(nme)
 
-
-F["lean_paragraph"] = (
-    f"With buried pipe at USD 500 per kg the lean plant needs USD {F['pipe_tariff']} per MWh against {F['rec_tariff']} for the "
-    f"reference plant, and costs USD {F['pipe_capex_m']} million instead of {n0(fin(REF)['capex_total'] / 1e6)} million. It sells "
-    f"{F['pipe_h2_kt']} thousand tonnes of hydrogen a year instead of {ops(REF)['h2_sold_t'] / 1000:.1f}, so it depends far less on "
-    f"finding a buyer. Its {F['pipe_store']} t store holds {F['pipe_reserve_h']} hours of full turbine output; the turbine runs "
-    f"{F.get('v_pipe_gt_h_mean', F['pipe_gt_hours'])} hours in an average year and {F.get('v_pipe_gt_h_max', '??')} in the hardest. "
-    f"With a lined rock cavern at USD 100 per kg the tariff falls to USD {F['lean_tariff']} per MWh, and it is "
-    f"USD {F.get('lean_nosale_tariff', '??')} with no hydrogen buyer at all. Aswan granite is a plausible host rock, but no lined "
-    f"cavern stores hydrogen commercially yet, so this is an option to test, not a base case."
-)
-F["dual_litres_m"] = f"{ops(DUAL)['gt_mwh'] * S['base']['gt_kg_h2_per_mwh'] * 3.343 / 1e6:.1f}"
-F["dual_paragraph"] = (
-    f"The LM6000 is a dual-fuel machine. If it may burn diesel from a tank in the poor weeks, the plant needs no bulk hydrogen "
-    f"store and no proof of 100% hydrogen firing. Hydrogen is priced at diesel parity, so a MWh from bought diesel costs the same as "
-    f"a MWh from hydrogen that could have been sold. That plant needs USD {F['dual_tariff']} per MWh and USD {F['dual_capex_m']} "
-    f"million. The turbine supplies {F['dual_gt_share']} of the year's energy, burning about {F['dual_litres_m']} million litres of "
-    f"diesel in an average year; the other {pct(1 - ops(DUAL)['gt_mwh'] / ops(DUAL)['load_mwh'], 1)} is solar. It is the cheapest firm design found, "
-    f"at the price of not being fully renewable."
-)
-F["tower_paragraph"] = (
-    f"Forcing one 110 MW tower with 10 hours of storage into the mix raises the tariff from USD {F['rec_tariff_design_year']} to "
-    f"{F['tower_tariff']} per MWh. At Chinese domestic tower costs, 58% of the base, the optimiser is indifferent. "
-    + (f"At 45% it builds a tower and the tariff falls to USD {n0(C['E_csp_cost_x0.45']['fin']['tariff'])} per MWh"
-       + (f"; at 35%, USD {n0(C['E_csp_cost_x0.35']['fin']['tariff'])}. " if "E_csp_cost_x0.35" in C else ". ") if "E_csp_cost_x0.45" in C else "")
-    + (f"The result is not an artefact of the 100% rule: when 5% of the energy may be missed, tower and turbine need "
-       f"USD {n0(C['D_csp_h2_95pct']['fin']['tariff'])} per MWh against USD {F['pvb95_tariff']} for PV and battery." if "D_csp_h2_95pct" in C else "")
-)
-F["lean_sizing_years"] = yrs(LEAN)
-F["pipe_sizing_years"] = yrs(PIPE)
-F["validation_paragraph"] = (
-    f"The reference plant met the full 100 MW in every hour of all {F['v_ref_n']} years"
-    + (f", and in all {F['v_ref_nasa_n']} years of the more pessimistic NASA weather series" if F.get("v_ref_nasa_short_h") == "0" and F.get("v_ref_nasa_n") == "19" else "")
-    + f". The same plant without the turbine fell short for {F['v_free_short_h']} hours in {F['v_free_years_short']} of the years, and PV with "
-    f"battery alone for {F['v_pvb_short_h']} hours in {F['v_pvb_years_short']}. That is the turbine's value as insurance. "
-    f"Plants that lean on stored hydrogen need more care. Sized on 2009 alone, the cavern design ran short in "
-    f"{F.get('v_lean1yr_years_short', '??')} of the 19 years, because a long poor winter drains a hydrogen store more than one dust spell does. "
-    f"The lean plants in this report were therefore sized on 2009 together with the years that defeated the first attempt "
-    f"({F['lean_sizing_years']} for the cavern plant). Result: cavern plant, {firm_note('v_lean')}; buried-pipe plant, {firm_note('v_pipe')}."
-)
 # equipment-outage check (verify/outage/outage_check.py)
 OUT = os.path.join(HERE, "verify", "outage", "outage_summary.json")
 if os.path.exists(OUT):
     oj = json.load(open(OUT))
-    for v, key in (("battery 10% unavailable", "out_b10"), ("battery 5% unavailable", "out_b5"), ("PV 5% unavailable", "out_pv5"),
-                   ("PV 5% and battery 5% unavailable", "out_both"), ("turbine unavailable", "out_gt")):
-        o = oj.get(f"{REF}|{v}")
-        if o:
-            F[f"{key}_short_h"] = n0(o["hours_short"])
-            F[f"{key}_years_short"] = str(o["years_short"])
-            F[f"{key}_unserved"] = n0(o["unserved_mwh"])
-            F[f"{key}_gt_h"] = n0(o["gt_hours_mean"])
-            F[f"{key}_gt_h_max"] = n0(o["gt_hours_max"])
-            F[f"{key}_h2_kt"] = f"{o['h2_sold_t_mean'] / 1000:.1f}"
+    for case, ck in ((REF, "out"), (PVB, "outpvb"), (DIESEL, "outdsl"), (CAV, "outcav")):
+        for v, key in (("as designed", "base"), ("battery 10% unavailable", "b10"), ("battery 5% unavailable", "b5"),
+                       ("PV 5% unavailable", "pv5"), ("PV 5% and battery 5% unavailable", "both"), ("turbine unavailable", "gt")):
+            o = oj.get(f"{case}|{v}")
+            if o:
+                F[f"{ck}_{key}_short_h"] = n0(o["hours_short"])
+                F[f"{ck}_{key}_years_short"] = str(o["years_short"])
+                F[f"{ck}_{key}_unserved"] = n0(o["unserved_mwh"])
+                F[f"{ck}_{key}_gt_h"] = n0(o["gt_hours_mean"])
+                F[f"{ck}_{key}_gt_h_max"] = n0(o["gt_hours_max"])
+                F[f"{ck}_{key}_h2_kt"] = f"{o['h2_sold_t_mean'] / 1000:.1f}"
+# operation on a solar forecast instead of perfect foresight (verify/lean_rules/forecast_rule.py)
+def frule(case, H, skill, margin, buf):
+    p_ = os.path.join(HERE, "verify", "lean_rules", f"forecast_{case}_h{H}_s{skill}_m{margin}_b{buf:.0f}.json")
+    return json.load(open(p_)) if os.path.exists(p_) else None
+
+
+FR = {"perfect": frule(DIESEL, 72, 1.0, 0.15, 0), "s09": frule(DIESEL, 48, 0.9, 0.15, 100), "s08": frule(DIESEL, 48, 0.8, 0.15, 300),
+      "s06": frule(DIESEL, 48, 0.6, 0.15, 500), "clock": frule(DIESEL, 48, 0.0, 0.15, 500),
+      "two_clock": frule(DIESEL2, 48, 0.0, 0.15, 100), "two_s08": frule(DIESEL2, 48, 0.8, 0.15, 100)}
+for k, r in FR.items():
+    if r:
+        base_case = DIESEL2 if k.startswith("two") else DIESEL
+        lp_mwh = ops(base_case)["gt_mwh"]
+        F[f"fr_{k}_short_h"] = n0(r["total_hours_short"])
+        F[f"fr_{k}_years_short"] = str(r["years_short"])
+        F[f"fr_{k}_min_served"] = f"{100 * r['min_served']:.2f}%"
+        F[f"fr_{k}_gt_h"] = n0(r["mean_gt_hours"])
+        F[f"fr_{k}_fuel_pct"] = f"{100 * (r['mean_gt_mwh'] / lp_mwh - 1):.0f}%"
+        F[f"fr_{k}_fuel_cost"] = f"{(r['mean_gt_mwh'] - lp_mwh) * KG_MWH * L_PER_KG * S['base']['diesel'] / ops(base_case)['load_mwh']:.1f}"
+# ------------------------------------------------------------------------------------------------------------
+# paragraphs whose wording depends on which way the numbers fell
+# ------------------------------------------------------------------------------------------------------------
+class _Safe(dict):
+    def __missing__(self, k):
+        return "??"
+
+
+def tar(n, mean=True):
+    return fin(n, mean)["tariff"] if n in C else float("nan")
+
+
+def P(key, text):
+    """Fill {name} fields in a paragraph from the fact table."""
+    F[key] = text.format_map(_Safe(F))
+
+
+M_ = S.get("turbine_months", {})
+flat = S["base"]["flat_factor"]
+F["flat_pct"] = f"{100 * (flat - 1):.0f}%"
+F["bm_lng_kwh"], F["bm_fleet_kwh"] = kwh(BM["CCGT on imported LNG"]), kwh(BM["Thermal fleet at LNG parity"])
+F["h2_gain"] = n0(tar(PVB) - tar(FREE))                    # an electrolyser on the surplus, no turbine
+F["h2_turbine_cost"] = n0(tar(REF) - tar(FREE))            # forcing the hydrogen turbine and its store on top
+F["dsl_saving"] = n0(tar(PVB) - tar(DIESEL))
+F["dsl_saving_pct"] = pct((tar(PVB) - tar(DIESEL)) / tar(PVB), 0) if DIESEL in C else "??"
+F["dsl_days"] = n0(M_.get("days", float("nan"))) if M_ else "??"
+F["dsl_longest"] = str(M_.get("longest_run_h", "??"))
+F["dsl_winter_share"] = pct(sum(M_["hours"][m] for m in (10, 11, 0, 1)) / sum(M_["hours"]), 0) if M_ else "??"
+F["dsl_dawn_share"] = pct(sum(M_["by_hour"][3:8]) / sum(M_["by_hour"]), 0) if M_ else "??"
+F["lit_ratio"] = f"{tar(LIT) / tar(PVB09 if PVB09 in C else PVB, False):.1f}"
+F["csp_ratio"] = f"{tar(CSP) / tar(PVB09 if PVB09 in C else PVB, False):.1f}"
+F["dsl_fuel_m"] = n0(ops(DIESEL)["gt_mwh"] * KG_MWH * L_PER_KG * S["base"]["diesel"] / 1e6) if DIESEL in C else "??"
+if CSP in C:
+    dcsp = C[CSP]["design"]
+    pb = max(dcsp["pb_mwt"], 1e-9)
+    F["csp_sm"], F["csp_tes_h"] = f"{dcsp['csp_field_mwt'] / pb:.1f}", n0(dcsp["tes_mwht"] / pb)
+    F["csp_mwe"] = n0(dcsp["pb_mwt"] * 0.412)
+
+P("lede_1", "A solar plant at Benban can hold a flat 100 MW through every hour of the year. The lowest-cost design is "
+  "{dsl_pv} MW of PV, a {dsl_bess_mwh} MWh battery and one LM6000 turbine that burns diesel before dawn on winter and "
+  "dust-spell nights, for {dsl_gt_share} of the energy. It needs USD {dsl_tariff_kwh} per kWh in 2026 prices for a 14% "
+  "equity return, below the USD {bm_lng_kwh} that power from imported LNG costs Egypt.")
+P("lede_2", "Running the same turbine on hydrogen made at the plant removes the diesel but raises the price to USD "
+  "{rec_tariff_kwh} per kWh, because hydrogen for a dust spell is costly to keep in steel tubes. Hydrogen is worth making "
+  "for sale: an electrolyser on the midday surplus, selling at diesel parity, takes about USD {h2_gain} per MWh off the "
+  "tariff once a buyer is signed. A solar tower costs {csp_ratio} times as much as PV with batteries at this site.")
+P("plant_paragraph", "Build PV, a battery and one dual-fuel LM6000. The battery carries ordinary nights. The turbine runs "
+  "on about {dsl_days} days a year, {v_dsl_gt_h_mean} hours in all, when the battery would otherwise empty before sunrise. "
+  "On diesel it burns {dsl_litres_m} million litres a year, and {dsl_solar_share} of the energy is still solar. "
+  "The electrolyser and hydrogen store can follow once a hydrogen buyer has signed and bulk storage is "
+  "available; the turbine then moves from diesel to hydrogen.")
+P("result_2", "<strong>A turbine for the worst nights nearly halves the solar plant.</strong> Without one, PV and battery "
+  "must cover the worst week in 19 years and need {pvb_pv} MW and {pvb_bess_mwh} MWh. With one LM6000 on diesel they need "
+  "{dsl_pv} MW and {dsl_bess_mwh} MWh, and the tariff falls from USD {pvb_tariff_kwh} to {dsl_tariff_kwh} per kWh.")
+P("result_3", "<strong>Hydrogen is worth selling but costly to keep.</strong> An electrolyser on the surplus, selling at USD "
+  "{h2_price}/kg, takes USD {h2_gain} per MWh off the PV-and-battery tariff. Keeping hydrogen for the turbine in steel "
+  "tubes costs more than the PV and battery it would save, so the hydrogen-fuelled turbine runs only {v_rec_gt_h_mean} "
+  "hours a year and adds USD {h2_turbine_cost} per MWh.")
+F["ladder_title"] = ("With diesel backup, firm solar undercuts LNG power; all-solar plants cost about what the fleet costs on LNG"
+                     if tar(DIESEL) < BM["CCGT on imported LNG"] and abs(tar(REF) - BM["Thermal fleet at LNG parity"]) < 12
+                     else "Where each plant option sits against the cost of existing firm power")
+_bp = []
+if DIESEL in C:
+    _bp.append("The diesel-backed plant, at USD {dsl_tariff} per MWh, costs " + (
+        "less than power from an efficient combined cycle on imported LNG" if tar(DIESEL) < BM["CCGT on imported LNG"]
+        else "less than the thermal fleet at LNG parity but more than an efficient combined cycle on LNG") +
+        ". Paid the LNG combined-cycle cost it returns {dsl_eq_lng} on equity; paid the fleet cost, {dsl_eq_fleet}.")
+_bp.append("The all-solar plants need USD {free_tariff} to {rec_tariff} per MWh. That is "
+           + ("about the cost of the thermal fleet at LNG parity" if abs(tar(REF) - 120) < 12 else "above the thermal fleet at LNG parity")
+           + ", below diesel generation at either diesel price, and above an efficient LNG combined cycle.")
+_bp.append("No firm solar option reaches the regulated USD {bm_grid}, which rests on gas sold to power stations below its import cost.")
+P("benchmark_paragraph", " ".join(_bp))
+P("why_battery_2", "A battery returns 86% of what it stores. With {pvb_bess_mwh} MWh of battery the same 100 MW is served "
+  "with no turbine at all for USD {pvb_tariff} per MWh, less than half the cost of the original concept. The turbine "
+  "earns its place only on the nights the battery cannot reach. Adding one LM6000 on diesel for those nights lets the "
+  "battery shrink to {dsl_bess_mwh} MWh and the PV field to {dsl_pv} MW, and capital cost falls from USD {pvb_capex_bn} "
+  "billion to {dsl_capex_bn} billion.")
+P("operation_paragraph", "The charts show the diesel-backed plant hour by hour. Its {dsl_pv} MW of PV can produce "
+  "{dsl_pv_gwh} GWh a year, of which {dsl_curtail_pct} is not used. The {dsl_bess_mw} MW / {dsl_bess_mwh} MWh battery "
+  "makes {dsl_cycles} full cycles a year. The turbine starts when the battery would not "
+  "last until sunrise: {dsl_winter_share} of its hours fall in November to February and {dsl_dawn_share} between "
+  "03:00 and 08:00. Its longest continuous run in 19 years is {dsl_longest} hours, in the May 2009 dust spell.")
+F["month_title"] = "The turbine is a winter machine"
+F["years_title_h2"] = "On hydrogen from steel tubes the turbine hardly runs"
+F["years_title_dsl"] = "On diesel the turbine works every year"
+
+# hydrogen price
+if all(n in C for n in (PUMPF, FREE, HIF)):
+    _h = ["At the central price the optimiser adds a {free_ely} MW electrolyser to the PV-and-battery plant, sells "
+          "{free_h2_t} t of hydrogen a year and cuts the tariff from USD {pvb_tariff} to {free_tariff} per MWh."]
+    _h.append("At the Egyptian pump price " + (
+        "no electrolyser is built." if C[PUMPF]["design"]["ely_mw"] < 2 else
+        "the electrolyser shrinks to {pumpf_ely} MW and the tariff is USD {pumpf_tariff}."))
+    _h.append("At USD 0.80 per litre with no delivery cost the plant becomes a hydrogen exporter: a {hif_ely} MW "
+              "electrolyser, {hif_h2_kt} thousand tonnes a year and a tariff of USD {hif_tariff} per MWh.")
+    if D100F in C:
+        _h.append("At USD 1.00 per litre the tariff is USD {d100f_tariff}.")
+    P("h2_price_paragraph", " ".join(_h))
+    _sl = (tar(FREE) - tar(D100F if D100F in C else HIF)) / ((1.00 if D100F in C else 0.80) - 0.65) / 10.0
+    F["diesel_title"] = f"Above import parity, each USD 0.10 per litre on diesel takes about USD {_sl:.0f} per MWh off the tariff"
+else:
+    F["h2_price_paragraph"], F["diesel_title"] = "??", "Tariff against the diesel price that sets the hydrogen price"
+P("bank_paragraph", "Hydrogen brings {rec_h2_share} of the hydrogen plant's first-year revenue at the central price and "
+  "{hi_h2_share} at USD 0.80 per litre. Lenders size debt on contracted revenue. If only the electricity counts, the debt "
+  "they would allow on the high-price plant falls from 70% to {hi_bank_gearing} of cost and the tariff rises from USD "
+  "{hi_tariff} to {hi_bank} per MWh. A take-or-pay hydrogen contract with a creditworthy buyer restores the 70%. The "
+  "diesel-backed plant has no hydrogen revenue and carries 70% debt on its electricity contract alone.")
+P("store_paragraph", "The hydrogen plant keeps {rec_store} t in steel tubes at USD 830 per usable kg, {rec_store_h} hours "
+  "of turbine fuel. More would cost more than the PV and battery it saves, so its turbine runs {v_rec_gt_h_mean} hours a "
+  "year. At USD 100 per kg, the cost expected for a lined rock cavern, the optimiser stores {cav_store} t, runs the "
+  "turbine {v_cav_gt_h_mean} hours a year and cuts the battery from {rec_bess_mwh} to {cav_bess_mwh} MWh. The tariff falls "
+  "from USD {rec_tariff} to {cav_tariff} per MWh. Buried pipe at USD 500 per kg gives USD {pipe_tariff}.")
+P("dual_paragraph", "Diesel is the cheapest fuel to hold: a tank costs about USD 1.50 per litre of capacity. With diesel "
+  "bought at USD {diesel} per litre and no hydrogen equipment, the plant costs USD {dsl_capex_bn} billion and needs USD "
+  "{dsl_tariff} per MWh. Fuel is about USD {dsl_fuel_m} million a year. A second LM6000 raises the tariff to USD "
+  "{dsl2_tariff}. Adding an electrolyser to the diesel-backed plant, to sell hydrogen at the central price, gives USD "
+  "{dual_tariff} per MWh.")
+F["storage_title"] = "Cheap bulk storage is what makes a hydrogen turbine pay"
+P("export_paragraph", "If the grid would take the midday surplus at USD 20 per MWh, the PV-and-battery plant's tariff "
+  "falls from USD {pvb_tariff} to {export_tariff} per MWh. That is "
+  + ("more" if tar(EXPORT) < tar(FREE) else "less") + " than the gain from an electrolyser at the central hydrogen price, "
+  "with a 60 USD/kW grid connection in place of a USD 1,500 per kW electrolyser.")
+P("tower_paragraph", "Forcing one 110 MW tower into the hydrogen plant raises the tariff by USD {tower_delta_abs} per MWh. "
+  "At Chinese tower costs, 58% of the base, the optimiser still builds none. A tower enters the least-cost mix only when "
+  "its cost falls to between 35% and 45% of the base. Allowed to miss 5% of the energy, a tower plant needs USD "
+  "{csp95_tariff} per MWh against USD {pvb95b_tariff} for PV with a battery under the same rule.")
+P("peak_paragraph_1", "The plant can deliver more than 100 MW when asked. The battery inverters are rated {dsl_bess_mw} MW "
+  "in the diesel-backed plant and {rec_bess_mw} MW in the hydrogen plant, and the turbine adds 50 MW. A contracted block "
+  "of 40 MW from 18:00 to 22:00 every day, {peak_block_gwh} GWh a year, adds USD {peak_block_capex_m} million of capital "
+  "to the hydrogen plant and costs USD {peak_block_cost} per MWh of peak energy.")
+P("peak_paragraph_2", "Occasional peak energy from the turbine costs USD {gt_fuel_cost} per MWh in fuel, on diesel or on "
+  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and full cover for the loss "
+  "of one unit; it adds USD {two_premium} per MWh to the hydrogen plant and USD {dsl2_premium} to the diesel-backed plant.")
+F["dsl2_premium"] = n0(tar(DIESEL2) - tar(DIESEL)) if DIESEL2 in C and DIESEL in C else "??"
+P("peak_paragraph_2", "Occasional peak energy from the turbine costs USD {gt_fuel_cost} per MWh in fuel, on diesel or on "
+  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and full cover for the loss "
+  "of one unit; it adds USD {two_premium} per MWh to the hydrogen plant and USD {dsl2_premium} to the diesel-backed plant.")
+P("firm_paragraph", "Holding 100 MW in every hour is the expensive part of the brief. Sized on 2009 weather, PV with a "
+  "battery needs USD {pvb09_tariff} per MWh to serve every hour, USD {pvb995_tariff} if 0.5% of the year's energy may be "
+  "left to the grid and USD {pvb95_tariff} if 5% may. The diesel-backed plant buys that last stretch with fuel: its "
+  "turbine supplies {dsl_gt_share} of the energy.")
+P("validation_paragraph", "Each headline plant was sized on its hardest weather years together ({dsl_sizing_years} for the "
+  "diesel-backed plant) and then run on each of the 19 years with its fuel reserve held back. None is short in any hour. "
+  "The NASA weather series is a harder test, with lower yield and deeper dust days. On it the diesel-backed plant is short "
+  "in {v_dsl_nasa_short_h} hours over 19 years, the hydrogen plant in {v_rec_nasa_short_h} and PV with a battery alone in "
+  "{v_pvb_nasa_short_h}.")
+P("forecast_paragraph", "The optimiser sees each year's weather in advance; an operator does not. A separate hour-by-hour "
+  "simulation ran the diesel-backed plant on a solar forecast, starting the turbine at the last moment that still protects "
+  "the battery. With a perfect 72-hour forecast the plant is never short and burns {fr_perfect_fuel_pct} more diesel than the "
+  "optimiser's schedule, about USD {fr_perfect_fuel_cost} per MWh. With a 48-hour forecast that sees only 80% of each departure "
+  "from clear sky it is short in {fr_s08_short_h} hours over 19 years and still delivers {fr_s08_min_served} of the energy in "
+  "its worst year. The misses fall on unforecast dust days, when one 50 MW turbine cannot carry the load alone. With two "
+  "LM6000 units the plant is never short even with no forecast at all.")
+P("outage_paragraph", "Average equipment availability is in the sizing. As a harder test, each plant was re-run with 5% of "
+  "the PV and 5% of the battery out of service for whole years. The diesel-backed plant is then short in "
+  "{outdsl_both_short_h} hours over 19 years with its turbine running {outdsl_both_gt_h} hours a year, the hydrogen plant "
+  "in {out_both_short_h} hours and PV with a battery alone in {outpvb_both_short_h}. With the single turbine itself out "
+  "for a whole year the diesel-backed plant misses {outdsl_gt_unserved} MWh over 19 years; a second unit covers that.")
+P("sensitivity_paragraph", "Battery cost, PV cost and the cost of capital move the tariff most. The bars are for the "
+  "hydrogen plant; the diesel-backed plant has the same PV and battery cost shares and moves in proportion. Electrolyser "
+  "cost and efficiency matter less because the electrolyser is a small part of the capital.")
+P("forecast_text", "A separate hour-by-hour simulation with a 36-hour solar forecast reproduced the optimiser's schedule "
+  "for the hydrogen plant with no shortfall, at an added cost of about USD 0.1 per MWh; a forecast with realistic errors "
+  "adds USD 0.4 to 1.6. {rules_text}")
+F.setdefault("rules_text", "")
+P("forecast_text", "A separate hour-by-hour simulation with a 36-hour solar forecast reproduced the optimiser's schedule "
+  "for the hydrogen plant with no shortfall, at an added cost of about USD 0.1 per MWh; a forecast with realistic errors "
+  "adds USD 0.4 to 1.6. {rules_text}")
+P("outage_text", "With 5% of the PV and 5% of the battery out for whole years the diesel-backed plant is short in "
+  "{outdsl_both_short_h} hours over 19 years and the hydrogen plant in {out_both_short_h}.")
+P("nasa_text", "On the NASA series the diesel-backed plant is short in {v_dsl_nasa_short_h} hours over 19 years and "
+  "serves at least {v_dsl_nasa_min_served} of each year's energy; the hydrogen plant is short in {v_rec_nasa_short_h} hours.")
+F["turbine_starts_text"] = (f"{n0(ops(DIESEL).get('gt_starts', 0))}" if DIESEL in C else "??")
+P("next_firm_text", "Whether the buyer needs every hour or will accept 99.5%, and whether a second turbine is required "
+  "for the loss of one unit. The first is worth about USD {firm_gap} per MWh to a plant without a turbine; the second "
+  "costs USD {dsl2_premium} per MWh.")
+F["firm_gap"] = n0(tar(PVB09, False) - tar("R_pv_battery_unserved_0.005", False)) if "R_pv_battery_unserved_0.005" in C and PVB09 in C else "??"
+P("next_firm_text", "Whether the buyer needs every hour or will accept 99.5%, and whether a second turbine is required "
+  "for the loss of one unit. The first is worth about USD {firm_gap} per MWh to a plant without a turbine; the second "
+  "costs USD {dsl2_premium} per MWh.")
 CHECKS = os.path.join(SRC, "checks.html")
 F["checks_html"] = open(CHECKS).read() if os.path.exists(CHECKS) else "<p>Audit results pending.</p>"
 F.update({f"table_{k}": v for k, v in T.items()})
@@ -504,6 +727,38 @@ def fill(text: str) -> str:
     if missing:
         print("MISSING FACTS:", sorted(set(missing)))
     return out
+
+
+def results_md():
+    """results/RESULTS.md: the main plants in one table, from the same numbers as the report."""
+    rows = [(DIESEL, "PV + battery + one LM6000 on diesel"), (DIESEL2, "PV + battery + two LM6000 on diesel"),
+            (DIESELP, "PV + battery + one LM6000, diesel at the Egyptian pump price"),
+            (REF, "PV + battery + electrolyser + one hydrogen LM6000, steel-tube store"),
+            (L500, "Same, buried-pipe store (500 USD/kg)"), (CAV, "Same, rock-cavern store (100 USD/kg)"),
+            (NOSALE, "Same as the steel-tube plant, no hydrogen buyer"),
+            (PVB, "PV + battery only"), (FREE, "PV + battery + electrolyser selling hydrogen, no turbine"),
+            (HIF, "Same, hydrogen at 0.80 USD/L diesel parity"), (EXPORT, "PV + battery, surplus sold to the grid at 20 USD/MWh"),
+            (LIT, "Original concept: PV + nightly hydrogen turbine, no battery (2009 only)"),
+            (CSP, "CSP tower alone (2009 only)")]
+    out = ["# Results", "",
+           "Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a 14 % levered equity IRR and "
+           "rises 2.3 % a year with inflation; the flat column is the same price held fixed for 25 years. LCOE is at the "
+           f"{F['wacc']} after-tax WACC, net of hydrogen sales. Plants not marked \"2009 only\" hold 100 MW in every hour of 2005 "
+           "to 2023 and are costed on the 19-year average operation.", "",
+           "| Plant | PV MWac | Battery MW / MWh | Electrolyser MW | Fuel store t H2-eq | LM6000 units | Turbine h/yr | H2 sold kt/yr "
+           "| Capex USD m | LCOE USD/kWh | Tariff USD/kWh | Tariff, flat | Equity IRR at 0.093 | Equity IRR at 0.120 | Project IRR at the tariff |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for n, lab in rows:
+        if n not in C:
+            continue
+        f, o, d = fin(n), ops(n), C[n]["design"]
+        out.append(f"| {lab} | {d['pv_mwac']:,.0f} | {d['bess_mw']:,.0f} / {d['bess_mwh']:,.0f} | {d['ely_mw']:,.0f} | {d['h2_store_t']:,.0f} "
+                   f"| {d['gt_mw_iso'] / 50:.0f} | {o['gt_hours']:,.0f} | {o['h2_sold_t'] / 1000:.1f} | {f['capex_total'] / 1e6:,.0f} "
+                   f"| {kwh(f['lcoe'])} | {kwh(f['tariff'])} | {kwh(f['tariff_flat'])} "
+                   f"| {pct(f['at_tariff']['CCGT on imported LNG']['equity_irr'])} | {pct(f['at_tariff']['Thermal fleet at LNG parity']['equity_irr'])} "
+                   f"| {pct(f['project_irr_at_hurdle'])} |")
+    out += ["", "Benchmarks (USD/kWh): " + "; ".join(f"{k} {v / 1000:.3f}" for k, v in BM.items()) + ".", ""]
+    open(os.path.join(HERE, "results", "RESULTS.md"), "w").write("\n".join(out))
 
 
 def main():
@@ -536,9 +791,11 @@ def main():
 </body>
 </html>
 """
+    results_md()
     os.makedirs(os.path.join(HERE, "report"), exist_ok=True)
     open(os.path.join(HERE, "report", "index.html"), "w").write(doc)
     print("report/index.html", len(doc) // 1024, "kB; data", len(data) // 1024, "kB")
+    json.dump(F, open(os.path.join(HERE, "results", "report_facts.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

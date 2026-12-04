@@ -1,0 +1,52 @@
+
+=== F_recommended  capex 1024.0 M  H2 sold 16088 t at 2674 USD/t
+tariff: finance.py 130.747 | mine 130.747 ; debt finance.py 762.5 M | mine 762.5 M ; equity 326.8 | 326.8 ; min/avg DSCR finance.py 1.345/1.567 | mine 1.345/1.567 ; eq IRR mine 0.1400
+hydrogen share of revenue (net of levy): y1 27.7 %  y18 36.1 %  y25 39.8 %
+debt service 78.6 M/yr ; year-1 electricity revenue 112.2 M, hydrogen 43.0 M, opex+sustaining 21.3 M
+lender case, H2 credit 100 %: DSCR [1.64 1.6  1.6  1.6  1.59 1.59 1.59 1.59 1.58 1.58 1.58 1.57 1.57 1.35 1.56 1.55 1.54 1.53]  min 1.35 (yr 14) avg 1.57 y1 1.64 y18 1.53 | <1.30x in 0 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.52 avg 1.57
+lender case, H2 credit  50 %: DSCR [1.43 1.38 1.37 1.37 1.37 1.35 1.35 1.34 1.33 1.32 1.31 1.3  1.29 1.06 1.26 1.25 1.24 1.22]  min 1.06 (yr 14) avg 1.31 y1 1.43 y18 1.22 | <1.30x in 6 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.22 avg 1.31
+lender case, H2 credit   0 %: DSCR [1.16 1.09 1.09 1.08 1.07 1.06 1.05 1.05 1.04 1.03 1.02 1.01 1.   0.71 0.98 0.97 0.96 0.95]  min 0.71 (yr 14) avg 1.02 y1 1.16 y18 0.95 | <1.30x in 18 yrs, <1.00x in 5 yrs | with maintenance reserve: min 0.93 avg 1.02
+lender case, no H2 sales AND electrolyser variable cost of the sold hydrogen removed (2.70 M/yr): min 0.76 avg 1.06 y1 1.19 y18 1.00
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (lump in yr 14): 92 %
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (maintenance reserve): 63 %
+   H2 credit needed for AVERAGE DSCR 1.30x: 49 %
+
+=== C_pv_battery_h2_free  capex 931.4 M  H2 sold 16530 t at 2674 USD/t
+tariff: finance.py 113.440 | mine 113.440 ; debt finance.py 693.6 M | mine 693.6 M ; equity 297.3 | 297.3 ; min/avg DSCR finance.py 1.328/1.568 | mine 1.328/1.568 ; eq IRR mine 0.1400
+hydrogen share of revenue (net of levy): y1 31.2 %  y18 40.1 %  y25 43.9 %
+debt service 71.5 M/yr ; year-1 electricity revenue 97.4 M, hydrogen 44.2 M, opex+sustaining 20.0 M
+lender case, H2 credit 100 %: DSCR [1.64 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.58 1.58 1.58 1.57 1.33 1.57 1.56 1.55 1.55]  min 1.33 (yr 14) avg 1.57 y1 1.64 y18 1.55 | <1.30x in 0 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.52 avg 1.57
+lender case, H2 credit  50 %: DSCR [1.39 1.33 1.33 1.33 1.33 1.33 1.33 1.33 1.3  1.29 1.28 1.27 1.26 1.01 1.24 1.22 1.21 1.19]  min 1.01 (yr 14) avg 1.28 y1 1.39 y18 1.19 | <1.30x in 9 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.19 avg 1.28
+lender case, H2 credit   0 %: DSCR [1.08 1.01 1.01 1.   0.99 0.98 0.97 0.96 0.95 0.94 0.94 0.93 0.92 0.59 0.89 0.88 0.87 0.86]  min 0.59 (yr 14) avg 0.93 y1 1.08 y18 0.86 | <1.30x in 18 yrs, <1.00x in 15 yrs | with maintenance reserve: min 0.84 avg 0.93
+lender case, no H2 sales AND electrolyser variable cost of the sold hydrogen removed (2.77 M/yr): min 0.64 avg 0.98 y1 1.12 y18 0.92
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (lump in yr 14): 96 %
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (maintenance reserve): 66 %
+   H2 credit needed for AVERAGE DSCR 1.30x: 54 %
+
+=== F_no_h2_sales  capex 818.6 M  H2 sold 0 t at 2674 USD/t
+tariff: finance.py 144.929 | mine 144.929 ; debt finance.py 609.6 M | mine 609.6 M ; equity 261.3 | 261.3 ; min/avg DSCR finance.py 1.288/1.545 | mine 1.288/1.545 ; eq IRR mine 0.1400
+hydrogen share of revenue (net of levy): y1 0.0 %  y18 0.0 %  y25 0.0 %
+debt service 62.8 M/yr ; year-1 electricity revenue 124.4 M, hydrogen 0.0 M, opex+sustaining 13.3 M
+lender case, H2 credit 100 %: DSCR [1.69 1.65 1.64 1.63 1.62 1.61 1.6  1.58 1.57 1.56 1.54 1.53 1.51 1.29 1.48 1.46 1.44 1.42]  min 1.29 (yr 14) avg 1.55 y1 1.69 y18 1.42 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.42 avg 1.55
+lender case, H2 credit  50 %: DSCR [1.69 1.65 1.64 1.63 1.62 1.61 1.6  1.58 1.57 1.56 1.54 1.53 1.51 1.29 1.48 1.46 1.44 1.42]  min 1.29 (yr 14) avg 1.55 y1 1.69 y18 1.42 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.42 avg 1.55
+lender case, H2 credit   0 %: DSCR [1.69 1.65 1.64 1.63 1.62 1.61 1.6  1.58 1.57 1.56 1.54 1.53 1.51 1.29 1.48 1.46 1.44 1.42]  min 1.29 (yr 14) avg 1.55 y1 1.69 y18 1.42 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.42 avg 1.55
+
+=== B_pv_battery  capex 793.0 M  H2 sold 0 t at 2674 USD/t
+tariff: finance.py 142.708 | mine 142.708 ; debt finance.py 590.5 M | mine 590.5 M ; equity 253.1 | 253.1 ; min/avg DSCR finance.py 1.139/1.538 | mine 1.139/1.538 ; eq IRR mine 0.1400
+hydrogen share of revenue (net of levy): y1 0.0 %  y18 0.0 %  y25 0.0 %
+debt service 60.8 M/yr ; year-1 electricity revenue 122.5 M, hydrogen 0.0 M, opex+sustaining 13.4 M
+lender case, H2 credit 100 %: DSCR [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 y1 1.71 y18 1.41 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.41 avg 1.54
+lender case, H2 credit  50 %: DSCR [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 y1 1.71 y18 1.41 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.41 avg 1.54
+lender case, H2 credit   0 %: DSCR [1.71 1.65 1.64 1.63 1.62 1.61 1.6  1.59 1.57 1.56 1.54 1.53 1.51 1.14 1.48 1.46 1.44 1.41]  min 1.14 (yr 14) avg 1.54 y1 1.71 y18 1.41 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.41 avg 1.54
+
+=== S_store_500  capex 781.7 M  H2 sold 3455 t at 2674 USD/t
+tariff: finance.py 127.444 | mine 127.444 ; debt finance.py 582.1 M | mine 582.1 M ; equity 249.5 | 249.5 ; min/avg DSCR finance.py 1.329/1.552 | mine 1.329/1.552 ; eq IRR mine 0.1400
+hydrogen share of revenue (net of levy): y1 7.8 %  y18 11.1 %  y25 12.7 %
+debt service 60.0 M/yr ; year-1 electricity revenue 109.4 M, hydrogen 9.2 M, opex+sustaining 13.7 M
+lender case, H2 credit 100 %: DSCR [1.68 1.63 1.63 1.62 1.61 1.6  1.59 1.58 1.57 1.56 1.55 1.54 1.53 1.33 1.5  1.48 1.47 1.45]  min 1.33 (yr 14) avg 1.55 y1 1.68 y18 1.45 | <1.30x in 0 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.45 avg 1.55
+lender case, H2 credit  50 %: DSCR [1.62 1.57 1.56 1.56 1.55 1.54 1.53 1.51 1.5  1.49 1.48 1.46 1.45 1.25 1.42 1.4  1.38 1.36]  min 1.25 (yr 14) avg 1.48 y1 1.62 y18 1.36 | <1.30x in 1 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.36 avg 1.48
+lender case, H2 credit   0 %: DSCR [1.56 1.51 1.5  1.49 1.48 1.47 1.46 1.44 1.43 1.42 1.4  1.39 1.37 1.17 1.34 1.32 1.3  1.27]  min 1.17 (yr 14) avg 1.41 y1 1.56 y18 1.27 | <1.30x in 3 yrs, <1.00x in 0 yrs | with maintenance reserve: min 1.27 avg 1.41
+lender case, no H2 sales AND electrolyser variable cost of the sold hydrogen removed (0.58 M/yr): min 1.18 avg 1.42 y1 1.56 y18 1.28
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (lump in yr 14): 82 %
+   H2 credit needed for min DSCR 1.30x at 70 % gearing and the reported tariff (maintenance reserve): 15 %
+   H2 credit needed for AVERAGE DSCR 1.30x: 0 %

@@ -9,7 +9,7 @@ import numpy as np
 import finance as F
 import optimize as O
 import solar_resource as R
-from params import Assumptions, BASE
+from params import Assumptions, BASE, H2_LHV_KWH_PER_KG, DIESEL_LHV_KWH_PER_L
 
 ARCHITECTURES = {
     # name: capacities forced to zero
@@ -54,7 +54,7 @@ def profiles(A: Assumptions, year, source: str = "pvgis") -> O.Profiles:
     ta = R.year_slice(w["t2m"], year)
     tt, ee = zip(*A.csp_pb_eff_curve)
     pb_eff = np.interp(ta, tt, ee) * A.csp_net_to_gross
-    return O.Profiles(pv_cf=R.year_slice(pv, year), csp_q=R.year_slice(cs, year) * A.csp_yield_factor, t_amb=ta,
+    return O.Profiles(pv_cf=R.year_slice(pv, year) * A.pv_yield_factor, csp_q=R.year_slice(cs, year) * A.csp_yield_factor, t_amb=ta,
                       load=load_profile(A), pb_eff=pb_eff,
                       gt_avail=R.gt_derate(np.minimum(ta, 0.45 * ta + 3.3) if A.gt_evap_cooling else ta,
                                            slope_per_c=A.gt_derate_per_c, inlet_cooling_to=A.gt_inlet_chill_to))
@@ -79,29 +79,35 @@ def component_costs(A: Assumptions) -> dict:
     adder = 1.0 + A.integration_adder
     c = {}
 
-    def add(key, capex, fom, sustaining=None):
+    def add(key, capex, fom, sustaining=None, insured=False):
+        # insured=True: the O&M figure already contains insurance (PV and battery), so it is not added again
         capex *= adder
-        c[key] = dict(capex=capex, fom=fom + A.insurance_pct * capex, sustaining=sustaining or {})
+        c[key] = dict(capex=capex, fom=fom + (0.0 if insured else A.insurance_pct * capex), sustaining=sustaining or {})
 
     pv_capex = A.pv_capex_per_kwdc * A.pv_dc_ac * 1000.0
     pv_sus = {y: A.pv_degradation * A.pv_augment_cost_frac * pv_capex for y in range(2, N + 1)}
     pv_sus[A.pv_inverter_repl_year] = pv_sus.get(A.pv_inverter_repl_year, 0.0) + A.pv_inverter_repl_per_kwac * 1000.0
-    add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus)
+    add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus, insured=True)
 
+    csp_c = 1.0 + A.csp_constr_adder    # third construction year, expressed as a cost uplift
     field = ((A.csp_heliostat_per_m2 + A.csp_site_per_m2) * m2 + A.csp_rec_tower_per_kwt * 1000.0) * ind
-    add("csp_field_mwt", field, A.csp_fom_pct * field)
+    add("csp_field_mwt", field * csp_c, A.csp_fom_pct * field)
     tes = A.csp_tes_per_kwht * 1000.0 * ind
-    add("tes_mwht", tes, A.csp_fom_pct * tes)
+    add("tes_mwht", tes * csp_c, A.csp_fom_pct * tes)
     pb = A.csp_pb_per_kwe * 1000.0 * A.csp_pb_gross_eff * ind
-    add("pb_mwt", pb, A.csp_fom_pct * pb)
+    add("pb_mwt", pb * csp_c, A.csp_fom_pct * pb)
     heater = A.heater_per_kw * 1000.0 * ind
     add("heater_mw", heater, 0.01 * heater)
 
     own = 1.0 + A.bess_owner_adder
     bp = A.bess_power_per_kw * 1000.0 * own
-    add("bess_mw", bp, A.bess_fom_pct * bp)
+    add("bess_mw", bp, A.bess_fom_pct * bp, {A.bess_pcs_repl_year: A.bess_pcs_repl_per_kw * 1000.0}, insured=True)
     be = A.bess_energy_per_kwh * 1000.0 * own
-    add("bess_mwh", be, A.bess_fom_pct * be, {y: A.bess_augment_per_kwh_yr * 1000.0 for y in range(2, N + 1)})
+    # capacity is held at nameplate by yearly augmentation until the DC blocks are replaced once
+    be_sus = {y: A.bess_augment_per_kwh_yr * 1000.0 for y in range(2, min(A.bess_repl_year, N + 1))}
+    if A.bess_repl_year <= N:
+        be_sus[A.bess_repl_year] = A.bess_repl_per_kwh * 1000.0
+    add("bess_mwh", be, A.bess_fom_pct * be, be_sus, insured=True)
 
     ely = (A.ely_capex_per_kw + A.h2_comp_capex_per_kw_ely) * 1000.0
     add("ely_mw", ely, A.ely_fom_pct * ely)
@@ -116,24 +122,31 @@ def variable_costs(A: Assumptions) -> dict:
     """Year-1 USD per MWh (or per tonne)."""
     stack = A.ely_stack_repl_frac * A.ely_capex_per_kw * 1000.0 / A.ely_stack_life_h      # per MWh of input
     water = A.water_cost_per_kg_h2 * 1000.0 / A.ely_kwh_per_kg
-    return dict(gt=A.gt_vom_per_mwh, pb=A.csp_vom_per_mwh, ely=stack + water, h2_price_per_t=A.h2_price_per_kg * 1000.0)
+    buy = None if A.gt_fuel_buy_diesel_per_l is None else A.gt_fuel_buy_diesel_per_l * H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L * 1000.0
+    return dict(gt=A.gt_vom_per_mwh, pb=A.csp_vom_per_mwh, ely=stack + water, h2_price_per_t=A.h2_price_per_kg * 1000.0,
+                fuel_buy_per_t=buy)        # bought diesel, per tonne of hydrogen with the same energy
 
 
 def lp_inputs(A: Assumptions):
     fin = A.fin
     cc = component_costs(A)
     cap = {k: F.unit_annual_cost(v["capex"], v["fom"], v["sustaining"], fin) for k, v in cc.items()}
-    lev = F.levelisation_factor(fin)
-    lev_h2 = F.levelisation_factor(fin, fin.inflation if fin.h2_escalation is None else fin.h2_escalation)
+    # the objective is year-1 electricity revenue net of revenue-proportional charges, escalating like the tariff
+    lev_t = F.levelisation_factor(fin, fin.tariff_escalation)
+    lev = F.levelisation_factor(fin) / lev_t
+    lev_h2 = F.levelisation_factor(fin, fin.inflation if fin.h2_escalation is None else fin.h2_escalation) / lev_t
     vc = variable_costs(A)
     costs = O.Costs(cap=cap, gt_vom=vc["gt"] * lev, pb_vom=vc["pb"] * lev, ely_vom=vc["ely"] * lev,
-                    h2_price_per_t=vc["h2_price_per_t"] * lev_h2)
+                    h2_price_per_t=vc["h2_price_per_t"] * lev_h2 * (1.0 - fin.revenue_shares()[1]),
+                    fuel_buy_per_t=None if vc["fuel_buy_per_t"] is None else vc["fuel_buy_per_t"] * lev)
     eta = math.sqrt(A.bess_rte)
     tech = O.Tech(ely_kwh_per_kg=A.ely_kwh_per_kg / (1.0 - A.h2_loss_frac), h2_comp_kwh_per_kg=A.h2_comp_kwh_per_kg,
                   tes_loss_per_h=A.tes_loss_per_day / 24.0,
                   gt_kg_h2_per_mwh=A.gt_kg_h2_per_mwh, bess_eta_c=eta, bess_eta_d=eta,
                   bess_min_hours=A.bess_min_hours, bess_max_hours=A.bess_max_hours, heater_eff=A.heater_eff,
-                  pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours)
+                  pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours,
+                  ely_pv_only=A.ely_pv_only, bess_avail=A.bess_availability, ely_avail=A.ely_availability,
+                  site_aux_mw_per_mw_load=A.site_aux_frac)
     return tech, costs
 
 
@@ -141,7 +154,8 @@ def lp_inputs(A: Assumptions):
 # optimise / simulate
 # ----------------------------------------------------------------------------------------------------------
 def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict | None = None,
-             lower: dict | None = None, upper: dict | None = None, round_gt: bool = True, probs=None) -> dict:
+             lower: dict | None = None, upper: dict | None = None, round_gt: bool = True, probs=None,
+             polish: bool = True) -> dict:
     """Size the plant. `year` may be one weather year or a list of years (scenarios) with probabilities
     `probs`; capacities must then keep the load served in every listed year while operating economics are
     probability-weighted. The last listed year is reported as res["annual"]."""
@@ -177,14 +191,32 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
             res = best
     res.setdefault("gt_units", round(res["design"].gt_mw_iso / A.gt_unit_mw_iso, 3))
     res["arch"], res["year"], res["source"] = arch, year, source
+    if polish:
+        # Second pass on the chosen plant with a token cost on battery throughput. The interior-point optimum is
+        # indifferent to charge-discharge loops while surplus PV is free; this pass removes them so that reported
+        # battery cycling and PV curtailment are what a plant would actually do. Cost and capacities do not move.
+        d = res["design"].as_dict()
+        pol = O.solve_design(prof, tech, costs, lower=d, upper={k: v * (1.0 + 1e-6) + 1e-9 for k, v in d.items()},
+                             max_unserved_frac=A.max_unserved_frac, h2_sale_cap_t=A.h2_sale_cap_t,
+                             h2_sale_flat=A.h2_sale_flat, weights=kw["weights"], tie_break=0.01,
+                             solver_opts=dict(obj_scale=1e-4))
+        res["polished"] = "hourly" in pol and abs(pol["objective"] - res["objective"]) <= 5e-4 * abs(res["objective"])
+        if res["polished"]:
+            res["hourly"], res["annual"], res["per_year"] = pol["hourly"], pol["annual"], pol["per_year"]
+        else:
+            res["polish_note"] = "%s %s" % (pol.get("status"), pol.get("objective"))
     return res
 
 
-def simulate(A: Assumptions, design: O.Design, year: int, source: str = "pvgis", keep_hourly: bool = False) -> dict:
-    """Re-dispatch a fixed design on another weather year: serve the firm load first, then maximise value."""
+def simulate(A: Assumptions, design: O.Design, year: int, source: str = "pvgis", keep_hourly: bool = False,
+             keep_reserve: bool = False) -> dict:
+    """Re-dispatch a fixed design on another weather year: serve the firm load first, then maximise value.
+    keep_reserve=True holds the hydrogen reserve back (the test a design must pass on weather alone);
+    False lets the plant burn it, as it would when weather, forecasts or equipment go against it."""
     prof = profiles(A, year, source)
     tech, costs = lp_inputs(A)
-    tech = replace(tech, h2_reserve_hours=0.0)      # in operation the reserve is there to be used when supply is short
+    if not keep_reserve:
+        tech = replace(tech, h2_reserve_hours=0.0)
     r = O.solve_design(prof, tech, costs, fixed=design.as_dict(), objective="reliability",
                        h2_sale_cap_t=A.h2_sale_cap_t, h2_sale_flat=A.h2_sale_flat)
     if "annual" not in r:
@@ -226,6 +258,7 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
         for y, amt in cc[k]["sustaining"].items():
             sus[y] = sus.get(y, 0.0) + amt * dd[k]
     var = vc["gt"] * ops["gt_mwh"] + vc["pb"] * ops["csp_e_mwh"] + vc["ely"] * ops["ely_mwh"]
+    var += (vc["fuel_buy_per_t"] or 0.0) * ops.get("fuel_bought_t", 0.0)
     return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus,
                      energy_mwh=ops["load_mwh"] - ops["unserved_mwh"], h2_t=ops["h2_sold_t"],
                      h2_price=vc["h2_price_per_t"])
@@ -233,6 +266,7 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
 
 def financials(A: Assumptions, d: O.Design, ops: dict, tariffs: dict | None = None) -> dict:
     fin = replace(A.fin, elec_revenue_levy=A.land_levy)
+    flat = replace(fin, tariff_escalation=0.0)
     s = streams(A, d, ops)
     s0 = replace(s, h2_t=0.0)
     out = dict(
@@ -243,6 +277,10 @@ def financials(A: Assumptions, d: O.Design, ops: dict, tariffs: dict | None = No
         tariff_for_equity_hurdle=F.tariff_for_equity_irr(s, fin),
         tariff_for_equity_hurdle_no_h2=F.tariff_for_equity_irr(s0, fin),
         wacc=fin.wacc, equity_hurdle=fin.target_equity_irr,
+        # the same plant under a tariff fixed in nominal dollars for the whole term
+        tariff_flat_for_equity_hurdle=F.tariff_for_equity_irr(s, flat), lcoe_flat=F.lcoe(s, flat),
+        tariff_escalation=fin.tariff_escalation, net_revenue_share=1.0 - fin.revenue_shares()[0],
+        bank_case=F.bank_case(s, fin),
     )
     out["at_hurdle"] = F.evaluate(s, fin, out["tariff_for_equity_hurdle"])
     out["at_tariff"] = {name: F.evaluate(s, fin, p) for name, p in (tariffs or A.benchmark_tariffs).items()}

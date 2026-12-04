@@ -1,0 +1,24 @@
+
+B_pv_battery: PV 830 MWac, battery 524 MW / 1791 MWh, ely 0 MW, GT 0; tariff 124.1, capex 793 M; LP served in 2009 100.000 %
+   19-yr: years short 5, total 2035 MWh / 24 h, mean served 99.988 %, worst year 2019 99.906 %, my 2009 unserved 0.0 MWh
+     2005: mine   682.0 MWh /   8 h   stored LP re-dispatch   682.0 MWh /   8 h
+     2008: mine   217.0 MWh /   3 h   stored LP re-dispatch   217.0 MWh /   3 h
+     2013: mine   153.7 MWh /   2 h   stored LP re-dispatch   153.7 MWh /   2 h
+     2019: mine   826.8 MWh /   9 h   stored LP re-dispatch   826.8 MWh /   9 h
+     2022: mine   155.0 MWh /   2 h   stored LP re-dispatch   155.0 MWh /   2 h
+     years short in stored validation but not in mine: []
+
+C_pv_battery_h2_free: PV 665 MWac, battery 400 MW / 2703 MWh, ely 109 MW, GT 0; tariff 114.3, capex 965 M; LP served in 2009 100.000 %
+   19-yr: years short 2, total 357 MWh / 5 h, mean served 99.998 %, worst year 2019 99.974 %, my 2009 unserved 0.0 MWh
+     2005: mine   131.1 MWh /   2 h   stored LP re-dispatch   131.1 MWh /   2 h
+     2019: mine   225.4 MWh /   3 h   stored LP re-dispatch   225.4 MWh /   3 h
+     years short in stored validation but not in mine: []
+
+R_pv_battery_unserved_0.001: PV 636 MWac, battery 387 MW / 2095 MWh, ely 0 MW, GT 0; tariff 109.5, capex 695 M; LP served in 2009 99.900 %
+   19-yr: years short 7, total 3675 MWh / 46 h, mean served 99.978 %, worst year 2009 99.900 %, my 2009 unserved 876.0 MWh
+
+R_pv_battery_unserved_0.005: PV 420 MWac, battery 239 MW / 1590 MWh, ely 0 MW, GT 0; tariff 76.4, capex 482 M; LP served in 2009 99.500 %
+   19-yr: years short 19, total 56353 MWh / 811 h, mean served 99.661 %, worst year 2019 99.180 %, my 2009 unserved 4380.0 MWh
+
+R_pv_battery_unserved_0.010: PV 382 MWac, battery 216 MW / 1533 MWh, ely 0 MW, GT 0; tariff 71.7, capex 449 M; LP served in 2009 99.000 %
+   19-yr: years short 19, total 137040 MWh / 2476 h, mean served 99.177 %, worst year 2005 98.540 %, my 2009 unserved 8760.0 MWh

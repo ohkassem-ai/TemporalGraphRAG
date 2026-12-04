@@ -46,6 +46,7 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
           linear_tax=False,
           tax_rate=None, debt_rate=None, tenor=None,
           lender_h2_credit=1.0,        # share of H2 revenue counted in lender-case CFADS (reporting only)
+          extra_cost=None,             # extra deductible cash cost, nominal USD by operating year (array length N)
           ds_given=None,               # externally fixed debt-service schedule (array, length N); PV at rd must equal debt0
           dsra_geared=False,           # True: DSRA is part of funded cost (g by debt, 1-g by equity) instead of all-equity
           dsra_lc_fee=0.0,             # alternative: DSRA covered by a letter of credit at this p.a. fee (deductible), no cash
@@ -80,8 +81,9 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
     health = health_levy * (rev_e_gross + rev_h + other)
     sust_cash = sust.copy()
     sust_exp = np.zeros(N) if capitalise_sustaining else sust
-    ebitda_tax = rev_e_gross - levy_paid + rev_h + other - opex - sust_exp - decom      # taxable operating result before D&A
-    cash_pre_tax = rev_e_gross - levy_paid + rev_h + other - opex - sust_cash - decom - health
+    xc = np.zeros(N) if extra_cost is None else np.asarray(extra_cost, float)
+    ebitda_tax = rev_e_gross - levy_paid + rev_h + other - opex - sust_exp - decom - xc  # taxable operating result before D&A
+    cash_pre_tax = rev_e_gross - levy_paid + rev_h + other - opex - sust_cash - decom - health - xc
 
     # ---- construction funding -------------------------------------------------------------------------
     if idc_mode == 'annual_mid':
@@ -204,6 +206,12 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
 
     # ---- debt ----------------------------------------------------------------------------------------
     dep_l = dep_total(funded)
+    dsra_debt = 0.0
+    if dsra_geared and dsra_months > 0 and debt_profile == 'annuity' and debt0 > 0:
+        a_ = rd / (1 - (1 + rd) ** (-n)); m_ = dsra_months / 12.0
+        dsra_amt = m_ * a_ * debt0 / (1 - m_ * a_ * g)       # DSRA = m x DS, DS = a x (debt0 + g x DSRA)
+        dsra_debt = g * dsra_amt
+        debt0 = debt0 + dsra_debt
     interest = np.zeros(N); principal = np.zeros(N)
     if debt_profile == 'annuity':
         ds_level = debt0 * rd / (1 - (1 + rd) ** (-n)) if debt0 > 0 else 0.0
@@ -250,7 +258,8 @@ def build(S: dict, F: dict, tariff: float, *, levy=0.02,
     extra_t = []; extra_cf = []
     dsra = dsra_months / 12.0 * (ds[0] if n > 0 else 0.0)
     if dsra > 0:
-        extra_t += [C - 1.0]; extra_cf += [-dsra]                    # at COD (same index as last construction flow)
+        # funded at COD; COD sits half a year after the last construction-year index in the mid-year reading
+        extra_t += [C - 0.5]; extra_cf += [-(dsra - dsra_debt)]
         eq_op = eq_op.copy()
         eq_op[:n] += dsra * dsra_interest * (1 - tau)
         eq_op[n - 1] += dsra

@@ -1,0 +1,16 @@
+design                     H2 kt H2 %y1  capex M | reported DSCRmn elecmn |   annuity   ann+MRA    sculpt | bank best delta% structure
+F_recommended               16.1   27.7     1024 |   130.75   1.35   0.71 |    150.11    144.97    140.80 |    140.80   +7.7 sculpt    g 62 %
+C_pv_battery_h2_free        16.5   31.2      931 |   113.44   1.33   0.59 |    134.36    128.58    124.83 |    124.83  +10.0 sculpt    g 59 %
+S_h2cap_10000               10.0   18.8      936 |   134.42   1.31   0.90 |    147.18    142.07    138.26 |    138.26   +2.9 sculpt    g 68 %
+S_diesel_0.60               10.4   19.5      941 |   134.04   1.31   0.88 |    147.29    142.12    138.31 |    138.31   +3.2 sculpt    g 68 %
+S_h2cap_5000                 5.0   10.1      875 |   139.18   1.30   1.10 |    145.58    141.36    141.14 |    141.14   +1.4 sculpt    g 70 %
+S_h2cap_2500                 2.5    5.2      845 |   141.58   1.30   1.19 |    144.81    141.73    143.31 |    141.73   +0.1 ann+MRA   g 70 %
+F_no_h2_sales                0.0    0.0      819 |   144.93   1.29   1.29 |    145.29    145.08    146.49 |    145.08   +0.1 ann+MRA   g 70 %
+B_pv_battery                 0.0    0.0      793 |   142.71   1.14   1.14 |    147.31    142.95    144.43 |    142.95   +0.2 ann+MRA   g 70 %
+S_store_500                  3.5    7.8      782 |   127.44   1.33   1.17 |    131.14    128.25    129.10 |    128.25   +0.6 ann+MRA   g 69 %
+S_store_300                  1.8    4.7      679 |   115.13   1.31   1.21 |    117.29    115.24    116.53 |    115.24   +0.1 ann+MRA   g 70 %
+S_store_cavern               1.4    4.2      593 |   101.82   1.28   1.20 |    104.04    101.93    103.08 |    101.93   +0.1 ann+MRA   g 70 %
+
+reference advantage over no-H2-sales design: reported 14.2 -> bank case 4.3 USD/MWh
+S_store_500 advantage over reference:       reported 3.3 -> bank case 12.6 USD/MWh
+C vs B:                                      reported 29.3 -> bank case 18.1 USD/MWh

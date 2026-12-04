@@ -1,0 +1,7 @@
+DC/AC 1.00: kWh/kWp 2677  AC CF 0.3055  kWh/kWac 2677
+DC/AC 1.12: kWh/kWp 2675  AC CF 0.3418  kWh/kWac 2996
+DC/AC 1.20: kWh/kWp 2644  AC CF 0.3620  kWh/kWac 3173
+DC/AC 1.25: kWh/kWp 2604  AC CF 0.3713  kWh/kWac 3255
+2009 kWh/kWac 3233  CF 0.3691  kWh/kWp 2587 ; worst day 2.60 kWh/kWac (doy 126) = 29 % of the 19-yr mean day
+2019 kWh/kWac 3211  CF 0.3665  kWh/kWp 2569 ; worst day 1.65 kWh/kWac (doy 289) = 18 % of the 19-yr mean day
+2005 kWh/kWac 3230  CF 0.3687  kWh/kWp 2584 ; worst day 1.90 kWh/kWac (doy 21) = 21 % of the 19-yr mean day

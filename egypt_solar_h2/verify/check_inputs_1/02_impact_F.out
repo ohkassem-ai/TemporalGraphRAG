@@ -1,0 +1,25 @@
+
+=== F_recommended: reported tariff 130.75 (70 % annuity debt, all revenue), capex 1024 M, H2 sold 16088 t/yr
+  H2 credit   0 % | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)                  gearing  50.2 %  tariff  150.11  (+19.36, +14.8 %)
+  H2 credit   0 % | annuity, min DSCR, maintenance reserve, cap 70 %                         gearing  55.7 %  tariff  144.97  (+14.22, +10.9 %)
+  H2 credit   0 % | annuity, min DSCR, maintenance reserve, cap 80 %                         gearing  55.7 %  tariff  144.97  (+14.22, +10.9 %)
+  H2 credit   0 % | annuity, AVERAGE DSCR 1.30x, cap 70 %                                    gearing  60.4 %  tariff  140.22  ( +9.47,  +7.2 %)
+  H2 credit   0 % | sculpted 1.30x, maintenance reserve, cap 70 %                            gearing  62.1 %  tariff  140.95  (+10.20,  +7.8 %)
+  H2 credit   0 % | sculpted 1.30x, maintenance reserve, cap 80 %                            gearing  62.1 %  tariff  140.95  (+10.20,  +7.8 %)
+  H2 credit   0 % | sculpted 1.20x, maintenance reserve, cap 70 %                            gearing  65.3 %  tariff  137.58  ( +6.83,  +5.2 %)
+  H2 credit   0 % | sculpted 1.45x, maintenance reserve, cap 70 %                            gearing  57.5 %  tariff  145.42  (+14.67, +11.2 %)
+  H2 credit   0 % | annuity, min, MRA, cap 70 %, electrolyser var. cost of sold H2 removed   gearing  57.2 %  tariff  143.56  (+12.82,  +9.8 %)
+  H2 credit  50 % | annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)                  gearing  61.0 %  tariff  139.59  ( +8.84,  +6.8 %)
+  H2 credit  50 % | annuity, min DSCR, maintenance reserve, cap 70 %                         gearing  67.1 %  tariff  133.78  ( +3.03,  +2.3 %)
+  H2 credit  50 % | annuity, min DSCR, maintenance reserve, cap 80 %                         gearing  67.1 %  tariff  133.78  ( +3.03,  +2.3 %)
+  H2 credit  50 % | annuity, AVERAGE DSCR 1.30x, cap 70 %                                    gearing  70.0 %  tariff  130.75  ( +0.00,  +0.0 %)
+  H2 credit  50 % | sculpted 1.30x, maintenance reserve, cap 70 %                            gearing  70.0 %  tariff  132.68  ( +1.93,  +1.5 %)
+  H2 credit  50 % | sculpted 1.30x, maintenance reserve, cap 80 %                            gearing  71.6 %  tariff  131.10  ( +0.35,  +0.3 %)
+  H2 credit  50 % | sculpted 1.20x, maintenance reserve, cap 70 %                            gearing  70.0 %  tariff  132.60  ( +1.86,  +1.4 %)
+  H2 credit  50 % | sculpted 1.45x, maintenance reserve, cap 70 %                            gearing  66.2 %  tariff  136.27  ( +5.52,  +4.2 %)
+
+seconds 8.6
+
+real	0m9.232s
+user	0m9.841s
+sys	0m0.076s

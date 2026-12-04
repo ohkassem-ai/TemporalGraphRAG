@@ -1,0 +1,49 @@
+designs simulated: 23184
+2005 done 4 s
+2006 done 7 s
+2007 done 11 s
+2008 done 15 s
+2009 done 18 s
+2010 done 22 s
+2011 done 25 s
+2012 done 28 s
+2013 done 30 s
+2014 done 33 s
+2015 done 36 s
+2016 done 38 s
+2017 done 41 s
+2018 done 44 s
+2019 done 46 s
+2020 done 49 s
+2021 done 52 s
+2022 done 54 s
+2023 done 57 s
+cheapest design firm in 2009 only (grid; LP gave 830 / 524 / 1791, tariff 142.7): PV 740 MWac, battery 450 MW / 2300 MWh (5.1 h); annual cost 122.6 M; tariff 142.8; capex 792 M; 19-yr worst-year unserved 487 MWh (2019), years short 2, min served 99.944 %
+cheapest design firm in 2019 only (LP gave 563 / 259 / 3112, tariff 137.3): PV 540 MWac, battery 300 MW / 3200 MWh (10.7 h); annual cost 118.6 M; tariff 138.2; capex 763 M; 19-yr worst-year unserved 1061 MWh (2009), years short 1, min served 99.879 %
+cheapest design firm in 2005 only (LP gave 434 / 275 / 3295, tariff 128.6): PV 480 MWac, battery 300 MW / 3250 MWh (10.8 h); annual cost 114.2 M; tariff 133.1; capex 734 M; 19-yr worst-year unserved 1576 MWh (2009), years short 4, min served 99.820 %
+cheapest design firm in ALL 19 years: PV 640 MWac, battery 400 MW / 3000 MWh (7.5 h); annual cost 126.2 M; tariff 146.9; capex 813 M; 19-yr worst-year unserved 0 MWh (2005), years short 0, min served 100.000 %
+   single-year optimum 2005: PV 480, 300 MW / 3250 MWh, annual cost  114.2 M, tariff  133.1
+   single-year optimum 2006: PV 480, 250 MW / 1800 MWh, annual cost   84.5 M, tariff   98.5
+   single-year optimum 2007: PV 480, 250 MW / 1650 MWh, annual cost   81.6 M, tariff   95.0
+   single-year optimum 2008: PV 520, 300 MW / 2850 MWh, annual cost  110.0 M, tariff  128.1
+   single-year optimum 2009: PV 740, 450 MW / 2300 MWh, annual cost  122.6 M, tariff  142.8
+   single-year optimum 2010: PV 480, 250 MW / 1750 MWh, annual cost   83.5 M, tariff   97.3
+   single-year optimum 2011: PV 480, 300 MW / 1700 MWh, annual cost   83.8 M, tariff   97.6
+   single-year optimum 2012: PV 480, 200 MW / 2350 MWh, annual cost   94.1 M, tariff  109.6
+   single-year optimum 2013: PV 520, 350 MW / 2750 MWh, annual cost  109.3 M, tariff  127.3
+   single-year optimum 2014: PV 520, 350 MW / 2200 MWh, annual cost   98.5 M, tariff  114.7
+   single-year optimum 2015: PV 480, 250 MW / 1750 MWh, annual cost   83.5 M, tariff   97.3
+   single-year optimum 2016: PV 480, 350 MW / 2700 MWh, annual cost  104.7 M, tariff  122.0
+   single-year optimum 2017: PV 480, 300 MW / 1650 MWh, annual cost   82.8 M, tariff   96.5
+   single-year optimum 2018: PV 480, 300 MW / 2300 MWh, annual cost   95.6 M, tariff  111.4
+   single-year optimum 2019: PV 540, 300 MW / 3200 MWh, annual cost  118.6 M, tariff  138.2
+   single-year optimum 2020: PV 540, 350 MW / 2150 MWh, annual cost   99.3 M, tariff  115.6
+   single-year optimum 2021: PV 520, 300 MW / 1800 MWh, annual cost   89.4 M, tariff  104.1
+   single-year optimum 2022: PV 480, 300 MW / 2900 MWh, annual cost  107.4 M, tariff  125.1
+   single-year optimum 2023: PV 480, 250 MW / 2450 MWh, annual cost   97.3 M, tariff  113.3
+stored 2009 LP design (PV 830, 524 MW / 1791 MWh) by chronological simulation: 2005: 682 MWh/8 h, 2008: 217 MWh/3 h, 2013: 154 MWh/2 h, 2019: 827 MWh/9 h, 2022: 155 MWh/2 h
+   (results/validation.json LP re-dispatch says: 2005 682 MWh/8 h, 2008 217/3, 2013 154/2, 2019 827/9, 2022 155/2)
+served >= 100.00 % in every year: PV 640 MWac, battery 400 MW / 3000 MWh (7.5 h); annual cost 126.2 M; tariff 146.9; capex 813 M; 19-yr worst-year unserved 0 MWh (2005), years short 0, min served 100.000 %
+served >= 99.99 % in every year: PV 640 MWac, battery 400 MW / 2900 MWh (7.2 h); annual cost 124.2 M; tariff 144.7; capex 800 M; 19-yr worst-year unserved 80 MWh (2019), years short 2, min served 99.991 %
+served >= 99.90 % in every year: PV 640 MWac, battery 400 MW / 2100 MWh (5.2 h); annual cost 108.5 M; tariff 126.4; capex 701 M; 19-yr worst-year unserved 825 MWh (2009), years short 7, min served 99.906 %
+served >= 99.50 % in every year: PV 480 MWac, battery 250 MW / 1650 MWh (6.6 h); annual cost 81.6 M; tariff 95.0; capex 526 M; 19-yr worst-year unserved 4111 MWh (2019), years short 18, min served 99.531 %

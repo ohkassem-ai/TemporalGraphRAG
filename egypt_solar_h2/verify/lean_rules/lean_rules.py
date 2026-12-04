@@ -32,13 +32,19 @@ kwh_per_kg = A.ely_kwh_per_kg / (1 - A.h2_loss_frac)
 comp = A.h2_comp_kwh_per_kg / kwh_per_kg
 k_h2 = 1.0 / kwh_per_kg                       # t per MWh of stack input
 kg_mwh = A.gt_kg_h2_per_mwh / 1000.0          # t per MWh of turbine output
-PV, P, E, ELY, H, GT = d["pv_mwac"], d["bess_mw"], d["bess_mwh"], d["ely_mw"], d["h2_store_t"], d["gt_mw_iso"]
+# same conventions as the optimiser: battery and electrolyser availability, cells hold nameplate / discharge
+# efficiency, and the site house load rides on top of the firm load
+PV, GT, H = d["pv_mwac"], d["gt_mw_iso"], d["h2_store_t"]
+P = d["bess_mw"] * A.bess_availability
+E = d["bess_mwh"] * A.bess_availability / eta
+ELY = d["ely_mw"] * A.ely_availability
+BUY = A.gt_fuel_buy_diesel_per_l is not None    # dual-fuel turbine: the tank is topped up with bought diesel
 
 rows = []
 for year in RS.YEARS:
     pr = M.profiles(A, year)
     pv_av = PV * pr.pv_cf
-    load = pr.load
+    load = pr.load * (1.0 + A.site_aux_frac)
     # clear-sky clock: for each hour of the year, hours until PV can next cover the load on a clear day
     cs = np.array([pr.pv_cf.reshape(365, 24)[max(0, dd - 10):dd + 11].max(0) for dd in range(365)]).ravel() * PV
     can = cs >= load
@@ -49,7 +55,7 @@ for year in RS.YEARS:
         nxt = 0 if can[i] else nxt + 1
         until[i] = nxt
     soc, hs = 0.6 * E, H
-    ue = sold = gt_mwh = gt_h = starts = prod = curt = 0.0
+    ue = sold = gt_mwh = gt_h = starts = prod = curt = bought = 0.0
     short_h = 0
     prev_on = False
     for t in range(8760):
@@ -89,11 +95,15 @@ for year in RS.YEARS:
             if u > 0.05:
                 short_h += 1
             ue += max(0.0, u)
+        if BUY:
+            bought += H - hs
+            hs = H
         on = on or pre > 0
         starts += on and not prev_on
         prev_on = on
     rows.append(dict(year=year, served=1 - ue / load.sum(), unserved_mwh=ue, hours_short=short_h, h2_sold_t=sold,
-                     gt_mwh=gt_mwh, gt_hours=gt_h, gt_starts=starts, end_store_t=hs, curtailed_mwh=curt))
+                     gt_mwh=gt_mwh, gt_hours=gt_h, gt_starts=starts, end_store_t=hs, curtailed_mwh=curt,
+                     fuel_bought_t=bought))
     print(f"{year}: served {rows[-1]['served']:.5f}  short {short_h:3d} h  unserved {ue:7.0f} MWh  turbine {gt_h:4.0f} h / {gt_mwh:6.0f} MWh "
           f"/ {starts:3.0f} starts  H2 sold {sold:6.0f} t  store at year end {hs:5.0f} of {H:.0f} t", flush=True)
 tot = dict(case=name, margin=margin, poor_sun_threshold=THR, design=d, years=rows,

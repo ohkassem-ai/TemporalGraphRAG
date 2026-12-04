@@ -1,0 +1,24 @@
+{
+ "F_recommended": {
+  "model_tariff": 130.7469666004181,
+  "capex": 1024000966.3582481,
+  "DSRA 6 mo, pro-rata funded (cash, 3.5 % yield)": 134.71271395683289,
+  "DSRA 6 mo, letter of credit 1.75 %/yr": 131.5004527568817,
+  "DSRA 6 mo, all sponsor cash": 137.0180070400238,
+  "receivables 45 d, equity funded": 134.48696732521057,
+  "receivables 45 d, revolver at 7.5 %": 132.51007199287415,
+  "receivables 45 d net of 30 d payables, equity": 134.0310275554657,
+  "receivables 30 d, revolver at 7.5 %": 131.91872239112854,
+  "decommissioning 2 % of capex, yr 25": 130.97334504127502,
+  "health levy 0.25 % of revenue, not deductible": 131.36700987815857,
+  "health levy 0.25 % on electricity revenue only": 131.17875456809998,
+  "CENTRAL (reviewer): DSRA pro-rata + WC revolver + decom + health": 137.38717436790466,
+  "LOW: DSRA on LC + WC revolver + decom + health": 134.13413166999817,
+  "HIGH: DSRA sponsor cash + WC equity + decom + health": 141.78043007850647,
+  "statutory-only: health levy alone": 131.36700987815857,
+  "lender-required only: DSRA on LC + health": 132.12299942970276,
+  "irr@model_tariff CENTRAL (reviewer)": 0.12875774919288235,
+  "irr@model_tariff LOW": 0.13400691803311926,
+  "irr@model_tariff HIGH": 0.12314197276486083
+ }
+}

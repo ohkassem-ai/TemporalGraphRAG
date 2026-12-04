@@ -1,0 +1,20 @@
+
+H2 credit in lender case 0 %  (reported tariff at 70 % in brackets)
+convention                                                         F_recommended         F_no_h2_sales           S_store_500  C_pv_battery_h2_free          B_pv_battery          S_h2cap_5000         S_h2cap_10000   F_rec minus F_no_h2
+reported (70 % annuity, all revenue)                                       130.7                 144.9                 127.4                 113.4                 142.7                 139.2                 134.4   -14.2
+annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)            150.1 (50.2%)         145.3 (69.5%)         131.1 (65.1%)         134.4 (46.4%)         147.3 (64.0%)         145.6 (62.4%)         147.2 (55.8%)   +4.8
+annuity, min DSCR, maintenance reserve, cap 70 %                   145.0 (55.7%)         145.1 (70.0%)         128.2 (69.1%)         128.6 (53.2%)         143.0 (70.0%)         141.4 (67.6%)         142.1 (61.7%)   -0.1
+annuity, min DSCR, maintenance reserve, cap 80 %                   145.0 (55.7%)         141.7 (74.3%)         128.2 (69.1%)         128.6 (53.2%)         139.7 (74.2%)         141.4 (67.6%)         142.1 (61.7%)   +3.3
+annuity, AVERAGE DSCR 1.30x, cap 70 %                              140.2 (60.4%)         144.9 (70.0%)         127.4 (70.0%)         124.3 (57.9%)         142.7 (70.0%)         139.2 (70.0%)         137.6 (66.5%)   -4.7
+sculpted 1.30x, maintenance reserve, cap 70 %                      140.9 (62.1%)         146.8 (70.0%)         129.3 (70.0%)         125.0 (59.4%)         144.8 (70.0%)         141.3 (70.0%)         138.4 (68.3%)   -5.8
+sculpted 1.30x, maintenance reserve, cap 80 %                      140.9 (62.1%)         139.0 (80.0%)         125.0 (75.9%)         125.0 (59.4%)         137.3 (80.0%)         137.8 (74.3%)         138.4 (68.3%)   +1.9
+
+H2 credit in lender case 50 %  (reported tariff at 70 % in brackets)
+convention                                                         F_recommended         F_no_h2_sales           S_store_500  C_pv_battery_h2_free          B_pv_battery          S_h2cap_5000         S_h2cap_10000   F_rec minus F_no_h2
+reported (70 % annuity, all revenue)                                       130.7                 144.9                 127.4                 113.4                 142.7                 139.2                 134.4   -14.2
+annuity, min DSCR incl. yr-14 lump, cap 70 % (reviewer)            139.6 (61.0%)         145.3 (69.5%)         128.9 (68.1%)         123.3 (59.0%)         147.3 (64.0%)         142.3 (66.3%)         140.6 (63.1%)   -5.7
+annuity, min DSCR, maintenance reserve, cap 70 %                   133.8 (67.1%)         145.1 (70.0%)         127.6 (70.0%)         117.1 (66.2%)         143.0 (70.0%)         139.3 (70.0%)         135.1 (69.4%)   -11.3
+annuity, min DSCR, maintenance reserve, cap 80 %                   133.8 (67.1%)         141.7 (74.3%)         125.8 (72.3%)         117.1 (66.2%)         139.7 (74.2%)         137.9 (71.7%)         135.1 (69.4%)   -7.9
+annuity, AVERAGE DSCR 1.30x, cap 70 %                              130.7 (70.0%)         144.9 (70.0%)         127.4 (70.0%)         114.3 (69.1%)         142.7 (70.0%)         139.2 (70.0%)         134.4 (70.0%)   -14.2
+sculpted 1.30x, maintenance reserve, cap 70 %                      132.7 (70.0%)         146.8 (70.0%)         129.1 (70.0%)         115.2 (70.0%)         144.8 (70.0%)         141.0 (70.0%)         136.3 (70.0%)   -14.1
+sculpted 1.30x, maintenance reserve, cap 80 %                      131.1 (71.6%)         139.0 (80.0%)         122.9 (78.4%)         114.9 (70.4%)         137.3 (80.0%)         134.7 (77.7%)         132.2 (74.7%)   -7.9

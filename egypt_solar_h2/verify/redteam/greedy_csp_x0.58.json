@@ -1,0 +1,19 @@
+{
+ "mult": 0.58,
+ "design": {
+  "pv_mwac": 480.0,
+  "csp_field_mwt": 100.0,
+  "tes_mwht": 8000.0,
+  "pb_mwt": 266.6666666666667,
+  "heater_mw": 0.0,
+  "bess_mw": 450.0,
+  "bess_mwh": 1600.0,
+  "ely_mw": 0.0,
+  "h2_store_t": 0.0,
+  "gt_mw_iso": 0.0
+ },
+ "tariff": 144.85252499580383,
+ "capex": 818483896.198057,
+ "csp_gwh": 2.991493454468774,
+ "rule": "batt_first"
+}

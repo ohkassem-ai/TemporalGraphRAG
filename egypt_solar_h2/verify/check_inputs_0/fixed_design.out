@@ -1,0 +1,48 @@
+multiplier L diesel per kg H2: 3.3430 ; h2 price at 0.80: 2.6744 USD/kg
+levelisation factor (2.3 %/yr at 14 % hurdle, 25 y): 1.1606 -> levelised H2 price 3.104 USD/kg
+F_recommended: tariff 130.75  LCOE 112.13  tariff no-H2-credit 188.91  capex 1024.0 M
+  H2 sold 16088 t (44.1 t/day)  H2 rev y1 43.03 M  elec rev y1 112.24 M  H2 share of y1 revenue 27.7 %
+  LP objective / 876000 / (1-levy) = 130.75 (consistency of LP objective with finance tariff)
+F_no_h2_sales: tariff 144.93 capex 818.6 M
+
+--- fixed F_recommended design + stored ops, one input changed ---
+ely 1500                                             tariff  137.77  d  +7.02 ( +5.4 %)  capex  1056.9 M  LCOE 118.67
+ely 1800                                             tariff  144.79  d +14.04 (+10.7 %)  capex  1089.8 M  LCOE 125.22
+ely 2000                                             tariff  149.47  d +18.72 (+14.3 %)  capex  1111.8 M  LCOE 129.58
+diesel 0.65 (H2 2.17)                                tariff  141.65  d +10.91 ( +8.3 %)  capex  1024.0 M  LCOE 123.56
+diesel 0.41 (H2 1.37)                                tariff  159.10  d +28.36 (+21.7 %)  capex  1024.0 M  LCOE 141.85
+diesel 0.37 (H2 1.24)                                tariff  162.01  d +31.27 (+23.9 %)  capex  1024.0 M  LCOE 144.90
+H2 price flat nominal (h2_escalation 0)              tariff  138.80  d  +8.05 ( +6.2 %)  capex  1024.0 M  LCOE 122.99
+ely 1500 + diesel 0.65                               tariff  148.67  d +17.93 (+13.7 %)  capex  1056.9 M  LCOE 130.11
+ely 1500 + diesel 0.65 + flat H2                     tariff  155.21  d +24.47 (+18.7 %)  capex  1056.9 M  LCOE 138.93
+H2 gate netback = parity - 0.5 USD/kg                tariff  141.62  d +10.87 ( +8.3 %)  capex  1024.0 M  LCOE 123.53
+H2 gate netback = parity - 1.0 USD/kg                tariff  152.50  d +21.75 (+16.6 %)  capex  1024.0 M  LCOE 134.93
+
+--- break-evens of fixed F_recommended against F_no_h2_sales (144.93) ---
+electrolyser capex break-even 1806 USD/kW ; diesel 0.605 USD/L = 2.02 USD/kg ; consumption 64.9 kWh/kg
+
+--- F_recommended built, tariff fixed at base 130.75: equity IRR under other H2 outcomes ---
+H2 2.67 (base)             equity IRR 14.00 %  project IRR  9.62 %  min DSCR 1.35
+H2 2.17 (diesel 0.65)      equity IRR 12.03 %  project IRR  8.80 %  min DSCR 1.24
+H2 1.37 (diesel 0.41)      equity IRR  8.68 %  project IRR  7.41 %  min DSCR 1.07
+H2 1.24 (diesel 0.37)      equity IRR  8.09 %  project IRR  7.16 %  min DSCR 1.04
+H2 flat nominal 2.67       equity IRR 12.45 %  project IRR  8.87 %  min DSCR 1.20
+no hydrogen buyer          equity IRR  1.90 %  project IRR  4.68 %  min DSCR 0.71
+
+--- hourly store / sale pattern of F_recommended ---
+store level min 32.00 max 38.49 t (capacity 38.49 t, reserve 32.00 t)
+sale rate t/h: mean 1.837  max 2.677  hours with sale>0.01: 8652  hours with el>0.1: 7756
+daily sales t/day: min 0.0  p5 32.0  median 46.7  max 52.0
+
+--- envelope of STORED designs priced under the centred inputs (feasible designs => upper bound on re-optimised tariff) ---
+design                 base (1200, 0.80)                ely 1500             diesel 0.65  ely 1500 + diesel 0.65                 H2 flat      ely 1500 + H2 flat
+F_recommended                     130.75                  137.77                  141.65                  148.67                  138.80                  145.82
+F_no_h2_sales                     144.93                  145.07                  144.93                  145.07                  144.93                  145.07
+S_diesel_0.60                     134.04                  138.43                  141.09                  145.48                  139.24                  143.63
+S_ely_high                        142.62                  143.46                  143.73                  144.56                  143.44                  144.28
+S_h2cap_2500                      141.58                  142.88                  143.27                  144.58                  142.83                  144.13
+S_h2cap_5000                      139.18                  141.45                  142.57                  144.84                  141.68                  143.95
+S_h2cap_10000                     134.42                  138.63                  141.20                  145.41                  139.42                  143.63
+S_ely_53p5                        130.90                  137.38                  141.15                  147.63                  138.46                  144.95
+S_diesel_0.37                     144.93                  145.07                  144.93                  145.07                  144.93                  145.07
+min                               130.75                  137.38                  141.09                  144.56                  138.46                  143.63
