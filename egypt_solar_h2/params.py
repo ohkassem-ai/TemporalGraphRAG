@@ -69,7 +69,7 @@ class Assumptions:
     bess_max_hours: float = 12.0
 
     # ---- electrolysis, compression, storage ------------------------------------------------------------
-    ely_kwh_per_kg: float = 49.0         # owner-specified system consumption (optimistic at AC plant level: 52-56)
+    ely_kwh_per_kg: float = 49.0         # owner-specified system consumption (optimistic at AC plant level: 50-55)
     ely_capex_per_kw: float = 1500.0     # pressurised alkaline, Chinese supply installed abroad (low end of 1,500-2,400)
     ely_availability: float = 0.97
     ely_fom_pct: float = 0.02            # 30 USD/kW-yr

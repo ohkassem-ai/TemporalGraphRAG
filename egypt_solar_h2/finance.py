@@ -30,7 +30,7 @@ class Fin:
     h2_escalation: float | None = None     # None -> inflation
     loss_carry_forward: bool = True
     elec_revenue_levy: float = 0.0         # share of electricity revenue paid away (NREA land usufruct)
-    revenue_levy_nondeductible: float = 0.0   # share of all revenue, not tax-deductible (health-insurance contribution)
+    revenue_levy_nondeductible: float = 0.0   # share of all revenue, modelled as not tax-deductible (health-insurance contribution; deductible since Law 155 of 2026, about -0.1% on the tariff)
     receivable_days: float = 0.0           # revenue outstanding, carried on a revolving facility at the debt rate
     commitment_fee: float = 0.0            # per year on undrawn senior debt during construction
     dsra_months: float = 0.0               # debt-service reserve, covered by a letter of credit
@@ -121,7 +121,7 @@ def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
         if 1 <= yr <= N:
             sust[yr - 1] += amt * (1.0 + fin.inflation) ** (yr - 1)
     sust[N - 1] += fin.decommissioning_frac * s.capex * (1.0 + fin.inflation) ** (N - 1)
-    levy_nd = fin.revenue_levy_nondeductible * gross        # paid in cash, not deductible
+    levy_nd = fin.revenue_levy_nondeductible * gross        # paid in cash, modelled as not deductible
     ebitda = rev - opex - sust
     wc_bal = fin.receivable_days / 365.0 * gross            # receivables, drawn on a revolver
     wc_int = rd * wc_bal
