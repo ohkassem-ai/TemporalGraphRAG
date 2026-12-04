@@ -189,6 +189,20 @@ def main():
             S["turbine_months"]["surplus_mwh"] = [float(np.mean([r["surplus_mwh"][m] for r in rows])) for m in range(12)]
             S["turbine_months"]["h2_possible_t"] = [x / kwh_kg for x in S["turbine_months"]["surplus_mwh"]]
             S["turbine_months"]["h2_needed_t"] = [x * A0.gt_kg_h2_per_mwh / 1000.0 for x in S["turbine_months"]["mwh"]]
+            # an electrolyser fed by this surplus alone: share captured, full-load hours and its own cost per kg
+            sizes = [5, 10, 20, 30, 50, 75, 100, 150]
+            if "surplus_cap_mwh" in rows[0]:
+                cap = {X: float(np.mean([r["surplus_cap_mwh"][str(X)] for r in rows])) for X in sizes}
+                tot, basis = float(sum(S["turbine_months"]["surplus_mwh"])), "average of 2005 to 2023"
+            else:
+                hh = np.load(os.path.join(CASES, "L_diesel_turbine_robust_hourly.npz"))
+                sp = hh["pv_avail"].astype(float) - hh["pv"].astype(float)
+                cap = {X: float(np.minimum(sp, X).sum()) for X in sizes}
+                tot, basis = float(sp.sum()), "2009 weather"
+            ely_cost = M.lp_inputs(A0)[1].cap["ely_mw"]
+            S["turbine_months"]["capture"] = dict(basis=basis, ely_annual_per_mw=ely_cost, kwh_per_kg=kwh_kg, rows=[
+                dict(mw=X, share=cap[X] / tot, flh=cap[X] / X,
+                     h2_t=cap[X] / kwh_kg, usd_per_kg=ely_cost * X / (cap[X] * 1000.0 / kwh_kg)) for X in sizes])
 
     # ---- assumptions snapshot ---------------------------------------------------------------------------
     a = BASE

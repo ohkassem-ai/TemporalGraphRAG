@@ -129,8 +129,14 @@
   <div class="tablecard"><div class="tablewrap">{{table_bank}}</div>
     <p class="meta">Debt cover is cash available for debt service divided by debt service, averaged over the 18-year loan. The last two columns size the debt so that electricity revenue alone covers it 1.30 times, capped at 70% of cost; equity still receives the hydrogen revenue.</p></div>
   <div class="prose">
-    <h3>Why the turbine does not run on the summer surplus</h3>
+    <h3>Surplus solar to hydrogen: how much of it pays</h3>
     <p>{{surplus_paragraph_1}}</p>
+    <p>{{surplus_paragraph_2}}</p>
+  </div>
+  <div class="tablecard"><h3>An electrolyser run only on the diesel-backed plant's surplus</h3><div class="tablewrap">{{table_capture}}</div>
+    <p class="meta">Surplus is PV output the plant can use neither for the load nor for the battery, {{capt_basis}}. The cost per kg is the electrolyser's yearly cost, USD {{ely_annual_k}},000 per MW, divided by its output. It leaves out storage and the turbine.</p></div>
+  <div class="prose">
+    <p>{{surplus_paragraph_3}}</p>
   </div>
   <figure class="chart" id="fig-season">
     <figcaption><h3>{{season_title}}</h3>
@@ -139,11 +145,10 @@
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
   <div class="prose">
-    <p>{{surplus_paragraph_2}}</p>
-    <p>{{surplus_paragraph_3}}</p>
+    <p>{{surplus_paragraph_4}}</p>
   </div>
   <div class="tablecard"><h3>Surplus solar to hydrogen to the LM6000, nothing sold</h3><div class="tablewrap">{{table_design_concept}}</div>
-    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023 with one LM6000 and 8 hours of fuel in reserve. The electrolyser may also draw on spare battery capacity at night, which favours hydrogen.</p></div>
+    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023 with one LM6000 and 8 hours of fuel in reserve. The electrolyser may also draw on spare battery output at night, which favours hydrogen.</p></div>
   <div class="prose">
     <h3>Where the turbine's fuel is kept decides whether the turbine pays</h3>
     <p>{{store_paragraph}}</p>

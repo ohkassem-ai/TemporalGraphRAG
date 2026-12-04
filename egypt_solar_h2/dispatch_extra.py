@@ -20,6 +20,7 @@ from optimize import Design
 from params import BASE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SIZES = [5, 10, 20, 30, 50, 75, 100, 150]
 MONTH_END = np.cumsum([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24
 
 
@@ -39,6 +40,8 @@ def one(job):
                gt_hours=[int(on[a:b].sum()) for a, b in zip(lo, MONTH_END)],
                gt_mwh=[float(gt[a:b].sum()) for a, b in zip(lo, MONTH_END)],
                surplus_mwh=[float(spare[a:b].sum()) for a, b in zip(lo, MONTH_END)],
+               # energy an electrolyser of X MW could take if it ran on this surplus alone
+               surplus_cap_mwh={str(X): float(np.minimum(spare, X).sum()) for X in SIZES},
                gt_hours_by_hour_of_day=[int(on.reshape(365, 24)[:, k].sum()) for k in range(24)],
                days_with_turbine=int(on.reshape(365, 24).any(1).sum()),
                longest_run_h=int(max((len(s) for s in "".join("1" if x else "0" for x in on).split("0")), default=0)))

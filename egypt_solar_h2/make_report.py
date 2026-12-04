@@ -664,25 +664,46 @@ if M_ and "h2_possible_t" in M_:
     F["sur_carry_steel_m"] = n0(carry * 830 / 1e3)
     F["sur_carry_cavern_m"] = n0(carry * 100 / 1e3)
     D["season"] = dict(possible=hp, needed=hn, surplus_gwh=[x / 1e3 for x in sm])
+CAPT = M_.get("capture")
+if CAPT:
+    cr = {r["mw"]: r for r in CAPT["rows"]}
+    F["capt_basis"] = CAPT["basis"]
+    for X in (10, 50, 100):
+        F[f"capt{X}_share"] = pct(cr[X]["share"], 0)
+        F[f"capt{X}_flh"] = n0(round(cr[X]["flh"], -2))
+        F[f"capt{X}_usd"] = f"{cr[X]['usd_per_kg']:.1f}"
+    F["capt_fuel_low"] = n0(round(cr[10]["usd_per_kg"] * S["base"]["gt_kg_h2_per_mwh"], -1))
+    F["capt_fuel_high"] = n0(round(cr[100]["usd_per_kg"] * S["base"]["gt_kg_h2_per_mwh"], -1))
+    F["diesel_fuel_mwh"] = n0(round(S["base"]["diesel_l_per_mwh"] * 0.65, 0)) if "diesel_l_per_mwh" in S["base"] else "174"
+    T["capture"] = ("<table><thead><tr><th>Electrolyser, MW</th><th>Share of the surplus it takes</th><th>Full-load hours a year</th>"
+                    "<th>Hydrogen, t/yr</th><th>Electrolyser cost per kg, USD</th></tr></thead><tbody>" +
+                    "".join(f"<tr><td>{n0(r['mw'])}</td><td>{pct(r['share'], 0)}</td><td>{n0(round(r['flh'], -1))}</td>"
+                            f"<td>{n0(round(r['h2_t'], -1))}</td><td>{r['usd_per_kg']:.2f}</td></tr>" for r in CAPT["rows"]) +
+                    "</tbody></table>")
 F["ely_annual_k"] = n0(S["base"]["lp_annual_cost"]["ely_mw"] / 1e3)
 _kwhkg = S["base"]["ely_kwh_per_kg"] / 0.995 + 1.4
 F["ely_breakeven_h"] = n0(round(S["base"]["lp_annual_cost"]["ely_mw"] / (S["base"]["h2_price_per_kg"] * 1000.0 / _kwhkg), -2))
 F["store_annual_cavern"] = n0(S["base"]["lp_annual_cost"]["h2_store_t"] / 1000.0 * 100.0 / S["base"]["h2_store_per_kg"])
-P("surplus_paragraph_1", "Surplus solar output is free, and the optimiser treats it that way. The diesel-backed plant leaves "
-  "{dsl_curtail_pct} of its PV output unused, {sur_gwh} GWh a year. Turned into hydrogen that is {sur_h2_t} t, "
-  "{sur_ratio} times what its turbine burns. The energy is there. The timing is not: the surplus comes in summer and the "
-  "turbine is needed in winter. In December the surplus could make {sur_dec_possible} t and the turbine needs "
-  "{sur_dec_need} t.")
-P("surplus_paragraph_2", "Carrying summer hydrogen into winter takes a store of about {sur_carry_t} t: USD "
-  "{sur_carry_steel_m} million in steel tubes, more than the rest of the plant, or USD {sur_carry_cavern_m} million in a "
-  "rock cavern. Even the cavern costs about USD {store_annual_cavern} a year for each kilogram it holds, to carry "
-  "hydrogen worth USD {h2_price}. The electrolyser is the second limit: it costs about USD {ely_annual_k},000 per MW a "
-  "year to own and needs about {ely_breakeven_h} full-load hours a year to pay for itself at USD {h2_price}/kg, and "
-  "surplus alone gives 2,100 to 2,700.")
-P("surplus_paragraph_3", "The table shows the concept as specified, with every kilogram going to the turbine and none "
-  "sold. In steel tubes the optimiser builds a {nosale_ely} MW electrolyser and a {nosale_store} t store, runs the "
-  "turbine {v_nosale_gt_h_mean} hours a year and needs USD {nosale_tariff} per MWh, more than PV with a battery alone. "
-  "With a rock cavern it needs USD {cav_ns_tariff}; selling the spare hydrogen as well brings that to USD {cav_tariff}.")
+P("surplus_paragraph_1", "The optimiser sizes the battery, the electrolyser and the hydrogen store together and counts "
+  "unused solar output as free, so it already sends surplus to hydrogen wherever that lowers the tariff. The "
+  "diesel-backed plant leaves {dsl_curtail_pct} of its PV output unused, {sur_gwh} GWh a year. As hydrogen that would "
+  "be {sur_h2_t} t, {sur_ratio} times what its turbine burns. Two costs stop that hydrogen from fuelling the turbine.")
+P("surplus_paragraph_2", "The first is the electrolyser. The surplus is free but it exists in only about 3,000 hours a "
+  "year, the daylight hours after the battery is full. A 10 MW electrolyser run on it takes {capt10_share} of the "
+  "surplus and its hydrogen costs USD {capt10_usd} per kg for the equipment alone. A 100 MW unit takes {capt100_share} "
+  "and its hydrogen costs USD {capt100_usd}. Diesel with the same energy costs USD {h2_price}. Burned in the LM6000, "
+  "hydrogen made this way is USD {capt_fuel_low} to {capt_fuel_high} of fuel per MWh, against USD {diesel_fuel_mwh} "
+  "for diesel.")
+P("surplus_paragraph_3", "The second is timing. The surplus comes in summer and the turbine is needed in winter. In "
+  "December the surplus could make {sur_dec_possible} t of hydrogen and the turbine needs {sur_dec_need} t. Carrying "
+  "summer hydrogen into winter takes a store of about {sur_carry_t} t: USD {sur_carry_steel_m} million in steel tubes, "
+  "more than the rest of the plant, or USD {sur_carry_cavern_m} million in a rock cavern.")
+P("surplus_paragraph_4", "The table shows what the optimiser builds when all hydrogen must go to the turbine, as in the "
+  "original concept. With steel tubes it builds a {nosale_ely} MW electrolyser, runs the turbine "
+  "{v_nosale_gt_h_mean} hours a year and needs USD {nosale_tariff} per MWh, more than PV with a battery alone. With a "
+  "rock cavern the route works. A {cav_ely} MW electrolyser runs {cav_ely_hours} hours a year on surplus and spare "
+  "battery output, fills a {cav_store} t cavern, and the plant needs USD {cav_tariff} per MWh with the spare hydrogen "
+  "sold. That equals power from imported LNG and uses no fossil fuel.")
 F["season_title"] = "The surplus comes in summer; the turbine is needed in winter"
 P("store_paragraph", "The hydrogen plant keeps {rec_store} t in steel tubes at USD 830 per usable kg, {rec_store_h} hours "
   "of turbine fuel. More would cost more than the PV and battery it saves, so its turbine runs {v_rec_gt_h_mean} hours a "
@@ -699,10 +720,26 @@ P("export_paragraph", "If the grid would take the midday surplus at USD 20 per M
   "falls from USD {pvb_tariff} to {export_tariff} per MWh. That is "
   + ("more" if tar(EXPORT) < tar(FREE) else "less") + " than the gain from an electrolyser at the central hydrogen price, "
   "with a 60 USD/kW grid connection in place of a USD 1,500 per kW electrolyser.")
+def _d(n, k):
+    return C[n]["design"].get(k, 0.0) if n in C else float("nan")
+
+
+if "E_csp_china_cost" in C and REF09 in C:
+    F["china_pb_mwe"] = n0(round(_d("E_csp_china_cost", "pb_mwt") * 0.42, -1))     # 0.42: steam-cycle efficiency at site temperatures
+    F["china_tes_gwh"] = f"{_d('E_csp_china_cost', 'tes_mwht') / 1e3:.1f}"
+    F["china_field_mwt"] = n0(_d("E_csp_china_cost", "csp_field_mwt"))
+    F["china_saving"] = n0(tar(REF09, False) - tar("E_csp_china_cost", False))
+    F["chinah_saving"] = n0(tar(REF09, False) - tar("E_csp_china_cost_heater", False))
+    F["csp35_field_mwt"] = n0(_d("E_csp_cost_x0.35", "csp_field_mwt"))
+    F["csp35_saving"] = n0(tar(REF09, False) - tar("E_csp_cost_x0.35", False))
 P("tower_paragraph", "Forcing one 110 MW tower into the hydrogen plant raises the tariff by USD {tower_delta_abs} per MWh. "
-  "At Chinese tower costs, 58% of the base, the optimiser still builds none. A tower enters the least-cost mix only when "
-  "its cost falls to between 35% and 45% of the base. Allowed to miss 5% of the energy, a tower plant needs USD "
-  "{csp95_tariff} per MWh against USD {pvb95b_tariff} for PV with a battery under the same rule.")
+  "At Chinese tower costs, 58% of the base, the optimiser still builds no real tower. It builds a salt store "
+  "holding {china_tes_gwh} GWh of heat and a steam turbine of about {china_pb_mwe} MW, with a token {china_field_mwt} MW heliostat field, and "
+  "keeps the hot salt as a reserve for dull weeks. That takes USD {china_saving} per MWh off the hydrogen plant sized "
+  "on 2009, and USD {chinah_saving} when PV charges the salt through an electric heater. No plant has been built that "
+  "way. A full heliostat field enters only when the tower costs about 35% of the base. Allowed to miss 5% of the "
+  "energy, a tower plant needs USD {csp95_tariff} per MWh against USD {pvb95b_tariff} for PV with a battery under the "
+  "same rule.")
 P("peak_paragraph_1", "The plant can deliver more than 100 MW when asked. The battery inverters are rated {dsl_bess_mw} MW "
   "in the diesel-backed plant and {rec_bess_mw} MW in the hydrogen plant, and the turbine adds 50 MW. A contracted block "
   "of 40 MW from 18:00 to 22:00 every day, {peak_block_gwh} GWh a year, adds USD {peak_block_capex_m} million of capital "
