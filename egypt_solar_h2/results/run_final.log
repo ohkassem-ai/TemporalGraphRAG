@@ -13,3 +13,8 @@ F_flat_h2_offtake                Optimal     81s  PV    520  BESS   1462 MWh  EL
 F_peak_block                     Optimal    635s  PV    680  BESS   2250 MWh  ELY    62  GT   50  obj/MWh  132.4
 E_csp_china_cost                 Optimal    484s  PV    399  BESS   1398 MWh  ELY     7  GT   50  obj/MWh  119.4
 E_one_tower_forced               Optimal    911s  PV    586  BESS   1697 MWh  ELY   129  GT   50  obj/MWh  193.6
+E_csp_cost_x0.45                 Optimal    634s  PV    378  BESS   1373 MWh  ELY     4  GT   50  obj/MWh  111.0
+F_no_h2_sales                    Optimal   1469s  PV    533  BESS   1521 MWh  ELY     1  GT   50  obj/MWh  126.2
+E_csp_china_cost_heater          Optimal   1025s  PV    490  BESS    967 MWh  ELY    17  GT   50  obj/MWh  114.8
+B_pv_battery_95pct               Optimal     18s  PV    330  BESS   1328 MWh  ELY     0  GT    0  obj/MWh   59.4
+D_csp_h2_95pct                   Optimal    136s  PV      0  BESS      0 MWh  ELY     0  GT    0  obj/MWh  143.6

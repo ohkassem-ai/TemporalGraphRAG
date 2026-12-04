@@ -108,6 +108,8 @@ def cases() -> dict:
     c["L_lean_300_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 300.0}, **R)
     c["L_lean_500_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 500.0}, **R)
     c["L_lean_cavern_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, "h2_sale_cap_t": 0.0}, **R)
+    # surplus solar to hydrogen to the turbine and nowhere else, with buried-pipe storage
+    c["L_lean_500_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 500.0, "h2_sale_cap_t": 0.0}, **R)
     # Proxy for a dual-fuel LM6000 with a diesel tank: holding the rare-event fuel costs next to nothing. Hydrogen is
     # priced at diesel energy parity, so burning bought diesel costs the same per MWh as burning hydrogen that
     # could have been sold; the turbine's fuel use is then the diesel the plant would buy.
