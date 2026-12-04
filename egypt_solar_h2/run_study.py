@@ -116,14 +116,22 @@ def cases() -> dict:
     c["L_dual_fuel_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0}, **R)
     # The same machine with no hydrogen anywhere: PV + battery + an LM6000 on bought diesel (import-parity price).
     # Sales from the fuel tank are switched off so that bought fuel can only be burned.
+    # Diesel arrives by road tanker, at most 100 m3 a day (three tankers), so the optimiser sizes the tank (5 USD per
+    # kg of hydrogen-equivalent, about 1.50 USD per litre, plus its first fill) to carry long runs; 8 hours of
+    # fuel stay untouched as reserve.
+    DSL = {"h2_store_per_kg": 5.0, "gt_fuel_delivery_m3_per_day": 100.0, "h2_sale_cap_t": 0.0}
     c["L_diesel_turbine_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
-        **REC, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.65, "h2_sale_cap_t": 0.0}, **R)
+        **REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
     c["L_diesel_two_turbines_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
-        "gt_units": 2, "h2_reserve_hours": 8.0, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.65,
-        "h2_sale_cap_t": 0.0}, **R)
+        "gt_units": 2, "h2_reserve_hours": 8.0, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
     # the same single machine buying diesel at the Egyptian pump price
     c["L_diesel_turbine_pump_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
-        **REC, "h2_store_per_kg": 5.0, "gt_fuel_buy_diesel_per_l": 0.37, "h2_sale_cap_t": 0.0}, **R)
+        **REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.37}, **R)
+    # ---- the same plants at late-2026 spot fuel prices: diesel about 1.00 USD/L, hydrogen 3.34 USD/kg -----------
+    c["L_diesel_turbine_d100_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, **DSL, "gt_fuel_buy_diesel_per_l": 1.00}, **R)
+    c["L_dual_fuel_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0, "diesel_price_per_l": 1.00}, **R)
+    c["L_lean_cavern_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, "diesel_price_per_l": 1.00}, **R)
     c["L_dual_fuel_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0, "h2_sale_cap_t": 0.0}, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
@@ -131,7 +139,7 @@ def cases() -> dict:
     c["X_surplus_export_20"] = dict(arch=ARCH_PBH, over=dict(
         gt_units=0, ely_capex_per_kw=60.0, h2_comp_capex_per_kw_ely=0.0, ely_fom_pct=0.01, ely_stack_repl_frac=0.0,
         water_cost_per_kg_h2=0.0, h2_comp_kwh_per_kg=0.0, h2_loss_frac=0.0, ely_availability=1.0,
-        diesel_price_per_l=0.2931, fin_h2_escalation=0.0), **R)
+        diesel_price_per_l=0.2931 * 0.98, fin_h2_escalation=0.0), **R)     # 0.98: the 2 % levy on electricity revenue
     # ---- CSP + hydrogen turbine when 5 % of the energy may be missed (fair test of the tower without the 100 % rule)
     c["D_csp_h2_95pct"] = dict(arch="CSP tower + H2 turbine", over=dict(max_unserved_frac=0.05))
     c["B_pv_battery_95pct"] = dict(arch=ARCH_PB, over=dict(max_unserved_frac=0.05))
@@ -156,7 +164,7 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> di
             if best is None:
                 r["robust_trail"] = trail
                 return r
-            best["robust_trail"] = trail
+            best["robust_trail"], best["robust_ok"] = trail, False     # the last good design was short: say so
             return best
         d = Design(**r["design"].as_dict())
         val = [M.simulate(A, d, y, keep_reserve=True) for y in YEARS]
@@ -164,6 +172,7 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> di
         worst = max(short, key=short.get)
         trail.append(dict(years=list(years), objective=r["objective"], worst_year=worst, worst_unserved_mwh=short[worst]))
         r["robust_trail"], r["robust_years"], r["robust_validation"] = trail, list(years), val
+        r["robust_ok"] = bool(short[worst] <= tol_mwh)        # False: the returned design is still short in some year
         best = r
         if short[worst] <= tol_mwh or len(years) >= max_years or worst in years:
             return r
@@ -179,7 +188,7 @@ def run_case(name: str, spec: dict) -> dict:
         r = M.optimise(A, spec["arch"], spec.get("year", DESIGN_YEAR), lower=spec.get("lower"), fixed=spec.get("fixed"))
     out = dict(name=name, arch=spec["arch"], over=spec.get("over", {}), status=r.get("status"),
                seconds=round(time.time() - t0, 1))
-    for k in ("robust_trail", "robust_years", "robust_validation"):
+    for k in ("robust_trail", "robust_years", "robust_validation", "robust_ok"):
         if k in r:
             out[k] = r[k]
     if "design" in r:
@@ -193,13 +202,20 @@ def run_case(name: str, spec: dict) -> dict:
     return out
 
 
+def design_sig(name: str) -> str:
+    """Short fingerprint of a case's stored design, so that a validation run can be matched to the design it tested."""
+    import hashlib
+    d = json.load(open(os.path.join(OUT, name + ".json"))).get("design", {})
+    return hashlib.md5(json.dumps({k: round(float(v), 6) for k, v in sorted(d.items())}).encode()).hexdigest()[:12]
+
+
 def run_validation(name: str, year: int, source: str) -> dict:
     spec = cases()[name]
     A = BASE.with_(**spec.get("over", {}))
     d = json.load(open(os.path.join(OUT, name + ".json")))["design"]
     from optimize import Design
     r = M.simulate(A, Design(**d), year, source, keep_reserve=(source == "pvgis"))
-    r["case"] = name
+    r["case"], r["design_sig"] = name, design_sig(name)
     return r
 
 
@@ -208,7 +224,7 @@ def main():
     workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 3
     os.makedirs(OUT, exist_ok=True)
     allc = cases()
-    core = [k for k in allc if k[0] in "ABCDEF"]
+    core = [k for k in allc if k[0] in "ABCDEFX"]
     sens = [k for k in allc if k[0] in "SR"]
     lean = [k for k in allc if k[0] == "L"]
     todo = {"core": core, "sens": sens, "lean": lean, "all": core + sens + lean}.get(what, [])
@@ -232,6 +248,8 @@ def main():
             path = os.path.join(HERE, "results", "validation.json")
             done = json.load(open(path)) if os.path.exists(path) else []
             done = [r for r in done if "served_frac" in r]          # failed solves are retried
+            sig = {n: design_sig(n) for n in set(VALIDATE) | set(VALIDATE_NASA) if os.path.exists(os.path.join(OUT, n + ".json"))}
+            done = [r for r in done if r.get("design_sig") == sig.get(r["case"])]     # a re-sized plant is validated again
             seen = {(r["case"], r["year"], r["source"]) for r in done}
             futs = {ex.submit(run_validation, *j): j for j in jobs if j not in seen}
             for f in as_completed(futs):

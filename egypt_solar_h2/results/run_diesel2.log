@@ -1,0 +1,4 @@
+L_diesel_two_turbines_robust     Optimal     73s  PV    349  BESS   1349 MWh  ELY     0  GT  100  obj/MWh   91.7
+L_diesel_turbine_robust          Optimal    194s  PV    364  BESS   1419 MWh  ELY     0  GT   50  obj/MWh   80.7
+L_diesel_turbine_pump_robust     Optimal    223s  PV    349  BESS   1443 MWh  ELY     0  GT   50  obj/MWh   78.8
+DIESEL_DONE

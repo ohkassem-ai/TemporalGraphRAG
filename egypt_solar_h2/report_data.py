@@ -103,6 +103,10 @@ def main():
         A = assumptions(name)
         S["cases"][name] = dict(arch=j["arch"], over=j["over"], design=j["design"], ops=j["ops"],
                                 sizing_years=j.get("robust_years") or [RS.DESIGN_YEAR],
+                                # robustly sized plants: True only if all 19 re-dispatch years solved and none is short
+                                robust_ok=(None if not j.get("robust_validation") else bool(
+                                    len(j["robust_validation"]) == len(RS.YEARS) and
+                                    all(v.get("unserved_mwh", float("inf")) <= 1.0 for v in j["robust_validation"]))),
                                 gt_units=j.get("gt_units"), lp_obj_per_mwh=j["lp_objective"] / j["ops"]["load_mwh"],
                                 fin=fin_summary(A, j["design"], j["ops"]))
 
@@ -111,7 +115,8 @@ def main():
     val = json.load(open(vpath)) if os.path.exists(vpath) else []
     V = {}
     for r in val:
-        if "served_frac" in r:
+        # only runs made on the design that is stored now
+        if "served_frac" in r and r["case"] in cases and r.get("design_sig") == RS.design_sig(r["case"]):
             V.setdefault(f"{r['case']}|{r['source']}", []).append(r)
     for name, j in cases.items():            # robustly sized cases carry their own 19-year re-dispatch
         if j.get("robust_validation") and f"{name}|pvgis" not in V:
@@ -142,6 +147,33 @@ def main():
             continue
         ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
         S["irr_curves"][name] = irr_curve(assumptions(name), cases[name]["design"], ops, grid)
+
+    # ---- late-2026 spot fuel prices: the benchmarks rebuilt at those prices and each plant's return if paid them ----
+    spot_bm = BASE.benchmark_tariffs_spot
+    S["spot"] = dict(lng=BASE.spot_lng_per_mmbtu, diesel=BASE.spot_diesel_per_l, benchmarks=spot_bm, irr={})
+    for name in ("L_diesel_turbine_robust", "L_diesel_turbine_d100_robust", "L_diesel_two_turbines_robust", "B_pv_battery",
+                 "F_recommended", "S_diesel_1.00", "C_pv_battery_h2_free", "S_diesel_1.00_free", "L_lean_cavern_robust",
+                 "L_lean_cavern_d100_robust", "L_dual_fuel_robust", "L_dual_fuel_d100_robust"):
+        if name in cases:
+            ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+            cur = irr_curve(assumptions(name), cases[name]["design"], ops, list(spot_bm.values()))
+            S["spot"]["irr"][name] = {k: dict(equity_irr=c["equity_irr"], project_irr=c["project_irr"]) for k, c in zip(spot_bm, cur)}
+
+    # ---- the diesel-backed plants with the design held fixed: delivered diesel price, turbine site rating, fuel use ----
+    S["diesel_fixed"] = {}
+    for name in ("L_diesel_turbine_robust", "L_diesel_two_turbines_robust"):
+        if name not in cases:
+            continue
+        A, d = assumptions(name), cases[name]["design"]
+        ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+        row = dict(base=fin_summary(A, d, ops)["tariff"])
+        for p in (0.80, 1.00):
+            row[f"diesel_{p:.2f}"] = fin_summary(A.with_(gt_fuel_buy_diesel_per_l=p), d, ops)["tariff"]
+        # a 50 MW ISO machine gives about 48 MW at the site: buy 4 % more turbine for 50 MW at the fence
+        row["site_rating"] = fin_summary(A.with_(gt_capex_per_kw=A.gt_capex_per_kw / 0.96), d, ops)["tariff"]
+        # part load and starts on liquid fuel: 5 % more fuel than the flat heat rate
+        row["fuel_plus5"] = fin_summary(A, d, dict(ops, fuel_bought_t=ops.get("fuel_bought_t", 0.0) * 1.05))["tariff"]
+        S["diesel_fixed"][name] = row
 
     # ---- hourly dispatch windows: the diesel-backed plant if its hourly file exists, else the hydrogen plant ----
     for shown in ("L_diesel_turbine_robust", "F_recommended"):

@@ -24,7 +24,7 @@
     <p>Each row below is a complete plant that serves a flat 100 MW in every hour of 2005 to 2023. Costs are for the 19-year average operation.</p>
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_design_main}}</div>
-    <p class="meta">All money is in 2026 US dollars. LCOE is at a {{wacc}} after-tax WACC, net of hydrogen sales. The tariff is the price per kWh, rising 2.3% a year with inflation, that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years; the last column is the same price if held fixed in nominal dollars for 25 years. One LM6000 unit is 50 MW at ISO conditions. The last two rows are sized on the 2009 weather year only.</p></div>
+    <p class="meta">All money is in 2026 US dollars; costs are 2026 estimates and no inflation is counted before operation starts. LCOE is at a {{wacc}} after-tax WACC, net of hydrogen sales. The tariff is the price per kWh, rising 2.3% a year with inflation, that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years; the last column is the same price if held fixed in nominal dollars for 25 years. One LM6000 unit is 50 MW at ISO conditions. The last two rows are sized on the 2009 weather year only.</p></div>
   <div class="callout">
     <p><strong>Three results drive the design.</strong></p>
     <ol>
@@ -38,13 +38,14 @@
 <section id="benchmarks">
   <h2>Cost against Egypt's existing power</h2>
   <div class="prose">
-    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD {{bm_grid}} per MWh. The level the country pays at the margin, on imported LNG at about USD 12.5 per MMBtu, is USD {{bm_lng}} per MWh for an efficient combined cycle and about USD {{bm_fleet}} for the thermal fleet as a whole. Diesel generation costs about USD {{bm_genset}} per MWh at the regulated pump price and USD {{bm_genset_ip}} at import-parity diesel.</p>
+    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD {{bm_grid}} per MWh. The level the country pays at the margin is set by imported LNG. At a long-run LNG price of USD 12.5 per MMBtu that is USD {{bm_lng}} per MWh for an efficient combined cycle and about USD {{bm_fleet}} for the thermal fleet as a whole. Diesel generation costs about USD {{bm_genset}} per MWh at the regulated pump price and USD {{bm_genset_ip}} at import-parity diesel of USD 0.65 per litre.</p>
     <p>{{benchmark_paragraph}}</p>
-    <p>The comparison is made in today's money on both sides. The plant's tariff and the price of its hydrogen rise with inflation, as fuel-based costs would. A tariff fixed in nominal dollars for 25 years has to start {{flat_pct}} higher to give the same return.</p>
+    <p>{{spot_paragraph}}</p>
+    <p>The comparison is made in the same money on both sides. The plant's tariff and the price of its hydrogen rise with inflation, as fuel-based costs would. A tariff fixed in nominal dollars for 25 years has to start {{flat_pct}} higher to give the same return.</p>
   </div>
   <figure class="chart" id="fig-ladder">
     <figcaption><h3>{{ladder_title}}</h3>
-      <p class="sub">USD per MWh in 2026 prices. Blue bars: tariff each plant needs for a 14% equity return. Grey bars: estimated cost of existing firm power.</p></figcaption>
+      <p class="sub">USD per MWh in 2026 prices. Blue bars: tariff each plant needs for a 14% equity return. Grey bars: estimated cost of existing firm power at long-run fuel prices. Amber bars: the same benchmarks at late-2026 spot fuel prices.</p></figcaption>
     <div class="legend"></div><div class="plot"></div>
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
@@ -55,7 +56,9 @@
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
   <div class="tablecard"><h3>Returns if the plant is paid the benchmark price</h3><div class="tablewrap">{{table_irr}}</div>
-    <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 10% for the project. Benchmark prices are taken as today's level, rising with inflation.</p></div>
+    <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 10% for the project. Benchmark prices are at long-run fuel prices, rising with inflation.</p></div>
+  <div class="tablecard"><h3>The same plants at late-2026 fuel prices</h3><div class="tablewrap">{{table_spot}}</div>
+    <p class="meta">Left: the central case of this report. Right: each plant re-optimised with diesel at USD 1.00 per litre, bought by the diesel-backed plant and setting a hydrogen price of USD {{spot_h2}} per kg, and paid the cost of power from LNG at USD 29 per MMBtu. Spot prices are from FRED: Brent and US Gulf Coast diesel on 1 December 2026, LNG in Asia and gas in Europe for October 2026.</p></div>
 </section>
 
 <section id="why-battery">
@@ -127,7 +130,7 @@
     <p>{{bank_paragraph}}</p>
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_bank}}</div>
-    <p class="meta">Debt cover is cash available for debt service divided by debt service, averaged over the 18-year loan. The last two columns size the debt so that electricity revenue alone covers it 1.30 times, capped at 70% of cost; equity still receives the hydrogen revenue.</p></div>
+    <p class="meta">Debt cover is cash available for debt service divided by debt service, averaged over the 18-year loan. The last two columns size the debt so that the present value of cash flow from electricity alone, over the loan's life, is 1.30 times the debt, capped at 70% of cost; equity still receives the hydrogen revenue.</p></div>
   <div class="prose">
     <h3>Surplus solar to hydrogen: how much of it pays</h3>
     <p>{{surplus_paragraph_1}}</p>
@@ -161,7 +164,7 @@
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
   <div class="tablecard"><h3>The turbine plant with cheaper fuel storage</h3><div class="tablewrap">{{table_design_store}}</div>
-    <p class="meta">The dual-fuel rows price a diesel tank at USD 5 per kg of hydrogen-equivalent. Diesel bought for the turbine costs the same per MWh as hydrogen that could have been sold, because hydrogen is priced at diesel parity.</p></div>
+    <p class="meta">Diesel rows: the tank costs USD 1.50 per litre of capacity plus its first fill, deliveries are limited to 100 m3 a day, and 8 hours of fuel stay untouched as reserve. At USD 0.65 per litre, diesel for the turbine costs the same per MWh as hydrogen that could have been sold.</p></div>
   <div class="prose">
     <h3>Selling the surplus as electricity</h3>
     <p>{{export_paragraph}}</p>
@@ -194,6 +197,7 @@
     <p>{{firm_paragraph}}</p>
     <p>{{validation_paragraph}}</p>
     <p>{{forecast_paragraph}}</p>
+    <p>{{turbine_paragraph}}</p>
     <p>{{outage_paragraph}}</p>
   </div>
   <figure class="chart" id="fig-firm">

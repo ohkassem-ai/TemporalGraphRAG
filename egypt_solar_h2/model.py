@@ -112,7 +112,9 @@ def component_costs(A: Assumptions) -> dict:
     ely = (A.ely_capex_per_kw + A.h2_comp_capex_per_kw_ely) * 1000.0
     add("ely_mw", ely, A.ely_fom_pct * ely)
     st = A.h2_store_per_kg * 1000.0
-    add("h2_store_t", st, A.h2_store_fom_pct * st)
+    # a tank for bought diesel is filled once at the start; that first fill is part of the capital cost
+    fill = 0.0 if A.gt_fuel_buy_diesel_per_l is None else variable_costs(A)["fuel_buy_per_t"]
+    add("h2_store_t", st + fill, A.h2_store_fom_pct * st)
     gt = A.gt_capex_per_kw * 1000.0
     add("gt_mw_iso", gt, A.gt_fom_per_kw * 1000.0)
     return c
@@ -146,7 +148,9 @@ def lp_inputs(A: Assumptions):
                   bess_min_hours=A.bess_min_hours, bess_max_hours=A.bess_max_hours, heater_eff=A.heater_eff,
                   pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours,
                   ely_pv_only=A.ely_pv_only, bess_avail=A.bess_availability, ely_avail=A.ely_availability,
-                  site_aux_mw_per_mw_load=A.site_aux_frac)
+                  site_aux_mw_per_mw_load=A.site_aux_frac,
+                  fuel_buy_max_t_per_h=None if A.gt_fuel_delivery_m3_per_day is None else
+                  A.gt_fuel_delivery_m3_per_day * DIESEL_LHV_KWH_PER_L / H2_LHV_KWH_PER_KG / 24.0)   # m3/day -> t H2-eq/h
     return tech, costs
 
 

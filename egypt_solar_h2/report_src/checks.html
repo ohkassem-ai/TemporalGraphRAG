@@ -19,11 +19,14 @@
 <h3>What the numbers assume</h3>
 <ul>
   <li><strong>The operator dispatches on a weather forecast.</strong> The optimiser sees each whole year in advance. {{forecast_text}}</li>
-  <li><strong>No equipment failure in the worst week.</strong> Average availability is in the sizing; a failure that coincides with the hardest weather is not. {{outage_text}}</li>
+  <li><strong>The turbine starts every time.</strong> Average availability of PV, battery and electrolyser is in the sizing; the turbine's is not. {{turbine_text}} {{outage_text}}</li>
+  <li><strong>The LM6000 gives 50 MW at the site.</strong> A standard 50 MW unit gives about 48 MW at Benban's altitude with inlet and exhaust losses. A higher-rated variant that gives the full 50 MW adds about USD {{dsl_site_delta}} per MWh to the diesel-backed plant. Part-load running and starts on liquid fuel use about 5% more diesel than the flat heat rate assumed, USD {{dsl_fuel5_delta}} per MWh.</li>
+  <li><strong>No inflation before operation starts.</strong> Costs are 2026 estimates and the tariff is the price in the first operating year. Counting 2.3% inflation over the two to two and a half years in between would lower the tariffs in 2026 money by 2 to 5% and raise the equity returns at the benchmark prices by 0.4 to 1.6 points. The figures here are on the cautious side.</li>
   <li><strong>The base weather series smooths dust.</strong> It uses a monthly aerosol climatology, so single dust days are milder than in the NASA series. {{nasa_text}}</li>
   <li><strong>PV yield is at the top of the published range for Benban.</strong> A yield 4% lower adds USD {{pvm4_delta_abs}} per MWh and 8% lower adds USD {{pvm8_delta_abs}}.</li>
   <li><strong>49 kWh/kg is the owner's figure.</strong> Plants usually measure 52 to 56 kWh/kg at the fence over their life. At 53.5 the hydrogen plant's tariff moves by USD {{ely535_delta_abs}} per MWh.</li>
   <li><strong>No LM6000 runs on 100% hydrogen commercially.</strong> The dual-fuel option removes that risk; an all-hydrogen plant needs a manufacturer's guarantee.</li>
+  <li><strong>Diesel arrives by road.</strong> The diesel-backed plant keeps {{dsl_tank_m3}} m3 on site and needs up to {{dsl_tank_tankers}} tankers a day in a dust spell. The price used, USD 0.65 per litre, is import parity with no inland haulage; USD 0.80 delivered adds USD {{dsl_d80_delta}} per MWh.</li>
   <li><strong>Hourly steps.</strong> Ramps, minimum loads and start-up fuel inside the hour are not modelled. The turbine makes about {{turbine_starts_text}} starts a year.</li>
   <li><strong>Financing conventions that roughly cancel.</strong> Paying equity twice a year instead of continuously adds about 2%. Monthly interest during construction takes off about 1%, and Egypt's accelerated tax depreciation another 0.5 to 1.5%. The 14% return is at project level, before any withholding tax on dividends.</li>
   <li><strong>Not costed.</strong> The grid connection beyond the plant fence, and VAT and customs duty on imported equipment, which would add about 4% if charged in full.</li>

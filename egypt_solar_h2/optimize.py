@@ -148,6 +148,7 @@ class Tech:
     heater_eff: float = 0.98
     pb_gross_eff_design: float = 0.412
     h2_reserve_hours: float = 0.0      # inventory always held back, in hours of full turbine output
+    fuel_buy_max_t_per_h: float | None = None   # delivery limit on bought fuel, tonnes of hydrogen-equivalent per hour
     ely_pv_only: bool = False          # electrolyser may run on concurrent PV surplus only (never from the battery)
     bess_avail: float = 1.0            # average share of battery power and energy in service
     ely_avail: float = 1.0             # average share of electrolyser capacity in service
@@ -220,7 +221,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     gt = lp.var("gt", T, cost=sc * costs.gt_vom)
     hx = lp.var("hx", T, cost=-sc * costs.h2_price_per_t)
     buy = costs.fuel_buy_per_t is not None
-    hb = lp.var("hb", T, 0.0, np.inf if buy else 0.0, cost=sc * (costs.fuel_buy_per_t if buy else 0.0))
+    # bought fuel goes into the tank at no more than the delivery rate, so long turbine runs draw the tank down
+    hb_max = (np.inf if tech.fuel_buy_max_t_per_h is None else tech.fuel_buy_max_t_per_h) if buy else 0.0
+    hb = lp.var("hb", T, 0.0, hb_max, cost=sc * (costs.fuel_buy_per_t if buy else 0.0))
     allow_ue = max_unserved_frac > 0.0 or rel
     ue = lp.var("ue", T, 0.0, prof.load if allow_ue else 0.0, cost=(1e4 * w if rel else 0.0))
 

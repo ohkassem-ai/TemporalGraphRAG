@@ -94,6 +94,8 @@ class Assumptions:
     gt_inlet_chill_to: float | None = None
     gt_units: int | None = None          # None = let the LP size, then round to whole units
     gt_fuel_buy_diesel_per_l: float | None = None   # dual-fuel turbine: price of diesel it may buy (None = hydrogen only)
+    gt_fuel_delivery_m3_per_day: float | None = None   # most diesel that road tankers can bring in a day (None = no limit);
+                                                       # with a limit the optimiser sizes the tank to bridge long runs
 
     # ---- common ----------------------------------------------------------------------------------------
     integration_adder: float = 0.03      # common facilities, plant controller, internal HV network, spares
@@ -115,7 +117,20 @@ class Assumptions:
         "CCGT on imported LNG": 93.0,
         "Thermal fleet at LNG parity": 120.0,
         "Diesel genset, Egyptian pump price": 138.0,
-        "Diesel genset, import-parity diesel": 200.0,
+        "Diesel genset, import-parity diesel": 212.0,
+    })
+    # The ladder above is at long-run fuel prices: LNG 12.5 USD/MMBtu, import-parity diesel 0.65 USD/L (Brent near 70).
+    # Build-up: combined cycle 6.4 MMBtu/MWh + 13 USD/MWh non-fuel; fleet 8.4 MMBtu/MWh + 15; diesel genset
+    # 0.264 L/kWh (38 % efficiency) + 40.
+    # Spot prices in late 2026 are far higher (FRED series DCOILBRENTEU, DDFUELUSGULF, PNGASJPUSDM, PNGASEUUSDM, read on
+    # 4 December 2026): Brent 98.28 USD/bbl and US Gulf Coast diesel 3.737 USD/gal = 0.987 USD/L on 1 December 2026;
+    # LNG in Asia 28.98 and gas in Europe 28.63 USD/MMBtu, October 2026 averages (17.2 and 15.1 in June 2026).
+    spot_lng_per_mmbtu: float = 29.0
+    spot_diesel_per_l: float = 1.00
+    benchmark_tariffs_spot: dict = field(default_factory=lambda: {
+        "CCGT on imported LNG": 29.0 * 6.4 + 13.0,                  # 199
+        "Thermal fleet at LNG parity": 29.0 * 8.4 + 15.0,           # 259
+        "Diesel genset, import-parity diesel": 1.00 / (DIESEL_LHV_KWH_PER_L * 0.38) * 1000.0 + 40.0,   # 304
     })
 
     # Everything is priced in today's money: the tariff and the hydrogen price both rise with inflation.

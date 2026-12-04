@@ -7,7 +7,8 @@
   /* 1. cost ladder */
   R.register('fig-ladder', (fig) => R.hbars(fig, D.ladder, {
     unit: 'USD/MWh', cols: ['Option or benchmark', 'USD/MWh', 'Kind'],
-    legend: [{ name: 'Plant option: tariff needed for a 14% equity return', color: S(1) }, { name: 'Existing cost of firm power in Egypt', color: MUTED }],
+    legend: [{ name: 'Plant option: tariff needed for a 14% equity return', color: S(1) }, { name: 'Existing cost of firm power, long-run fuel prices', color: MUTED },
+      { name: 'Same benchmarks at late-2026 fuel prices', color: S(4) }],
   }));
 
   /* 2. equity IRR against tariff */
@@ -85,7 +86,7 @@
   ].filter((s) => s.points.length), { height: 340, markers: true, xMin: 0.3, xMax: 1.05, xDigits: 2, xTicks: [0.4, 0.6, 0.8, 1.0], xName: 'Diesel, USD/L', xLabel: 'Diesel price that sets the hydrogen price at the plant gate, USD per litre',
     yMin: D.diesel.ymin, yMax: D.diesel.ymax, yUnit: 'USD/MWh', xTitle: (x) => 'Diesel ' + x.toFixed(2) + ' USD/L = hydrogen ' + (x * 3.343).toFixed(2) + ' USD/kg',
     hrefs: D.diesel.refs.map((r) => ({ value: r.value, label: r.label + ' ' + fmt(r.value) })),
-    vrefs: [{ value: 0.37, label: 'Egyptian pump price', anchor: 'start' }, { value: 0.65, label: 'Central case' }, { value: 0.8, label: 'Delivered diesel' }] }));
+    vrefs: [{ value: 0.37, label: 'Egyptian pump price', anchor: 'start' }, { value: 0.65, label: 'Central case' }, { value: 1.0, label: 'Late-2026 spot', anchor: 'end' }] }));
 
   /* 6. storage cost */
   R.register('fig-storage', (fig) => {
