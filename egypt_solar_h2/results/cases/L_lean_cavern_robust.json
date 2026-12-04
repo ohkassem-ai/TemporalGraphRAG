@@ -1,0 +1,11 @@
+{
+ "name": "L_lean_cavern_robust",
+ "arch": "PV + battery + H2 turbine",
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "h2_store_per_kg": 100.0
+ },
+ "status": "Unknown",
+ "seconds": 1068.2
+}

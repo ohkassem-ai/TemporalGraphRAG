@@ -1,0 +1,4 @@
+max_unserved_frac 0.05 PV + battery (no H2)
+ue<=load bound False: obj 60819962 (69.43 /MWh load, 73.08 /MWh served)  PV 327.2  BESS 179.4 MW / 1378.7 MWh  ely 0.0 | ue 43800 MWh (cap 43800)  max ue 100.0 MW  hours ue>load+0.01: 0  energy above load 0 MWh  hours_short 650  h2 sold 0  [12 s]
+ue<=load bound True : obj 60819961 (69.43 /MWh load, 73.08 /MWh served)  PV 327.2  BESS 179.4 MW / 1378.7 MWh  ely 0.0 | ue 43800 MWh (cap 43800)  max ue 100.0 MW  hours ue>load+0.01: 0  energy above load 0 MWh  hours_short 641  h2 sold 0  [8 s]
+objective change from bounding ue by the load: -0.000 %

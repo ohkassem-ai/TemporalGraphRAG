@@ -1,0 +1,17 @@
+== chained (as coded): Optimal in 95 s
+   obj 88926207 = 101.51 USD/MWh | PV 412.4  BESS 233.7 MW / 1589.6 MWh  ely 25.1  store 349.2 t | store level at the start of each scenario year: [211.2, 32.9] t ; end of each: [32.9, 211.2] t
+   in-LP year 2005: h2 made 2888 t, to GT 478 t, sold 2588 t  -> net inventory change -178 t ; GT 5974 MWh
+   in-LP year 2009: h2 made 2975 t, to GT 378 t, sold 2418 t  -> net inventory change 178 t ; GT 4730 MWh
+   stand-alone re-dispatch 2005: Optimal unserved 376 MWh (0.043 %), hours short 8.0, GT 5659 MWh
+   stand-alone re-dispatch 2009: Optimal unserved 0 MWh (0.000 %), hours short 0.0, GT 4719 MWh
+== per-year cyclic: Optimal in 103 s
+   obj 89179346 = 101.80 USD/MWh | PV 416.8  BESS 234.6 MW / 1611.7 MWh  ely 27.7  store 343.5 t | store level at the start of each scenario year: [72.1, 186.2] t ; end of each: [186.2, 72.1] t
+   in-LP year 2005: h2 made 3203 t, to GT 427 t, sold 2775 t  -> net inventory change -0 t ; GT 5342 MWh
+   in-LP year 2009: h2 made 3298 t, to GT 353 t, sold 2944 t  -> net inventory change -0 t ; GT 4414 MWh
+   stand-alone re-dispatch 2005: Optimal unserved 0 MWh (0.000 %), hours short 0.0, GT 5342 MWh
+   stand-alone re-dispatch 2009: Optimal unserved 0 MWh (0.000 %), hours short 0.0, GT 4414 MWh
+cost understated by chaining: 0.28 % (0.29 USD/MWh)
+
+real	3m32.043s
+user	3m7.996s
+sys	0m0.479s

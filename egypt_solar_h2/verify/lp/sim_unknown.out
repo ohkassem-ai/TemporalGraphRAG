@@ -1,0 +1,9 @@
+== F_no_h2_sales 2007 mode ipm -> Unknown in 3 s
+== F_no_h2_sales 2007 mode xover -> Optimal in 3 s
+   unserved 0.000 MWh, hours_short 0, gt_mwh 518.1, gt_hours 39, h2 sold 0.0, ely_mwh 2041
+== F_no_h2_sales 2011 mode ipm -> Unknown in 3 s
+== F_no_h2_sales 2011 mode xover -> Optimal in 3 s
+   unserved 0.000 MWh, hours_short 0, gt_mwh 1042.5, gt_hours 50, h2 sold 0.0, ely_mwh 4108
+== F_no_h2_sales 2015 mode ipm -> Unknown in 3 s
+== F_no_h2_sales 2015 mode xover -> Optimal in 3 s
+   unserved 0.000 MWh, hours_short 0, gt_mwh 617.2, gt_hours 42, h2 sold 0.0, ely_mwh 2432

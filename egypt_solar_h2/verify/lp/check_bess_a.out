@@ -1,0 +1,5 @@
+status Optimal 48 s
+as coded        : obj 112243653 = 128.13 $/MWh  PV 653.6  BESS 389.8 MW / 2672.6 MWh  ely 106.5  store 38.49
+AC-usable energy: obj 108399181 = 123.74 $/MWh  PV 653.0  BESS 391.4 MW / 2505.2 MWh  ely 108.1  store 36.39  h2 sold 16313
+tariff for 14 % equity IRR: 130.75 -> 126.27 (-3.43 %) ; capex 1024.0 -> 1003.6 M ; LCOE 112.13 -> 107.93
+first-order estimate (1-eta_d) x bess_mwh x unit cost = 3809957 USD/yr = 4.35 $/MWh

@@ -219,7 +219,11 @@
   /* ---------- lines (optionally stacked bands) with a crosshair ---------- */
   function lines(fig, series, o) {
     const narrow = fig.querySelector('.plot').clientWidth < 560;
-    const H = o.height || 300, mt = o.vrefs ? 30 : 14, mb = 44, ml = 50, mr = o.endLabels && !narrow ? 150 : 18;
+    const H = o.height || 300, mb = 44, ml = 50, mr = o.endLabels && !narrow ? 150 : 18;
+    // reference labels above the plot: place each on the first row where it does not touch its neighbour
+    const vr = (o.vrefs || []).map((r) => Object.assign({}, r)).sort((a, b) => a.value - b.value);
+    let vrows = 0;
+    const mt = vr.length ? 0 : 14;
     const { s, W } = frame(fig, H);
     const xs = o.xs || Array.from(new Set(series.flatMap((se) => se.points.map((p) => p.x)))).sort((a, b) => a - b);
     const x0d = o.xMin !== undefined ? o.xMin : xs[0], x1d = o.xMax !== undefined ? o.xMax : xs[xs.length - 1];
@@ -230,7 +234,17 @@
     }
     (o.hrefs || []).forEach((r) => ys.push(r.value));
     const yLo = o.yMin !== undefined ? o.yMin : Math.min(0, ...ys), yHi = o.yMax !== undefined ? o.yMax : Math.max(...ys) * 1.06;
-    const sx = lin(x0d, x1d, ml, W - mr), sy = lin(yLo, yHi, H - mb, mt);
+    const sx0 = lin(x0d, x1d, ml, W - mr);
+    const rowEnd = [];
+    vr.forEach((r) => {
+      const w = r.label.length * 6.0 + 6, c = sx0(r.value);
+      const a = r.anchor === 'start' ? c : r.anchor === 'end' ? c - w : c - w / 2;
+      let row = 0;
+      while (rowEnd[row] !== undefined && rowEnd[row] > a) row++;
+      rowEnd[row] = a + w; r.row = row; vrows = Math.max(vrows, row + 1);
+    });
+    const mtop = vr.length ? 16 + 13 * vrows : mt;
+    const sx = sx0, sy = lin(yLo, yHi, H - mb, mtop);
     const yt = niceTicks(yLo, yHi, 5), yd = decimalsFor(yt);
     yt.forEach((t) => {
       svg('line', { x1: ml, x2: W - mr, y1: sy(t), y2: sy(t), class: t === 0 ? 'axis' : 'grid' }, s);
@@ -244,14 +258,14 @@
     });
     svg('line', { x1: ml, x2: W - mr, y1: H - mb, y2: H - mb, class: 'axis' }, s);
     if (o.xLabel) svg('text', { x: (ml + W - mr) / 2, y: H - 6, class: 'tick', 'text-anchor': 'middle' }, s).textContent = o.xLabel;
-    (o.hrefs || []).forEach((r) => {
-      svg('line', { x1: ml, x2: W - mr, y1: sy(r.value), y2: sy(r.value), class: 'ref' }, s);
-      svg('text', { x: W - mr - 4, y: sy(r.value) - 5, class: 'tick strong', 'text-anchor': 'end' }, s).textContent = r.label;
+    vr.forEach((r) => {
+      const ty = mtop - 10 - 13 * r.row;
+      svg('line', { x1: sx(r.value), x2: sx(r.value), y1: ty + 4, y2: H - mb, class: 'ref' }, s);
+      svg('text', { x: sx(r.value) + (r.anchor === 'start' ? 3 : r.anchor === 'end' ? -3 : 0), y: ty, class: 'tick strong halo', 'text-anchor': r.anchor || 'middle' }, s).textContent = r.label;
     });
-    (o.vrefs || []).forEach((r, i) => {
-      svg('line', { x1: sx(r.value), x2: sx(r.value), y1: mt - 6, y2: H - mb, class: 'ref' }, s);
-      svg('text', { x: sx(r.value), y: mt - 12 - (r.raise ? 11 : 0), class: 'tick strong', 'text-anchor': r.anchor || 'middle' }, s).textContent = r.label;
-    });
+    const clipId = 'clip-' + fig.id;
+    svg('rect', { x: ml, y: mtop - 2, width: W - mr - ml, height: H - mb - mtop + 3 }, svg('clipPath', { id: clipId }, s));
+    const plotG = svg('g', { 'clip-path': 'url(#' + clipId + ')' }, s);
     // stacked bands first
     if (o.stack) {
       const base = xs.map(() => 0);
@@ -260,10 +274,7 @@
         let d = '';
         xs.forEach((x, i) => { d += (i ? 'L' : 'M') + sx(x).toFixed(1) + ',' + sy(topv[i]).toFixed(1); });
         for (let i = xs.length - 1; i >= 0; i--) d += 'L' + sx(xs[i]).toFixed(1) + ',' + sy(base[i]).toFixed(1);
-        svg('path', { d: d + 'z', style: 'fill:' + se.color, class: 'band' }, s);
-        let e = '';
-        xs.forEach((x, i) => { e += (i ? 'L' : 'M') + sx(x).toFixed(1) + ',' + sy(topv[i]).toFixed(1); });
-        svg('path', { d: e, style: 'stroke:' + se.color, class: 'line thin' }, s);
+        svg('path', { d: d + 'z', style: 'fill:' + se.color, class: 'band' }, plotG);
         topv.forEach((v, i) => { base[i] = v; });
       });
     }
@@ -273,10 +284,14 @@
       if (!pts.length) return;
       let d = '';
       pts.forEach((p, i) => { d += (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1); });
-      if (se.wash) svg('path', { d: d + `L${sx(pts[pts.length - 1].x)},${sy(Math.max(yLo, 0))}L${sx(pts[0].x)},${sy(Math.max(yLo, 0))}z`, style: 'fill:' + se.color, class: 'wash' }, s);
-      svg('path', { d: d, style: 'stroke:' + se.color, class: 'line' + (se.light ? ' light' : '') }, s);
+      if (se.wash) svg('path', { d: d + `L${sx(pts[pts.length - 1].x)},${sy(Math.max(yLo, 0))}L${sx(pts[0].x)},${sy(Math.max(yLo, 0))}z`, style: 'fill:' + se.color, class: 'wash' }, plotG);
+      svg('path', { d: d, style: 'stroke:' + se.color, class: 'line' + (se.light ? ' light' : '') }, plotG);
       if (o.markers) pts.forEach((p) => svg('circle', { cx: sx(p.x), cy: sy(p.y), r: 4, style: 'fill:' + se.color, class: 'dot' }, s));
       ends.push({ se, x: sx(pts[pts.length - 1].x), y: sy(pts[pts.length - 1].y) });
+    });
+    (o.hrefs || []).forEach((r) => {
+      svg('line', { x1: ml, x2: W - mr, y1: sy(r.value), y2: sy(r.value), class: 'ref' }, s);
+      svg('text', { x: ml + 6, y: sy(r.value) - 6, class: 'tick strong halo', 'text-anchor': 'start' }, s).textContent = narrow && r.short ? r.short : r.label;
     });
     if (o.endLabels && !narrow) {
       ends.sort((a, b) => a.y - b.y);
@@ -288,8 +303,8 @@
       });
     }
     // crosshair
-    const cross = svg('line', { y1: mt, y2: H - mb, class: 'cross', style: 'display:none' }, s);
-    const hit = svg('rect', { x: ml, y: mt, width: W - mr - ml, height: H - mb - mt, class: 'hit', tabindex: '0' }, s);
+    const cross = svg('line', { y1: mtop, y2: H - mb, class: 'cross', style: 'display:none' }, s);
+    const hit = svg('rect', { x: ml, y: mtop, width: W - mr - ml, height: H - mb - mtop, class: 'hit', tabindex: '0' }, s);
     const at = (px, cx, cy) => {
       let best = 0, bd = Infinity;
       xs.forEach((x, i) => { const dd = Math.abs(sx(x) - px); if (dd < bd) { bd = dd; best = i; } });

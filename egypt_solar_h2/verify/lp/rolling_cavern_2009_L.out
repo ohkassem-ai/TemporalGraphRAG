@@ -1,0 +1,5 @@
+S_store_cavern pvgis 2009  look-ahead  24 h  reserve usable: unserved   1152.9 MWh (served 0.99868) in  26 h on  5 days, max  50.2 MW | H2 sold   1390 t | GT   7613 MWh 205 h | hs min 118.6 t | ely FLH 4658  [1 s]
+S_store_cavern pvgis 2009  look-ahead  48 h  reserve usable: unserved    287.0 MWh (served 0.99967) in   8 h on  2 days, max  50.0 MW | H2 sold   1566 t | GT   8522 MWh 222 h | hs min  51.0 t | ely FLH 5261  [1 s]
+S_store_cavern pvgis 2009  look-ahead  72 h  reserve usable: unserved    110.6 MWh (served 0.99987) in   3 h on  1 days, max  50.0 MW | H2 sold   1552 t | GT   8701 MWh 227 h | hs min  36.7 t | ely FLH 5261  [2 s]
+S_store_cavern pvgis 2009  look-ahead  96 h  reserve usable: unserved      0.0 MWh (served 1.00000) in   0 h on  0 days, max   0.0 MW | H2 sold   1542 t | GT   8830 MWh 230 h | hs min  26.4 t | ely FLH 5261  [2 s]
+S_store_cavern pvgis 2009  look-ahead 168 h  reserve usable: unserved      0.0 MWh (served 1.00000) in   0 h on  0 days, max   0.0 MW | H2 sold   1546 t | GT   8780 MWh 231 h | hs min  30.4 t | ely FLH 5261  [3 s]

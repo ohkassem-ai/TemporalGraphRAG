@@ -1,0 +1,60 @@
+F_recommended: base tariff 130.747  LCOE 112.128
+convention                                                                       tariff       d     d %     LCOE   dLCOE  notes
+-- 1 construction timing and IDC
+base (annual, draws mid-year, COD at year end, ops flows 1 yr after last draw)   130.75   +0.00   +0.00   112.13   +0.00  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.35 projIRR 9.62% 
+monthly draws + monthly compounding, same 40/60 split                            129.73   -1.01   -0.78   112.13   +0.00  debt 759 idc 46.6 fees 14.3 eq 325 minDSCR 1.34 projIRR 9.55% 
+monthly + 0.75 % p.a. commitment fee on undrawn debt                             130.75   +0.00   +0.00   112.13   +0.00  debt 764 idc 53.6 fees 14.3 eq 328 minDSCR 1.34 projIRR 9.62% 
+monthly + commitment fee + whole 2 % fee on total debt at financial close        131.16   +0.41   +0.32   112.13   +0.00  debt 766 idc 54.5 fees 15.3 eq 328 minDSCR 1.34 projIRR 9.65% 
+operating flows a further 0.25 yr later (semi-annual distributions)              133.26   +2.51   +1.92   115.19   +3.06  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.37 projIRR 9.52% 
+operating flows a further 0.5 yr later (true year-end ops vs mid-year draws)     135.85   +5.10   +3.90   118.30   +6.18  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.39 projIRR 9.43% 
+3-year construction 25/45/30 (CSP-style, for reference)                          141.08  +10.33   +7.90
+1-year construction                                                              123.65   -7.09   -5.42
+-- 2 debt sizing
+debt = 70 % of overnight capex only (equity funds IDC and fees)                  134.77   +4.03   +3.08   112.13   +0.00  debt 717 idc 48.4 fees 14.3 eq 370 minDSCR 1.46 projIRR 9.91% 
+no upfront fee (value of the 2 % fee)                                            128.62   -2.13   -1.63
+-- 3 debt profile (same debt amount)
+equal principal instalments                                                      138.35   +7.60   +5.82   112.13   +0.00  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.35 projIRR 10.16% 
+sculpted to CFADS (constant DSCR)                                                131.54   +0.79   +0.61   112.13   +0.00  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.58 projIRR 9.68% 
+-- 4 tax depreciation
+SL 20 yr, losses expire after 5 yr                                               130.75   +0.00   +0.00   112.13   +0.00  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.35 projIRR 9.62% 
+25 % declining balance, unlimited loss carry-forward                             125.79   -4.95   -3.79   105.83   -6.30  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.17 projIRR 9.88% 
+25 % declining balance, losses expire after 5 yr (Egypt statutory)               128.82   -1.92   -1.47   107.02   -5.11  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.19 projIRR 10.11% 
+30 % first-year + 25 % DB, losses expire after 5 yr                              130.12   -0.63   -0.48   108.98   -3.14  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.20 projIRR 10.08% 
+SL 10 yr                                                                         125.72   -5.03   -3.84   106.10   -6.03  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.15 projIRR 9.77% 
+SL 25 yr                                                                         133.76   +3.01   +2.31   114.25   +2.12  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.34 projIRR 9.67% 
+no tax at all (bound)                                                            120.98   -9.77   -7.47    93.81  -18.31  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.34 projIRR 10.74% 
+-- 5 sustaining capex
+sustaining capex capitalised, SL 10 yr                                           131.39   +0.65   +0.49   112.61   +0.48  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.29 projIRR 9.63% 
+sustaining capex capitalised, 25 % DB (with DB on initial capex, 5 yr expiry)    128.92   -1.82   -1.39   107.10   -5.03  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.14 projIRR 10.10% 
+-- 6 escalation conventions
+tariff indexed at 2.3 %/yr (year-1 tariff shown)                                 112.65  -18.09  -13.84    92.16  -19.97  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.47 projIRR 9.92% 
+hydrogen price flat nominal                                                      138.80   +8.05   +6.16   122.99  +10.86  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.27 projIRR 9.47% 
+tariff AND hydrogen both flat, costs escalate                                    138.80   +8.05   +6.16   122.99  +10.86  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.27 projIRR 9.47% 
+-- 8 missing items
+6-month DSRA, cash funded by equity at COD, earns 3.5 %, released yr 18          137.02   +6.27   +4.80      nan    +nan  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.40 projIRR 10.07% 
+6-month DSRA, cash funded by equity, earns 0 %                                   138.53   +7.78   +5.95      nan    +nan  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.41 projIRR 10.17% 
+working capital 45 days of revenue                                               134.54   +3.79   +2.90   114.25   +2.12  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.38 projIRR 9.70% 
+decommissioning 2 % of capex (escalated) in year 25                              130.97   +0.23   +0.17   112.67   +0.54  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.35 projIRR 9.61% 
+health-insurance levy 0.25 % of gross revenue, not deductible                    131.37   +0.62   +0.47   112.70   +0.57  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.35 projIRR 9.62% 
+dividend withholding tax 10 % on all positive distributions                      139.12   +8.38   +6.41      nan    +nan  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.42 projIRR 10.21% 
+dividend withholding tax 5 %                                                     134.71   +3.97   +3.03      nan    +nan  debt 763 idc 51.0 fees 14.3 eq 327 minDSCR 1.38 projIRR 9.90% 
+VAT 5 % + customs 2 % on all capex (x1.055)                                      139.23   +8.49   +6.49   119.63   +7.50  debt 804 idc 53.8 fees 15.1 eq 345 minDSCR 1.36 projIRR 9.62% 
+VAT + customs on non-PV capex only (x1.035 overall)                              136.10   +5.35   +4.09   116.86   +4.73  debt 789 idc 52.8 fees 14.8 eq 338 minDSCR 1.35 projIRR 9.62% 
+ALL of: DSRA(3.5 %), WC 45 d, decom 2 %, health levy, commitment fee (monthly IDC)   141.86  +11.11   +8.50      nan    +nan  debt 764 idc 53.6 fees 14.3 eq 328 minDSCR 1.43 projIRR 10.12% 
+ALL above + dividend WHT 10 %                                                    151.39  +20.64  +15.79      nan    +nan  debt 764 idc 53.6 fees 14.3 eq 328 minDSCR 1.51 projIRR 10.76% 
+ALL above + WHT 10 % + VAT/customs on non-PV capex                               157.42  +26.67  +20.40      nan    +nan  debt 791 idc 55.5 fees 14.8 eq 339 minDSCR 1.52 projIRR 10.76% 
+
+-- levelised cost definitions
+  LCOE at WACC 8.27 %: flat nominal, H2 credited                          112.13
+  LCOE at WACC 8.27 %: indexed 2.3 % (constant 2027 USD), H2 credited     92.16
+  LCOE at WACC 8.27 %: flat nominal, no H2 credit                         173.10
+  tariff for 14 %: flat nominal, no H2 credit                         188.91
+  LCOE at WACC 8.27 %: indexed 2.3 %, no H2 credit                        142.28
+  tariff for 14 %: indexed 2.3 %, no H2 credit                        162.77
+Traceback (most recent call last):
+  File "/home/user/TemporalGraphRAG/egypt_solar_h2/verify/finance/03_conventions.py", line 93, in <module>
+    print('  project IRR at the 14 % tariff: %.3f %% vs WACC %.3f %% ; LCOE at that rate = %.2f ; equity IRR at tariff = LCOE(WACC): %.2f %%' % (
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+        s['project_irr'] * 100, wacc * 100, X.tariff_for_project(S, F, s['project_irr'], **base_kw), X.summary(S, F, l0, **base_kw)['equity_irr'] * 100))
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: unsupported format character 't' (0x74) at index 26

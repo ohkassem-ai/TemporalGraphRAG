@@ -1,0 +1,2 @@
+bess_vom 0.00 $/MWh: h2 sold 16087.8 t, unserved 0.000, bess discharge 954366 MWh, bess_cycles 357.1, simultaneous bc&bd 84997 MWh (hours>0.1 MW: 3358), pv_used 1846911, curtailed 266437, gt_mwh 173.8
+bess_vom 0.01 $/MWh: h2 sold 16087.8 t, unserved 0.000, bess discharge 869276 MWh, bess_cycles 325.3, simultaneous bc&bd 13 MWh (hours>0.1 MW: 0), pv_used 1833060, curtailed 280289, gt_mwh 173.8

@@ -1,0 +1,4 @@
+pvgis 2005 reserve 8 h: unserved 98.4 MWh (served 0.999888), hours ue>0.05: 3, max ue 59.6 MW, gt_mwh 81.1, gt hours>0.5: 3, hs min 32.00 t, h2 sold 16029 t
+pvgis 2005 reserve 0 h: unserved 0.0 MWh (served 1.000000), hours ue>0.05: 0, max ue 0.0 MW, gt_mwh 179.5, gt hours>0.5: 4, hs min 0.83 t, h2 sold 16021 t
+pvgis 2019 reserve 8 h: unserved 189.3 MWh (served 0.999784), hours ue>0.05: 3, max ue 75.2 MW, gt_mwh 81.1, gt hours>0.5: 3, hs min 32.00 t, h2 sold 16087 t
+pvgis 2019 reserve 0 h: unserved 0.0 MWh (served 1.000000), hours ue>0.05: 0, max ue 0.0 MW, gt_mwh 270.4, gt hours>0.5: 6, hs min 0.58 t, h2 sold 16071 t

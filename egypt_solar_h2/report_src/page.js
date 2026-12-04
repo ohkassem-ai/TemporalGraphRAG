@@ -14,8 +14,8 @@
   R.register('fig-irr', (fig) => R.lines(fig, D.irr.series.map((s, i) => ({ name: s.name, color: S(i + 1), points: s.pts })), {
     height: 340, xName: 'Tariff, USD/MWh', xLabel: 'Flat electricity tariff, USD/MWh', ySuffix: '%', yUnit: '%', yMin: -5, yMax: 30,
     xMin: 40, xMax: 200, xTitle: (x) => fmt(x) + ' USD/MWh', endLabels: false, tableStep: 2,
-    hrefs: [{ value: D.irr.hurdle, label: 'Minimum acceptable equity return ' + fmt(D.irr.hurdle) + '%' }],
-    vrefs: D.irr.benchmarks.map((b, i) => ({ value: b.value, label: ['Grid', 'LNG CCGT', 'LNG fleet', 'Diesel genset'][i] + ' ' + fmt(b.value), raise: i === 3 })),
+    hrefs: [{ value: D.irr.hurdle, label: 'Minimum acceptable equity return ' + fmt(D.irr.hurdle) + '%', short: 'Hurdle ' + fmt(D.irr.hurdle) + '%' }],
+    vrefs: D.irr.benchmarks.map((b, i) => ({ value: b.value, label: ['Grid', 'LNG CCGT', 'LNG fleet', 'Diesel genset'][i] + ' ' + fmt(b.value)})),
   }));
 
   /* 3. capex */
@@ -70,8 +70,10 @@
   R.register('fig-diesel', (fig) => R.lines(fig, [
     { name: 'Reference plant with one LM6000', color: S(1), points: D.diesel.rec },
     { name: 'Same, optimiser free to drop the turbine', color: S(2), points: D.diesel.free },
-  ], { height: 320, markers: true, xMin: 0.3, xMax: 1.05, xDigits: 2, xTicks: [0.4, 0.6, 0.8, 1.0], xName: 'Diesel, USD/L', xLabel: 'Diesel price that sets the hydrogen price, USD per litre',
-    yMin: 80, yMax: 160, yUnit: 'USD/MWh', xTitle: (x) => 'Diesel ' + x.toFixed(2) + ' USD/L = hydrogen ' + (x * 3.343).toFixed(2) + ' USD/kg',
+    { name: 'Reference plant, hydrogen sales held at 16,000 t a year', color: S(3), points: D.diesel.capped.length > 1 ? D.diesel.capped : [] },
+  ].filter((s) => s.points.length), { height: 340, markers: true, xMin: 0.3, xMax: 1.25, xDigits: 2, xTicks: [0.4, 0.6, 0.8, 1.0, 1.2], xName: 'Diesel, USD/L', xLabel: 'Diesel price that sets the hydrogen price, USD per litre',
+    yMin: 60, yMax: 160, yUnit: 'USD/MWh', xTitle: (x) => 'Diesel ' + x.toFixed(2) + ' USD/L = hydrogen ' + (x * 3.343).toFixed(2) + ' USD/kg',
+    hrefs: D.diesel.refs.map((r) => ({ value: r.value, label: r.label + ' ' + fmt(r.value) })),
     vrefs: [{ value: 0.37, label: 'Egyptian pump price', anchor: 'start' }, { value: 0.8, label: 'Base case' }] }));
 
   /* 6. storage cost */

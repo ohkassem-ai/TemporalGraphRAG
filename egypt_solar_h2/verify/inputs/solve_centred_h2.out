@@ -1,0 +1,38 @@
+{
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "ely_capex_per_kw": 1500.0,
+  "diesel_price_per_l": 0.65
+ },
+ "status": "Optimal",
+ "seconds": 40.1,
+ "design": {
+  "pv_mwac": 508.48002003965547,
+  "csp_field_mwt": 0.0,
+  "tes_mwht": 0.0,
+  "pb_mwt": 0.0,
+  "heater_mw": 0.0,
+  "bess_mw": 307.719351501237,
+  "bess_mwh": 1541.6164556599374,
+  "ely_mw": 14.43838243662586,
+  "h2_store_t": 259.0646686685651,
+  "gt_mw_iso": 50.0
+ },
+ "lp_objective": 124056639.46524897,
+ "tariff": 144.50731873512268,
+ "lcoe": 130.97254633903503,
+ "capex": 840378723.7126455,
+ "capex_split": {
+  "PV": 294600611.61047536,
+  "CSP field + receiver": 0.0,
+  "Thermal storage": 0.0,
+  "Steam power block": 0.0,
+  "Battery": 244428562.65653324,
+  "Electrolyser + compression": 23199592.899170432,
+  "H2 storage": 200127456.54646653,
+  "LM6000 turbines": 78022500.0
+ },
+ "tariff_no_h2": 149.57045912742615
+}
+H2 sold 1724 t  GT h 153  ely FLH 6707  bess cycles 446  curtailed 559501 MWh

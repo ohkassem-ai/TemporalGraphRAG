@@ -1,0 +1,69 @@
+--- stored cases at their own assumptions ---
+A_pv_h2_no_battery       tariff  329.4 LCOE  298.2 capex  1917.9 M | PV   970 CSP     0 TES      0 PB    0 BESS    0/    0 ELY  655 STORE  353 GT 150 | H2 sold   9694 t, GT h  4721, ely FLH  3507
+B_pv_battery             tariff  142.7 LCOE  130.4 capex   793.0 M | PV   830 CSP     0 TES      0 PB    0 BESS  524/ 1791 ELY    0 STORE    0 GT   0 | H2 sold      0 t, GT h     0, ely FLH     0
+C_pv_battery_h2_free     tariff  113.4 LCOE   96.3 capex   931.4 M | PV   665 CSP     0 TES      0 PB    0 BESS  400/ 2703 ELY  109 STORE    0 GT   0 | H2 sold  16530 t, GT h     0, ely FLH  7479
+D_csp_h2                 tariff  304.1 LCOE  275.3 capex  1757.7 M | PV     0 CSP  1166 TES  13249 PB  272 BESS    0/    0 ELY    7 STORE  624 GT  50 | H2 sold      0 t, GT h   204, ely FLH  5568
+F_recommended            tariff  130.7 LCOE  112.1 capex  1024.0 M | PV   654 CSP     0 TES      0 PB    0 BESS  390/ 2673 ELY  107 STORE   38 GT  50 | H2 sold  16088 t, GT h     7, ely FLH  7446
+F_no_h2_sales            tariff  144.9 LCOE  131.9 capex   818.6 M | PV   502 CSP     0 TES      0 PB    0 BESS  302/ 1510 ELY    2 STORE  269 GT  50 | H2 sold      0 t, GT h   940, ely FLH  7156
+S_diesel_0.37            tariff  144.9 LCOE  131.9 capex   818.6 M | PV   502 CSP     0 TES      0 PB    0 BESS  302/ 1510 ELY    2 STORE  269 GT  50 | H2 sold      0 t, GT h   943, ely FLH  7156
+S_diesel_0.60            tariff  143.4 LCOE  127.5 capex   940.7 M | PV   644 CSP     0 TES      0 PB    0 BESS  417/ 2201 ELY   66 STORE   76 GT  50 | H2 sold  10398 t, GT h    14, ely FLH  7762
+S_diesel_1.00            tariff  115.5 LCOE   95.3 capex  1060.9 M | PV   656 CSP     0 TES      0 PB    0 BESS  365/ 2845 ELY  123 STORE   34 GT  50 | H2 sold  17873 t, GT h     6, ely FLH  7172
+S_diesel_0.60_free       tariff  127.9 LCOE  111.9 capex   913.1 M | PV   665 CSP     0 TES      0 PB    0 BESS  400/ 2703 ELY   95 STORE    0 GT   0 | H2 sold  15343 t, GT h     0, ely FLH  7979
+S_diesel_0.37_free       tariff  140.7 LCOE  128.2 capex   793.9 M | PV   502 CSP     0 TES      0 PB    0 BESS  302/ 1510 ELY    2 STORE  237 GT  50 | H2 sold      0 t, GT h   943, ely FLH  7156
+S_ely_low                tariff  117.2 LCOE   93.5 capex  1201.3 M | PV   805 CSP     0 TES      0 PB    0 BESS  301/ 2141 ELY  351 STORE   37 GT  50 | H2 sold  29358 t, GT h     7, ely FLH  4125
+S_ely_high               tariff  144.9 LCOE  131.2 capex   845.7 M | PV   513 CSP     0 TES      0 PB    0 BESS  312/ 1565 ELY   13 STORE  253 GT  50 | H2 sold   1629 t, GT h   101, ely FLH  7167
+S_ely_53p5               tariff  135.5 LCOE  117.5 capex  1007.7 M | PV   655 CSP     0 TES      0 PB    0 BESS  393/ 2584 ELY   98 STORE   45 GT  50 | H2 sold  13851 t, GT h     8, ely FLH  7601
+S_store_500              tariff  127.4 LCOE  114.5 capex   781.7 M | PV   425 CSP     0 TES      0 PB    0 BESS  232/ 1658 ELY   30 STORE  334 GT  50 | H2 sold   3455 t, GT h    88, ely FLH  6136
+S_store_300              tariff  115.1 LCOE  104.1 capex   679.1 M | PV   394 CSP     0 TES      0 PB    0 BESS  218/ 1548 ELY   21 STORE  373 GT  50 | H2 sold   1810 t, GT h   322, ely FLH  5443
+S_store_cavern           tariff  101.8 LCOE   92.3 capex   593.1 M | PV   382 CSP     0 TES      0 PB    0 BESS  214/ 1540 ELY   20 STORE  386 GT  50 | H2 sold   1423 t, GT h   621, ely FLH  5261
+S_store_high             tariff  132.3 LCOE  113.5 capex  1036.5 M | PV   656 CSP     0 TES      0 PB    0 BESS  388/ 2695 ELY  107 STORE   36 GT  50 | H2 sold  16266 t, GT h     8, ely FLH  7461
+S_bess_low               tariff  110.2 LCOE   93.4 capex   910.6 M | PV   642 CSP     0 TES      0 PB    0 BESS  415/ 2755 ELY  109 STORE   36 GT  50 | H2 sold  16438 t, GT h     3, ely FLH  7434
+S_bess_high              tariff  155.7 LCOE  135.4 capex  1139.2 M | PV   669 CSP     0 TES      0 PB    0 BESS  371/ 2474 ELY   95 STORE   50 GT  50 | H2 sold  14438 t, GT h    10, ely FLH  7474
+S_pv_low                 tariff  121.2 LCOE  103.6 capex   966.0 M | PV   668 CSP     0 TES      0 PB    0 BESS  371/ 2660 ELY  107 STORE   36 GT  50 | H2 sold  16195 t, GT h     8, ely FLH  7481
+S_pv_high                tariff  145.5 LCOE  125.2 capex  1118.0 M | PV   649 CSP     0 TES      0 PB    0 BESS  396/ 2692 ELY  108 STORE   39 GT  50 | H2 sold  16189 t, GT h     5, ely FLH  7410
+S_h2cap_2500             tariff  141.6 LCOE  127.8 capex   845.1 M | PV   516 CSP     0 TES      0 PB    0 BESS  314/ 1579 ELY   20 STORE  248 GT  50 | H2 sold   2500 t, GT h    89, ely FLH  6700
+S_h2cap_5000             tariff  139.2 LCOE  124.6 capex   875.3 M | PV   557 CSP     0 TES      0 PB    0 BESS  347/ 1777 ELY   35 STORE  193 GT  50 | H2 sold   5000 t, GT h    43, ely FLH  7362
+S_h2cap_10000            tariff  134.4 LCOE  118.1 capex   935.8 M | PV   639 CSP     0 TES      0 PB    0 BESS  413/ 2177 ELY   64 STORE   82 GT  50 | H2 sold  10000 t, GT h    14, ely FLH  7795
+E_csp_china_cost         tariff  130.7 LCOE  112.2 capex  1022.6 M | PV   653 CSP     0 TES     27 PB    0 BESS  391/ 2665 ELY  106 STORE   38 GT  50 | H2 sold  16007 t, GT h     6, ely FLH  7449
+E_csp_cost_x0.45         tariff  124.6 LCOE  111.0 capex   800.2 M | PV   349 CSP   271 TES  13217 PB  133 BESS  176/ 1129 ELY   40 STORE   34 GT  50 | H2 sold   5274 t, GT h     9, ely FLH  6452
+E_one_tower_forced       tariff  197.9 LCOE  169.8 capex  1536.2 M | PV   577 CSP   641 TES   3747 PB  267 BESS  317/ 1780 ELY  141 STORE   37 GT  50 | H2 sold  22406 t, GT h     8, ely FLH  7824
+S_gt_combined_cycle      tariff  144.5 LCOE  124.8 capex  1092.7 M | PV   649 CSP     0 TES      0 PB    0 BESS  389/ 2568 ELY  100 STORE   43 GT  65 | H2 sold  15131 t, GT h     7, ely FLH  7457
+
+F_recommended baseline tariff 130.75
+F_no_h2_sales tariff 144.93  -> hydrogen export is worth 14.18 USD/MWh
+
+--- break-even of each hydrogen-side input (F_recommended fixed design = F_no_h2_sales tariff) ---
+break-even electrolyser capex 1806 USD/kW (base 1200; recalled IEA range for Chinese units abroad 1500-2400)
+break-even diesel price 0.605 USD/L = H2 2.02 USD/kg (base 0.80 / 2.67)
+break-even consumption 64.9 kWh/kg (base 49)
+
+--- combinations at fixed F_recommended design ---
+ely 1500 + diesel 0.65                                                 tariff  130.75 ( +0.0 %)
+ely 1500 + diesel 0.65 + 53.5 kWh/kg                                   tariff  135.61 ( +3.7 %)
+ely 1500 + 53.5 kWh/kg                                                 tariff  142.63 ( +9.1 %)
+ely 1800 + diesel 0.65 + 53.5 kWh/kg                                   tariff  159.64 (+22.1 %)
+ely 1500 + diesel 0.41 (Egyptian pump)                                 tariff  166.12 (+27.1 %)
+
+--- battery end of life (25-year model, research: 20-year / 7,300-cycle life, EOL 65 % SOH) ---
+DC-block replacement in year 15 at  55 USD/kWh (real 2026), augmentation stops after: tariff 135.10 (+4.35, +3.3 %)
+DC-block replacement in year 15 at  85 USD/kWh (real 2026), augmentation stops after: tariff 137.94 (+7.20, +5.5 %)
+DC-block replacement in year 18 at  55 USD/kWh (real 2026), augmentation stops after: tariff 133.96 (+3.22, +2.5 %)
+DC-block replacement in year 18 at  85 USD/kWh (real 2026), augmentation stops after: tariff 136.01 (+5.26, +4.0 %)
+DC-block replacement in year 20 at  55 USD/kWh (real 2026), augmentation stops after: tariff 133.38 (+2.63, +2.0 %)
+DC-block replacement in year 20 at  85 USD/kWh (real 2026), augmentation stops after: tariff 135.00 (+4.25, +3.3 %)
+modelled augmentation: 3.21 M USD/yr real from year 2 = 36.0 % of nameplate energy over 24 years at 80 USD/kWh; cumulative 77 M real
+value of all battery augmentation in the tariff: 3.86 USD/MWh
+fade 2.5 %/yr (augmentation 2.0 USD/kWh-yr): tariff 133.32 (+2.57)
+
+--- funding items not in finance.py (research finance table: DSRA, receivables, decommissioning) ---
+6-month DSRA (equity funded, 3.5 % yield)            tariff 137.02 (+6.27, +4.8 %)
+45 days receivables                                  tariff 134.49 (+3.74, +2.9 %)
+2 % decommissioning at year 25                       tariff 130.97 (+0.23, +0.2 %)
+0.25 % of revenue health-insurance contribution      tariff 131.36 (+0.61, +0.5 %)
+all four                                             tariff 141.77 (+11.02, +8.4 %)
+
+--- CSP cost basis (SAM defaults are ~2020 USD; ATB 2024 = 1.14x in 2022 USD; research high = +25 %) ---
+D_csp_h2 base tariff 304.1 capex 1758 M split {'CSP field + receiver': 640, 'Thermal storage': 363, 'Steam power block': 185, 'Electrolyser + compression': 9, 'H2 storage': 482, 'LM6000 turbines': 78}
+ csp_cost_mult 1.14 at fixed design: tariff 332.5 (+9.3 %)
+ csp_cost_mult 1.25 at fixed design: tariff 354.8 (+16.7 %)
+model cost of SAM reference tower (115 MWe gross, SM 2.4, 10 h): 635 M incl. 3 % adder = 6241 USD/kWe net(101.7); research SAM run 618 M excl. US land+tax (6,076/kWe)

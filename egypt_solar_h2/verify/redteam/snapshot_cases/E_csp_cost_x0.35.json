@@ -1,0 +1,51 @@
+{
+ "name": "E_csp_cost_x0.35",
+ "arch": "CSP tower + PV + battery + H2 turbine",
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "csp_cost_mult": 0.35
+ },
+ "status": "Optimal",
+ "seconds": 286.3,
+ "design": {
+  "pv_mwac": 189.56074203748625,
+  "csp_field_mwt": 824.4811075243472,
+  "tes_mwht": 22380.204082757675,
+  "pb_mwt": 347.38748295183285,
+  "heater_mw": 0.0,
+  "bess_mw": 26.24668290075018,
+  "bess_mwh": 124.25386554168306,
+  "ely_mw": 45.708622238570506,
+  "h2_store_t": 36.01941025665789,
+  "gt_mw_iso": 50.0
+ },
+ "ops": {
+  "load_mwh": 876000.0,
+  "unserved_mwh": 0.0,
+  "pv_avail_mwh": 612888.4826276954,
+  "pv_used_mwh": 573396.0403296573,
+  "csp_heat_avail_mwht": 1804629.7728396696,
+  "csp_heat_used_mwht": 1685137.2080180505,
+  "csp_e_mwh": 656125.0645516992,
+  "heater_mwh": 0.0,
+  "bess_charge_mwh": 49553.21400751952,
+  "bess_discharge_mwh": 42605.861439435714,
+  "ely_mwh": 337188.4169088646,
+  "comp_mwh": 9585.784994980579,
+  "h2_prod_t": 6846.989282128985,
+  "h2_to_gt_t": 16.037571002905747,
+  "h2_sold_t": 6830.951711126079,
+  "gt_mwh": 200.44959057256818,
+  "gt_hours": 11.0,
+  "gt_starts": 8.0,
+  "ely_hours_fl": 7376.910534492842,
+  "bess_cycles": 342.89364965585605,
+  "pv_curtailed_mwh": 39492.442298038164,
+  "served_frac": 1.0,
+  "hours_short": 0.0
+ },
+ "gt_units": 1.0,
+ "relaxed_gt_mw": 50.0,
+ "lp_objective": 94885582.4281712
+}

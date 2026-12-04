@@ -1,0 +1,13 @@
+{
+ "name": "RT1_csp_china_no_h2_sales",
+ "arch": "CSP tower + PV + battery + H2 turbine",
+ "year": 2009,
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "csp_cost_mult": 0.58,
+  "h2_sale_cap_t": 0.0
+ },
+ "status": "Unknown",
+ "seconds": 56.3
+}

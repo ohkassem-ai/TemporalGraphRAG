@@ -1,0 +1,4 @@
+F_recommended pvgis 2009  look-ahead  24 h  reserve locked: unserved    173.6 MWh (served 0.99980) in   2 h on  1 days, max 100.0 MW | H2 sold  13373 t | GT      0 MWh   0 h | hs min  32.0 t | ely FLH 6181  [2 s]
+F_recommended pvgis 2009  look-ahead  24 h  reserve usable: unserved      0.0 MWh (served 1.00000) in   0 h on  0 days, max   0.0 MW | H2 sold  13352 t | GT    174 MWh   4 h | hs min  18.1 t | ely FLH 6181  [1 s]
+F_recommended pvgis 2009  look-ahead  48 h  reserve locked: unserved    173.1 MWh (served 0.99980) in   2 h on  1 days, max 100.0 MW | H2 sold  16097 t | GT      1 MWh   1 h | hs min  32.0 t | ely FLH 7441  [1 s]
+F_recommended pvgis 2009  look-ahead  48 h  reserve usable: unserved      0.0 MWh (served 1.00000) in   0 h on  0 days, max   0.0 MW | H2 sold  16077 t | GT    174 MWh   4 h | hs min  18.2 t | ely FLH 7441  [1 s]

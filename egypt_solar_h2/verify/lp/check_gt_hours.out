@@ -1,0 +1,18 @@
+== F_no_h2_sales  GT 50 MW ISO ; stored metrics: gt_hours 940, gt_starts 66, gt_mwh 3910
+   ipm no crossover     MWh 3910 | hours >1e-3: 133, >0.5 MW: 131, >10% unit: 116, >25% unit: 91 | starts @1e-3: 66, @0.5: 64, @25%: 33 | energy below 25% load: 6.9%, below 50%: 17.1% | EFLH 78  [h2 sold 0, ue 0.00, 3 s]
+   vertex (crossover)   MWh 3910 | hours >1e-3: 133, >0.5 MW: 131, >10% unit: 116, >25% unit: 91 | starts @1e-3: 66, @0.5: 64, @25%: 33 | energy below 25% load: 6.9%, below 50%: 17.1% | EFLH 78  [h2 sold 0, ue 0.00, 4 s]
+== S_store_cavern  GT 50 MW ISO ; stored metrics: gt_hours 621, gt_starts 66, gt_mwh 8778
+   ipm no crossover     MWh 8778 | hours >1e-3: 232, >0.5 MW: 231, >10% unit: 218, >25% unit: 195 | starts @1e-3: 66, @0.5: 65, @25%: 40 | energy below 25% load: 2.5%, below 50%: 6.8% | EFLH 176  [h2 sold 1423, ue 0.00, 3 s]
+   vertex (crossover)   MWh 8778 | hours >1e-3: 232, >0.5 MW: 231, >10% unit: 218, >25% unit: 195 | starts @1e-3: 66, @0.5: 65, @25%: 40 | energy below 25% load: 2.5%, below 50%: 6.8% | EFLH 176  [h2 sold 1423, ue 0.00, 4 s]
+== S_store_500  GT 50 MW ISO ; stored metrics: gt_hours 88, gt_starts 8, gt_mwh 3948
+   ipm no crossover     MWh 3948 | hours >1e-3: 85, >0.5 MW: 84, >10% unit: 83, >25% unit: 82 | starts @1e-3: 8, @0.5: 8, @25%: 9 | energy below 25% load: 0.3%, below 50%: 1.1% | EFLH 79  [h2 sold 3455, ue 0.00, 3 s]
+   vertex (crossover)   MWh 3948 | hours >1e-3: 85, >0.5 MW: 84, >10% unit: 83, >25% unit: 82 | starts @1e-3: 8, @0.5: 8, @25%: 9 | energy below 25% load: 0.3%, below 50%: 1.1% | EFLH 79  [h2 sold 3455, ue 0.00, 4 s]
+== A_pv_h2_no_battery  GT 150 MW ISO ; stored metrics: gt_hours 4721, gt_starts 368, gt_mwh 461598
+   ipm no crossover     MWh 461598 | hours >1e-3: 4721, >0.5 MW: 4720, >10% unit: 4689, >25% unit: 4636 | starts @1e-3: 368, @0.5: 368, @25%: 366 | energy below 25% load: 0.3%, below 50%: 1.0% | EFLH 3077  [h2 sold 9694, ue 0.00, 1 s]
+   vertex (crossover)   MWh 461598 | hours >1e-3: 4721, >0.5 MW: 4720, >10% unit: 4689, >25% unit: 4636 | starts @1e-3: 368, @0.5: 368, @25%: 366 | energy below 25% load: 0.3%, below 50%: 1.0% | EFLH 3077  [h2 sold 9694, ue 0.00, 1 s]
+== D_csp_h2  GT 50 MW ISO ; stored metrics: gt_hours 204, gt_starts 9, gt_mwh 9857
+   ipm no crossover     MWh 9857 | hours >1e-3: 204, >0.5 MW: 204, >10% unit: 203, >25% unit: 202 | starts @1e-3: 9, @0.5: 9, @25%: 8 | energy below 25% load: 0.1%, below 50%: 1.1% | EFLH 197  [h2 sold 0, ue 0.00, 3 s]
+   vertex (crossover)   MWh 9857 | hours >1e-3: 204, >0.5 MW: 204, >10% unit: 203, >25% unit: 202 | starts @1e-3: 9, @0.5: 9, @25%: 8 | energy below 25% load: 0.1%, below 50%: 1.1% | EFLH 197  [h2 sold 0, ue 0.00, 4 s]
+== F_recommended  GT 50 MW ISO ; stored metrics: gt_hours 7, gt_starts 5, gt_mwh 174
+   ipm no crossover     MWh 174 | hours >1e-3: 7, >0.5 MW: 7, >10% unit: 5, >25% unit: 4 | starts @1e-3: 5, @0.5: 5, @25%: 2 | energy below 25% load: 6.7%, below 50%: 6.7% | EFLH 3  [h2 sold 16088, ue 0.00, 3 s]
+   vertex (crossover)   MWh 174 | hours >1e-3: 7, >0.5 MW: 7, >10% unit: 5, >25% unit: 4 | starts @1e-3: 5, @0.5: 5, @25%: 2 | energy below 25% load: 6.7%, below 50%: 6.7% | EFLH 3  [h2 sold 16088, ue 0.00, 5 s]

@@ -97,6 +97,7 @@ def main():
     for name, j in cases.items():
         A = assumptions(name)
         S["cases"][name] = dict(arch=j["arch"], over=j["over"], design=j["design"], ops=j["ops"],
+                                sizing_years=j.get("robust_years") or [RS.DESIGN_YEAR],
                                 gt_units=j.get("gt_units"), lp_obj_per_mwh=j["lp_objective"] / j["ops"]["load_mwh"],
                                 fin=fin_summary(A, j["design"], j["ops"]))
 
@@ -107,6 +108,9 @@ def main():
     for r in val:
         if "served_frac" in r:
             V.setdefault(f"{r['case']}|{r['source']}", []).append(r)
+    for name, j in cases.items():            # robustly sized cases carry their own 19-year re-dispatch
+        if j.get("robust_validation") and f"{name}|pvgis" not in V:
+            V[f"{name}|pvgis"] = [dict(r, case=name) for r in j["robust_validation"] if "served_frac" in r]
     S["validation"] = {}
     for key, rows in V.items():
         rows.sort(key=lambda r: r["year"])
@@ -162,7 +166,7 @@ def main():
         h2_price_per_kg=a.h2_price_per_kg, diesel=a.diesel_price_per_l, gt_kg_h2_per_mwh=a.gt_kg_h2_per_mwh,
         wacc=a.fin.wacc, equity_hurdle=a.fin.target_equity_irr, gearing=a.fin.gearing, debt_rate=a.fin.debt_rate,
         debt_tenor=a.fin.debt_tenor, tax=a.fin.tax, inflation=a.fin.inflation, life=a.fin.life,
-        benchmarks=a.benchmark_tariffs,
+        benchmarks=a.benchmark_tariffs, bess_eta_d=float(np.sqrt(a.bess_rte)),
         unit_costs={k: dict(capex=v["capex"], fom=v["fom"]) for k, v in M.component_costs(a).items()},
         lp_annual_cost={k: v for k, v in M.lp_inputs(a)[1].cap.items()},
     )

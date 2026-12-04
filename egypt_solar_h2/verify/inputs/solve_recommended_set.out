@@ -1,0 +1,41 @@
+{
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "ely_capex_per_kw": 1500.0,
+  "diesel_price_per_l": 0.65,
+  "h2_store_per_kg": 833.0,
+  "pv_fom_per_kwac": 5.68,
+  "bess_fom_pct": 0.008
+ },
+ "status": "Optimal",
+ "seconds": 32.3,
+ "design": {
+  "pv_mwac": 644.8114175821405,
+  "csp_field_mwt": 0.0,
+  "tes_mwht": 0.0,
+  "pb_mwt": 0.0,
+  "heater_mw": 0.0,
+  "bess_mw": 417.0352474996429,
+  "bess_mwh": 2203.565542156063,
+  "ely_mw": 60.79600274009294,
+  "h2_store_t": 75.14174695863817,
+  "gt_mw_iso": 50.0
+ },
+ "lp_objective": 122432454.5387769,
+ "tariff": 142.6153838634491,
+ "lcoe": 126.13882422447205,
+ "capex": 959273513.5689504,
+ "capex_split": {
+  "PV": 373587615.06165266,
+  "CSP field + receiver": 0.0,
+  "Thermal storage": 0.0,
+  "Steam power block": 0.0,
+  "Battery": 345505513.8314745,
+  "Electrolyser + compression": 97687017.20278133,
+  "H2 storage": 64470867.47304196,
+  "LM6000 turbines": 78022500.0
+ },
+ "tariff_no_h2": 171.54470086097717
+}
+H2 sold 9848 t  GT h 13  ely FLH 8015  bess cycles 433  curtailed 552746 MWh

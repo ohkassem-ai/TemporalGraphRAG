@@ -1,0 +1,2 @@
+RT1_csp_china_no_h2_sales Unknown 56.3 s {} tariff None
+RT2_no_h2_sales_2005 Optimal 22.0 s {'pv_mwac': 447.1, 'csp_field_mwt': 0.0, 'tes_mwht': 0.0, 'pb_mwt': 0.0, 'heater_mw': 0.0, 'bess_mw': 254.6, 'bess_mwh': 1751.2, 'ely_mw': 9.9, 'h2_store_t': 144.7, 'gt_mw_iso': 50.0} tariff 129.00649905204773

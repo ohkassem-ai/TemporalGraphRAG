@@ -1,0 +1,114 @@
+gap hours: 470  share of daylight(z<85) hours: 0.597 %
+days with any gap: 243  days fully (>= all-1 daylight hours) missing: 9
+gap hours by year:
+time_utc
+2005     29
+2006     13
+2007      6
+2008     83
+2009    123
+2010      6
+2011     15
+2012     11
+2013     23
+2014     23
+2015     12
+2016     41
+2017     23
+2018     17
+2019     12
+2020      2
+2021     10
+2022     12
+2023      9
+gap hours by (year, month) where > 20:
+time_utc  time_utc
+2008      3           22
+          5           36
+2009      1           54
+          4           28
+          8           26
+2016      10          21
+full-gap days list: ['2008-01-23', '2008-03-06', '2008-05-17', '2008-05-18', '2009-04-18', '2009-04-19', '2009-08-15', '2009-08-16', '2016-10-16']
+runs of consecutive fully-missing days: [2, 2, 2, 1, 1, 1]
+ghi: raw   2463.9  repaired   2478.7  (+0.60 %)  calibrated   2370.0
+dni: raw   2727.8  repaired   2744.1  (+0.60 %)  calibrated   2500.0
+dhi: raw    664.1  repaired    668.0  (+0.60 %)  calibrated    720.2
+calibration factors {'k_dni': 0.9110294000530652, 'k_dhi': 1.0780192755614033}  diffuse fraction calibrated 0.304 raw 0.270
+closure after calibration max |ghi - dhi - dni cz|: 1.1368683772161603e-13
+closure of repaired-uncalibrated: mean (ghi-dhi-dni cz) on daylight hours -0.07 W/m2
+
+clear-sky index GHI: filled hours mean 1.081 median 1.093 | valid hours mean 1.101 median 1.096
+clear-sky index DNI: filled hours mean 0.963 median 1.009 | valid hours mean 0.982 median 1.009
+ month  n_filled  kt_filled  kt_valid  kb_filled  kb_valid
+     1        76      1.018     1.087      0.867     0.965
+     2        21      1.095     1.068      0.972     0.933
+     3        49      1.079     1.106      0.973     0.989
+     4        45      1.042     1.080      0.934     0.943
+     5        56      1.009     1.033      0.794     0.839
+     6        25      1.082     1.096      0.976     0.968
+     7        22      1.108     1.119      1.018     1.014
+     8        38      1.170     1.104      1.082     0.992
+     9        22      1.167     1.119      1.078     1.024
+    10        31      1.135     1.144      1.066     1.065
+    11        21      1.149     1.153      1.096     1.073
+    12        16      1.180     1.113      1.132     1.004
+
+daily GHI ratio PVGIS(repaired, uncalibrated)/NASA: days with >=4 filled hours (n=30): mean 1.032 median 1.025 p10 0.956 p90 1.105
+                                                    days with no fill (n=6695):        mean 1.044 median 1.038 p10 1.001 p90 1.091
+sum GHI over >=4h-gap days: PVGIS repaired 186.2  NASA 180.4  ratio 1.032 ; over no-gap days ratio 1.042
+sum DNI over >=4h-gap days: PVGIS repaired 212.8  NASA 188.1  ratio 1.131 ; over no-gap days ratio 1.189
+NASA daily clear-sky index: gap days mean 1.053, non-gap days mean 1.045 ; PVGIS-repaired daily index on gap days 1.085, non-gap 1.089
+gap days where repaired PVGIS is furthest above NASA:
+               p     n    pd    nd   g  dl    kn    kp     r
+time_utc                                                    
+2008-01-22  4.96  4.57  6.27  5.14   4  10  0.98  1.07  1.09
+2009-01-08  4.37  4.01  5.25  3.01   5  10  0.93  1.01  1.09
+2013-08-18  7.84  7.20  7.83  6.19   4  12  1.01  1.10  1.09
+2009-08-16  8.49  7.74  8.78  7.36  12  12  1.08  1.18  1.10
+2016-10-17  5.93  5.38  6.48  4.29   8  10  1.00  1.11  1.10
+2009-08-15  8.51  7.60  8.79  7.01  11  12  1.06  1.18  1.12
+2008-03-01  6.51  5.68  7.47  3.67   9  11  0.95  1.08  1.15
+2008-03-06  6.86  5.72  8.03  3.16  11  11  0.93  1.11  1.20
+gap days where repaired PVGIS is furthest below NASA:
+               p     n    pd    nd   g  dl    kn    kp     r
+time_utc                                                    
+2009-01-02  4.57  4.86  6.14  7.72   7  10  1.14  1.07  0.94
+2009-01-05  4.63  4.88  6.18  7.38   5  10  1.14  1.08  0.95
+2009-01-04  4.62  4.84  6.15  6.84   5  10  1.13  1.08  0.96
+2008-05-18  8.00  8.37  7.27  7.75  12  12  1.07  1.02  0.96
+2008-05-19  8.06  8.41  7.14  7.99   6  12  1.07  1.03  0.96
+
+Jan 2009: days with fill 11, hours filled 54; GHI repaired 152.1 vs NASA 148.3 kWh/m2 (ratio 1.026; all-record no-gap ratio 1.042)
+Jan 2009 raw (unrepaired) GHI 127.7
+
+valid daylight hours (z<80) with GHI < 15 % of clear sky (dark overcast / dust or uncaught partial outage): 105 (5.5 per yr)
+twilight band 85<=z<90: share of annual GHI 0.095 %
+
+calibrated annual totals (UTC years):
+time_utc    2005    2006    2007    2008    2009    2010    2011    2012    2013    2014    2015    2016    2017    2018    2019    2020    2021    2022    2023
+ghi       2374.0  2366.0  2394.0  2376.0  2361.0  2378.0  2392.0  2371.0  2380.0  2363.0  2366.0  2367.0  2367.0  2356.0  2348.0  2370.0  2375.0  2369.0  2356.0
+dni       2512.0  2477.0  2567.0  2494.0  2481.0  2528.0  2557.0  2499.0  2514.0  2489.0  2479.0  2489.0  2484.0  2477.0  2440.0  2518.0  2520.0  2498.0  2478.0
+dhi        718.0   729.0   710.0   725.0   723.0   717.0   711.0   725.0   718.0   721.0   720.0   722.0   722.0   720.0   733.0   718.0   717.0   717.0   717.0
+CV GHI 0.49 %  CV DNI 1.20 %; min DNI year 2019 (2440) ; min GHI year 2019 (2348)
+corr of annual DNI PVGIS vs NASA: 0.37 ; GHI 0.67
+
+monthly climatology (kWh/m2/day) calibrated PVGIS vs NASA:
+          ghi_cal_d  ghi_nasa_d  ghi_ratio  dni_cal_d  dni_nasa_d  dni_ratio  dhi_cal_d  t2m_model  t2m_nasa(+1)
+time_utc                                                                                                        
+1             4.697       4.762      0.986      6.133       5.986      1.025      1.442     16.391        14.754
+2             5.611       5.651      0.993      6.599       6.064      1.088      1.677     19.029        17.283
+3             6.695       6.726      0.995      7.085       6.362      1.114      1.937     23.190        21.488
+4             7.450       7.514      0.992      7.199       6.278      1.147      2.245     28.045        26.364
+5             7.758       7.879      0.985      6.906       6.407      1.078      2.536     32.202        30.679
+6             8.063       8.116      0.993      7.719       6.834      1.129      2.375     34.724        33.457
+7             7.937       7.937      1.000      7.658       6.925      1.106      2.329     34.976        33.993
+8             7.491       7.486      1.001      7.023       6.559      1.071      2.340     35.304        34.274
+9             6.863       6.831      1.005      6.928       6.312      1.098      2.102     33.108        31.849
+10            5.845       5.835      1.002      6.362       6.021      1.057      1.852     29.419        27.899
+11            4.966       4.959      1.001      6.409       6.252      1.025      1.452     23.047        21.551
+12            4.454       4.447      1.001      6.118       5.830      1.049      1.357     18.416        16.738
+Dec/Jun GHI: cal 0.552 nasa 0.548 ; Dec/Jun DNI: cal 0.793 nasa 0.853
+max calibrated DNI 1022, P99 daylight 860, P95 815 ; max GHI 1066
+T2m model: mean 27.36, summer(JJA) mean daily max 41.7, hours/yr > 40C 663, > 45C 27, max 48.6
+wind 10 m: mean 3.56, P99 7.1, max 11.8; hours/yr above 13 m/s stow: 0.00

@@ -1,0 +1,11 @@
+E_one_tower_forced               Optimal    152s  PV    577  BESS   1780 MWh  ELY   141  GT   50  obj/MWh  194.0
+S_diesel_0.60_free               Optimal    136s  PV    665  BESS   2703 MWh  ELY    95  GT    0  obj/MWh  125.3
+S_diesel_1.00_free               Optimal    112s  PV    659  BESS   2877 MWh  ELY   125  GT    0  obj/MWh   96.0
+S_diesel_1.20_free               Optimal     73s  PV   3000  BESS   1510 MWh  ELY  2238  GT    0  obj/MWh   66.1
+R_h2_unserved_0.001              Optimal    168s  PV    612  BESS   2396 MWh  ELY    87  GT    0  obj/MWh  104.3
+R_h2_unserved_0.005              Optimal    141s  PV    411  BESS   1665 MWh  ELY    29  GT    0  obj/MWh   81.0
+R_h2_unserved_0.010              Optimal    138s  PV    382  BESS   1544 MWh  ELY    20  GT    0  obj/MWh   77.3
+R_h2_unserved_0.030              Optimal    106s  PV    350  BESS   1444 MWh  ELY    12  GT    0  obj/MWh   72.7
+R_h2_unserved_0.050              Optimal    107s  PV    326  BESS   1386 MWh  ELY     6  GT    0  obj/MWh   69.2
+E_csp_cost_x0.45                 Optimal    201s  PV    349  BESS   1129 MWh  ELY    40  GT   50  obj/MWh  122.1
+E_csp_cost_x0.35                 Optimal    286s  PV    190  BESS    124 MWh  ELY    46  GT   50  obj/MWh  108.3

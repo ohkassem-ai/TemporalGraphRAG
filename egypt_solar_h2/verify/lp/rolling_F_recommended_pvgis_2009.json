@@ -1,0 +1,70 @@
+[
+{
+"year": 2009,
+"source": "pvgis",
+"L": 24,
+"reserve": "locked",
+"unserved_mwh": 173.63613470750735,
+"hours_short": 2,
+"max_ue": 100.0,
+"served": 0.9998017852343521,
+"h2_sold_t": 13372.801419130226,
+"gt_mwh": 0.0,
+"gt_hours": 0,
+"hs_min": 32.00320032003201,
+"ely_flh": 6180.656176940132,
+"short_days": [
+129
+]
+},
+{
+"year": 2009,
+"source": "pvgis",
+"L": 24,
+"reserve": "usable",
+"unserved_mwh": 0.0,
+"hours_short": 0,
+"max_ue": 0.0,
+"served": 1.0,
+"h2_sold_t": 13352.421090798089,
+"gt_mwh": 173.63908028126335,
+"gt_hours": 4,
+"hs_min": 18.11068464596353,
+"ely_flh": 6180.656176940132,
+"short_days": []
+},
+{
+"year": 2009,
+"source": "pvgis",
+"L": 48,
+"reserve": "locked",
+"unserved_mwh": 173.12430698564054,
+"hours_short": 2,
+"max_ue": 100.0,
+"served": 0.9998023695125735,
+"h2_sold_t": 16097.467811948236,
+"gt_mwh": 0.5118277218668145,
+"gt_hours": 1,
+"hs_min": 32.00320032003201,
+"ely_flh": 7440.5756855484,
+"short_days": [
+129
+]
+},
+{
+"year": 2009,
+"source": "pvgis",
+"L": 48,
+"reserve": "usable",
+"unserved_mwh": 0.0,
+"hours_short": 0,
+"max_ue": 0.0,
+"served": 1.0,
+"h2_sold_t": 16077.128433696093,
+"gt_mwh": 173.63908028126335,
+"gt_hours": 4,
+"hs_min": 18.151634958744154,
+"ely_flh": 7440.5756855484,
+"short_days": []
+}
+]

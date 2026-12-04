@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benban Firm Solar and Hydrogen Plant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one reading column (max 46rem) with figures allowed to run wider (max 64rem); summary first, detail after */
+  color-scheme: light;
+  --plane: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #5d6470;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --rule: rgba(11, 11, 11, 0.10);
+  --accent: #1b64be;
+  --wash: #edf3fb;
+  --muted: #a4a9b2;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --plane: #0c0d10; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --rule: rgba(255, 255, 255, 0.10);
+    --accent: #6aabf1; --wash: #1c2533; --muted: #5d626b;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane: #0c0d10; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --rule: rgba(255, 255, 255, 0.10);
+  --accent: #6aabf1; --wash: #1c2533; --muted: #5d626b;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--plane); color: var(--ink);
+  font: 400 16px/1.6 var(--font-body);
+}
+main { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; display: flex; flex-direction: column; gap: 2.75rem; }
+section { display: flex; flex-direction: column; gap: 1.1rem; }
+.prose { max-width: 46rem; display: flex; flex-direction: column; gap: 0.85rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; font-weight: 600; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+.kicker { font: 500 0.82rem/1.3 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lede { font-size: 1.16rem; line-height: 1.55; max-width: 46rem; }
+.meta { color: var(--ink-2); font-size: 0.9rem; }
+ul, ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+strong { font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0.95rem 1.05rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.tile .label { color: var(--ink-2); font-size: 0.86rem; line-height: 1.3; }
+.tile .value { font: 600 1.9rem/1.15 var(--font-body); }
+.tile .note { color: var(--ink-2); font-size: 0.84rem; line-height: 1.35; }
+
+.callout { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 0.9rem 1.1rem; max-width: 46rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.pill { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--rule); border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; background: var(--surface); }
+.pill::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--muted); }
+.pill.ok::before { background: var(--good); }
+.pill.warn::before { background: var(--warn); }
+.pill.bad::before { background: var(--crit); }
+
+figure.chart { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.15rem 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+figure.chart figcaption { display: flex; flex-direction: column; gap: 0.25rem; }
+figure.chart .sub { color: var(--ink-2); font-size: 0.9rem; line-height: 1.4; max-width: 52rem; }
+.plot { width: 100%; min-width: 0; }
+.plot svg { display: block; max-width: 100%; height: auto; font-family: var(--font-body); overflow: visible; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 0.9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.84rem; color: var(--ink-2); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.legend-key.line { height: 3px; width: 16px; border-radius: 2px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .ref { stroke: var(--ink-2); stroke-width: 1; }
+svg .leader { stroke: var(--axis); stroke-width: 1; }
+svg .cross { stroke: var(--ink-2); stroke-width: 1; pointer-events: none; }
+svg .tick { fill: var(--ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+svg .tick.strong { fill: var(--ink); font-weight: 500; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+svg .cat { fill: var(--ink); font-size: 12.5px; }
+svg .cat.strong { font-weight: 600; }
+svg .val { fill: var(--ink); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+svg .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .line.thin { stroke-width: 1.25; }
+svg .line.light { stroke-width: 1.5; opacity: 0.85; }
+svg .band { opacity: 0.82; }
+svg .wash { opacity: 0.1; }
+svg .dot { stroke: var(--surface); stroke-width: 2; }
+svg .hit { fill: transparent; pointer-events: all; outline: none; }
+svg .mark { outline: none; cursor: default; }
+svg .mark.hot path, svg .mark.hot rect:not(.hit), svg .mark:focus-visible path, svg .mark:focus-visible rect:not(.hit) { filter: brightness(1.15); }
+svg .mark:focus-visible .hit, svg .hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; }
+
+.tip { position: absolute; display: none; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16); padding: 0.5rem 0.65rem; font-size: 0.82rem; line-height: 1.35; max-width: 20rem; }
+.tip-title { font-weight: 600; margin-bottom: 0.25rem; }
+.tip-row { display: grid; grid-template-columns: 14px auto 1fr; gap: 0.45rem; align-items: center; }
+.tip-key { width: 14px; height: 3px; border-radius: 2px; }
+.tip-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tip-lab { color: var(--ink-2); }
+
+details.tableview { font-size: 0.86rem; }
+details.tableview summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 0.15rem 0; }
+details.tableview summary:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.tbl, .tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.42rem 0.7rem 0.42rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { color: var(--ink-2); font-weight: 500; font-size: 0.8rem; white-space: nowrap; vertical-align: bottom; }
+table.wide { min-width: 52rem; }
+table.wide thead th { white-space: normal; line-height: 1.25; }
+table.wide tbody th { min-width: 15rem; max-width: 20rem; }
+table.wide td.key { font-weight: 600; }
+table.irr tbody th { min-width: 11rem; }
+table.irr { min-width: 44rem; }
+tbody th { font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tablecard { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.tablecard td:last-child, .tablecard th:last-child { padding-right: 0; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.controls .lab { color: var(--ink-2); font-size: 0.88rem; }
+button.seg { font: 500 0.88rem/1 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 999px; padding: 0.5rem 0.9rem; cursor: pointer; }
+button.seg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+footer { color: var(--ink-2); font-size: 0.86rem; max-width: 46rem; display: flex; flex-direction: column; gap: 0.5rem; }
+@media (max-width: 480px) {
+  main { padding: 1.5rem 1rem 3rem; gap: 2.2rem; }
+  figure.chart, .tablecard { padding: 0.9rem 0.8rem 0.8rem; }
+}
+@media (prefers-reduced-motion: no-preference) { button.seg { transition: background 0.15s, color 0.15s; } }
+
+</style>
+</head>
+<body>
+<main>
+<header class="prose">
+  <p class="kicker">Design study · Benban, Aswan · December 2026</p>
+  <h1>100 MW of round-the-clock solar power at Benban</h1>
+  <p class="lede">The cheapest plant that delivers 100 MW in every hour of 19 years of Aswan weather is PV with a large battery. A hydrogen turbine that runs every night costs two and a half times as much. Hydrogen still earns two places in the design: an electrolyser turns surplus solar into fuel sold at diesel parity, and one LM6000 burning stored hydrogen covers dust storms and evening peaks.</p>
+  <p class="lede">The reference plant costs USD 1.02 billion. Its levelised cost is USD 0.111 per kWh after hydrogen sales, and it needs a flat USD 0.130 per kWh for 25 years to return 14% to equity. That is level with Egyptian thermal power fuelled by imported LNG, and far above the subsidised grid price.</p>
+</header>
+
+<section aria-label="Headline figures for the reference plant">
+  <div class="tiles">
+    <div class="tile"><span class="label">Tariff for a 14% equity return</span><span class="value">$0.130/kWh</span><span class="note">flat nominal USD for 25 years; project IRR 9.6%</span></div>
+    <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">$0.111/kWh</span><span class="note">at 8.3% WACC, hydrogen sales credited; $0.173 without them</span></div>
+    <div class="tile"><span class="label">Capital cost</span><span class="value">$1.02 bn</span><span class="note">USD 10,240 per firm kW; debt 763 m, equity 327 m</span></div>
+    <div class="tile"><span class="label">Equity IRR at LNG-parity tariffs</span><span class="value">7.2% to 12.2%</span><span class="note">at USD 93 and 120 per MWh; hurdle is 14%</span></div>
+    <div class="tile"><span class="label">Hydrogen sold</span><span class="value">16,300 t/yr</span><span class="note">at USD 2.67/kg, the energy price of diesel at 0.80 USD/L</span></div>
+    <div class="tile"><span class="label">Hours short of 100 MW</span><span class="value">0</span><span class="note">in 19 weather years, 2005 to 2023, re-dispatched hour by hour</span></div>
+  </div>
+</section>
+
+<section id="plant">
+  <h2>What to build</h2>
+  <div class="prose">
+    <p>The reference plant is 654 MWac of single-axis tracking PV (817 MWdc), a 390 MW / 2,673 MWh lithium iron phosphate battery, a 107 MW alkaline electrolyser, 38 t of compressed hydrogen storage and one 50 MW LM6000 on 100% hydrogen. The optimiser sized every component against the hardest weather year in the record, then the fixed design was re-run on all 19 years.</p>
+    <p>Each row below is a complete plant that serves a flat 100 MW. Costs are for the 19-year average where the design was re-dispatched on every year.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap"><table class="wide"><thead><tr><th>Plant</th><th class="num">PV<br>MWac</th><th class="num">Battery<br>MW / MWh</th><th class="num">Electro-<br>lyser, MW</th><th class="num">H2 store<br>t</th><th class="num">LM6000<br>units</th><th class="num">Turbine<br>h/yr</th><th class="num">H2 sold<br>kt/yr</th><th class="num">Capex<br>USD m</th><th class="num">LCOE<br>USD/kWh</th><th class="num">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead><tbody><tr><th scope="row">Reference plant (hydrogen sold, steel-tube store)</th><td class="num">654</td><td class="num">390 / 2,673</td><td class="num">107</td><td class="num">38</td><td class="num">1</td><td class="num">1</td><td class="num">16.3</td><td class="num">1,024</td><td class="num">0.111</td><td class="num key">0.130</td></tr><tr><th scope="row">Reference without the turbine</th><td class="num">665</td><td class="num">400 / 2,703</td><td class="num">109</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">16.7</td><td class="num">931</td><td class="num">0.096</td><td class="num key">0.113</td></tr><tr><th scope="row">Lean plant, buried-pipe hydrogen store at 500 USD/kg</th><td class="num">425</td><td class="num">232 / 1,658</td><td class="num">30</td><td class="num">334</td><td class="num">1</td><td class="num">58</td><td class="num">3.6</td><td class="num">782</td><td class="num">0.114</td><td class="num key">0.127</td></tr><tr><th scope="row">Lean plant, rock-cavern hydrogen store at 100 USD/kg</th><td class="num">382</td><td class="num">214 / 1,540</td><td class="num">20</td><td class="num">386</td><td class="num">1</td><td class="num">175</td><td class="num">1.7</td><td class="num">593</td><td class="num">0.091</td><td class="num key">0.101</td></tr><tr><th scope="row">PV + battery only</th><td class="num">830</td><td class="num">524 / 1,791</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0.0</td><td class="num">793</td><td class="num">0.130</td><td class="num key">0.143</td></tr><tr><th scope="row">Lean plant, turbine burning diesel in poor weeks</th><td class="num">377</td><td class="num">210 / 1,530</td><td class="num">19</td><td class="num">394</td><td class="num">1</td><td class="num">800</td><td class="num">1.2</td><td class="num">550</td><td class="num">0.087</td><td class="num key">0.095</td></tr><tr><th scope="row">PV + battery + turbine, no hydrogen buyer</th><td class="num">502</td><td class="num">302 / 1,510</td><td class="num">2</td><td class="num">269</td><td class="num">1</td><td class="num">940</td><td class="num">0.0</td><td class="num">819</td><td class="num">0.132</td><td class="num key">0.145</td></tr><tr><th scope="row">Original concept: PV + nightly hydrogen turbine, no battery</th><td class="num">970</td><td class="num">none</td><td class="num">655</td><td class="num">353</td><td class="num">3</td><td class="num">4,721</td><td class="num">9.7</td><td class="num">1,918</td><td class="num">0.298</td><td class="num key">0.329</td></tr><tr><th scope="row">CSP tower + hydrogen turbine</th><td class="num">0</td><td class="num">none</td><td class="num">7</td><td class="num">624</td><td class="num">1</td><td class="num">204</td><td class="num">0.0</td><td class="num">1,758</td><td class="num">0.275</td><td class="num key">0.304</td></tr></tbody></table></div>
+    <p class="meta">LCOE at 8.3% after-tax WACC, net of hydrogen sales. Tariff is the flat nominal price per kWh that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years. One LM6000 unit is 50 MW at ISO conditions.</p></div>
+  <div class="callout">
+    <p><strong>Three results drive the design.</strong></p>
+    <ol>
+      <li><strong>Batteries carry the night.</strong> Solar power stored as hydrogen and burned in the LM6000 returns 25% of the energy; a battery returns 86%. The original concept, with no battery and the turbine running 4,721 hours a year, needs USD 0.329 per kWh.</li>
+      <li><strong>The electrolyser pays for the oversizing.</strong> A PV and battery plant sized for the worst week throws away 60% of its solar output in a normal year. Turning that surplus into hydrogen at diesel parity cuts the required tariff from USD 143 to 113 per MWh.</li>
+      <li><strong>The turbine is insurance and peak capacity.</strong> It adds USD 17 per MWh and ran 7 hours in the design year. It becomes a working part of the plant only when hydrogen can be stored cheaply in bulk.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="benchmarks">
+  <h2>Cost against Egypt's existing power</h2>
+  <div class="prose">
+    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD 50 per MWh. The level the country pays at the margin, on imported LNG at about USD 12.5 per MMBtu, is USD 93 per MWh for an efficient combined cycle and about USD 120 for the thermal fleet as a whole. Diesel generation costs USD 138 per MWh at the subsidised pump price.</p>
+    <p>The reference plant reaches cost equivalence with the LNG-fuelled fleet: at USD 120 per MWh it returns 12.2% to equity, and 15.4% without the turbine. Against the efficient LNG combined cycle it returns 7.2%, below the 14% hurdle. No firm solar design comes near the subsidised grid price.</p>
+  </div>
+  <figure class="chart" id="fig-ladder">
+    <figcaption><h3>Firm solar sits on the LNG rung of Egypt's cost ladder</h3>
+      <p class="sub">USD per MWh. Blue bars: flat 25-year tariff each plant needs for a 14% equity return. Grey bars: estimated cost of existing firm power.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <figure class="chart" id="fig-irr">
+    <figcaption><h3>Equity return at any tariff</h3>
+      <p class="sub">Levered after-tax equity IRR against the flat tariff, with hydrogen sold at USD 2.67/kg. Vertical markers are the benchmark costs in USD per MWh.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="tablecard"><h3>Returns if the plant is paid the benchmark price</h3><div class="tablewrap"><table class="wide irr"><thead><tr><th rowspan="2">Plant</th><th class="num" colspan="2">Subsidised grid<br>USD 0.050/kWh</th><th class="num" colspan="2">CCGT on LNG<br>USD 0.093/kWh</th><th class="num" colspan="2">Fleet at LNG parity<br>USD 0.120/kWh</th><th class="num" colspan="2">Diesel genset<br>USD 0.138/kWh</th></tr><tr><th class="num">Equity</th><th class="num">Project</th><th class="num">Equity</th><th class="num">Project</th><th class="num">Equity</th><th class="num">Project</th><th class="num">Equity</th><th class="num">Project</th></tr></thead><tbody><tr><th scope="row">Reference plant</th><td class="num key">-0.9%</td><td class="num">3.1%</td><td class="num key">7.2%</td><td class="num">6.9%</td><td class="num key">12.2%</td><td class="num">8.9%</td><td class="num key">15.4%</td><td class="num">10.2%</td></tr><tr><th scope="row">Reference without turbine</th><td class="num key">1.3%</td><td class="num">4.2%</td><td class="num key">10.1%</td><td class="num">8.1%</td><td class="num key">15.4%</td><td class="num">10.2%</td><td class="num key">18.9%</td><td class="num">11.5%</td></tr><tr><th scope="row">Lean plant, buried-pipe store</th><td class="num key">-7.9%</td><td class="num">0.4%</td><td class="num key">5.4%</td><td class="num">6.1%</td><td class="num key">12.3%</td><td class="num">8.9%</td><td class="num key">16.7%</td><td class="num">10.6%</td></tr><tr><th scope="row">Lean plant, cavern store</th><td class="num key">-4.7%</td><td class="num">1.8%</td><td class="num key">11.4%</td><td class="num">8.5%</td><td class="num key">20.1%</td><td class="num">11.8%</td><td class="num key">25.6%</td><td class="num">13.9%</td></tr><tr><th scope="row">PV + battery only</th><td class="num key">-17.6%</td><td class="num">-3.8%</td><td class="num key">0.7%</td><td class="num">4.1%</td><td class="num key">8.2%</td><td class="num">7.2%</td><td class="num key">12.8%</td><td class="num">9.0%</td></tr></tbody></table></div>
+    <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 9% for the project.</p></div>
+</section>
+
+<section id="why-battery">
+  <h2>Why the battery carries the night</h2>
+  <div class="prose">
+    <p>One MWh of solar power makes 19.7 kg of hydrogen at the specified 49 kWh/kg plus 1.4 kWh/kg for compression. The LM6000 burns 80 kg per MWh, so that hydrogen returns 0.25 MWh. Serving a 13-hour winter night this way takes four times the solar field per delivered MWh, a 655 MW electrolyser that works only in daylight, and three turbines. Capital cost reaches USD 1.92 billion.</p>
+    <p>There is also an opportunity cost. Hydrogen that can be sold at USD 2.67/kg is worth USD 214 per MWh of turbine output in fuel alone. The optimiser therefore burns hydrogen only when the alternative is a blackout.</p>
+  </div>
+  <figure class="chart" id="fig-capex">
+    <figcaption><h3>Where the capital goes</h3>
+      <p class="sub">Overnight capital cost in USD million, before financing costs during construction.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="operation">
+  <h2>How the reference plant runs</h2>
+  <div class="prose">
+    <p>In an average year the solar field can produce 2,127 GWh. The grid takes 876 GWh, the electrolyser runs the equivalent of 7,540 full-load hours, and 13% of the solar output goes unused. The battery makes about 360 full cycles a year.</p>
+    <p>The event that sizes the plant is a four-day dust spell on 6 to 9 May 2009, when PV output fell to about a third of normal. Both satellite datasets show it. During such a spell the electrolyser stops, the battery runs down and the turbine fires.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Week shown">
+    <span class="lab">Week shown</span>
+    <button class="seg" type="button" id="btn-stress" data-week="stress" aria-pressed="true">Dust spell, May 2009</button>
+    <button class="seg" type="button" id="btn-summer" data-week="summer" aria-pressed="false">Clear week in June</button>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-serve">
+      <figcaption><h3>What serves the 100 MW</h3><p class="sub">MW delivered to the grid, by source.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-pvuse">
+      <figcaption><h3>Where the solar output goes</h3><p class="sub">MW of available PV output, by use.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-soc">
+      <figcaption><h3>Battery state of charge</h3><p class="sub">Percent of 2,673 MWh.</p></figcaption>
+      <div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-ely">
+      <figcaption><h3>Electrolyser load</h3><p class="sub">MW drawn by the electrolyser and its compressors, from PV by day and from the battery at night.</p></figcaption>
+      <div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+</section>
+
+<section id="hydrogen">
+  <h2>Hydrogen: price, buyer and storage</h2>
+  <div class="prose">
+    <p>On an energy basis 1 kg of hydrogen equals 3.34 litres of diesel. The base case prices diesel at USD 0.80 per litre, an unsubsidised delivered price, which makes hydrogen worth USD 2.67/kg. Egypt's regulated pump price is EGP 20.50 per litre, about USD 0.37, or USD 1.24/kg of hydrogen.</p>
+    <p>The price matters more than any other single input. At USD 0.60 per litre the electrolyser still runs but the tariff rises to USD 143 per MWh. At the Egyptian pump price hydrogen sales stop altogether and the plant reverts to PV and battery with a hydrogen backup turbine at USD 145 per MWh. Above about USD 1.10 per litre, making hydrogen for sale pays on its own and the plant size is limited only by land and by buyers.</p>
+  </div>
+  <figure class="chart" id="fig-diesel">
+    <figcaption><h3>The diesel price sets the tariff</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, with the plant re-optimised at each diesel price. Horizontal lines are the LNG-parity benchmarks.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="tablecard"><h3>If the hydrogen market is smaller or cheaper</h3><div class="tablewrap"><table class="wide"><thead><tr><th>Plant</th><th class="num">PV<br>MWac</th><th class="num">Battery<br>MW / MWh</th><th class="num">Electro-<br>lyser, MW</th><th class="num">H2 store<br>t</th><th class="num">LM6000<br>units</th><th class="num">Turbine<br>h/yr</th><th class="num">H2 sold<br>kt/yr</th><th class="num">Capex<br>USD m</th><th class="num">LCOE<br>USD/kWh</th><th class="num">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead><tbody><tr><th scope="row">Diesel 0.80 USD/L, no limit on hydrogen sales (reference)</th><td class="num">654</td><td class="num">390 / 2,673</td><td class="num">107</td><td class="num">38</td><td class="num">1</td><td class="num">1</td><td class="num">16.3</td><td class="num">1,024</td><td class="num">0.111</td><td class="num key">0.130</td></tr><tr><th scope="row">Market takes 10,000 t a year</th><td class="num">639</td><td class="num">413 / 2,177</td><td class="num">64</td><td class="num">82</td><td class="num">1</td><td class="num">14</td><td class="num">10.0</td><td class="num">936</td><td class="num">0.118</td><td class="num key">0.134</td></tr><tr><th scope="row">Market takes 5,000 t a year</th><td class="num">557</td><td class="num">347 / 1,777</td><td class="num">35</td><td class="num">193</td><td class="num">1</td><td class="num">43</td><td class="num">5.0</td><td class="num">875</td><td class="num">0.125</td><td class="num key">0.139</td></tr><tr><th scope="row">Market takes 2,500 t a year</th><td class="num">516</td><td class="num">314 / 1,579</td><td class="num">20</td><td class="num">248</td><td class="num">1</td><td class="num">89</td><td class="num">2.5</td><td class="num">845</td><td class="num">0.128</td><td class="num key">0.142</td></tr><tr><th scope="row">No hydrogen buyer</th><td class="num">502</td><td class="num">302 / 1,510</td><td class="num">2</td><td class="num">269</td><td class="num">1</td><td class="num">940</td><td class="num">0.0</td><td class="num">819</td><td class="num">0.132</td><td class="num key">0.145</td></tr><tr><th scope="row">Hydrogen at Egyptian pump-price parity (diesel 0.37 USD/L)</th><td class="num">502</td><td class="num">302 / 1,510</td><td class="num">2</td><td class="num">269</td><td class="num">1</td><td class="num">943</td><td class="num">0.0</td><td class="num">819</td><td class="num">0.132</td><td class="num key">0.145</td></tr><tr><th scope="row">Diesel 0.60 USD/L</th><td class="num">644</td><td class="num">417 / 2,201</td><td class="num">66</td><td class="num">76</td><td class="num">1</td><td class="num">14</td><td class="num">10.4</td><td class="num">941</td><td class="num">0.127</td><td class="num key">0.143</td></tr><tr><th scope="row">Diesel 1.00 USD/L</th><td class="num">656</td><td class="num">365 / 2,845</td><td class="num">123</td><td class="num">34</td><td class="num">1</td><td class="num">6</td><td class="num">17.9</td><td class="num">1,061</td><td class="num">0.095</td><td class="num key">0.116</td></tr><tr><th scope="row">Lean cavern plant, no hydrogen buyer</th><td class="num">385</td><td class="num">217 / 1,525</td><td class="num">7</td><td class="num">385</td><td class="num">1</td><td class="num">941</td><td class="num">0.0</td><td class="num">577</td><td class="num">0.094</td><td class="num key">0.104</td></tr></tbody></table></div>
+    <p class="meta">Each row is re-optimised on the 2009 design year with one LM6000 and 8 hours of fuel in reserve. The reference plant sells 16,300 t a year, about 45 t a day. The nearest industrial hydrogen user is the KIMA fertiliser works in Aswan.</p></div>
+  <div class="prose">
+    <h3>Cheap bulk storage changes the turbine's job</h3>
+    <p>Steel tube storage at USD 750 per usable kg makes hydrogen too expensive to hold for rare events, so the reference plant oversizes PV and battery instead. If hydrogen can be stored for a few hundred dollars per kg, the optimiser builds a different plant: a little over half the solar field, a battery sized for a normal night, a small electrolyser, several hundred tonnes of stored hydrogen, and a turbine that covers the poor weeks.</p>
+    <p>With buried pipe at USD 500 per kg the lean plant needs USD 127 per MWh against 130 for the reference plant, and costs USD 782 million instead of 1,024 million. It sells 3.6 thousand tonnes of hydrogen a year instead of 16.3, so it depends far less on finding a buyer. Its 334 t store holds 84 hours of full turbine output; the turbine runs 58 hours in an average year and 146 in the hardest. With a lined rock cavern at USD 100 per kg the tariff falls to USD 101 per MWh, and it is USD 104 with no hydrogen buyer at all. Aswan granite is a plausible host rock, but no lined cavern stores hydrogen commercially yet, so this is an option to test, not a base case.</p>
+    <h3>A diesel tank does the same job for less</h3>
+    <p>The LM6000 is a dual-fuel machine. If it may burn diesel from a tank in the poor weeks, the plant needs no bulk hydrogen store and no proof of 100% hydrogen firing. Hydrogen is priced at diesel parity, so a MWh from bought diesel costs the same as a MWh from hydrogen that could have been sold. That plant needs USD 95 per MWh and USD 550 million. The turbine supplies 1.2% of the year's energy, burning about 2.8 million litres of diesel in an average year; the other 98.8% is solar. It is the cheapest firm design found, at the price of not being fully renewable.</p>
+  </div>
+  <figure class="chart" id="fig-storage">
+    <figcaption><h3>Storage cost decides between the two plants</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, against the installed cost of hydrogen storage. Hydrogen sold at USD 2.67/kg throughout. Each plant holds 100 MW through all 19 weather years.</p></figcaption>
+    <div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="tower">
+  <h2>PV or tower</h2>
+  <div class="prose">
+    <p>The optimiser was offered a molten-salt tower in every hybrid case and never built one at current costs. A tower depends on direct sunlight, which dust and haze cut far more than they cut the total light a PV panel uses. Holding 100 MW through the record with tower and hydrogen turbine alone takes a solar multiple of 4.3, 49 hours of salt storage and USD 1.76 billion, for USD 304 per MWh.</p>
+    <p>Forcing one 110 MW tower with 10 hours of storage into the mix raises the tariff from USD 131 to 198 per MWh. At Chinese domestic tower costs, 58% of the base, the optimiser is indifferent. At 45% it builds a tower and the tariff falls to USD 125 per MWh. </p>
+  </div>
+  <div class="tablecard"><div class="tablewrap"><table class="wide"><thead><tr><th>Plant</th><th class="num">PV<br>MWac</th><th class="num">Battery<br>MW / MWh</th><th class="num">Electro-<br>lyser, MW</th><th class="num">H2 store<br>t</th><th class="num">LM6000<br>units</th><th class="num">Turbine<br>h/yr</th><th class="num">H2 sold<br>kt/yr</th><th class="num">Capex<br>USD m</th><th class="num">LCOE<br>USD/kWh</th><th class="num">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead><tbody><tr><th scope="row">CSP tower + hydrogen turbine, 100% firm</th><td class="num">0</td><td class="num">none</td><td class="num">7</td><td class="num">624</td><td class="num">1</td><td class="num">204</td><td class="num">0.0</td><td class="num">1,758</td><td class="num">0.275</td><td class="num key">0.304</td></tr><tr><th scope="row">One 110 MW tower forced into the reference mix</th><td class="num">577</td><td class="num">317 / 1,780</td><td class="num">141</td><td class="num">37</td><td class="num">1</td><td class="num">8</td><td class="num">22.4</td><td class="num">1,536</td><td class="num">0.170</td><td class="num key">0.198</td></tr><tr><th scope="row">Tower offered at Chinese cost (58% of base)</th><td class="num">653</td><td class="num">391 / 2,665</td><td class="num">106</td><td class="num">38</td><td class="num">1</td><td class="num">6</td><td class="num">16.0</td><td class="num">1,023</td><td class="num">0.112</td><td class="num key">0.131</td></tr><tr><th scope="row">Tower offered at 45% of base cost</th><td class="num">349</td><td class="num">176 / 1,129</td><td class="num">40</td><td class="num">34</td><td class="num">1</td><td class="num">9</td><td class="num">5.3</td><td class="num">800</td><td class="num">0.111</td><td class="num key">0.125</td></tr></tbody></table></div>
+    <p class="meta">Tower costs follow the NREL SAM 2025 default set, about USD 6,100 per net kW for a solar multiple of 2.4 with 10 hours of storage; projects outside China have cost this or more. Performance was calibrated to SAM runs at the site.</p></div>
+</section>
+
+<section id="peak">
+  <h2>Peak capacity</h2>
+  <div class="prose">
+    <p>The reference plant can deliver 150 MW whenever asked: 100 MW firm plus the 50 MW turbine, with 38 t of hydrogen behind it, enough for 10 hours at full output from a full store. The electrolyser refills that store in less than a day. On hot afternoons the turbine's output falls to about 45 MW even with evaporative inlet cooling.</p>
+    <p>A contracted evening block is cheaper from the battery than from the turbine. Adding 40 MW from 18:00 to 22:00 every day costs USD 146 per MWh of peak energy, met almost entirely by more PV and battery. A second turbine adds USD 18 per MWh to the base tariff for 50 MW more reserve.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap"><table class="wide"><thead><tr><th>Plant</th><th class="num">PV<br>MWac</th><th class="num">Battery<br>MW / MWh</th><th class="num">Electro-<br>lyser, MW</th><th class="num">H2 store<br>t</th><th class="num">LM6000<br>units</th><th class="num">Turbine<br>h/yr</th><th class="num">H2 sold<br>kt/yr</th><th class="num">Capex<br>USD m</th><th class="num">LCOE<br>USD/kWh</th><th class="num">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead><tbody><tr><th scope="row">Reference plant: one LM6000, 8 h of fuel in reserve</th><td class="num">654</td><td class="num">390 / 2,673</td><td class="num">107</td><td class="num">38</td><td class="num">1</td><td class="num">1</td><td class="num">16.3</td><td class="num">1,024</td><td class="num">0.111</td><td class="num key">0.130</td></tr><tr><th scope="row">Plus a contracted 40 MW block, 18:00 to 22:00 every day</th><td class="num">699</td><td class="num">426 / 2,928</td><td class="num">113</td><td class="num">39</td><td class="num">1</td><td class="num">6</td><td class="num">17.1</td><td class="num">1,097</td><td class="num">0.113</td><td class="num key">0.132</td></tr><tr><th scope="row">Two LM6000 units (100 MW of reserve)</th><td class="num">654</td><td class="num">390 / 2,673</td><td class="num">107</td><td class="num">70</td><td class="num">2</td><td class="num">6</td><td class="num">16.1</td><td class="num">1,127</td><td class="num">0.128</td><td class="num key">0.148</td></tr><tr><th scope="row">One unit with 24 h of fuel in reserve</th><td class="num">654</td><td class="num">390 / 2,673</td><td class="num">107</td><td class="num">102</td><td class="num">1</td><td class="num">7</td><td class="num">16.1</td><td class="num">1,073</td><td class="num">0.120</td><td class="num key">0.139</td></tr><tr><th scope="row">Combined-cycle turbine instead of simple cycle</th><td class="num">649</td><td class="num">389 / 2,568</td><td class="num">100</td><td class="num">43</td><td class="num">1</td><td class="num">7</td><td class="num">15.1</td><td class="num">1,093</td><td class="num">0.125</td><td class="num key">0.144</td></tr></tbody></table></div>
+    <p class="meta">Tariffs are per MWh of all energy delivered, including the peak block where there is one.</p></div>
+</section>
+
+<section id="firmness">
+  <h2>How firm is firm</h2>
+  <div class="prose">
+    <p>The last half percent of energy is the expensive part. A PV and battery plant that may miss 0.5% of the year's energy needs USD 88 per MWh; the same plant held to every hour needs USD 143. The hydrogen loop is the plant's answer to that gap.</p>
+    <p>Each design was sized on one weather year and then run on all 19. The reference plant met the full 100 MW in every hour of all 19 years. The same plant without the turbine fell short for 5 hours in 2 of the years, and PV with battery alone for 24 hours in 5. That is the turbine's value as insurance. Plants that lean on stored hydrogen need more care. Sized on 2009 alone, the cavern design ran short in 9 of the 19 years, because a long poor winter drains a hydrogen store more than one dust spell does. The lean plants in this report were therefore sized on 2009 together with the years that defeated the first attempt (2009 for the cavern plant). Result: cavern plant, 774 hours short across 19 years; buried-pipe plant, no hour short in 19 years.</p>
+  </div>
+  <figure class="chart" id="fig-firm">
+    <figcaption><h3>The cost of the last half percent</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, against the share of annual energy the plant must deliver.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="grid2">
+    <figure class="chart" id="fig-years">
+      <figcaption><h3>Reference plant across 19 weather years</h3>
+        <p class="sub">Hydrogen sold, thousand tonnes. The table adds load served, turbine use and the NASA weather stress test.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-years-lean">
+      <figcaption><h3>Lean plant: the turbine works every year</h3>
+        <p class="sub">Turbine running hours in each weather year for the lean plant with a rock-cavern store.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+</section>
+
+<section id="sensitivity">
+  <h2>What moves the answer</h2>
+  <div class="prose">
+    <p>Each bar re-optimises the reference plant with one input changed. Battery cost and the cost of capital move the tariff most. The specified 49 kWh/kg is a stack-level figure; a plant-level 53.5 kWh/kg adds about USD 5 per MWh.</p>
+  </div>
+  <figure class="chart" id="fig-tornado">
+    <figcaption><h3>Tariff range for each input</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, design year. The vertical line is the reference plant.</p></figcaption>
+    <div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="assumptions">
+  <h2>Assumptions and where they come from</h2>
+  <div class="prose">
+    <p>Web search was available for the site, PV, battery and tower research and for the Egyptian diesel price. It ran out before the electrolyser, turbine, benchmark and financing research, so those inputs are recalled from published sources up to mid-2026 and were not re-checked online. They are marked below.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">
+  <table>
+    <thead><tr><th>Input</th><th>Base value</th><th>Basis</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Site and resource</th><td>Benban / Kom Ombo, 24.45 N 32.72 E. GHI 2,370 and DNI 2,500 kWh/m² a year</td><td>PVGIS-SARAH3 hourly 2005 to 2023, scaled down to ground-measured long-term values; NASA POWER as an independent stress test</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">PV</th><td>USD 450 per kWdc, DC/AC 1.25, 2,604 kWh/kWp, fixed O&amp;M USD 8 per kWac-year</td><td>Recent Egyptian projects at USD 0.41 to 0.49 per Wdc; single-axis tracking, bifacial</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost; 86% round trip</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems; augmentation holds capacity</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">CSP tower</th><td>NREL SAM 2025 default costs; 41.2% gross cycle, dry cooled</td><td>SAM cost set and SAM runs at the site; Chinese towers cost about 58% of this</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Electrolyser</th><td>49 kWh/kg, USD 1,200 per kW installed, stack life 80,000 h</td><td>49 kWh/kg is the owner's figure. Cost is for Chinese pressurised alkaline units built in Egypt</td><td><span class="pill warn">Owner's premise; cost recalled</span></td></tr>
+      <tr><th scope="row">Compression and storage</th><td>1.4 kWh/kg; USD 750 per usable kg in steel tubes</td><td>Buried pipe about USD 500 per kg; lined rock cavern about USD 100 per kg, not yet commercial for hydrogen</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">LM6000 on hydrogen</th><td>50 MW per unit, 37.5% average efficiency, USD 1,515 per kW, 80 kg/MWh</td><td>Water-injected combustor variants are rated for 100% hydrogen; no unit runs on 100% hydrogen commercially yet</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Hydrogen price</th><td>USD 2.67/kg, equal in energy to diesel at USD 0.80 per litre; no sale limit</td><td>Owner's premise of diesel parity. Egyptian pump price EGP 20.50 per litre gives USD 1.24/kg</td><td><span class="pill warn">Owner's premise; pump price sourced</span></td></tr>
+      <tr><th scope="row">Benchmarks</th><td>USD 50, 93, 120, 138 and 240 per MWh</td><td>Estimates built from regulated gas price, LNG at about USD 12.5 per MMBtu and diesel prices</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Finance</th><td>70% debt at 7.5% over 18 years; equity hurdle 14%; tax 22.5%; inflation 2.3%; 25-year life</td><td>Development-bank financing terms seen on recent Egyptian renewables; 2% of electricity revenue paid for land</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section id="limits">
+  <h2>Checks and limits</h2>
+  <div class="prose">
+    <p>Audit results pending.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Method: hourly weather for 2005 to 2023 feeds a PV model and a tower model. A linear programme sizes every component and schedules every hour of the year to minimise the tariff needed for the target equity return. A project-finance model then computes LCOE, tariff and IRR in nominal USD with tax, debt service and replacements. Model code and results are in the project repository under egypt_solar_h2.</p>
+</footer>
+</main>
+
+<script type="application/json" id="report-data">{"ladder":[{"label":"Grid cost of supply (subsidised gas)","value":50.0,"kind":"Existing cost benchmark","color":"var(--muted)","note":"existing cost of firm power"},{"label":"CCGT on imported LNG","value":93.0,"kind":"Existing cost benchmark","color":"var(--muted)","note":"existing cost of firm power"},{"label":"Lean plant, turbine on diesel in poor weeks","value":95.3364,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Lean plant, hydrogen stored in a rock cavern","value":100.8413,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Reference plant without the turbine","value":112.7888,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Thermal fleet at LNG parity","value":120.0,"kind":"Existing cost benchmark","color":"var(--muted)","note":"existing cost of firm power"},{"label":"Lean plant, hydrogen stored in buried pipe","value":126.7885,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Reference plant: PV + battery + electrolyser + one LM6000","value":130.0407,"kind":"Plant option","strong":true,"color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Diesel genset, Egyptian pump price","value":138.0,"kind":"Existing cost benchmark","color":"var(--muted)","note":"existing cost of firm power"},{"label":"PV + battery only","value":142.7254,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Diesel genset, unsubsidised diesel","value":240.0,"kind":"Existing cost benchmark","color":"var(--muted)","note":"existing cost of firm power"},{"label":"CSP tower + hydrogen turbine","value":304.0853,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"},{"label":"Original concept: PV + nightly hydrogen turbine, no battery","value":329.3701,"kind":"Plant option","color":"var(--s1)","note":"tariff for a 14% equity return"}],"capex":{"keys":[{"key":"PV","name":"PV","color":"var(--s1)"},{"key":"Battery","name":"Battery","color":"var(--s2)"},{"key":"Electrolyser + compression","name":"Electrolyser + compression","color":"var(--s3)"},{"key":"H2 storage","name":"Hydrogen storage","color":"var(--s4)"},{"key":"LM6000 turbines","name":"LM6000 turbines","color":"var(--s5)"},{"key":"CSP field + receiver","name":"CSP field + receiver","color":"var(--s6)"},{"key":"Thermal storage","name":"Thermal storage","color":"var(--s7)"},{"key":"Steam power block","name":"Steam power block","color":"var(--s8)"}],"rows":[{"label":"Reference plant","strong":true,"values":{"PV":378.70222909710003,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":399.3260853611,"Electrolyser + compression":138.2158441936,"H2 storage":29.7343077064,"LM6000 turbines":78.0225},"total":1024.0009663582},{"label":"Reference without turbine","strong":false,"values":{"PV":385.29256169859997,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":404.88925938529997,"Electrolyser + compression":141.2599264362,"H2 storage":2.6733e-06,"LM6000 turbines":0.0},"total":931.4417501933},{"label":"Lean plant, buried-pipe store","strong":false,"values":{"PV":246.3008287373,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":246.051421717,"Electrolyser + compression":39.2773205325,"H2 storage":172.0310372916,"LM6000 turbines":78.0225},"total":781.6831082783999},{"label":"Lean plant, cavern store","strong":false,"values":{"PV":221.26694093860002,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":228.2589819636,"Electrolyser + compression":25.8196345696,"H2 storage":39.7548014626,"LM6000 turbines":78.0225},"total":593.1228589343},{"label":"PV + battery only","strong":false,"values":{"PV":480.6845962903,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":312.3541522499,"Electrolyser + compression":0.0,"H2 storage":0.0,"LM6000 turbines":0.0},"total":793.0387485402},{"label":"One tower added to the mix","strong":false,"values":{"PV":334.1097627082,"CSP field + receiver":351.79938005400004,"Thermal storage":102.64268438410001,"Steam power block":182.1830010009,"Battery":275.7792740981,"Electrolyser + compression":183.14619283250002,"H2 storage":28.543027277100002,"LM6000 turbines":78.0225},"total":1536.2258223548},{"label":"CSP tower + hydrogen turbine","strong":false,"values":{"PV":0.0,"CSP field + receiver":640.1579136561,"Thermal storage":362.96975540499994,"Steam power block":185.4939824132,"Battery":0.0,"Electrolyser + compression":9.052411274399999,"H2 storage":481.96672862919996,"LM6000 turbines":78.0225},"total":1757.663291378},{"label":"Original concept, no battery","strong":false,"values":{"PV":561.7163307504,"CSP field + receiver":0.0,"Thermal storage":0.0,"Steam power block":0.0,"Battery":0.0,"Electrolyser + compression":849.7664345031001,"H2 storage":272.3318197165,"LM6000 turbines":234.0675},"total":1917.88208497}]},"dispatch":{"stress":{"label":"Dust spell, May 2009","start_hour":2928,"n":168,"pv_grid":[0.0,0.0,0.0,0.0,0.0,0.0,79.09,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,78.16,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,46.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,78.79,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,3.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,9.59,23.3,100.0,100.0,100.0,100.0,100.0,64.47,52.27,46.28,47.38,100.0,4.63,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,49.26,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,23.39,2.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,34.5,97.6,100.0,100.0,100.0,100.0,51.84,56.25,22.08,41.79,5.36,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.87,33.4,100.0,100.0,100.0,100.0,100.0,81.42,52.86,100.0,37.67,40.11,4.7,0.0,0.0,0.0,0.0,0.0],"bat_grid":[100.0,100.0,100.0,100.0,100.0,100.0,20.909999999999997,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,21.840000000000003,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,54.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,21.209999999999994,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,96.95,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,90.41,74.10000000000001,0.0,0.0,0.0,0.0,0.0,35.53,47.73,53.72,52.62,0.0,95.37,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,68.91,0.740000000000002,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,76.61,97.7,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,91.53,0.0,0.0,65.5,2.4000000000000057,0.0,0.0,0.0,0.0,48.16,43.75,77.92,58.21,94.64,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,58.13,66.08999999999999,0.0,0.0,0.0,0.0,0.0,18.58,47.14,0.0,62.33,59.89,95.3,100.0,100.0,100.0,100.0,100.0],"gt":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,31.09,50.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8.47,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.51,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"pv_bat":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,245.9,334.77,337.5,336.59,336.19,328.93,336.63,336.45,332.21,233.34,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,153.82,373.69,389.78,389.78,195.1,389.78,304.01,355.94,46.85,0.0,104.69,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,135.45,54.15,389.78,144.8,389.78,389.78,278.8,389.78,111.45,38.91,0.06,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,59.46,77.75,389.78,270.61,6.54,0.0,0.0,0.0,0.0,36.06999999999999,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,91.43,214.26999999999998,306.84,321.82,389.78,389.78,125.44999999999999,389.78,61.78999999999999,28.669999999999987,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,53.58,389.78,0.0,0.0,227.26,127.86,108.91999999999999,0.81,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,118.55,389.78,101.93,245.5,52.379999999999995,0.0,0.0,167.20999999999998,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"pv_ely":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,62.599999999999994,91.81000000000006,92.60000000000002,92.29000000000002,92.16000000000003,91.87999999999994,92.31000000000006,92.28000000000003,91.04000000000002,58.66,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,109.53000000000003,109.53000000000003,109.52999999999997,109.52999999999997,109.53,109.52999999999997,109.52999999999997,109.53000000000003,109.53,54.50999999999999,109.53000000000003,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,109.53000000000003,109.53,109.52999999999997,109.52999999999997,109.52999999999997,109.52999999999997,109.52999999999997,109.52999999999997,109.53000000000002,109.53,31.720000000000002,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,7.105427357601002e-15,0.0,10.54000000000002,0.0,6.217248937900877e-15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,109.52999999999997,109.52999999999997,0.0,109.52999999999997,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4210854715202004e-14,34.33000000000004,0.0,0.0,0.0,1.4210854715202004e-14,0.0,2.220446049250313e-15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4210854715202004e-14,2.080000000000041,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"curt":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,28.889999999999986,74.82999999999993,107.29999999999995,108.51999999999998,109.04999999999995,116.59000000000003,108.45999999999992,97.77999999999997,64.51999999999998,27.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,38.09000000000003,38.09000000000003,0.0,29.550000000000068,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,38.09000000000003,0.0,38.09000000000003,38.09000000000003,0.0,3.1100000000000136,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,19.090000000000032,11.990000000000009,0.0,38.09000000000003,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"soc":[49.26680322434163,40.81202126611894,32.35723930789625,23.903205692916455,15.650102238653844,7.481935742459768,0.8437570063636116,0.0,6.639301250960498,17.540043098584043,28.568003297499665,39.551437073463056,50.5154139251112,61.215973955260445,72.20090441770964,83.17797727610841,93.95786169000449,99.99998503313515,94.69759898560577,86.24169451251873,77.78616421105315,69.33063390958756,60.87547777974343,52.420321649899286,43.96516552005515,35.510383561832455,27.055975775231214,18.60156798862997,10.65416274908979,6.2146164606178385,2.1791755233089463,0.0,5.337558179945419,18.304475721200834,31.82928315003414,45.35371640724599,52.1228552108487,65.6469142964391,76.19443813341643,88.54359832766238,90.16787733636502,87.94604624821109,91.57700766273547,83.12147736126988,74.6659470598043,66.21041675833871,57.755260628494575,49.710944938999546,44.48488990224542,40.44907479331508,36.41325968438474,32.3774445754544,28.34200363814551,24.30656270083662,20.271121763527727,19.414642922034908,24.114612659034165,25.992954198699497,39.517761627532806,44.54138981708396,58.065823074295814,71.58988215988623,81.26259274591982,94.78627765988877,98.6518446810606,99.99998503313515,99.99998503313515,96.08652404441806,92.04958642062338,88.01302296845014,83.97645951627692,79.93989606410366,75.9037067835519,71.86714333137866,67.83095405082688,63.79476477027509,59.75894966134475,55.72276038079296,51.68694527186262,48.03802361950876,45.047644020902126,47.11007799831952,49.80673287409005,63.331166131301906,72.71988045665701,72.94513177276826,71.51018360451796,69.58319975406448,67.41412686453461,65.28995456957841,66.54006195683377,62.69058431538417,58.65439503483238,54.61857992590205,50.582764816971704,46.54694970804137,42.51113459911103,38.47531949018069,34.4398785528718,30.404437615562905,26.368996678254014,22.333555740945123,19.55271225034895,19.522404349011723,22.694631355641743,30.129421473799155,40.775726618838554,51.94213031768967,65.46618940328008,78.98987431724905,83.34149027468088,96.86517518864984,99.00730772143551,99.99998503313515,96.9067082386305,92.96293934857619,88.92637589640294,84.8898124442297,80.85324899205648,76.81668553988325,72.78049625933147,68.74430697877968,64.7081176982279,60.67192841767611,56.63611330874576,52.59992402819398,48.90610178126645,50.76423805337363,64.2886713105855,61.64440046181758,61.54636749699839,69.43053773251398,73.86596813315002,77.64360482328173,77.6701710084045,75.72560109174299,73.95876269526894,70.81347604538313,68.46330409107277,64.64338600771751,60.60719672716573,56.571381618235385,52.53556650930505,48.49937722875326,44.46393629144437,40.42812118251403,36.39268024520514,32.3568651362748,28.321424198965907,24.285983261657016,20.250916495969573,17.90486042949514,15.238139283440391,19.351033746388868,32.87584117522218,36.4121371695204,44.93015413176768,46.74675735389421,45.99654325289242,44.09313221459012,49.89466320513016,47.37873322251866,44.96158454796925,41.115474451112675,37.08003351380379,33.0445925764949,29.009151639186005,24.973710701877113],"ely":[109.52,109.52,109.52,104.53,102.43,64.52,0.0,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.52,109.52,109.52,96.96,10.02,0.01,0.01,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.52,109.52,109.52,99.35,29.49,0.01,0.01,0.0,0.0,0.0,0.0,0.0,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,31.72,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.54,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,109.53,109.53,0.0,109.53,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,34.33,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.07,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"h2_store":[35.32,35.35,35.41,35.52,35.63,35.88,35.67,34.32,34.79,35.07,35.19,35.19,35.1,35.05,35.07,35.11,35.14,35.17,35.19,35.21,35.23,35.26,35.28,35.3,35.34,35.45,35.68,36.13,36.63,35.78,34.82,33.79,34.51,34.9,35.1,35.21,35.28,35.34,35.38,35.4,35.36,35.29,35.22,35.22,35.36,35.73,36.37,37.18,37.02,36.44,35.92,35.43,34.94,34.43,33.89,33.25,34.3,35.0,35.22,35.2,35.14,35.24,35.57,36.15,36.99,38.17,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.28,38.28,38.28,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,36.0,32.0,32.0,32.0,32.0,32.0,34.17,36.33,36.33,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,37.81,37.81,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.45,38.45,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49,38.49]},"summer":{"label":"Clear week in June","start_hour":4104,"n":168,"pv_grid":[0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,65.94,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,72.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,69.87,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,73.28,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,76.34,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,71.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,76.63,0.0,0.0,0.0,0.0,0.0],"bat_grid":[100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,34.06,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,28.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,30.129999999999995,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,26.72,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,23.659999999999997,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,28.700000000000003,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,23.370000000000005,100.0,100.0,100.0,100.0,100.0],"gt":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"pv_bat":[0.0,0.0,0.0,0.0,0.0,0.0,116.0,291.48,308.55,304.82,302.7,301.62,303.07,301.3,303.4,306.08,303.18,227.88,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,120.71,289.79,308.97,305.31,303.24,302.18,303.37,302.53,304.0,306.68,297.53,227.15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,126.16,292.79,307.11,303.33,301.18,302.09,299.88,300.48,301.98,304.7,304.06,230.62,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,137.5,299.35,307.35,303.73,301.67,302.62,300.48,301.13,302.68,305.48,294.25,220.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,130.07,291.74,306.05,302.2,299.99,298.85,300.48,299.16,300.66,303.38,302.1,241.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,90.3,282.43,310.01,306.95,304.84,304.94,303.53,304.05,305.42,307.93,304.26,230.65,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,119.84,284.68,309.15,305.5,303.44,302.39,303.22,302.73,304.19,306.83,304.52,223.22,0.0,0.0,0.0,0.0,0.0,0.0],"pv_ely":[0.0,0.0,0.0,0.0,0.0,0.0,31.349999999999994,77.01999999999998,82.46999999999997,81.06,80.27000000000004,79.83999999999997,79.25999999999999,79.69999999999999,80.53000000000003,81.54000000000002,80.69,55.34000000000003,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,30.459999999999994,76.46999999999997,82.63,81.25,80.45999999999998,80.07,79.39999999999998,80.21000000000004,80.76999999999998,81.77999999999997,78.82000000000005,54.82000000000002,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,29.310000000000002,77.38,81.94,80.50999999999999,79.69999999999999,78.68,79.19999999999999,79.43,80.00999999999999,81.04000000000002,80.96999999999997,56.04000000000002,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,29.889999999999986,79.53999999999996,82.01999999999998,80.65999999999997,79.88999999999999,78.88,79.43,79.68,80.27999999999997,81.32999999999998,77.67000000000002,52.879999999999995,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,29.150000000000034,76.96999999999997,81.56,80.10000000000002,79.25999999999999,78.82,78.07,78.94,79.50999999999999,80.55000000000001,80.25999999999999,58.98000000000002,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,37.750000000000014,74.14999999999998,83.01999999999998,81.86000000000001,81.06,80.07999999999998,80.56,80.75999999999999,81.26999999999998,82.21999999999997,81.11000000000001,56.21000000000001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,30.47999999999999,74.76999999999998,82.68,81.31,80.53000000000003,80.13,79.40999999999997,80.25999999999999,80.81,81.82,81.17000000000002,53.97,0.0,0.0,0.0,0.0,0.0,0.0],"curt":[0.0,0.0,0.0,0.0,0.0,0.0,18.73999999999998,77.80999999999995,146.38,151.51999999999998,154.42999999999995,155.94,155.07,156.39999999999998,153.46999999999997,149.77999999999997,103.85000000000002,43.92999999999995,2.469999999999999,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.180000000000035,75.50999999999999,145.79999999999995,150.83999999999997,153.7,155.14999999999998,154.63,154.65999999999997,152.63,148.94,90.00999999999999,46.0,3.019999999999996,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,22.17999999999998,79.35999999999996,148.34999999999997,153.56,156.51999999999998,156.63,158.32,157.48999999999995,155.40999999999997,151.65999999999997,114.63,45.5,2.8299999999999983,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,25.50999999999999,83.78999999999996,148.02999999999997,153.01,155.83999999999997,155.89999999999998,157.48999999999995,156.58999999999997,154.44,150.58999999999997,89.12999999999994,42.44,3.1500000000000057,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,23.579999999999984,80.16000000000003,149.78999999999996,155.09999999999997,158.14999999999998,159.72999999999996,158.84999999999997,159.29999999999995,157.22999999999996,153.46999999999997,113.99000000000001,49.329999999999984,3.4399999999999977,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.25,69.69999999999999,138.57000000000005,148.58999999999997,151.5,152.38,153.31,152.58999999999997,150.70999999999998,147.25,99.97000000000003,51.139999999999986,3.0400000000000063,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.920000000000016,74.93,145.57,150.58999999999997,153.42999999999995,154.88,154.76999999999998,154.40999999999997,152.39999999999998,148.75,105.06,42.629999999999995,3.8900000000000006,0.0,0.0,0.0,0.0,0.0],"soc":[51.316515366629815,42.782783196281756,34.249425197555134,25.71644137044996,17.18345754334479,8.650473716239617,0.11748988913444525,0.9885614238637082,9.79094881841092,19.405288631498724,28.83366514872723,38.155776925464714,47.42325964547089,56.71768272222128,65.96757937601943,75.32411494193006,84.81422977669736,94.1692686561222,99.8881077183224,93.9982722251208,85.46229502504406,76.92669199658874,68.39146313975489,59.85660845454249,51.322127940951525,42.78802159898201,34.2539152570125,25.720183086664434,17.186450916316367,8.653092917589747,0.11973491886312891,1.1180248048844663,9.839591129199068,19.474884553087918,28.9275822257105,38.27663435919219,47.57255412242836,56.88269240727952,66.19582406510227,75.58304170397157,85.10346444007611,94.18685472233022,99.85967067509242,94.19134478178759,85.63965237361008,77.08908248029688,68.53851258698367,59.98869103691337,51.438869486843075,42.88942210839423,34.34034890156682,25.791649866360864,17.242950831154907,8.694251795948949,0.14630110398588564,1.287150377778636,10.14977940337886,19.69302660839168,29.04731714457363,38.29384625377876,47.53064690082626,56.711695976278115,65.92267878144575,75.2088700825243,84.63088568218821,94.02783178321513,99.87014748049293,94.12436806154854,85.57828822769271,77.03258256545833,68.48762524646685,59.94304209909681,51.39883312334822,42.854998319221075,34.31116351509393,25.76770288258824,17.224242250082543,8.681155789198293,0.13806932831404553,1.6961199600205106,10.873427319257896,20.428273844535582,29.802395476654233,39.07361991287488,48.33698674504514,57.547969550212784,66.79150528644634,76.11286871994092,85.57342399661391,94.49666882488857,99.85330975752781,94.2317553169039,85.6770695357548,77.12313209784857,68.5695688315638,60.016379736900475,51.463564813858596,42.91112406243817,34.35905748263919,25.8069909028402,17.255298494662664,8.70360608648513,0.15191367830759478,1.4222263331211031,10.23209716009726,19.722960338107463,29.021499302693766,38.20890929571023,47.33907103064525,56.49542477908159,65.64092755049596,74.86126464619977,84.21742604048896,93.51746169156107,99.83871706429136,94.3275432519944,85.76462569517345,77.20208230997396,68.64028726801733,60.079240569303614,51.5181938705899,42.95752134349763,34.397222988026805,25.837298804177433,17.27700044870661,8.717076264857232,0.15752625262930398,0.39475106062687815,8.767589433752615,18.454892713022637,27.989159799120728,37.417536316349235,46.8099923579188,56.17251466977259,65.56085482350623,75.01766838396473,84.59908109436518,94.00874903052132,99.85854816022807,94.18909975205891,85.63740734388136,77.08683745056817,68.53664172887643,59.98682017880614,51.43737280035729,42.88829959352989,34.33922638670248,25.79090152311797,17.24220248791201,8.6938776243275,0.1455527607429911,1.1142830886699935,9.590018657693731,19.23391802887587,28.695595820413185,38.054002244431054,47.35965046982486,56.66492452359721,65.98741047195614,75.38285988649729,84.91001771178789,94.330536624966,99.83273031834821,94.33203331145178,85.76799323976648,77.20470151132407,68.64215812612457,60.07961474092507],"ely":[109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53,109.53],"h2_store":[35.24,35.24,35.25,35.25,35.25,35.26,35.26,35.26,35.27,35.27,35.28,35.28,35.28,35.29,35.29,35.3,35.3,35.3,35.31,35.31,35.31,35.32,35.32,35.32,35.32,35.32,35.32,35.33,35.33,35.32,35.32,35.32,35.32,35.32,35.32,35.32,35.31,35.31,35.31,35.3,35.3,35.3,35.29,35.29,35.28,35.28,35.27,35.27,35.27,35.26,35.26,35.25,35.25,35.25,35.24,35.24,35.24,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.22,35.22,35.22,35.22,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.24,35.24,35.24,35.24,35.24,35.25,35.25,35.25,35.25,35.25,35.26,35.26,35.26,35.26,35.26,35.26,35.26,35.27,35.27,35.27,35.27,35.27,35.27,35.26,35.26,35.26,35.26,35.26,35.26,35.26,35.26,35.25,35.25,35.25,35.25,35.25,35.25,35.24,35.24,35.24,35.24,35.24,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.23,35.24,35.24,35.24,35.24,35.25,35.25,35.25,35.25,35.26,35.26,35.26,35.26,35.27,35.27,35.27,35.27,35.28,35.28,35.28,35.28,35.28,35.28,35.29,35.29,35.29,35.29,35.29,35.29,35.29,35.29,35.28]}},"tornado":{"base":130.747,"rows":[{"label":"Battery cost","low":110.1949,"high":155.6573,"lowLabel":"85 USD/kWh + 80 USD/kW","highLabel":"140 USD/kWh + 230 USD/kW"},{"label":"Equity return required","low":113.8577,"high":147.5509,"lowLabel":"11%","highLabel":"17%"},{"label":"Diesel price setting the hydrogen price","low":115.5144,"high":143.4402,"lowLabel":"1.00 USD/L","highLabel":"0.60 USD/L"},{"label":"Electrolyser cost","low":117.1614,"high":144.8568,"lowLabel":"800 USD/kW","highLabel":"2,000 USD/kW"},{"label":"PV cost","low":121.2182,"high":145.4658,"lowLabel":"380 USD/kWdc","highLabel":"560 USD/kWdc"},{"label":"Interest rate on debt","low":120.9155,"high":141.153,"lowLabel":"6.0%","highLabel":"9.0%"},{"label":"Turbine type","low":130.747,"high":144.4755,"lowLabel":"simple cycle (base)","highLabel":"combined cycle"},{"label":"Hydrogen the market will take","low":130.747,"high":139.1768,"lowLabel":"no limit (base)","highLabel":"5,000 t a year"},{"label":"Fuel held in reserve for the turbine","low":130.747,"high":139.1141,"lowLabel":"8 h (base)","highLabel":"24 h"},{"label":"Hydrogen storage cost","low":127.4435,"high":132.3376,"lowLabel":"500 USD/kg (buried pipe)","highLabel":"1,000 USD/kg"},{"label":"Electrolyser consumption","low":130.747,"high":135.4671,"lowLabel":"49 kWh/kg (base)","highLabel":"53.5 kWh/kg"}]},"diesel":{"rec":[{"x":0.37,"y":144.9286,"h2":0.0058},{"x":0.6,"y":143.4402,"h2":10397.7246},{"x":0.8,"y":130.747,"h2":16087.8105},{"x":1.0,"y":115.5144,"h2":17873.0629}],"free":[{"x":0.37,"y":140.7451,"h2":0.005},{"x":0.6,"y":127.8639,"h2":15343.0718},{"x":0.8,"y":113.4405,"h2":16530.0092},{"x":1.0,"y":97.9947,"h2":18199.1478}],"capped":[{"x":0.8,"y":130.747,"h2":16087.8105}],"refs":[{"value":120.0,"label":"Fleet at LNG parity"},{"value":93.0,"label":"CCGT on LNG"}]},"storage":[{"x":100,"y":100.8413,"pv":381.9063,"bess":1540.2328,"ely":19.8949,"store":385.9689,"gt_h":174.6842,"h2":1730.6935,"capex":593.1228589343},{"x":300,"y":115.1286,"pv":393.612,"bess":1547.8686,"ely":21.4101,"store":373.1432,"gt_h":322.0,"h2":1810.1055,"capex":679.0965591140999},{"x":500,"y":126.7885,"pv":425.1147,"bess":1658.0513,"ely":30.2645,"store":334.0408,"gt_h":57.7368,"h2":3635.9289,"capex":781.6831082783999},{"x":750,"y":130.0407,"pv":653.6392,"bess":2672.5704,"ely":106.5001,"store":38.491,"gt_h":0.9474,"h2":16294.9549,"capex":1024.0009663582},{"x":1000,"y":132.3376,"pv":655.5378,"bess":2694.6621,"ely":107.442,"store":36.3667,"gt_h":8.0,"h2":16265.6437,"capex":1036.5280088962}],"irr":{"series":[{"name":"Reference plant","pts":[{"x":40.0,"y":-3.1300000000000003},{"x":45.0,"y":-2.0},{"x":50.0,"y":-0.8999999999999999},{"x":55.0,"y":0.13999999999999999},{"x":60.0,"y":1.0},{"x":65.0,"y":1.9},{"x":70.0,"y":2.82},{"x":75.0,"y":3.7600000000000002},{"x":80.0,"y":4.72},{"x":85.0,"y":5.7},{"x":90.0,"y":6.67},{"x":95.0,"y":7.64},{"x":100.0,"y":8.59},{"x":105.0,"y":9.51},{"x":110.0,"y":10.42},{"x":115.0,"y":11.32},{"x":120.0,"y":12.21},{"x":125.0,"y":13.100000000000001},{"x":130.0,"y":13.99},{"x":135.0,"y":14.879999999999999},{"x":140.0,"y":15.76},{"x":145.0,"y":16.650000000000002},{"x":150.0,"y":17.52},{"x":155.0,"y":18.4},{"x":160.0,"y":19.27},{"x":165.0,"y":20.14},{"x":170.0,"y":21.01},{"x":175.0,"y":21.87},{"x":180.0,"y":22.73},{"x":185.0,"y":23.59},{"x":190.0,"y":24.44},{"x":195.0,"y":25.290000000000003},{"x":200.0,"y":26.13}]},{"name":"Reference without turbine","pts":[{"x":40.0,"y":-0.7100000000000001},{"x":45.0,"y":0.36},{"x":50.0,"y":1.3},{"x":55.0,"y":2.2800000000000002},{"x":60.0,"y":3.29},{"x":65.0,"y":4.33},{"x":70.0,"y":5.38},{"x":75.0,"y":6.4399999999999995},{"x":80.0,"y":7.489999999999999},{"x":85.0,"y":8.53},{"x":90.0,"y":9.54},{"x":95.0,"y":10.530000000000001},{"x":100.0,"y":11.51},{"x":105.0,"y":12.479999999999999},{"x":110.0,"y":13.459999999999999},{"x":115.0,"y":14.430000000000001},{"x":120.0,"y":15.4},{"x":125.0,"y":16.36},{"x":130.0,"y":17.330000000000002},{"x":135.0,"y":18.279999999999998},{"x":140.0,"y":19.24},{"x":145.0,"y":20.19},{"x":150.0,"y":21.14},{"x":155.0,"y":22.09},{"x":160.0,"y":23.03},{"x":165.0,"y":23.96},{"x":170.0,"y":24.9},{"x":175.0,"y":25.83},{"x":180.0,"y":26.75},{"x":185.0,"y":27.67},{"x":190.0,"y":28.58},{"x":195.0,"y":29.5},{"x":200.0,"y":30.4}]},{"name":"PV + battery only","pts":[{"x":40.0,"y":-27.49},{"x":45.0,"y":-21.62},{"x":50.0,"y":-17.57},{"x":55.0,"y":-14.399999999999999},{"x":60.0,"y":-11.74},{"x":65.0,"y":-9.41},{"x":70.0,"y":-7.3},{"x":75.0,"y":-5.36},{"x":80.0,"y":-3.53},{"x":85.0,"y":-1.79},{"x":90.0,"y":-0.11},{"x":95.0,"y":1.23},{"x":100.0,"y":2.6100000000000003},{"x":105.0,"y":4.04},{"x":110.0,"y":5.48},{"x":115.0,"y":6.890000000000001},{"x":120.0,"y":8.23},{"x":125.0,"y":9.53},{"x":130.0,"y":10.81},{"x":135.0,"y":12.08},{"x":140.0,"y":13.320000000000002},{"x":145.0,"y":14.56},{"x":150.0,"y":15.78},{"x":155.0,"y":16.99},{"x":160.0,"y":18.19},{"x":165.0,"y":19.38},{"x":170.0,"y":20.560000000000002},{"x":175.0,"y":21.72},{"x":180.0,"y":22.88},{"x":185.0,"y":24.02},{"x":190.0,"y":25.16},{"x":195.0,"y":26.279999999999998},{"x":200.0,"y":27.400000000000002}]}],"benchmarks":[{"name":"Grid cost of supply (subsidised gas)","value":50.0},{"name":"CCGT on imported LNG","value":93.0},{"name":"Thermal fleet at LNG parity","value":120.0},{"name":"Diesel genset, Egyptian pump price","value":138.0}],"hurdle":14.000000000000002},"firm":{"labels":["95%","97%","99%","99.5%","99.9%","100%"],"pvb":[74.5748,77.3021,82.023,87.5063,125.5403,142.708],"h2":[74.3121,76.5034,79.7001,83.0834,106.5007,113.4405]},"years":{"ref":[{"year":2005,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16020.8594,"gt_mwh":179.4569,"gt_hours":6.0,"pv_avail_mwh":2111225.1818,"pv_curtailed_mwh":267018.278,"ely_hours_fl":7414.7718,"bess_cycles":358.6406},{"year":2006,"served_frac":1.0,"unserved_mwh":0.0001,"hours_short":0.0,"h2_sold_t":16284.3238,"gt_mwh":0.0026,"gt_hours":0.0,"pv_avail_mwh":2121229.7886,"pv_curtailed_mwh":264295.4165,"ely_hours_fl":7529.9601,"bess_cycles":358.4773},{"year":2007,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16664.4095,"gt_mwh":0.0011,"gt_hours":0.0,"pv_avail_mwh":2162354.6464,"pv_curtailed_mwh":282981.4285,"ely_hours_fl":7705.7137,"bess_cycles":365.8012},{"year":2008,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16164.6075,"gt_mwh":0.0001,"gt_hours":0.0,"pv_avail_mwh":2128386.6471,"pv_curtailed_mwh":277209.5025,"ely_hours_fl":7474.6025,"bess_cycles":359.1819},{"year":2009,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16087.8221,"gt_mwh":173.6396,"gt_hours":6.0,"pv_avail_mwh":2113348.744,"pv_curtailed_mwh":266590.6961,"ely_hours_fl":7445.5205,"bess_cycles":356.7443},{"year":2010,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16504.9672,"gt_mwh":0.0014,"gt_hours":0.0,"pv_avail_mwh":2134937.6155,"pv_curtailed_mwh":265434.1832,"ely_hours_fl":7631.9867,"bess_cycles":361.6795},{"year":2011,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16605.8433,"gt_mwh":0.0016,"gt_hours":0.0,"pv_avail_mwh":2158899.3886,"pv_curtailed_mwh":282695.0435,"ely_hours_fl":7678.6324,"bess_cycles":365.3362},{"year":2012,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16368.722,"gt_mwh":0.0004,"gt_hours":0.0,"pv_avail_mwh":2122707.6851,"pv_curtailed_mwh":261672.4806,"ely_hours_fl":7568.9862,"bess_cycles":358.0789},{"year":2013,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16255.7585,"gt_mwh":0.0004,"gt_hours":0.0,"pv_avail_mwh":2139392.9381,"pv_curtailed_mwh":283704.1893,"ely_hours_fl":7516.7512,"bess_cycles":358.9364},{"year":2014,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16252.4408,"gt_mwh":0.0002,"gt_hours":0.0,"pv_avail_mwh":2123601.8543,"pv_curtailed_mwh":267840.4311,"ely_hours_fl":7515.2171,"bess_cycles":359.4919},{"year":2015,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16446.0168,"gt_mwh":0.002,"gt_hours":0.0,"pv_avail_mwh":2118370.5557,"pv_curtailed_mwh":251436.2812,"ely_hours_fl":7604.7278,"bess_cycles":362.6385},{"year":2016,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16192.8868,"gt_mwh":0.0007,"gt_hours":0.0,"pv_avail_mwh":2121484.7205,"pv_curtailed_mwh":268888.1626,"ely_hours_fl":7487.679,"bess_cycles":359.1502},{"year":2017,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16190.6029,"gt_mwh":0.0014,"gt_hours":0.0,"pv_avail_mwh":2128364.9201,"pv_curtailed_mwh":275809.1743,"ely_hours_fl":7486.623,"bess_cycles":359.3243},{"year":2018,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16302.3398,"gt_mwh":0.0017,"gt_hours":0.0,"pv_avail_mwh":2112857.6157,"pv_curtailed_mwh":255070.3203,"ely_hours_fl":7538.2908,"bess_cycles":358.3398},{"year":2019,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16071.4003,"gt_mwh":270.4036,"gt_hours":6.0,"pv_avail_mwh":2098814.1681,"pv_curtailed_mwh":253728.6809,"ely_hours_fl":7441.5069,"bess_cycles":354.1313},{"year":2020,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16440.6283,"gt_mwh":0.0015,"gt_hours":0.0,"pv_avail_mwh":2130994.7275,"pv_curtailed_mwh":264580.5965,"ely_hours_fl":7602.2361,"bess_cycles":362.0666},{"year":2021,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16298.6108,"gt_mwh":0.0017,"gt_hours":0.0,"pv_avail_mwh":2135209.3411,"pv_curtailed_mwh":277179.1282,"ely_hours_fl":7536.5664,"bess_cycles":359.3312},{"year":2022,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16224.8034,"gt_mwh":0.0005,"gt_hours":0.0,"pv_avail_mwh":2130993.1446,"pv_curtailed_mwh":276419.5816,"ely_hours_fl":7502.4374,"bess_cycles":359.9759},{"year":2023,"served_frac":1.0,"unserved_mwh":0.0001,"hours_short":0.0,"h2_sold_t":16227.0992,"gt_mwh":0.0027,"gt_hours":0.0,"pv_avail_mwh":2110755.3729,"pv_curtailed_mwh":257853.0775,"ely_hours_fl":7503.4991,"bess_cycles":355.8744}],"ref_nasa":[{"year":2005,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16068.5449,"gt_mwh":105.4114,"gt_hours":6.0,"pv_avail_mwh":2068439.2127,"pv_curtailed_mwh":225233.5718,"ely_hours_fl":7434.0825,"bess_cycles":351.2995},{"year":2006,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15814.3894,"gt_mwh":0.0008,"gt_hours":0.0,"pv_avail_mwh":2037303.3931,"pv_curtailed_mwh":209608.8474,"ely_hours_fl":7312.6598,"bess_cycles":345.9765},{"year":2007,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16160.126,"gt_mwh":0.0011,"gt_hours":0.0,"pv_avail_mwh":2063923.2768,"pv_curtailed_mwh":215885.6824,"ely_hours_fl":7472.5303,"bess_cycles":352.4837},{"year":2008,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15753.2746,"gt_mwh":370.295,"gt_hours":15.0,"pv_avail_mwh":2052156.9556,"pv_curtailed_mwh":225428.9869,"ely_hours_fl":7298.0994,"bess_cycles":348.27},{"year":2009,"served_frac":0.9997,"unserved_mwh":304.2776,"hours_short":7.0,"h2_sold_t":15675.7303,"gt_mwh":481.0915,"gt_hours":10.0,"pv_avail_mwh":2041823.4338,"pv_curtailed_mwh":220107.3816,"ely_hours_fl":7266.3415,"bess_cycles":345.7023},{"year":2010,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15859.1658,"gt_mwh":0.0001,"gt_hours":0.0,"pv_avail_mwh":2023295.997,"pv_curtailed_mwh":193333.1134,"ely_hours_fl":7333.3646,"bess_cycles":345.9853},{"year":2011,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16173.9703,"gt_mwh":0.0004,"gt_hours":0.0,"pv_avail_mwh":2068588.0204,"pv_curtailed_mwh":219945.953,"ely_hours_fl":7478.9319,"bess_cycles":352.263},{"year":2012,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15772.0665,"gt_mwh":0.0003,"gt_hours":0.0,"pv_avail_mwh":2029578.5608,"pv_curtailed_mwh":204617.3743,"ely_hours_fl":7293.0894,"bess_cycles":344.6266},{"year":2013,"served_frac":0.9999,"unserved_mwh":94.9281,"hours_short":2.0,"h2_sold_t":15736.7319,"gt_mwh":481.0898,"gt_hours":10.0,"pv_avail_mwh":2047672.3469,"pv_curtailed_mwh":221714.078,"ely_hours_fl":7294.549,"bess_cycles":347.8671},{"year":2014,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15959.2819,"gt_mwh":413.0312,"gt_hours":10.0,"pv_avail_mwh":2070880.6544,"pv_curtailed_mwh":232519.8301,"ely_hours_fl":7394.9394,"bess_cycles":350.7294},{"year":2015,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15966.6841,"gt_mwh":0.0005,"gt_hours":0.0,"pv_avail_mwh":2036149.196,"pv_curtailed_mwh":200083.3744,"ely_hours_fl":7383.0817,"bess_cycles":347.4951},{"year":2016,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15678.5513,"gt_mwh":19.2888,"gt_hours":10.0,"pv_avail_mwh":2032004.3586,"pv_curtailed_mwh":211211.6769,"ely_hours_fl":7250.5611,"bess_cycles":345.7882},{"year":2017,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15747.49,"gt_mwh":0.0007,"gt_hours":0.0,"pv_avail_mwh":2046701.1928,"pv_curtailed_mwh":222214.3663,"ely_hours_fl":7281.7251,"bess_cycles":346.3883},{"year":2018,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15726.2332,"gt_mwh":0.0009,"gt_hours":0.0,"pv_avail_mwh":2011127.7482,"pv_curtailed_mwh":188697.6717,"ely_hours_fl":7271.8959,"bess_cycles":344.1384},{"year":2019,"served_frac":0.9997,"unserved_mwh":270.2698,"hours_short":7.0,"h2_sold_t":15246.1465,"gt_mwh":794.4341,"gt_hours":21.0,"pv_avail_mwh":2006042.3256,"pv_curtailed_mwh":207601.7362,"ely_hours_fl":7079.2921,"bess_cycles":339.9333},{"year":2020,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16088.9761,"gt_mwh":453.0547,"gt_hours":11.0,"pv_avail_mwh":2060617.7702,"pv_curtailed_mwh":214341.021,"ely_hours_fl":7456.3914,"bess_cycles":353.5409},{"year":2021,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15850.5154,"gt_mwh":0.0006,"gt_hours":0.0,"pv_avail_mwh":2037793.63,"pv_curtailed_mwh":207544.2109,"ely_hours_fl":7329.3646,"bess_cycles":347.6408},{"year":2022,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15788.7436,"gt_mwh":0.0004,"gt_hours":0.0,"pv_avail_mwh":2016388.7124,"pv_curtailed_mwh":189636.4669,"ely_hours_fl":7300.801,"bess_cycles":346.7961},{"year":2023,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":15404.5796,"gt_mwh":0.0007,"gt_hours":0.0,"pv_avail_mwh":1973471.4656,"pv_curtailed_mwh":170180.2876,"ely_hours_fl":7123.1615,"bess_cycles":337.6035}],"lean":[{"year":2005,"served_frac":0.9925,"unserved_mwh":6571.9159,"hours_short":166.0,"h2_sold_t":1646.5527,"gt_mwh":6309.8078,"gt_hours":258.0,"pv_avail_mwh":1233539.9734,"pv_curtailed_mwh":171445.1681,"ely_hours_fl":5325.3651,"bess_cycles":358.4602},{"year":2006,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1648.7292,"gt_mwh":6700.9022,"gt_hours":167.0,"pv_avail_mwh":1239385.4334,"pv_curtailed_mwh":168897.8343,"ely_hours_fl":5408.2069,"bess_cycles":360.5078},{"year":2007,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":2180.5771,"gt_mwh":1524.6976,"gt_hours":62.0,"pv_avail_mwh":1263413.7353,"pv_curtailed_mwh":180137.5334,"ely_hours_fl":5699.5767,"bess_cycles":367.0871},{"year":2008,"served_frac":0.9941,"unserved_mwh":5164.4218,"hours_short":176.0,"h2_sold_t":1750.8508,"gt_mwh":5482.743,"gt_hours":282.0,"pv_avail_mwh":1243567.0201,"pv_curtailed_mwh":176799.9897,"ely_hours_fl":5419.7397,"bess_cycles":360.473},{"year":2009,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1423.208,"gt_mwh":8777.8574,"gt_hours":232.0,"pv_avail_mwh":1234780.7216,"pv_curtailed_mwh":169823.9444,"ely_hours_fl":5261.3014,"bess_cycles":358.7178},{"year":2010,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":2029.5888,"gt_mwh":2519.8552,"gt_hours":122.0,"pv_avail_mwh":1247394.5992,"pv_curtailed_mwh":169407.301,"ely_hours_fl":5522.9188,"bess_cycles":364.3798},{"year":2011,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":2040.361,"gt_mwh":3343.6844,"gt_hours":96.0,"pv_avail_mwh":1261394.9082,"pv_curtailed_mwh":179988.5473,"ely_hours_fl":5712.7389,"bess_cycles":365.813},{"year":2012,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1817.9587,"gt_mwh":4744.5312,"gt_hours":142.0,"pv_avail_mwh":1240248.9341,"pv_curtailed_mwh":166892.0542,"ely_hours_fl":5439.6538,"bess_cycles":361.581},{"year":2013,"served_frac":0.9959,"unserved_mwh":3586.9966,"hours_short":137.0,"h2_sold_t":1765.1987,"gt_mwh":5720.783,"gt_hours":152.0,"pv_avail_mwh":1249997.741,"pv_curtailed_mwh":180127.1304,"ely_hours_fl":5502.398,"bess_cycles":360.7614},{"year":2014,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1510.6939,"gt_mwh":8667.6722,"gt_hours":225.0,"pv_avail_mwh":1240771.3765,"pv_curtailed_mwh":171162.2158,"ely_hours_fl":5456.0351,"bess_cycles":360.9475},{"year":2015,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":2023.7508,"gt_mwh":2193.07,"gt_hours":75.0,"pv_avail_mwh":1237714.8499,"pv_curtailed_mwh":161246.65,"ely_hours_fl":5443.7498,"bess_cycles":363.4788},{"year":2016,"served_frac":0.9991,"unserved_mwh":762.8374,"hours_short":17.0,"h2_sold_t":1445.5674,"gt_mwh":9554.1532,"gt_hours":244.0,"pv_avail_mwh":1239534.3842,"pv_curtailed_mwh":171475.839,"ely_hours_fl":5470.3896,"bess_cycles":360.1716},{"year":2017,"served_frac":0.9984,"unserved_mwh":1419.6202,"hours_short":46.0,"h2_sold_t":1615.0189,"gt_mwh":6830.4688,"gt_hours":183.0,"pv_avail_mwh":1243554.3255,"pv_curtailed_mwh":175707.9919,"ely_hours_fl":5350.4233,"bess_cycles":360.8698},{"year":2018,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1666.7701,"gt_mwh":6647.8887,"gt_hours":176.0,"pv_avail_mwh":1234493.7667,"pv_curtailed_mwh":163277.9773,"ely_hours_fl":5442.3647,"bess_cycles":360.4122},{"year":2019,"served_frac":0.9973,"unserved_mwh":2379.6529,"hours_short":59.0,"h2_sold_t":1428.2174,"gt_mwh":9185.7894,"gt_hours":226.0,"pv_avail_mwh":1226288.5056,"pv_curtailed_mwh":162898.5583,"ely_hours_fl":5354.4902,"bess_cycles":355.9913},{"year":2020,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":1846.9092,"gt_mwh":4956.0932,"gt_hours":150.0,"pv_avail_mwh":1245090.861,"pv_curtailed_mwh":169245.3631,"ely_hours_fl":5553.2141,"bess_cycles":363.0834},{"year":2021,"served_frac":0.9985,"unserved_mwh":1349.1543,"hours_short":35.0,"h2_sold_t":1651.7386,"gt_mwh":7156.3998,"gt_hours":191.0,"pv_avail_mwh":1247553.3621,"pv_curtailed_mwh":176648.0476,"ely_hours_fl":5505.8652,"bess_cycles":361.405},{"year":2022,"served_frac":0.996,"unserved_mwh":3517.505,"hours_short":137.0,"h2_sold_t":1724.0545,"gt_mwh":6017.6829,"gt_hours":164.0,"pv_avail_mwh":1245089.9362,"pv_curtailed_mwh":176371.8571,"ely_hours_fl":5459.3526,"bess_cycles":360.585},{"year":2023,"served_frac":1.0,"unserved_mwh":1.6518,"hours_short":1.0,"h2_sold_t":1667.4302,"gt_mwh":5952.8692,"gt_hours":172.0,"pv_avail_mwh":1233265.475,"pv_curtailed_mwh":164604.4386,"ely_hours_fl":5306.3535,"bess_cycles":358.5572}],"lean_nasa":[{"year":2005,"served_frac":0.9945,"unserved_mwh":4816.3812,"hours_short":148.0,"h2_sold_t":1600.025,"gt_mwh":7101.0708,"gt_hours":231.0,"pv_avail_mwh":1208541.1227,"pv_curtailed_mwh":146340.2818,"ely_hours_fl":5366.9001,"bess_cycles":351.6403},{"year":2006,"served_frac":0.9945,"unserved_mwh":4781.7258,"hours_short":167.0,"h2_sold_t":1239.7258,"gt_mwh":10618.4992,"gt_hours":268.0,"pv_avail_mwh":1190349.1844,"pv_curtailed_mwh":136431.0767,"ely_hours_fl":5171.6551,"bess_cycles":348.4339},{"year":2007,"served_frac":0.9992,"unserved_mwh":733.7966,"hours_short":22.0,"h2_sold_t":1510.6437,"gt_mwh":8089.8509,"gt_hours":211.0,"pv_avail_mwh":1205902.5659,"pv_curtailed_mwh":140590.5561,"ely_hours_fl":5341.476,"bess_cycles":353.779},{"year":2008,"served_frac":0.9901,"unserved_mwh":8685.8112,"hours_short":190.0,"h2_sold_t":1390.3131,"gt_mwh":8984.1172,"gt_hours":330.0,"pv_avail_mwh":1199027.777,"pv_curtailed_mwh":146324.6127,"ely_hours_fl":5220.7249,"bess_cycles":348.6384},{"year":2009,"served_frac":0.9945,"unserved_mwh":4858.06,"hours_short":114.0,"h2_sold_t":999.6335,"gt_mwh":13595.8488,"gt_hours":339.0,"pv_avail_mwh":1192990.1396,"pv_curtailed_mwh":142307.9066,"ely_hours_fl":5167.0001,"bess_cycles":348.0886},{"year":2010,"served_frac":0.9946,"unserved_mwh":4692.6239,"hours_short":144.0,"h2_sold_t":1503.4025,"gt_mwh":6761.5972,"gt_hours":179.0,"pv_avail_mwh":1182164.9873,"pv_curtailed_mwh":126259.9779,"ely_hours_fl":5060.4976,"bess_cycles":349.6875},{"year":2011,"served_frac":0.9978,"unserved_mwh":1910.925,"hours_short":56.0,"h2_sold_t":1577.0056,"gt_mwh":7533.6572,"gt_hours":188.0,"pv_avail_mwh":1208628.0676,"pv_curtailed_mwh":142971.1918,"ely_hours_fl":5395.5914,"bess_cycles":353.2175},{"year":2012,"served_frac":0.994,"unserved_mwh":5252.2839,"hours_short":183.0,"h2_sold_t":1314.6322,"gt_mwh":9183.1866,"gt_hours":241.0,"pv_avail_mwh":1185835.7439,"pv_curtailed_mwh":133102.4223,"ely_hours_fl":5072.8155,"bess_cycles":347.9276},{"year":2013,"served_frac":0.9868,"unserved_mwh":11556.8267,"hours_short":238.0,"h2_sold_t":1573.0559,"gt_mwh":6885.586,"gt_hours":342.0,"pv_avail_mwh":1196407.524,"pv_curtailed_mwh":143782.5746,"ely_hours_fl":5257.4673,"bess_cycles":348.4114},{"year":2014,"served_frac":0.9971,"unserved_mwh":2542.5193,"hours_short":67.0,"h2_sold_t":1287.5412,"gt_mwh":10788.7368,"gt_hours":264.0,"pv_avail_mwh":1209967.6005,"pv_curtailed_mwh":150128.1729,"ely_hours_fl":5323.7279,"bess_cycles":351.3858},{"year":2015,"served_frac":0.9992,"unserved_mwh":702.5097,"hours_short":16.0,"h2_sold_t":1377.3681,"gt_mwh":8619.0239,"gt_hours":236.0,"pv_avail_mwh":1189674.8138,"pv_curtailed_mwh":130211.2637,"ely_hours_fl":5116.377,"bess_cycles":350.8107},{"year":2016,"served_frac":0.9892,"unserved_mwh":9429.8491,"hours_short":240.0,"h2_sold_t":1284.1083,"gt_mwh":10111.0006,"gt_hours":370.0,"pv_avail_mwh":1187253.0814,"pv_curtailed_mwh":137650.4121,"ely_hours_fl":5181.008,"bess_cycles":346.9771},{"year":2017,"served_frac":0.99,"unserved_mwh":8784.5301,"hours_short":199.0,"h2_sold_t":1342.3316,"gt_mwh":9497.6149,"gt_hours":454.0,"pv_avail_mwh":1195840.1011,"pv_curtailed_mwh":144243.7317,"ely_hours_fl":5203.6512,"bess_cycles":348.0614},{"year":2018,"served_frac":0.993,"unserved_mwh":6170.5753,"hours_short":186.0,"h2_sold_t":1217.4257,"gt_mwh":10655.7321,"gt_hours":524.0,"pv_avail_mwh":1175055.3614,"pv_curtailed_mwh":124234.5142,"ely_hours_fl":5123.829,"bess_cycles":345.6747},{"year":2019,"served_frac":0.9822,"unserved_mwh":15557.772,"hours_short":329.0,"h2_sold_t":1092.4885,"gt_mwh":11677.9498,"gt_hours":534.0,"pv_avail_mwh":1172084.0668,"pv_curtailed_mwh":134957.385,"ely_hours_fl":5017.0153,"bess_cycles":341.3009},{"year":2020,"served_frac":0.9998,"unserved_mwh":156.1975,"hours_short":4.0,"h2_sold_t":1359.165,"gt_mwh":9994.8204,"gt_hours":247.0,"pv_avail_mwh":1203971.235,"pv_curtailed_mwh":140092.9186,"ely_hours_fl":5343.7884,"bess_cycles":353.1659},{"year":2021,"served_frac":0.991,"unserved_mwh":7887.0732,"hours_short":196.0,"h2_sold_t":1494.4864,"gt_mwh":7872.1187,"gt_hours":308.0,"pv_avail_mwh":1190635.6185,"pv_curtailed_mwh":135221.1658,"ely_hours_fl":5258.361,"bess_cycles":348.7599},{"year":2022,"served_frac":0.9909,"unserved_mwh":7934.4835,"hours_short":177.0,"h2_sold_t":1479.4438,"gt_mwh":7437.3162,"gt_hours":340.0,"pv_avail_mwh":1178129.2209,"pv_curtailed_mwh":125157.8079,"ely_hours_fl":5135.0151,"bess_cycles":347.5374},{"year":2023,"served_frac":0.9913,"unserved_mwh":7636.6825,"hours_short":183.0,"h2_sold_t":1067.3855,"gt_mwh":10626.3072,"gt_hours":454.0,"pv_avail_mwh":1153053.6677,"pv_curtailed_mwh":112225.8012,"ely_hours_fl":4746.6046,"bess_cycles":342.3344}],"free":[{"year":2005,"served_frac":0.9999,"unserved_mwh":131.1205,"hours_short":2.0,"h2_sold_t":16451.5566,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2147965.5944,"pv_curtailed_mwh":279835.5764,"ely_hours_fl":7443.356,"bess_cycles":360.9734},{"year":2006,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16716.0243,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2158144.3055,"pv_curtailed_mwh":276742.4685,"ely_hours_fl":7563.012,"bess_cycles":360.3904},{"year":2007,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":17086.5288,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2199984.835,"pv_curtailed_mwh":296377.1511,"ely_hours_fl":7730.6433,"bess_cycles":368.2059},{"year":2008,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16591.2052,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2165425.7106,"pv_curtailed_mwh":290203.8386,"ely_hours_fl":7506.5387,"bess_cycles":360.7129},{"year":2009,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16530.0167,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2150126.1117,"pv_curtailed_mwh":278999.4006,"ely_hours_fl":7478.8545,"bess_cycles":358.4478},{"year":2010,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16931.6984,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2172090.6816,"pv_curtailed_mwh":278330.9381,"ely_hours_fl":7660.5917,"bess_cycles":363.6499},{"year":2011,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":17027.5704,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2196469.4475,"pv_curtailed_mwh":296260.9848,"ely_hours_fl":7703.9681,"bess_cycles":367.2682},{"year":2012,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16801.0655,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2159647.9209,"pv_curtailed_mwh":273785.7124,"ely_hours_fl":7601.4881,"bess_cycles":360.7384},{"year":2013,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16680.0998,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2176623.5376,"pv_curtailed_mwh":296767.1925,"ely_hours_fl":7546.7582,"bess_cycles":361.0093},{"year":2014,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16674.8615,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2160557.6508,"pv_curtailed_mwh":280485.8684,"ely_hours_fl":7544.3882,"bess_cycles":362.1045},{"year":2015,"served_frac":1.0,"unserved_mwh":0.0001,"hours_short":0.0,"h2_sold_t":16872.9429,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2155235.315,"pv_curtailed_mwh":264234.6936,"ely_hours_fl":7634.0083,"bess_cycles":364.1428},{"year":2016,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16618.7964,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2158403.6738,"pv_curtailed_mwh":281489.4884,"ely_hours_fl":7519.0221,"bess_cycles":361.3811},{"year":2017,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16612.81,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2165403.6054,"pv_curtailed_mwh":288709.4939,"ely_hours_fl":7516.3136,"bess_cycles":361.5729},{"year":2018,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16732.6508,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2149626.4366,"pv_curtailed_mwh":267121.4656,"ely_hours_fl":7570.5345,"bess_cycles":360.9828},{"year":2019,"served_frac":0.9997,"unserved_mwh":225.3843,"hours_short":3.0,"h2_sold_t":16523.1695,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2135338.5991,"pv_curtailed_mwh":265557.2779,"ely_hours_fl":7475.7566,"bess_cycles":356.6892},{"year":2020,"served_frac":1.0,"unserved_mwh":0.0001,"hours_short":0.0,"h2_sold_t":16862.8614,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2168079.1779,"pv_curtailed_mwh":277622.6725,"ely_hours_fl":7629.4471,"bess_cycles":364.0629},{"year":2021,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16721.7233,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2172367.1359,"pv_curtailed_mwh":290230.5215,"ely_hours_fl":7565.5904,"bess_cycles":361.4033},{"year":2022,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16646.0167,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2168077.5675,"pv_curtailed_mwh":290101.6905,"ely_hours_fl":7531.3377,"bess_cycles":360.6587},{"year":2023,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":16655.9095,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2147487.6097,"pv_curtailed_mwh":270303.9584,"ely_hours_fl":7535.8136,"bess_cycles":357.7255}],"pvb":[{"year":2005,"served_frac":0.9992,"unserved_mwh":682.0441,"hours_short":8.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2679766.1757,"pv_curtailed_mwh":1583385.3393,"ely_hours_fl":0.0,"bess_cycles":757.5266},{"year":2006,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2692464.9664,"pv_curtailed_mwh":1592129.7198,"ely_hours_fl":0.0,"bess_cycles":768.7311},{"year":2007,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2744664.5157,"pv_curtailed_mwh":1635988.4905,"ely_hours_fl":0.0,"bess_cycles":797.2911},{"year":2008,"served_frac":0.9998,"unserved_mwh":216.9792,"hours_short":3.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2701549.1264,"pv_curtailed_mwh":1607082.689,"ely_hours_fl":0.0,"bess_cycles":749.4177},{"year":2009,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2682461.6011,"pv_curtailed_mwh":1591747.8593,"ely_hours_fl":0.0,"bess_cycles":735.8344},{"year":2010,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2709864.2336,"pv_curtailed_mwh":1612813.6269,"ely_hours_fl":0.0,"bess_cycles":757.5217},{"year":2011,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2740278.7766,"pv_curtailed_mwh":1640409.3598,"ely_hours_fl":0.0,"bess_cycles":767.1975},{"year":2012,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2694340.8521,"pv_curtailed_mwh":1596106.9785,"ely_hours_fl":0.0,"bess_cycles":761.5927},{"year":2013,"served_frac":0.9998,"unserved_mwh":153.7178,"hours_short":2.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2715519.3494,"pv_curtailed_mwh":1618805.2479,"ely_hours_fl":0.0,"bess_cycles":756.8942},{"year":2014,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2695475.816,"pv_curtailed_mwh":1597724.6577,"ely_hours_fl":0.0,"bess_cycles":759.9198},{"year":2015,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2688835.7583,"pv_curtailed_mwh":1590811.7921,"ely_hours_fl":0.0,"bess_cycles":760.836},{"year":2016,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2692788.55,"pv_curtailed_mwh":1601577.4146,"ely_hours_fl":0.0,"bess_cycles":737.5442},{"year":2017,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2701521.5485,"pv_curtailed_mwh":1597897.4805,"ely_hours_fl":0.0,"bess_cycles":780.0373},{"year":2018,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2681838.2148,"pv_curtailed_mwh":1592834.9814,"ely_hours_fl":0.0,"bess_cycles":729.9833},{"year":2019,"served_frac":0.9991,"unserved_mwh":826.7521,"hours_short":9.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2664012.9462,"pv_curtailed_mwh":1566879.7881,"ely_hours_fl":0.0,"bess_cycles":760.6444},{"year":2020,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2704859.5481,"pv_curtailed_mwh":1601601.1242,"ely_hours_fl":0.0,"bess_cycles":778.7564},{"year":2021,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2710209.1333,"pv_curtailed_mwh":1618340.1553,"ely_hours_fl":0.0,"bess_cycles":739.805},{"year":2022,"served_frac":0.9998,"unserved_mwh":155.0368,"hours_short":2.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2704857.539,"pv_curtailed_mwh":1610086.1831,"ely_hours_fl":0.0,"bess_cycles":750.2524},{"year":2023,"served_frac":1.0,"unserved_mwh":0.0,"hours_short":0.0,"h2_sold_t":0.0,"gt_mwh":0.0,"gt_hours":0.0,"pv_avail_mwh":2679169.8499,"pv_curtailed_mwh":1583419.2101,"ely_hours_fl":0.0,"bess_cycles":753.0839}],"design_year":2009}}</script>
+<script>
+/* Small SVG chart kit for the report. Colours come from CSS custom properties, so the charts follow the theme. */
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const D = JSON.parse(document.getElementById('report-data').textContent);
+  const charts = [];
+
+  function svg(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function html(tag, props, parent) {
+    const e = document.createElement(tag);
+    for (const k in props || {}) {
+      if (k === 'text') e.textContent = props[k];
+      else if (k === 'class') e.className = props[k];
+      else e.setAttribute(k, props[k]);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function fmt(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return 'n/a';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function niceTicks(lo, hi, n) {
+    const span = hi - lo || 1;
+    const raw = span / Math.max(1, n);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || 10 * mag;
+    const out = [];
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return out;
+  }
+  function decimalsFor(ticks) {
+    const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1;
+    return step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+  }
+  const lin = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
+
+  /* ---------- tooltip ---------- */
+  const tip = html('div', { class: 'tip', role: 'status', 'aria-live': 'polite' }, document.body);
+  function showTip(x, y, title, rows) {
+    tip.textContent = '';
+    if (title) html('div', { class: 'tip-title', text: title }, tip);
+    rows.forEach((r) => {
+      const row = html('div', { class: 'tip-row' }, tip);
+      const key = html('span', { class: 'tip-key' }, row);
+      if (r.color) key.style.background = r.color; else key.style.visibility = 'hidden';
+      html('span', { class: 'tip-val', text: r.value }, row);
+      html('span', { class: 'tip-lab', text: r.label }, row);
+    });
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const px = Math.min(Math.max(8, x + 14), document.documentElement.clientWidth - w - 8);
+    let py = y - h - 12;
+    if (py < 8) py = y + 16;
+    tip.style.left = px + window.scrollX + 'px';
+    tip.style.top = py + window.scrollY + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  function hover(node, title, rows) {
+    node.setAttribute('tabindex', '0');
+    node.addEventListener('pointermove', (e) => { node.classList.add('hot'); showTip(e.clientX, e.clientY, title, rows); });
+    node.addEventListener('pointerleave', () => { node.classList.remove('hot'); hideTip(); });
+    node.addEventListener('focus', () => { const b = node.getBoundingClientRect(); showTip(b.left + b.width / 2, b.top, title, rows); });
+    node.addEventListener('blur', hideTip);
+  }
+
+  /* ---------- legend and table view ---------- */
+  function legend(fig, items, kind) {
+    const box = fig.querySelector('.legend');
+    if (!box) return;
+    box.textContent = '';
+    items.forEach((it) => {
+      const s = html('span', { class: 'legend-item' }, box);
+      const k = html('span', { class: 'legend-key ' + (it.kind || kind || 'rect') }, s);
+      k.style.background = it.color;
+      html('span', { text: it.name }, s);
+    });
+  }
+  function table(fig, cols, rows) {
+    const box = fig.querySelector('.tbl');
+    if (!box) return;
+    box.textContent = '';
+    const t = html('table', {}, box);
+    const hr = html('tr', {}, html('thead', {}, t));
+    cols.forEach((c, i) => html('th', { text: c, class: i ? 'num' : '' }, hr));
+    const tb = html('tbody', {}, t);
+    rows.forEach((r) => {
+      const tr = html('tr', {}, tb);
+      r.forEach((c, i) => html(i ? 'td' : 'th', { text: c, class: i ? 'num' : '', scope: i ? '' : 'row' }, tr));
+    });
+  }
+  function barPath(x, y, w, t, r, horizontal) {
+    w = Math.max(w, 0.5);
+    r = Math.min(r, w, t / 2);
+    return horizontal
+      ? `M${x},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${t - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - r)}z`
+      : `M${x},${y}v${-(w - r)}a${r},${r} 0 0 1 ${r},${-r}h${t - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${w - r}z`;
+  }
+  function frame(fig, height) {
+    const plot = fig.querySelector('.plot');
+    plot.textContent = '';
+    const W = Math.max(280, Math.floor(plot.clientWidth));
+    const s = svg('svg', { viewBox: `0 0 ${W} ${height}`, width: W, height: height, role: 'img' }, plot);
+    const cap = fig.querySelector('h3');
+    if (cap) s.setAttribute('aria-label', cap.textContent);
+    return { s, W };
+  }
+  function register(id, draw) {
+    const fig = document.getElementById(id);
+    if (!fig) return;
+    charts.push(() => draw(fig));
+  }
+
+  /* ---------- ranked horizontal bars (one number per bar) ---------- */
+  function hbars(fig, rows, o) {
+    const narrow = fig.querySelector('.plot').clientWidth < 560;
+    const rowH = narrow ? 44 : 30, bar = 14, top = o.refs ? 30 : 8;
+    const { s, W } = frame(fig, top + rows.length * rowH + 26);
+    const labW = narrow ? 0 : Math.min(300, Math.round(W * 0.36));
+    const x0 = labW + 4, x1 = W - 64;
+    const max = o.max || Math.max(...rows.map((r) => r.value)) * 1.02;
+    const sx = lin(0, max, x0, x1);
+    const ticks = niceTicks(0, max, narrow ? 4 : 6);
+    ticks.forEach((t) => {
+      svg('line', { x1: sx(t), x2: sx(t), y1: top - 2, y2: top + rows.length * rowH, class: t ? 'grid' : 'axis' }, s);
+      svg('text', { x: sx(t), y: top + rows.length * rowH + 16, class: 'tick', 'text-anchor': 'middle' }, s).textContent = fmt(t);
+    });
+    (o.refs || []).forEach((r) => {
+      svg('line', { x1: sx(r.value), x2: sx(r.value), y1: top - 8, y2: top + rows.length * rowH, class: 'ref' }, s);
+      svg('text', { x: sx(r.value), y: top - 14, class: 'tick strong', 'text-anchor': r.anchor || 'middle' }, s).textContent = r.label;
+    });
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + (narrow ? 20 : (rowH - bar) / 2);
+      const lab = svg('text', { x: narrow ? x0 : labW - 8, y: narrow ? y - 6 : y + bar / 2 + 4, class: 'cat' + (r.strong ? ' strong' : ''), 'text-anchor': narrow ? 'start' : 'end' }, s);
+      lab.textContent = r.label;
+      const g = svg('g', { class: 'mark' }, s);
+      svg('path', { d: barPath(sx(0), y, sx(r.value) - sx(0), bar, 4, true), style: 'fill:' + r.color }, g);
+      svg('rect', { x: x0, y: y - 6, width: x1 - x0 + 60, height: bar + 12, class: 'hit' }, g);
+      svg('text', { x: sx(r.value) + 6, y: y + bar / 2 + 4, class: 'val' }, s).textContent = (o.prefix || '') + fmt(r.value, o.digits || 0);
+      hover(g, r.label, [{ color: r.color, value: (o.prefix || '') + fmt(r.value, o.digits || 0) + (o.unit ? ' ' + o.unit : ''), label: r.note || '' }]);
+    });
+    if (o.legend) legend(fig, o.legend);
+    table(fig, o.cols, rows.map((r) => [r.label, (o.prefix || '') + fmt(r.value, o.digits || 0), r.kind || '']));
+  }
+
+  /* ---------- stacked horizontal bars ---------- */
+  function stacked(fig, rows, keys, o) {
+    const narrow = fig.querySelector('.plot').clientWidth < 560;
+    const rowH = narrow ? 46 : 32, bar = 16, top = 6;
+    const { s, W } = frame(fig, top + rows.length * rowH + 26);
+    const labW = narrow ? 0 : Math.min(300, Math.round(W * 0.34));
+    const x0 = labW + 4, x1 = W - 66;
+    const max = Math.max(...rows.map((r) => r.total)) * 1.02;
+    const sx = lin(0, max, x0, x1);
+    niceTicks(0, max, narrow ? 4 : 6).forEach((t) => {
+      svg('line', { x1: sx(t), x2: sx(t), y1: top, y2: top + rows.length * rowH, class: t ? 'grid' : 'axis' }, s);
+      svg('text', { x: sx(t), y: top + rows.length * rowH + 16, class: 'tick', 'text-anchor': 'middle' }, s).textContent = fmt(t);
+    });
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + (narrow ? 22 : (rowH - bar) / 2);
+      svg('text', { x: narrow ? x0 : labW - 8, y: narrow ? y - 6 : y + bar / 2 + 4, class: 'cat' + (r.strong ? ' strong' : ''), 'text-anchor': narrow ? 'start' : 'end' }, s).textContent = r.label;
+      let acc = 0;
+      const present = keys.filter((k) => (r.values[k.key] || 0) > max * 0.002);
+      present.forEach((k, j) => {
+        const v = r.values[k.key];
+        const xa = sx(acc) + (j ? 1 : 0), xb = sx(acc + v) - (j < present.length - 1 ? 1 : 0);
+        const g = svg('g', { class: 'mark' }, s);
+        if (j === present.length - 1) svg('path', { d: barPath(xa, y, xb - xa, bar, 4, true), style: 'fill:' + k.color }, g);
+        else svg('rect', { x: xa, y: y, width: Math.max(0.5, xb - xa), height: bar, style: 'fill:' + k.color }, g);
+        svg('rect', { x: xa, y: y - 6, width: Math.max(6, xb - xa), height: bar + 12, class: 'hit' }, g);
+        hover(g, r.label, [{ color: k.color, value: (o.prefix || '') + fmt(v, o.digits || 0) + ' ' + (o.unit || ''), label: k.name + ' (' + fmt((100 * v) / r.total) + '%)' }]);
+        acc += v;
+      });
+      svg('text', { x: sx(r.total) + 6, y: y + bar / 2 + 4, class: 'val' }, s).textContent = (o.prefix || '') + fmt(r.total, o.digits || 0);
+    });
+    legend(fig, keys.filter((k) => rows.some((r) => (r.values[k.key] || 0) > max * 0.002)));
+    table(fig, [o.first || 'Case'].concat(keys.map((k) => k.name), ['Total']),
+      rows.map((r) => [r.label].concat(keys.map((k) => fmt(r.values[k.key] || 0, o.digits || 0)), [fmt(r.total, o.digits || 0)])));
+  }
+
+  /* ---------- floating range bars (sensitivity) ---------- */
+  function ranges(fig, rows, o) {
+    const narrow = fig.querySelector('.plot').clientWidth < 560;
+    const rowH = narrow ? 46 : 30, bar = 12, top = 30;
+    const { s, W } = frame(fig, top + rows.length * rowH + 26);
+    const labW = narrow ? 0 : Math.min(330, Math.round(W * 0.4));
+    const x0 = labW + 40, x1 = W - 44;
+    const lo = Math.min(o.base, ...rows.map((r) => Math.min(r.low, r.high))), hi = Math.max(o.base, ...rows.map((r) => Math.max(r.low, r.high)));
+    const pad = (hi - lo) * 0.06;
+    const sx = lin(lo - pad, hi + pad, x0, x1);
+    niceTicks(lo - pad, hi + pad, narrow ? 4 : 6).forEach((t) => {
+      svg('line', { x1: sx(t), x2: sx(t), y1: top - 2, y2: top + rows.length * rowH, class: 'grid' }, s);
+      svg('text', { x: sx(t), y: top + rows.length * rowH + 16, class: 'tick', 'text-anchor': 'middle' }, s).textContent = fmt(t);
+    });
+    svg('line', { x1: sx(o.base), x2: sx(o.base), y1: top - 8, y2: top + rows.length * rowH, class: 'ref' }, s);
+    svg('text', { x: sx(o.base), y: top - 14, class: 'tick strong', 'text-anchor': 'middle' }, s).textContent = 'Base ' + fmt(o.base);
+    rows.forEach((r, i) => {
+      const y = top + i * rowH + (narrow ? 22 : (rowH - bar) / 2);
+      svg('text', { x: narrow ? 4 : labW - 8, y: narrow ? y - 7 : y + bar / 2 + 4, class: 'cat', 'text-anchor': narrow ? 'start' : 'end' }, s).textContent = r.label;
+      const a = Math.min(r.low, r.high), b = Math.max(r.low, r.high);
+      const g = svg('g', { class: 'mark' }, s);
+      svg('rect', { x: sx(a), y: y, width: Math.max(2, sx(b) - sx(a)), height: bar, rx: 4, style: 'fill:' + o.color }, g);
+      svg('rect', { x: x0 - 36, y: y - 8, width: x1 - x0 + 76, height: bar + 16, class: 'hit' }, g);
+      svg('text', { x: sx(a) - 6, y: y + bar / 2 + 4, class: 'val', 'text-anchor': 'end' }, s).textContent = fmt(a);
+      svg('text', { x: sx(b) + 6, y: y + bar / 2 + 4, class: 'val' }, s).textContent = fmt(b);
+      hover(g, r.label, [
+        { color: o.color, value: fmt(r.low, 1) + ' ' + o.unit, label: r.lowLabel },
+        { color: o.color, value: fmt(r.high, 1) + ' ' + o.unit, label: r.highLabel },
+      ]);
+    });
+    table(fig, ['Input', 'Low case', o.unit, 'High case', o.unit], rows.map((r) => [r.label, r.lowLabel, fmt(r.low, 1), r.highLabel, fmt(r.high, 1)]));
+  }
+
+  /* ---------- lines (optionally stacked bands) with a crosshair ---------- */
+  function lines(fig, series, o) {
+    const narrow = fig.querySelector('.plot').clientWidth < 560;
+    const H = o.height || 300, mb = 44, ml = 50, mr = o.endLabels && !narrow ? 150 : 18;
+    // reference labels above the plot: place each on the first row where it does not touch its neighbour
+    const vr = (o.vrefs || []).map((r) => Object.assign({}, r)).sort((a, b) => a.value - b.value);
+    let vrows = 0;
+    const mt = vr.length ? 0 : 14;
+    const { s, W } = frame(fig, H);
+    const xs = o.xs || Array.from(new Set(series.flatMap((se) => se.points.map((p) => p.x)))).sort((a, b) => a - b);
+    const x0d = o.xMin !== undefined ? o.xMin : xs[0], x1d = o.xMax !== undefined ? o.xMax : xs[xs.length - 1];
+    let ys = series.flatMap((se) => se.points.map((p) => p.y)).filter((v) => v !== null && isFinite(v));
+    if (o.stack) {
+      const tot = xs.map((x, i) => series.filter((se) => se.band).reduce((a, se) => a + (se.points[i].y || 0), 0));
+      ys = ys.concat(tot);
+    }
+    (o.hrefs || []).forEach((r) => ys.push(r.value));
+    const yLo = o.yMin !== undefined ? o.yMin : Math.min(0, ...ys), yHi = o.yMax !== undefined ? o.yMax : Math.max(...ys) * 1.06;
+    const sx0 = lin(x0d, x1d, ml, W - mr);
+    const rowEnd = [];
+    vr.forEach((r) => {
+      const w = r.label.length * 6.0 + 6, c = sx0(r.value);
+      const a = r.anchor === 'start' ? c : r.anchor === 'end' ? c - w : c - w / 2;
+      let row = 0;
+      while (rowEnd[row] !== undefined && rowEnd[row] > a) row++;
+      rowEnd[row] = a + w; r.row = row; vrows = Math.max(vrows, row + 1);
+    });
+    const mtop = vr.length ? 16 + 13 * vrows : mt;
+    const sx = sx0, sy = lin(yLo, yHi, H - mb, mtop);
+    const yt = niceTicks(yLo, yHi, 5), yd = decimalsFor(yt);
+    yt.forEach((t) => {
+      svg('line', { x1: ml, x2: W - mr, y1: sy(t), y2: sy(t), class: t === 0 ? 'axis' : 'grid' }, s);
+      svg('text', { x: ml - 8, y: sy(t) + 4, class: 'tick', 'text-anchor': 'end' }, s).textContent = fmt(t, yd) + (o.ySuffix || '');
+    });
+    const xt = o.xTicks || niceTicks(x0d, x1d, narrow ? 4 : 7);
+    xt.forEach((t) => {
+      const v = typeof t === 'object' ? t.value : t;
+      svg('line', { x1: sx(v), x2: sx(v), y1: H - mb, y2: H - mb + 4, class: 'axis' }, s);
+      svg('text', { x: sx(v), y: H - mb + 17, class: 'tick', 'text-anchor': 'middle' }, s).textContent = typeof t === 'object' ? t.label : (o.xPrefix || '') + fmt(v, o.xDigits || 0);
+    });
+    svg('line', { x1: ml, x2: W - mr, y1: H - mb, y2: H - mb, class: 'axis' }, s);
+    if (o.xLabel) svg('text', { x: (ml + W - mr) / 2, y: H - 6, class: 'tick', 'text-anchor': 'middle' }, s).textContent = o.xLabel;
+    vr.forEach((r) => {
+      const ty = mtop - 10 - 13 * r.row;
+      svg('line', { x1: sx(r.value), x2: sx(r.value), y1: ty + 4, y2: H - mb, class: 'ref' }, s);
+      svg('text', { x: sx(r.value) + (r.anchor === 'start' ? 3 : r.anchor === 'end' ? -3 : 0), y: ty, class: 'tick strong halo', 'text-anchor': r.anchor || 'middle' }, s).textContent = r.label;
+    });
+    const clipId = 'clip-' + fig.id;
+    svg('rect', { x: ml, y: mtop - 2, width: W - mr - ml, height: H - mb - mtop + 3 }, svg('clipPath', { id: clipId }, s));
+    const plotG = svg('g', { 'clip-path': 'url(#' + clipId + ')' }, s);
+    // stacked bands first
+    if (o.stack) {
+      const base = xs.map(() => 0);
+      series.filter((se) => se.band).forEach((se) => {
+        const topv = se.points.map((p, i) => base[i] + (p.y || 0));
+        let d = '';
+        xs.forEach((x, i) => { d += (i ? 'L' : 'M') + sx(x).toFixed(1) + ',' + sy(topv[i]).toFixed(1); });
+        for (let i = xs.length - 1; i >= 0; i--) d += 'L' + sx(xs[i]).toFixed(1) + ',' + sy(base[i]).toFixed(1);
+        svg('path', { d: d + 'z', style: 'fill:' + se.color, class: 'band' }, plotG);
+        topv.forEach((v, i) => { base[i] = v; });
+      });
+    }
+    const ends = [];
+    series.filter((se) => !se.band).forEach((se) => {
+      const pts = se.points.filter((p) => p.y !== null && isFinite(p.y));
+      if (!pts.length) return;
+      let d = '';
+      pts.forEach((p, i) => { d += (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1); });
+      if (se.wash) svg('path', { d: d + `L${sx(pts[pts.length - 1].x)},${sy(Math.max(yLo, 0))}L${sx(pts[0].x)},${sy(Math.max(yLo, 0))}z`, style: 'fill:' + se.color, class: 'wash' }, plotG);
+      svg('path', { d: d, style: 'stroke:' + se.color, class: 'line' + (se.light ? ' light' : '') }, plotG);
+      if (o.markers) pts.forEach((p) => svg('circle', { cx: sx(p.x), cy: sy(p.y), r: 4, style: 'fill:' + se.color, class: 'dot' }, s));
+      ends.push({ se, x: sx(pts[pts.length - 1].x), y: sy(pts[pts.length - 1].y) });
+    });
+    (o.hrefs || []).forEach((r) => {
+      svg('line', { x1: ml, x2: W - mr, y1: sy(r.value), y2: sy(r.value), class: 'ref' }, s);
+      svg('text', { x: ml + 6, y: sy(r.value) - 6, class: 'tick strong halo', 'text-anchor': 'start' }, s).textContent = narrow && r.short ? r.short : r.label;
+    });
+    if (o.endLabels && !narrow) {
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].ly = (ends[i - 1].ly || ends[i - 1].y) + 14;
+      ends.forEach((e) => {
+        const ly = e.ly || e.y;
+        if (e.ly) svg('line', { x1: e.x + 4, x2: e.x + 12, y1: e.y, y2: ly, class: 'leader' }, s);
+        svg('text', { x: e.x + (e.ly ? 14 : 8), y: ly + 4, class: 'cat', 'text-anchor': 'start' }, s).textContent = e.se.short || e.se.name;
+      });
+    }
+    // crosshair
+    const cross = svg('line', { y1: mtop, y2: H - mb, class: 'cross', style: 'display:none' }, s);
+    const hit = svg('rect', { x: ml, y: mtop, width: W - mr - ml, height: H - mb - mtop, class: 'hit', tabindex: '0' }, s);
+    const at = (px, cx, cy) => {
+      let best = 0, bd = Infinity;
+      xs.forEach((x, i) => { const dd = Math.abs(sx(x) - px); if (dd < bd) { bd = dd; best = i; } });
+      const xv = xs[best];
+      cross.setAttribute('x1', sx(xv)); cross.setAttribute('x2', sx(xv)); cross.style.display = '';
+      const rows = series.map((se) => {
+        const p = se.points.find((q) => q.x === xv);
+        return p && p.y !== null && isFinite(p.y) ? { color: se.color, value: (o.yPrefix || '') + fmt(p.y, o.yDigits === undefined ? 1 : o.yDigits) + (o.yUnit ? ' ' + o.yUnit : ''), label: se.name } : null;
+      }).filter(Boolean);
+      showTip(cx, cy, o.xTitle ? o.xTitle(xv, best) : String(xv), rows);
+    };
+    hit.addEventListener('pointermove', (e) => { const b = s.getBoundingClientRect(); at(((e.clientX - b.left) * W) / b.width, e.clientX, e.clientY); });
+    hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; hideTip(); });
+    let kidx = 0;
+    hit.addEventListener('focus', () => { const b = s.getBoundingClientRect(); at(sx(xs[kidx]), b.left + (sx(xs[kidx]) * b.width) / W, b.top + 40); });
+    hit.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      kidx = Math.min(xs.length - 1, Math.max(0, kidx + (e.key === 'ArrowRight' ? 1 : -1)));
+      const b = s.getBoundingClientRect(); at(sx(xs[kidx]), b.left + (sx(xs[kidx]) * b.width) / W, b.top + 40);
+    });
+    hit.addEventListener('blur', () => { cross.style.display = 'none'; hideTip(); });
+    if (series.length > 1 || o.forceLegend) legend(fig, series.map((se) => ({ name: se.name, color: se.color, kind: se.band ? 'rect' : 'line' })));
+    if (o.table !== false) {
+      const step = o.tableStep || 1;
+      table(fig, [o.xName || 'x'].concat(series.map((se) => se.name)), xs.filter((x, i) => i % step === 0).map((x) => [o.xTitle ? o.xTitle(x, xs.indexOf(x)) : String(x)].concat(series.map((se) => {
+        const p = se.points.find((q) => q.x === x);
+        return p && p.y !== null && isFinite(p.y) ? fmt(p.y, o.yDigits === undefined ? 1 : o.yDigits) : '';
+      }))));
+    }
+  }
+
+  /* ---------- columns ---------- */
+  function columns(fig, rows, o) {
+    const H = o.height || 240, mt = 22, mb = 30, ml = 46, mr = 10;
+    const { s, W } = frame(fig, H);
+    const max = (o.max || Math.max(...rows.map((r) => r.value))) * 1.08;
+    const sy = lin(0, max, H - mb, mt);
+    const band = (W - ml - mr) / rows.length, bw = Math.min(24, band - 4);
+    const yt = niceTicks(0, max, 4), yd = decimalsFor(yt);
+    yt.forEach((t) => {
+      svg('line', { x1: ml, x2: W - mr, y1: sy(t), y2: sy(t), class: t ? 'grid' : 'axis' }, s);
+      svg('text', { x: ml - 8, y: sy(t) + 4, class: 'tick', 'text-anchor': 'end' }, s).textContent = fmt(t, yd);
+    });
+    const every = band < 34 ? 2 : 1;
+    rows.forEach((r, i) => {
+      const x = ml + i * band + (band - bw) / 2;
+      const g = svg('g', { class: 'mark' }, s);
+      svg('path', { d: barPath(x, sy(0), sy(0) - sy(r.value), bw, 4, false), style: 'fill:' + (r.color || o.color) }, g);
+      svg('rect', { x: ml + i * band, y: mt, width: band, height: H - mb - mt, class: 'hit' }, g);
+      if (i % every === 0) svg('text', { x: x + bw / 2, y: H - mb + 16, class: 'tick', 'text-anchor': 'middle' }, s).textContent = r.label;
+      if (r.tag) svg('text', { x: x + bw / 2, y: sy(r.value) - 6, class: 'tick strong', 'text-anchor': 'middle' }, s).textContent = r.tag;
+      hover(g, r.title || r.label, [{ color: r.color || o.color, value: fmt(r.value, o.digits || 0) + ' ' + (o.unit || ''), label: r.note || '' }]);
+    });
+    if (o.legend) legend(fig, o.legend);
+    table(fig, o.cols, rows.map((r) => [r.label].concat(r.cells || [fmt(r.value, o.digits || 0)])));
+  }
+
+  window.Report = { D, register, hbars, stacked, ranges, lines, columns, legend, table, fmt, html };
+  let timer = null;
+  const redraw = () => charts.forEach((c) => { try { c(); } catch (e) { console.error(e); } });
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(redraw, 150); });
+  window.Report.start = redraw;
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const R = window.Report, D = R.D, fmt = R.fmt;
+  const S = (i) => 'var(--s' + i + ')';
+  const MUTED = 'var(--muted)';
+
+  /* 1. cost ladder */
+  R.register('fig-ladder', (fig) => R.hbars(fig, D.ladder, {
+    unit: 'USD/MWh', cols: ['Option or benchmark', 'USD/MWh', 'Kind'],
+    legend: [{ name: 'Plant option: tariff needed for a 14% equity return', color: S(1) }, { name: 'Existing cost of firm power in Egypt', color: MUTED }],
+  }));
+
+  /* 2. equity IRR against tariff */
+  R.register('fig-irr', (fig) => R.lines(fig, D.irr.series.map((s, i) => ({ name: s.name, color: S(i + 1), points: s.pts })), {
+    height: 340, xName: 'Tariff, USD/MWh', xLabel: 'Flat electricity tariff, USD/MWh', ySuffix: '%', yUnit: '%', yMin: -5, yMax: 30,
+    xMin: 40, xMax: 200, xTitle: (x) => fmt(x) + ' USD/MWh', endLabels: false, tableStep: 2,
+    hrefs: [{ value: D.irr.hurdle, label: 'Minimum acceptable equity return ' + fmt(D.irr.hurdle) + '%', short: 'Hurdle ' + fmt(D.irr.hurdle) + '%' }],
+    vrefs: D.irr.benchmarks.map((b, i) => ({ value: b.value, label: ['Grid', 'LNG CCGT', 'LNG fleet', 'Diesel genset'][i] + ' ' + fmt(b.value)})),
+  }));
+
+  /* 3. capex */
+  R.register('fig-capex', (fig) => R.stacked(fig, D.capex.rows, D.capex.keys, { unit: 'USD m', first: 'Plant' }));
+
+  /* 4. dispatch */
+  let which = 'stress';
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function hourLabel(w, i) {
+    const h = w.start_hour + i, doy = Math.floor(h / 24), hod = h % 24;
+    const d = new Date(Date.UTC(2009, 0, 1 + doy));
+    return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ', ' + String(hod).padStart(2, '0') + ':00';
+  }
+  function dayTicks(w) {
+    const out = [];
+    for (let i = 0; i < w.n; i += 24) {
+      const d = new Date(Date.UTC(2009, 0, 1 + Math.floor((w.start_hour + i) / 24)));
+      out.push({ value: i + 12, label: d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] });
+    }
+    return out;
+  }
+  const pts = (a) => a.map((y, i) => ({ x: i, y: y }));
+  function dispatchOpts(w, extra) {
+    return Object.assign({ height: 230, xs: w.pv_grid.map((_, i) => i), xTicks: dayTicks(w), xTitle: (x) => hourLabel(w, x), xName: 'Hour', yDigits: 0, tableStep: 6 }, extra);
+  }
+  if (D.dispatch) {
+    R.register('fig-serve', (fig) => { const w = D.dispatch[which]; R.lines(fig, [
+      { name: 'PV direct', color: S(1), band: true, points: pts(w.pv_grid) },
+      { name: 'Battery', color: S(2), band: true, points: pts(w.bat_grid) },
+      { name: 'Hydrogen turbine', color: S(5), band: true, points: pts(w.gt) },
+    ], dispatchOpts(w, { stack: true, yUnit: 'MW', yMax: 110 })); });
+    R.register('fig-pvuse', (fig) => { const w = D.dispatch[which]; R.lines(fig, [
+      { name: 'To the grid', color: S(1), band: true, points: pts(w.pv_grid) },
+      { name: 'To the battery', color: S(2), band: true, points: pts(w.pv_bat) },
+      { name: 'To the electrolyser', color: S(3), band: true, points: pts(w.pv_ely) },
+      { name: 'Not used', color: MUTED, band: true, points: pts(w.curt) },
+    ], dispatchOpts(w, { stack: true, yUnit: 'MW' })); });
+    R.register('fig-soc', (fig) => { const w = D.dispatch[which]; R.lines(fig, [
+      { name: 'Battery state of charge', color: S(2), wash: true, points: pts(w.soc) },
+    ], dispatchOpts(w, { yUnit: '%', ySuffix: '%', yMin: 0, yMax: 100 })); });
+    R.register('fig-ely', (fig) => { const w = D.dispatch[which]; R.lines(fig, [
+      { name: 'Electrolyser and compressor load', color: S(3), wash: true, points: pts(w.ely) },
+    ], dispatchOpts(w, { yUnit: 'MW', yMin: 0 })); });
+    document.querySelectorAll('button[data-week]').forEach((b) => b.addEventListener('click', () => {
+      which = b.getAttribute('data-week');
+      document.querySelectorAll('button[data-week]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      R.start();
+    }));
+  }
+
+  /* 5. diesel price */
+  R.register('fig-diesel', (fig) => R.lines(fig, [
+    { name: 'Reference plant with one LM6000', color: S(1), points: D.diesel.rec },
+    { name: 'Same, optimiser free to drop the turbine', color: S(2), points: D.diesel.free },
+    { name: 'Reference plant, hydrogen sales held at 16,000 t a year', color: S(3), points: D.diesel.capped.length > 1 ? D.diesel.capped : [] },
+  ].filter((s) => s.points.length), { height: 340, markers: true, xMin: 0.3, xMax: 1.25, xDigits: 2, xTicks: [0.4, 0.6, 0.8, 1.0, 1.2], xName: 'Diesel, USD/L', xLabel: 'Diesel price that sets the hydrogen price, USD per litre',
+    yMin: 60, yMax: 160, yUnit: 'USD/MWh', xTitle: (x) => 'Diesel ' + x.toFixed(2) + ' USD/L = hydrogen ' + (x * 3.343).toFixed(2) + ' USD/kg',
+    hrefs: D.diesel.refs.map((r) => ({ value: r.value, label: r.label + ' ' + fmt(r.value) })),
+    vrefs: [{ value: 0.37, label: 'Egyptian pump price', anchor: 'start' }, { value: 0.8, label: 'Base case' }] }));
+
+  /* 6. storage cost */
+  R.register('fig-storage', (fig) => {
+    R.lines(fig, [{ name: 'Tariff for a 14% equity return', color: S(1), points: D.storage }], {
+      height: 320, markers: true, xMin: 0, xMax: 1050, xTicks: [100, 300, 500, 750, 1000], xName: 'Storage cost, USD/kg', xLabel: 'Installed cost of hydrogen storage, USD per usable kg',
+      yMin: 80, yMax: 140, yUnit: 'USD/MWh', xTitle: (x) => fmt(x) + ' USD per kg stored', table: false,
+      vrefs: [{ value: 100, label: 'Rock cavern', anchor: 'start' }, { value: 500, label: 'Buried pipe' }, { value: 750, label: 'Steel tubes (base)' }] });
+    R.table(fig, ['Storage cost, USD/kg', 'Tariff, USD/MWh', 'PV, MWac', 'Battery, MWh', 'Electrolyser, MW', 'H2 store, t', 'Turbine, h/yr', 'H2 sold, t/yr', 'Capex, USD m'],
+      D.storage.map((p) => [fmt(p.x), fmt(p.y, 1), fmt(p.pv), fmt(p.bess), fmt(p.ely), fmt(p.store), fmt(p.gt_h), fmt(p.h2), fmt(p.capex)]));
+  });
+
+  /* 7. firmness */
+  R.register('fig-firm', (fig) => R.lines(fig, [
+    { name: 'PV + battery only', color: S(1), points: D.firm.pvb.map((y, i) => ({ x: i, y: y })) },
+    { name: 'PV + battery + electrolyser selling hydrogen', color: S(2), points: D.firm.h2.map((y, i) => ({ x: i, y: y })) },
+  ], { height: 320, markers: true, xs: D.firm.labels.map((_, i) => i), xMin: -0.3, xMax: D.firm.labels.length - 0.7,
+    xTicks: D.firm.labels.map((l, i) => ({ value: i, label: l })), xName: 'Share of the 100 MW load served', xLabel: 'Share of the year\'s 876 GWh that must be delivered (design weather year)',
+    yMin: 60, yMax: 150, yUnit: 'USD/MWh', xTitle: (x) => D.firm.labels[x] + ' of the load served' }));
+
+  /* 8. weather years */
+  const Y = D.years;
+  R.register('fig-years', (fig) => {
+    const nasa = {}; (Y.ref_nasa || []).forEach((y) => { nasa[y.year] = y; });
+    R.columns(fig, (Y.ref || []).map((y) => ({
+      label: String(y.year).slice(2), title: 'Weather year ' + y.year, value: y.h2_sold_t / 1000, color: y.year === Y.design_year ? S(2) : S(1),
+      tag: y.year === Y.design_year ? 'design year' : '', note: 'hydrogen sold; ' + fmt(100 * y.served_frac, 2) + '% of load served',
+      cells: [fmt(100 * y.served_frac, 3) + '%', fmt(y.hours_short), fmt(y.h2_sold_t), fmt(y.gt_mwh), nasa[y.year] ? fmt(100 * nasa[y.year].served_frac, 3) + '%' : '', nasa[y.year] ? fmt(nasa[y.year].gt_mwh) : '', nasa[y.year] ? fmt(nasa[y.year].h2_sold_t) : ''],
+    })), { unit: 'kt', digits: 1, height: 250, cols: ['Year', 'Load served', 'Hours short', 'H2 sold, t', 'Turbine, MWh', 'NASA data: load served', 'NASA: turbine, MWh', 'NASA: H2 sold, t'],
+      legend: [{ name: 'Hydrogen sold in each weather year, kt', color: S(1) }, { name: 'The design year, 2009', color: S(2) }] });
+  });
+  R.register('fig-years-lean', (fig) => {
+    const nasa = {}; (Y.lean_nasa || []).forEach((y) => { nasa[y.year] = y; });
+    R.columns(fig, (Y.lean || []).map((y) => ({
+      label: String(y.year).slice(2), title: 'Weather year ' + y.year, value: y.gt_hours, color: y.year === Y.design_year ? S(2) : S(5),
+      tag: y.year === Y.design_year ? 'design year' : '', note: 'turbine running hours; ' + fmt(100 * y.served_frac, 2) + '% of load served',
+      cells: [fmt(100 * y.served_frac, 3) + '%', fmt(y.hours_short), fmt(y.gt_hours), fmt(y.gt_mwh), fmt(y.h2_sold_t), nasa[y.year] ? fmt(100 * nasa[y.year].served_frac, 3) + '%' : '', nasa[y.year] ? fmt(nasa[y.year].gt_hours) : ''],
+    })), { unit: 'h', height: 250, cols: ['Year', 'Load served', 'Hours short', 'Turbine, h', 'Turbine, MWh', 'H2 sold, t', 'NASA data: load served', 'NASA: turbine, h'],
+      legend: [{ name: 'Turbine running hours in each weather year', color: S(5) }, { name: 'The design year, 2009', color: S(2) }] });
+  });
+
+  /* 9. sensitivities */
+  R.register('fig-tornado', (fig) => R.ranges(fig, D.tornado.rows, { base: D.tornado.base, unit: 'USD/MWh', color: S(1) }));
+
+  R.start();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(R.start);
+})();
+
+</script>
+</body>
+</html>

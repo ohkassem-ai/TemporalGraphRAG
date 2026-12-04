@@ -1,0 +1,57 @@
+
+== PVGIS (stamp hh:08): closure BHI=(GHI-DHI) vs DNI*cos(z) for different assumed sun-position instants (2010-2012)
+  offset   -8 min: bias    0.22 W/m2  rmse  13.42  am-bias   14.42  pm-bias  -13.66  ratio sum 1.0005
+  offset   +0 min: bias   -0.04 W/m2  rmse   1.32  am-bias    1.04  pm-bias   -1.18  ratio sum 0.9999
+  offset   +7 min: bias    0.15 W/m2  rmse   9.76  am-bias  -10.22  pm-bias   10.13  ratio sum 1.0003
+  offset  +22 min: bias    1.63 W/m2  rmse  33.16  am-bias  -33.19  pm-bias   36.70  ratio sum 1.0036
+
+== NASA (stamp shifted to hh:30 by build_nasa): closure BHI=(GHI-DHI) vs DNI*cos(z) for different assumed sun-position instants (2010-2012)
+  offset  -30 min: bias   21.13 W/m2  rmse  46.45  am-bias   57.13  pm-bias  -18.17  ratio sum 1.0542
+  offset  -15 min: bias   18.35 W/m2  rmse  32.02  am-bias   34.27  pm-bias   -1.09  ratio sum 1.0472
+  offset   +0 min: bias   17.07 W/m2  rmse  26.56  am-bias   13.32  pm-bias   17.37  ratio sum 1.0441
+  offset  +15 min: bias   17.56 W/m2  rmse  34.47  am-bias   -5.58  pm-bias   37.78  ratio sum 1.0451
+  offset  +30 min: bias   19.53 W/m2  rmse  49.96  am-bias  -22.89  pm-bias   61.19  ratio sum 1.0494
+
+== PVGIS: am/pm clear-sky-index asymmetry versus assumed instant (2011)
+  offset   -8 min: kc morning 1.2016  afternoon 1.0557  diff +0.1458
+  offset   +0 min: kc morning 1.1305  afternoon 1.1315  diff -0.0010
+  offset  +22 min: kc morning 0.8964  afternoon 1.3345  diff -0.4381
+
+== NASA: am/pm clear-sky-index asymmetry versus assumed instant (2011)
+  offset  -30 min: kc morning 1.3362  afternoon 0.7235  diff +0.6127
+  offset   +0 min: kc morning 1.0655  afternoon 1.0628  diff +0.0027
+  offset  +30 min: kc morning 0.7297  afternoon 1.3455  diff -0.6158
+
+== model weather table
+rows 166536 first 2005-01-01 00:08:00+00:00 last 2023-12-31 23:08:00+00:00
+mean cos(z) by local clock hour (expect peak 11-12 for hh:08 stamps, solar noon ~11:50 UTC+2):
+time_utc
+0     0.000
+1     0.000
+2     0.000
+3     0.000
+4     0.000
+5     0.002
+6     0.099
+7     0.298
+8     0.500
+9     0.669
+10    0.792
+11    0.861
+12    0.872
+13    0.824
+14    0.720
+15    0.567
+16    0.376
+17    0.165
+18    0.026
+19    0.000
+20    0.000
+21    0.000
+22    0.000
+23    0.000
+year 2005: local hours in record 8758, slice len 8760, GHI 2373.9, hour-of-day of mean daily max 12, first 4 values [0. 0. 0. 0.], t first [17.5 17.5 17.5]
+year 2008: local hours in record 8784, slice len 8760, GHI 2372.1, hour-of-day of mean daily max 12, first 4 values [0. 0. 0. 0.], t first [18.  17.2 16.2]
+year 2009: local hours in record 8760, slice len 8760, GHI 2360.9, hour-of-day of mean daily max 12, first 4 values [0. 0. 0. 0.], t first [13.4 12.8 12.3]
+year 2023: local hours in record 8760, slice len 8760, GHI 2355.7, hour-of-day of mean daily max 12, first 4 values [0. 0. 0. 0.], t first [12.6 11.4 10.2]
+2008 local: first 2008-01-01 00:08:00+00:00 8760th 2008-12-30 23:08:00+00:00 dropped tail hours 24

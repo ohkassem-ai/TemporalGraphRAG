@@ -1,0 +1,49 @@
+{
+ "F_recommended (stored)": {
+  "base": 130.7469666004181,
+  "battery DC blocks replaced yr 20 @55": 133.37791562080383,
+  "DSRA 6 months, pro-rata funded": 134.4906747341156,
+  "DSRA 6 months, letter of credit 1.75 %": 131.5004527568817,
+  "DSRA 6 months, all equity": 137.0180070400238,
+  "receivables 45 d, equity funded": 134.48696732521057,
+  "receivables 45 d, revolver at 7.5 %": 132.51007199287415,
+  "decommissioning 2 %": 130.97334504127502,
+  "health levy 0.25 % of revenue": 131.35833144187927,
+  "funding set central (DSRA pro-rata + WC revolver + decom + health)": 137.15317845344543,
+  "funding set high (DSRA equity + WC equity + decom + health)": 141.77088141441345,
+  "battery yr 20 + funding set central": 139.81489539146423
+ },
+ "combos": {
+  "ely 1500 + diesel 0.65": 148.67408871650696,
+  "PV FOM 5.68 + BESS FOM 0.8 % (insurance counted once)": 126.60029530525208,
+  "recommended param set (ely 1500, diesel 0.65, store 833, FOM fixes)": 145.0842559337616
+ },
+ "re-optimised: centred_h2 {\"gt_units\": 1, \"h2_reserve_hours\": 8.0, \"ely_capex_per_kw\": 1500.0, \"diesel_price_per_l\": 0.65}": {
+  "base": 144.50731873512268,
+  "battery DC blocks replaced yr 20 @55": 146.02040648460388,
+  "DSRA 6 months, pro-rata funded": 147.57971167564392,
+  "DSRA 6 months, letter of credit 1.75 %": 145.12569308280945,
+  "DSRA 6 months, all equity": 149.65384602546692,
+  "receivables 45 d, equity funded": 147.4705994129181,
+  "receivables 45 d, revolver at 7.5 %": 145.90323567390442,
+  "decommissioning 2 %": 144.69310641288757,
+  "health levy 0.25 % of revenue": 144.99135613441467,
+  "funding set central (DSRA pro-rata + WC revolver + decom + health)": 149.69571232795715,
+  "funding set high (DSRA equity + WC equity + decom + health)": 153.42997908592224,
+  "battery yr 20 + funding set central": 151.2259304523468
+ },
+ "re-optimised: recommended_set {\"gt_units\": 1, \"h2_reserve_hours\": 8.0, \"ely_capex_per_kw\": 1500.0, \"diesel_price_per_l\": 0.65, \"h2_store_per_kg\": 833.0, \"pv_fom_per_kwac\": 5.68, \"bess_fom_pct\": 0.008}": {
+  "base": 142.6153838634491,
+  "battery DC blocks replaced yr 20 @55": 144.78290677070618,
+  "DSRA 6 months, pro-rata funded": 146.1224615573883,
+  "DSRA 6 months, letter of credit 1.75 %": 143.32125782966614,
+  "DSRA 6 months, all equity": 148.49002957344055,
+  "receivables 45 d, equity funded": 146.0127890110016,
+  "receivables 45 d, revolver at 7.5 %": 144.216388463974,
+  "decommissioning 2 %": 142.82745718955994,
+  "health levy 0.25 % of revenue": 143.17054152488708,
+  "funding set central (DSRA pro-rata + WC revolver + decom + health)": 148.54809641838074,
+  "funding set high (DSRA equity + WC equity + decom + health)": 152.8180181980133,
+  "battery yr 20 + funding set central": 150.7407248020172
+ }
+}

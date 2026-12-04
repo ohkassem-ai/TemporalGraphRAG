@@ -58,9 +58,22 @@ def esc(s):
 # chart data
 # ------------------------------------------------------------------------------------------------------------
 REF, FREE, PVB, LIT, CSP = ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "A_pv_h2_no_battery", "D_csp_h2")
-LEAN = "L_lean_cavern_robust" if "L_lean_cavern_robust" in C else "S_store_cavern"
-LEAN300 = "L_lean_300_robust" if "L_lean_300_robust" in C else "S_store_300"
-PIPE = "S_store_500"
+
+
+def first(*names):
+    """First of the candidate case names that has been run."""
+    for n in names:
+        if n in C:
+            return n
+    return names[0]
+
+
+LEAN = first("L_lean_cavern_robust", "S_store_cavern")
+LEAN300 = first("L_lean_300_robust", "S_store_300")
+PIPE = first("L_lean_500_robust", "S_store_500")
+NOSALE = first("L_no_h2_sales_robust", "F_no_h2_sales")
+LEAN_NOSALE = first("L_lean_cavern_no_sales_robust", "S_store_cavern_no_h2_sales")
+DUAL = first("L_dual_fuel_robust", "S_store_liquid_fuel_proxy")
 D: dict = {}
 
 ladder = [
@@ -69,7 +82,9 @@ ladder = [
     dict(label="PV + battery only", value=fin(PVB)["tariff"], kind="Plant option"),
     dict(label="Reference plant: PV + battery + electrolyser + one LM6000", value=fin(REF)["tariff"], kind="Plant option", strong=True),
     dict(label="Reference plant without the turbine", value=fin(FREE)["tariff"], kind="Plant option"),
+    dict(label="Lean plant, hydrogen stored in buried pipe", value=fin(PIPE)["tariff"], kind="Plant option"),
     dict(label="Lean plant, hydrogen stored in a rock cavern", value=fin(LEAN)["tariff"], kind="Plant option"),
+    dict(label="Lean plant, turbine on diesel in poor weeks", value=fin(DUAL)["tariff"], kind="Plant option"),
 ]
 for r in ladder:
     r["color"] = "var(--s1)"
@@ -79,7 +94,8 @@ for k, v in BM.items():
 ladder.sort(key=lambda r: r["value"])
 D["ladder"] = ladder
 
-capex_cases = [(REF, "Reference plant"), (FREE, "Reference without turbine"), (LEAN, "Lean plant, cavern store"),
+capex_cases = [(REF, "Reference plant"), (FREE, "Reference without turbine"), (PIPE, "Lean plant, buried-pipe store"),
+               (LEAN, "Lean plant, cavern store"),
                (PVB, "PV + battery only"), ("E_one_tower_forced", "One tower added to the mix"),
                (CSP, "CSP tower + hydrogen turbine"), (LIT, "Original concept, no battery")]
 D["capex"] = dict(
@@ -96,7 +112,7 @@ def week(w: dict, label: str) -> dict:
     pv_bat = [max(0.0, min(c, p - a)) for c, p, a in zip(bc, pv, pv_grid)]
     pv_ely = [max(0.0, p - a - b) for p, a, b in zip(pv, pv_grid, pv_bat)]
     curt = [max(0.0, a - p) for a, p in zip(w["pv_avail"], pv)]
-    cap = S["dispatch"]["design"]["bess_mwh"]
+    cap = S["dispatch"]["design"]["bess_mwh"] / S["base"].get("bess_eta_d", 1.0)   # cells hold nameplate / discharge efficiency
     return dict(label=label, start_hour=w["start_hour"], n=n,
                 pv_grid=pv_grid, bat_grid=bat_grid, gt=gt, pv_bat=pv_bat, pv_ely=pv_ely, curt=curt,
                 soc=[100.0 * s / cap for s in w["soc"]], ely=ely, h2_store=w["h2_store"])
@@ -138,9 +154,12 @@ D["tornado"] = dict(base=base_t, rows=rows)
 
 dz = [(0.37, "S_diesel_0.37"), (0.60, "S_diesel_0.60"), (0.80, REF), (1.00, "S_diesel_1.00")]
 dzf = [(0.37, "S_diesel_0.37_free"), (0.60, "S_diesel_0.60_free"), (0.80, FREE), (1.00, "S_diesel_1.00_free")]
+dzc = [(0.80, REF), (1.00, "S_diesel_1.00_cap16kt"), (1.20, "S_diesel_1.20_cap16kt")]
 D["diesel"] = dict(
     rec=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dz if n in C],
-    free=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dzf if n in C])
+    free=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dzf if n in C],
+    capped=[dict(x=x, y=C[n]["fin"]["tariff"], h2=C[n]["ops"]["h2_sold_t"]) for x, n in dzc if n in C],
+    refs=[dict(value=BM["Thermal fleet at LNG parity"], label="Fleet at LNG parity"), dict(value=BM["CCGT on imported LNG"], label="CCGT on LNG")])
 
 st = [(100, LEAN), (300, LEAN300), (500, PIPE), (750, REF), (1000, "S_store_high")]
 D["storage"] = [dict(x=x, y=fin(n)["tariff"], pv=C[n]["design"]["pv_mwac"], bess=C[n]["design"]["bess_mwh"],
@@ -182,17 +201,17 @@ def design_row(name, label, mean=True):
             f"<td class=\"num\">{d['ely_mw']:,.0f}</td><td class=\"num\">{d['h2_store_t']:,.0f}</td>"
             f"<td class=\"num\">{d['gt_mw_iso'] / 50:,.0f}</td><td class=\"num\">{o['gt_hours']:,.0f}</td>"
             f"<td class=\"num\">{o['h2_sold_t'] / 1000:,.1f}</td><td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td>"
-            f"<td class=\"num\">{kwh(f['lcoe'])}</td><td class=\"num\">{kwh(f['tariff'])}</td></tr>")
+            f"<td class=\"num\">{kwh(f['lcoe'])}</td><td class=\"num key\">{kwh(f['tariff'])}</td></tr>")
 
 
-DESIGN_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">PV, MWac</th><th class=\"num\">Battery, MW / MWh</th>"
-               "<th class=\"num\">Electrolyser, MW</th><th class=\"num\">H2 store, t</th><th class=\"num\">LM6000 units</th>"
-               "<th class=\"num\">Turbine, h/yr</th><th class=\"num\">H2 sold, kt/yr</th><th class=\"num\">Capex, USD m</th>"
-               "<th class=\"num\">LCOE, USD/kWh</th><th class=\"num\">Tariff for 14% equity IRR, USD/kWh</th></tr></thead>")
+DESIGN_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">PV<br>MWac</th><th class=\"num\">Battery<br>MW / MWh</th>"
+               "<th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">H2 store<br>t</th><th class=\"num\">LM6000<br>units</th>"
+               "<th class=\"num\">Turbine<br>h/yr</th><th class=\"num\">H2 sold<br>kt/yr</th><th class=\"num\">Capex<br>USD m</th>"
+               "<th class=\"num\">LCOE<br>USD/kWh</th><th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th></tr></thead>")
 
 
 def design_table(pairs):
-    return "<table>" + DESIGN_HEAD + "<tbody>" + "".join(design_row(n, lab) for n, lab in pairs if n in C) + "</tbody></table>"
+    return "<table class=\"wide\">" + DESIGN_HEAD + "<tbody>" + "".join(design_row(n, lab) for n, lab in pairs if n in C) + "</tbody></table>"
 
 
 T = {}
@@ -202,7 +221,8 @@ T["design_main"] = design_table([
     (PIPE, "Lean plant, buried-pipe hydrogen store at 500 USD/kg"),
     (LEAN, "Lean plant, rock-cavern hydrogen store at 100 USD/kg"),
     (PVB, "PV + battery only"),
-    ("F_no_h2_sales", "PV + battery + turbine, no hydrogen buyer"),
+    (DUAL, "Lean plant, turbine burning diesel in poor weeks"),
+    (NOSALE, "PV + battery + turbine, no hydrogen buyer"),
     (LIT, "Original concept: PV + nightly hydrogen turbine, no battery"),
     (CSP, "CSP tower + hydrogen turbine"),
 ])
@@ -222,31 +242,37 @@ T["design_peak"] = design_table([
     ("F_two_turbines", "Two LM6000 units (100 MW of reserve)"),
     ("S_reserve_24h", "One unit with 24 h of fuel in reserve"),
     ("S_gt_combined_cycle", "Combined-cycle turbine instead of simple cycle"),
-    ("S_store_cavern_peak_block", "Lean cavern plant plus the 40 MW evening block"),
 ])
 T["design_h2"] = design_table([
     (REF, "Diesel 0.80 USD/L, no limit on hydrogen sales (reference)"),
     ("S_h2cap_10000", "Market takes 10,000 t a year"),
     ("S_h2cap_5000", "Market takes 5,000 t a year"),
     ("S_h2cap_2500", "Market takes 2,500 t a year"),
-    ("F_no_h2_sales", "No hydrogen buyer"),
+    (NOSALE, "No hydrogen buyer"),
     ("S_diesel_0.37", "Hydrogen at Egyptian pump-price parity (diesel 0.37 USD/L)"),
+    ("S_diesel_0.60", "Diesel 0.60 USD/L"),
     ("S_diesel_1.00", "Diesel 1.00 USD/L"),
-    ("S_store_cavern_no_h2_sales", "Lean cavern plant, no hydrogen buyer"),
-    ("S_store_cavern_diesel_0.37", "Lean cavern plant, diesel 0.37 USD/L"),
-    ("S_store_liquid_fuel_proxy", "Lean plant with liquid-fuel fallback (proxy)"),
+    ("S_diesel_1.00_cap16kt", "Diesel 1.00 USD/L, market takes 16,000 t a year"),
+    ("S_diesel_1.20_cap16kt", "Diesel 1.20 USD/L, market takes 16,000 t a year"),
+    (LEAN_NOSALE, "Lean cavern plant, no hydrogen buyer"),
 ])
 
 
 def irr_rows():
+    bm = {k: v for k, v in BM.items() if v <= 200}
+    short = {"Grid cost of supply (subsidised gas)": "Subsidised grid", "CCGT on imported LNG": "CCGT on LNG",
+             "Thermal fleet at LNG parity": "Fleet at LNG parity", "Diesel genset, Egyptian pump price": "Diesel genset"}
     out = []
-    for name, lab in ((REF, "Reference plant"), (FREE, "Reference without turbine"), (LEAN, "Lean plant, cavern store"),
-                      (PVB, "PV + battery only")):
+    for name, lab in ((REF, "Reference plant"), (FREE, "Reference without turbine"), (PIPE, "Lean plant, buried-pipe store"),
+                      (LEAN, "Lean plant, cavern store"), (PVB, "PV + battery only")):
+        if name not in C:
+            continue
         f = fin(name)
-        cells = "".join(f"<td class=\"num\">{pct(f['at_tariff'][k]['equity_irr'])}</td><td class=\"num\">{pct(f['at_tariff'][k]['project_irr'])}</td>" for k in BM)
+        cells = "".join(f"<td class=\"num key\">{pct(f['at_tariff'][k]['equity_irr'])}</td><td class=\"num\">{pct(f['at_tariff'][k]['project_irr'])}</td>" for k in bm)
         out.append(f"<tr><th scope=\"row\">{esc(lab)}</th>{cells}</tr>")
-    head = "<thead><tr><th rowspan=\"2\">Plant</th>" + "".join(f"<th class=\"num\" colspan=\"2\">{esc(k)}<br>{v:,.0f} USD/MWh</th>" for k, v in BM.items()) + "</tr><tr>" + "<th class=\"num\">Equity</th><th class=\"num\">Project</th>" * len(BM) + "</tr></thead>"
-    return "<table>" + head + "<tbody>" + "".join(out) + "</tbody></table>"
+    head = ("<thead><tr><th rowspan=\"2\">Plant</th>" + "".join(f"<th class=\"num\" colspan=\"2\">{esc(short.get(k, k))}<br>USD {v / 1000:.3f}/kWh</th>" for k, v in bm.items())
+            + "</tr><tr>" + "<th class=\"num\">Equity</th><th class=\"num\">Project</th>" * len(bm) + "</tr></thead>")
+    return "<table class=\"wide irr\">" + head + "<tbody>" + "".join(out) + "</tbody></table>"
 
 
 T["irr"] = irr_rows()
@@ -320,20 +346,20 @@ F["lean_ely"] = n0(C[LEAN]["design"]["ely_mw"])
 F["lean_store"] = n0(C[LEAN]["design"]["h2_store_t"])
 F["lean_gt_hours_design"] = n0(C[LEAN]["ops"]["gt_hours"])
 F["lean_gt_share"] = pct(C[LEAN]["ops"]["gt_mwh"] / C[LEAN]["ops"]["load_mwh"], 1)
-for nme, key in ((PIPE, "pipe"), (LEAN300, "s300"), ("S_store_cavern", "lean1yr"), ("F_no_h2_sales", "nosale"), ("S_diesel_0.37", "pump"),
+for nme, key in ((PIPE, "pipe"), (LEAN300, "s300"), ("S_store_cavern", "lean1yr"), (NOSALE, "nosale"), ("S_diesel_0.37", "pump"),
                  ("S_diesel_0.60", "d060"), ("S_diesel_1.00", "d100"), ("F_peak_block", "peak"), ("F_two_turbines", "two"),
-                 ("S_store_cavern_no_h2_sales", "lean_nosale"), ("S_store_cavern_diesel_0.37", "lean_pump"),
-                 ("S_store_liquid_fuel_proxy", "liquid"), ("E_one_tower_forced", "tower"), ("S_h2cap_5000", "cap5"),
+                 (LEAN_NOSALE, "lean_nosale"), (DUAL, "dual"), ("E_one_tower_forced", "tower"), ("S_h2cap_5000", "cap5"),
                  ("R_pv_battery_unserved_0.005", "pvb995"), ("R_pv_battery_unserved_0.010", "pvb99"),
                  ("R_pv_battery_unserved_0.050", "pvb95"), ("R_h2_unserved_0.005", "h2995"), ("D_csp_h2_95pct", "csp95"),
-                 ("B_pv_battery_95pct", "pvb95b"), ("S_store_cavern_peak_block", "lean_peak"), ("S_ely_53p5", "ely535"),
+                 ("B_pv_battery_95pct", "pvb95b"), ("S_ely_53p5", "ely535"), ("S_diesel_1.10", "d110"),
                  ("S_bess_low", "bess_low"), ("S_bess_high", "bess_high")):
     if nme in C:
-        F[f"{key}_tariff"] = n0(C[nme]["fin"]["tariff"])
-        F[f"{key}_tariff_kwh"] = kwh(C[nme]["fin"]["tariff"])
+        F[f"{key}_tariff"] = n0(fin(nme)["tariff"])
+        F[f"{key}_tariff_kwh"] = kwh(fin(nme)["tariff"])
         F[f"{key}_capex_m"] = n0(C[nme]["fin"]["capex_total"] / 1e6)
-        F[f"{key}_gt_hours"] = n0(C[nme]["ops"]["gt_hours"])
-        F[f"{key}_h2_kt"] = f"{C[nme]['ops']['h2_sold_t'] / 1000:.1f}"
+        F[f"{key}_gt_hours"] = n0(ops(nme)["gt_hours"])
+        F[f"{key}_gt_share"] = pct(ops(nme)["gt_mwh"] / ops(nme)["load_mwh"], 1)
+        F[f"{key}_h2_kt"] = f"{ops(nme)['h2_sold_t'] / 1000:.1f}"
         F[f"{key}_pv"] = n0(C[nme]["design"]["pv_mwac"])
         F[f"{key}_bess_mwh"] = n0(C[nme]["design"]["bess_mwh"])
         F[f"{key}_store"] = n0(C[nme]["design"]["h2_store_t"])
@@ -342,10 +368,6 @@ if "F_peak_block" in C:
     extra_e = pk["energy_mwh"] - bs["energy_mwh"]
     F["peak_block_cost"] = n0((pk["tariff"] * pk["energy_mwh"] - bs["tariff"] * bs["energy_mwh"]) / extra_e)
     F["peak_block_gwh"] = n0(extra_e / 1e3)
-if "S_store_cavern_peak_block" in C:
-    pk, bs = C["S_store_cavern_peak_block"]["fin"], C[LEAN]["fin"]
-    extra_e = pk["energy_mwh"] - bs["energy_mwh"]
-    F["lean_peak_block_cost"] = n0((pk["tariff"] * pk["energy_mwh"] - bs["tariff"] * bs["energy_mwh"]) / extra_e)
 F["h2_price"] = f"{S['base']['h2_price_per_kg']:.2f}"
 F["gt_kg_mwh"] = n0(S["base"]["gt_kg_h2_per_mwh"])
 F["gt_fuel_cost"] = n0(S["base"]["gt_kg_h2_per_mwh"] * S["base"]["h2_price_per_kg"])
@@ -366,8 +388,9 @@ def vstat(key):
 
 for key, lab in ((f"{REF}|pvgis", "v_ref"), (f"{REF}|nasa", "v_ref_nasa"), (f"{FREE}|pvgis", "v_free"),
                  (f"{PVB}|pvgis", "v_pvb"), (f"{LEAN}|pvgis", "v_lean"), (f"{LEAN}|nasa", "v_lean_nasa"),
-                 ("S_store_500|pvgis", "v_pipe"), ("S_store_500|nasa", "v_pipe_nasa"), ("F_no_h2_sales|pvgis", "v_nosale"),
-                 ("S_store_cavern|pvgis", "v_lean1yr"), (f"{LEAN300}|pvgis", "v_s300")):
+                 (f"{PIPE}|pvgis", "v_pipe"), (f"{PIPE}|nasa", "v_pipe_nasa"), (f"{NOSALE}|pvgis", "v_nosale"),
+                 ("F_no_h2_sales|pvgis", "v_nosale1yr"), ("S_store_cavern|pvgis", "v_lean1yr"), (f"{LEAN300}|pvgis", "v_s300"),
+                 (f"{DUAL}|pvgis", "v_dual"), ("F_peak_block|pvgis", "v_peak")):
     st_ = vstat(key)
     if st_:
         F[f"{lab}_n"] = str(st_["n"])
@@ -393,15 +416,37 @@ F["pipe_eq_lng"] = pct(fin(PIPE)["at_tariff"]["CCGT on imported LNG"]["equity_ir
 F["pipe_reserve_h"] = n0(C[PIPE]["design"]["h2_store_t"] * 1000 / S["base"]["gt_kg_h2_per_mwh"] / 50)
 F["lean_reserve_h"] = n0(C[LEAN]["design"]["h2_store_t"] * 1000 / S["base"]["gt_kg_h2_per_mwh"] / 50)
 
+def yrs(name):
+    ys = sorted(C[name].get("sizing_years") or [S["meta"]["design_year"]])
+    return ", ".join(str(y) for y in ys[:-1]) + (" and " if len(ys) > 1 else "") + str(ys[-1])
+
+
+def firm_note(key):
+    """Short clause on the 19-year result of a validated case."""
+    h = F.get(f"{key}_short_h")
+    if h is None:
+        return "not yet re-run on all 19 years"
+    return "no hour short in 19 years" if h == "0" else f"{h} hours short across 19 years"
+
+
 F["lean_paragraph"] = (
-    f"With buried pipe storage at USD 500 per kg the lean plant needs USD {F['pipe_tariff_mean']} per MWh, about the same as the "
-    f"reference plant, for USD {F['pipe_capex_m']} million instead of {n0(fin(REF)['capex_total'] / 1e6)} million. It sells only "
-    f"{F['pipe_h2_mean_kt']} thousand tonnes of hydrogen a year, so it depends far less on finding a buyer. Its {F['pipe_store']} t "
-    f"store holds {F['pipe_reserve_h']} hours of full turbine output, and the turbine runs {F['v_pipe_gt_h_mean']} hours in an average "
-    f"year and {F['v_pipe_gt_h_max']} in the hardest. With a lined rock cavern at USD 100 per kg the tariff falls to "
-    f"USD {F['lean_tariff']} per MWh and does not depend on hydrogen sales at all: with no buyer it is "
-    f"USD {F.get('lean_nosale_tariff', '??')} per MWh on the same sizing basis as the USD {F.get('lean1yr_tariff', '??')} single-year design. "
-    f"Aswan granite is a plausible host rock, but no lined cavern stores hydrogen commercially yet, so this is an option to test, not a base case."
+    f"With buried pipe at USD 500 per kg the lean plant needs USD {F['pipe_tariff']} per MWh against {F['rec_tariff']} for the "
+    f"reference plant, and costs USD {F['pipe_capex_m']} million instead of {n0(fin(REF)['capex_total'] / 1e6)} million. It sells "
+    f"{F['pipe_h2_kt']} thousand tonnes of hydrogen a year instead of {ops(REF)['h2_sold_t'] / 1000:.1f}, so it depends far less on "
+    f"finding a buyer. Its {F['pipe_store']} t store holds {F['pipe_reserve_h']} hours of full turbine output; the turbine runs "
+    f"{F.get('v_pipe_gt_h_mean', F['pipe_gt_hours'])} hours in an average year and {F.get('v_pipe_gt_h_max', '??')} in the hardest. "
+    f"With a lined rock cavern at USD 100 per kg the tariff falls to USD {F['lean_tariff']} per MWh, and it is "
+    f"USD {F.get('lean_nosale_tariff', '??')} with no hydrogen buyer at all. Aswan granite is a plausible host rock, but no lined "
+    f"cavern stores hydrogen commercially yet, so this is an option to test, not a base case."
+)
+F["dual_litres_m"] = f"{ops(DUAL)['gt_mwh'] * S['base']['gt_kg_h2_per_mwh'] * 3.343 / 1e6:.1f}"
+F["dual_paragraph"] = (
+    f"The LM6000 is a dual-fuel machine. If it may burn diesel from a tank in the poor weeks, the plant needs no bulk hydrogen "
+    f"store and no proof of 100% hydrogen firing. Hydrogen is priced at diesel parity, so a MWh from bought diesel costs the same as "
+    f"a MWh from hydrogen that could have been sold. That plant needs USD {F['dual_tariff']} per MWh and USD {F['dual_capex_m']} "
+    f"million. The turbine supplies {F['dual_gt_share']} of the year's energy, burning about {F['dual_litres_m']} million litres of "
+    f"diesel in an average year; the other {pct(1 - ops(DUAL)['gt_mwh'] / ops(DUAL)['load_mwh'], 1)} is solar. It is the cheapest firm design found, "
+    f"at the price of not being fully renewable."
 )
 F["tower_paragraph"] = (
     f"Forcing one 110 MW tower with 10 hours of storage into the mix raises the tariff from USD {F['rec_tariff_design_year']} to "
@@ -411,14 +456,17 @@ F["tower_paragraph"] = (
     + (f"The result is not an artefact of the 100% rule: when 5% of the energy may be missed, tower and turbine need "
        f"USD {n0(C['D_csp_h2_95pct']['fin']['tariff'])} per MWh against USD {F['pvb95_tariff']} for PV and battery." if "D_csp_h2_95pct" in C else "")
 )
+F["lean_sizing_years"] = yrs(LEAN)
+F["pipe_sizing_years"] = yrs(PIPE)
 F["validation_paragraph"] = (
     f"The reference plant met the full 100 MW in every hour of all {F['v_ref_n']} years"
     + (f", and in all {F['v_ref_nasa_n']} years of the more pessimistic NASA weather series" if F.get("v_ref_nasa_short_h") == "0" and F.get("v_ref_nasa_n") == "19" else "")
     + f". The same plant without the turbine fell short for {F['v_free_short_h']} hours in {F['v_free_years_short']} of the years, and PV with "
     f"battery alone for {F['v_pvb_short_h']} hours in {F['v_pvb_years_short']}. That is the turbine's value as insurance. "
-    f"The lean plants need more care: sized on 2009 alone, the cavern design ran short in {F.get('v_lean1yr_years_short', '??')} other years, "
-    f"because long poor winters drain a hydrogen store more than one dust spell does. The lean designs shown here were therefore sized on "
-    f"the five hardest years together or checked on all 19."
+    f"Plants that lean on stored hydrogen need more care. Sized on 2009 alone, the cavern design ran short in "
+    f"{F.get('v_lean1yr_years_short', '??')} of the 19 years, because a long poor winter drains a hydrogen store more than one dust spell does. "
+    f"The lean plants in this report were therefore sized on 2009 together with the years that defeated the first attempt "
+    f"({F['lean_sizing_years']} for the cavern plant). Result: cavern plant, {firm_note('v_lean')}; buried-pipe plant, {firm_note('v_pipe')}."
 )
 CHECKS = os.path.join(SRC, "checks.html")
 F["checks_html"] = open(CHECKS).read() if os.path.exists(CHECKS) else "<p>Audit results pending.</p>"
@@ -444,7 +492,7 @@ def fill(text: str) -> str:
 
 
 def main():
-    body = fill(open(os.path.join(SRC, "body.html")).read())
+    body = fill(open(os.path.join(SRC, "body.html")).read().replace("{{checks_html}}", F["checks_html"]))
     css = open(os.path.join(SRC, "style.css")).read()
     js = open(os.path.join(SRC, "charts.js")).read()
     page_js = open(os.path.join(SRC, "page.js")).read()

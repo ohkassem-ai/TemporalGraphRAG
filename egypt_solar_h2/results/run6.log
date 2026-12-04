@@ -1,0 +1,3 @@
+S_store_cavern_peak_block        Optimal     27s  PV    409  BESS   1708 MWh  ELY    20  GT   50  obj/MWh  107.6
+S_store_500_peak_block           Optimal     26s  PV    457  BESS   1851 MWh  ELY    32  GT   50  obj/MWh  134.3
+S_store_liquid_fuel_proxy        Optimal     29s  PV    377  BESS   1530 MWh  ELY    19  GT   50  obj/MWh   93.4

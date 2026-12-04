@@ -1,0 +1,63 @@
+{
+ "name": "RT2_no_h2_sales_2005",
+ "arch": "PV + battery + H2 turbine",
+ "year": 2005,
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "h2_sale_cap_t": 0.0
+ },
+ "status": "Optimal",
+ "seconds": 22.0,
+ "design": {
+  "pv_mwac": 447.10343931346654,
+  "csp_field_mwt": 0.0,
+  "tes_mwht": 0.0,
+  "pb_mwt": 0.0,
+  "heater_mw": 0.0,
+  "bess_mw": 254.61404094061817,
+  "bess_mwh": 1751.2488706189877,
+  "ely_mw": 9.861119442409034,
+  "h2_store_t": 144.65146867151154,
+  "gt_mw_iso": 50.0
+ },
+ "ops": {
+  "load_mwh": 876000.0,
+  "unserved_mwh": 0.0,
+  "pv_avail_mwh": 1444123.9082576782,
+  "pv_used_mwh": 1003805.1137682551,
+  "csp_heat_avail_mwht": 0.0,
+  "csp_heat_used_mwht": 0.0,
+  "csp_e_mwh": 0.0,
+  "heater_mwh": 0.0,
+  "bess_charge_mwh": 845555.8931026265,
+  "bess_discharge_mwh": 727043.4768682795,
+  "ely_mwh": 11996.344632737299,
+  "comp_mwh": 341.03894027353175,
+  "h2_prod_t": 243.5992430525227,
+  "h2_to_gt_t": 243.59924305252216,
+  "h2_sold_t": 0.0,
+  "gt_mwh": 3044.686039102711,
+  "gt_hours": 93.0,
+  "gt_starts": 11.0,
+  "ely_hours_fl": 1216.5296955176761,
+  "bess_cycles": 415.15714246331095,
+  "pv_curtailed_mwh": 440318.79448942305,
+  "served_frac": 1.0,
+  "hours_short": 0.0
+ },
+ "lp_objective": 110749504.37714244,
+ "tariff": 129.00649905204773,
+ "lcoe": 117.61549413204193,
+ "capex": 723133878.5164434,
+ "capex_parts": {
+  "PV": 259040555.15223968,
+  "CSP field + receiver": 0.0,
+  "Thermal storage": 0.0,
+  "Steam power block": 0.0,
+  "Battery": 261529803.00310254,
+  "Electrolyser + compression": 12797760.812358445,
+  "H2 storage": 111743259.54874267,
+  "LM6000 turbines": 78022500.0
+ }
+}

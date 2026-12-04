@@ -1,0 +1,53 @@
+B_pv_battery                     Optimal      7s  PV    830  BESS   1791 MWh  ELY     0  GT    0  obj/MWh  139.9
+A_pv_h2_no_battery               Optimal     12s  PV    970  BESS      0 MWh  ELY   655  GT  150  obj/MWh  322.8
+D_csp_h2                         Optimal    122s  PV      0  BESS      0 MWh  ELY     7  GT   50  obj/MWh  298.0
+C_pv_battery_h2_free             Optimal    162s  PV    665  BESS   2703 MWh  ELY   109  GT    0  obj/MWh  111.2
+F_recommended                    Optimal     54s  PV    654  BESS   2673 MWh  ELY   107  GT   50  obj/MWh  128.1
+F_two_turbines                   Optimal     56s  PV    654  BESS   2673 MWh  ELY   107  GT  100  obj/MWh  145.5
+F_peak_block                     Optimal     48s  PV    699  BESS   2928 MWh  ELY   113  GT   50  obj/MWh  137.7
+F_no_h2_sales                    Optimal     24s  PV    502  BESS   1510 MWh  ELY     2  GT   50  obj/MWh  142.0
+E_full_hybrid_free               Optimal    332s  PV    665  BESS   2703 MWh  ELY   109  GT    0  obj/MWh  111.2
+E_one_tower_forced               Optimal    128s  PV    654  BESS   2673 MWh  ELY   107  GT   50  obj/MWh  158.6
+S_diesel_0.37                    Optimal     31s  PV    502  BESS   1510 MWh  ELY     2  GT   50  obj/MWh  142.0
+S_diesel_0.60                    Optimal     32s  PV    644  BESS   2201 MWh  ELY    66  GT   50  obj/MWh  140.6
+E_csp_china_cost                 Optimal    204s  PV    653  BESS   2665 MWh  ELY   106  GT   50  obj/MWh  128.1
+S_diesel_1.00                    Optimal     49s  PV    656  BESS   2845 MWh  ELY   123  GT   50  obj/MWh  113.2
+S_diesel_1.20                    Optimal     29s  PV   3000  BESS   1510 MWh  ELY  2238  GT   50  obj/MWh   83.5
+S_h2cap_2500                     Optimal     29s  PV    516  BESS   1579 MWh  ELY    20  GT   50  obj/MWh  138.7
+S_h2cap_5000                     Optimal     32s  PV    557  BESS   1777 MWh  ELY    35  GT   50  obj/MWh  136.4
+S_h2cap_10000                    Optimal     34s  PV    639  BESS   2177 MWh  ELY    64  GT   50  obj/MWh  131.7
+E_csp_china_cost_heater          Optimal    209s  PV    653  BESS   2665 MWh  ELY   106  GT   50  obj/MWh  128.1
+S_bess_low                       Optimal     60s  PV    642  BESS   2755 MWh  ELY   109  GT   50  obj/MWh  108.0
+S_bess_high                      Optimal     49s  PV    669  BESS   2474 MWh  ELY    95  GT   50  obj/MWh  152.5
+S_pv_low                         Optimal     58s  PV    668  BESS   2660 MWh  ELY   107  GT   50  obj/MWh  118.8
+S_ely_low                        Optimal     31s  PV    805  BESS   2141 MWh  ELY   351  GT   50  obj/MWh  114.8
+S_pv_high                        Optimal     50s  PV    649  BESS   2692 MWh  ELY   108  GT   50  obj/MWh  142.6
+S_ely_high                       Optimal     31s  PV    513  BESS   1565 MWh  ELY    13  GT   50  obj/MWh  142.0
+S_ely_53p5                       Optimal     45s  PV    655  BESS   2584 MWh  ELY    98  GT   50  obj/MWh  132.8
+S_equity_11                      Optimal     50s  PV    653  BESS   2702 MWh  ELY   110  GT   50  obj/MWh  111.6
+S_equity_17                      Optimal     42s  PV    654  BESS   2576 MWh  ELY    97  GT   50  obj/MWh  144.6
+S_debt_6                         Optimal     55s  PV    653  BESS   2702 MWh  ELY   110  GT   50  obj/MWh  118.5
+S_debt_9                         Optimal     52s  PV    653  BESS   2638 MWh  ELY   103  GT   50  obj/MWh  138.3
+S_gt_combined_cycle              Optimal     40s  PV    649  BESS   2568 MWh  ELY   100  GT   65  obj/MWh  141.6
+S_store_cavern                   Optimal     26s  PV    382  BESS   1540 MWh  ELY    20  GT   50  obj/MWh   99.8
+S_store_high                     Optimal     62s  PV    656  BESS   2695 MWh  ELY   107  GT   50  obj/MWh  129.7
+S_reserve_24h                    Optimal     59s  PV    654  BESS   2673 MWh  ELY   107  GT   50  obj/MWh  136.3
+R_pv_battery_unserved_0.005      Optimal     10s  PV    420  BESS   1590 MWh  ELY     0  GT    0  obj/MWh   85.3
+R_pv_battery_unserved_0.001      Optimal     12s  PV    636  BESS   2095 MWh  ELY     0  GT    0  obj/MWh  122.9
+R_pv_battery_unserved_0.030      Optimal      8s  PV    351  BESS   1427 MWh  ELY     0  GT    0  obj/MWh   73.5
+R_pv_battery_unserved_0.010      Optimal     11s  PV    382  BESS   1533 MWh  ELY     0  GT    0  obj/MWh   79.6
+R_pv_battery_unserved_0.050      Optimal      9s  PV    327  BESS   1379 MWh  ELY     0  GT    0  obj/MWh   69.4
+S_diesel_0.37_free               Optimal    132s  PV    502  BESS   1510 MWh  ELY     2  GT   50  obj/MWh  137.9
+validate F_recommended            pvgis 2006  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2005  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2008  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2010  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2009  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2007  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2011  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2012  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2014  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2013  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2016  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2017  served nan  short h nan  H2 sold     nan t  GT     nan MWh
+validate F_recommended            pvgis 2015  served nan  short h nan  H2 sold     nan t  GT     nan MWh

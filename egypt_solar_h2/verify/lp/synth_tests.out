@@ -1,0 +1,156 @@
+
+######## solver opts default ipm, no crossover
+1. PV+battery step load: Optimal
+   pv_mwac                                              got      216.27907  hand      216.27907  ok
+   bess_mw                                              got      116.27907  hand      116.27907  ok
+   bess_mwh                                             got     1293.99328  hand     1293.99328  ok
+   objective                                            got   509961.44641  hand   509961.44639  ok
+   annual bess_cycles (=365 x 1200/E)                   got      338.48708  hand      338.48708  ok
+   annual pv_curtailed_mwh                              got        0.00001  hand        0.00000  ok
+1b. min duration 12 h binding:
+   bess_mwh = 12 x bess_mw                              got     1395.34885  hand     1395.34884  ok
+   bess_mw                                              got      116.27907  hand      116.27907  ok
+1c. max duration 8 h binding:
+   bess_mw = bess_mwh / 8                               got      161.74916  hand      161.74916  ok
+   bess_mwh                                             got     1293.99328  hand     1293.99328  ok
+1d. self-discharge 0.1 %/h:
+   bess_mwh                                             got     1302.44364  hand     1302.44363  ok
+   bess_mw                                              got      117.68353  hand      117.68353  ok
+   pv_mwac                                              got      217.68353  hand      217.68353  ok
+2. H2 sales from surplus: Optimal
+   ely_mw                                               got       80.43777  hand       80.43776  ok
+   h2 sold (48 h)                                       got       39.39808  hand       39.39808  ok
+   h2_store_t                                           got        0.00021  hand        0.00000  ok
+   objective                                            got   -27493.28342  hand   -27493.29685  ok
+   annual h2_sold_t (x8760/48)                          got     7190.15005  hand     7190.15048  ok
+   annual comp_mwh                                      got    14380.30011  hand    14380.30096  ok
+2b. sales cap 20 t on the horizon:
+   h2 sold                                              got       20.00000  hand       20.00000  ok
+   ely_mw (uniform over 24 day hours)                   got       40.83341  hand       40.83333  ok
+2c. flat offtake:
+   h2 sold                                              got       39.39808  hand       39.39808  ok
+   hx std                                               got        0.00000  hand        0.00000  ok
+   h2_store_t = 12 h x half the production rate         got        9.84952  hand        9.84952  ok
+3. PV + H2 turbine, no battery, reserve 0 h: Optimal
+   gt_mw_iso (derate 0.95)                              got      105.26316  hand      105.26316  ok
+   ely_mw                                               got      392.00003  hand      392.00000  ok
+   pv_mwac                                              got      508.00002  hand      508.00000  ok
+   h2_store_t                                           got       96.00005  hand       96.00000  ok
+   min hs                                               got        0.00004  hand        0.00000  ok
+   objective                                            got   814418.56285  hand   814418.52632  ok
+   annual gt_hours                                      got     4380.00000  hand     4380.00000  ok
+   annual gt_starts (wrap-around start missed?)         got      365.00000  hand      365.00000  ok
+   annual h2_to_gt_t                                    got    35040.00072  hand    35040.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+   ely_hours_fl                                         got     4379.99988  hand     4380.00000  ok
+3. PV + H2 turbine, no battery, reserve 8 h: Optimal
+   gt_mw_iso (derate 0.95)                              got      105.26316  hand      105.26316  ok
+   ely_mw                                               got      392.00000  hand      392.00000  ok
+   pv_mwac                                              got      508.00000  hand      508.00000  ok
+   h2_store_t                                           got      163.36842  hand      163.36842  ok
+   min hs                                               got       67.36842  hand       67.36842  ok
+   objective                                            got   817786.94738  hand   817786.94737  ok
+   annual gt_hours                                      got     4380.00000  hand     4380.00000  ok
+   annual gt_starts (wrap-around start missed?)         got      365.00000  hand      365.00000  ok
+   annual h2_to_gt_t                                    got    35040.00000  hand    35040.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+   ely_hours_fl                                         got     4380.00000  hand     4380.00000  ok
+4. tower + TES + PB: Optimal
+   pb_mwt                                               got      250.00000  hand      250.00000  ok
+   csp_field_mwt                                        got      500.00000  hand      500.00000  ok
+   tes_mwht                                             got     3000.00001  hand     3000.00000  ok
+   objective                                            got   324400.00160  hand   324400.00000  ok
+4b. TES loss 0.1 %/h:
+   tes_mwht                                             got     3019.59165  hand     3019.59134  ok
+   csp_field_mwt                                        got      503.01962  hand      503.01959  ok
+4c. PV + electric heater + TES + PB:
+   heater_mw                                            got      255.10204  hand      255.10204  ok
+   pv_mwac                                              got      355.10204  hand      355.10204  ok
+   pb_mwt                                               got      250.00000  hand      250.00000  ok
+   tes_mwht                                             got     3000.00000  hand     3000.00000  ok
+5. no sun, no load, all storage/conversion free, H2 at 1000 $/t: Optimal
+   objective (must be 0)                                got        0.00000  hand        0.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+5b. PV 0.22 MW above the exact need, everything else free: Optimal
+   h2 sold = surplus only                               got        0.09084  hand        0.10397  <<<<< MISMATCH
+   objective                                            got      -90.83794  hand     -103.96717  <<<<< MISMATCH
+5c. as 5b but max_unserved_frac = 5 %: ue sum 240.00 MWh (cap 240.0), max ue 94.92 MW vs load 100, hours ue>load 0, h2 sold 5.5651 t, objective -5565.15
+
+######## solver opts {'solver': 'simplex'}
+1. PV+battery step load: Optimal
+   pv_mwac                                              got      216.27907  hand      216.27907  ok
+   bess_mw                                              got      116.27907  hand      116.27907  ok
+   bess_mwh                                             got     1293.99328  hand     1293.99328  ok
+   objective                                            got   509961.44639  hand   509961.44639  ok
+   annual bess_cycles (=365 x 1200/E)                   got      338.48708  hand      338.48708  ok
+   annual pv_curtailed_mwh                              got        0.00000  hand        0.00000  ok
+1b. min duration 12 h binding:
+   bess_mwh = 12 x bess_mw                              got     1395.34884  hand     1395.34884  ok
+   bess_mw                                              got      116.27907  hand      116.27907  ok
+1c. max duration 8 h binding:
+   bess_mw = bess_mwh / 8                               got      161.74916  hand      161.74916  ok
+   bess_mwh                                             got     1293.99328  hand     1293.99328  ok
+1d. self-discharge 0.1 %/h:
+   bess_mwh                                             got     1302.44363  hand     1302.44363  ok
+   bess_mw                                              got      117.68353  hand      117.68353  ok
+   pv_mwac                                              got      217.68353  hand      217.68353  ok
+2. H2 sales from surplus: Optimal
+   ely_mw                                               got       80.43776  hand       80.43776  ok
+   h2 sold (48 h)                                       got       39.39808  hand       39.39808  ok
+   h2_store_t                                           got        0.00000  hand        0.00000  ok
+   objective                                            got   -27493.29685  hand   -27493.29685  ok
+   annual h2_sold_t (x8760/48)                          got     7190.15048  hand     7190.15048  ok
+   annual comp_mwh                                      got    14380.30096  hand    14380.30096  ok
+2b. sales cap 20 t on the horizon:
+   h2 sold                                              got       20.00000  hand       20.00000  ok
+   ely_mw (uniform over 24 day hours)                   got       40.83333  hand       40.83333  ok
+2c. flat offtake:
+   h2 sold                                              got       39.39808  hand       39.39808  ok
+   hx std                                               got        0.00000  hand        0.00000  ok
+   h2_store_t = 12 h x half the production rate         got        9.84952  hand        9.84952  ok
+3. PV + H2 turbine, no battery, reserve 0 h: Optimal
+   gt_mw_iso (derate 0.95)                              got      105.26316  hand      105.26316  ok
+   ely_mw                                               got      392.00000  hand      392.00000  ok
+   pv_mwac                                              got      508.00000  hand      508.00000  ok
+   h2_store_t                                           got       96.00000  hand       96.00000  ok
+   min hs                                               got        0.00000  hand        0.00000  ok
+   objective                                            got   814418.52632  hand   814418.52632  ok
+   annual gt_hours                                      got     4380.00000  hand     4380.00000  ok
+   annual gt_starts (wrap-around start missed?)         got      365.00000  hand      365.00000  ok
+   annual h2_to_gt_t                                    got    35040.00000  hand    35040.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+   ely_hours_fl                                         got     4380.00000  hand     4380.00000  ok
+3. PV + H2 turbine, no battery, reserve 8 h: Optimal
+   gt_mw_iso (derate 0.95)                              got      105.26316  hand      105.26316  ok
+   ely_mw                                               got      392.00000  hand      392.00000  ok
+   pv_mwac                                              got      508.00000  hand      508.00000  ok
+   h2_store_t                                           got      163.36842  hand      163.36842  ok
+   min hs                                               got       67.36842  hand       67.36842  ok
+   objective                                            got   817786.94737  hand   817786.94737  ok
+   annual gt_hours                                      got     4380.00000  hand     4380.00000  ok
+   annual gt_starts (wrap-around start missed?)         got      365.00000  hand      365.00000  ok
+   annual h2_to_gt_t                                    got    35040.00000  hand    35040.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+   ely_hours_fl                                         got     4380.00000  hand     4380.00000  ok
+4. tower + TES + PB: Optimal
+   pb_mwt                                               got      250.00000  hand      250.00000  ok
+   csp_field_mwt                                        got      500.00000  hand      500.00000  ok
+   tes_mwht                                             got     3000.00000  hand     3000.00000  ok
+   objective                                            got   324400.00000  hand   324400.00000  ok
+4b. TES loss 0.1 %/h:
+   tes_mwht                                             got     3019.59134  hand     3019.59134  ok
+   csp_field_mwt                                        got      503.01959  hand      503.01959  ok
+4c. PV + electric heater + TES + PB:
+   heater_mw                                            got      255.10204  hand      255.10204  ok
+   pv_mwac                                              got      355.10204  hand      355.10204  ok
+   pb_mwt                                               got      250.00000  hand      250.00000  ok
+   tes_mwht                                             got     3000.00000  hand     3000.00000  ok
+5. no sun, no load, all storage/conversion free, H2 at 1000 $/t: Optimal
+   objective (must be 0)                                got        0.00000  hand        0.00000  ok
+   h2 sold                                              got        0.00000  hand        0.00000  ok
+5b. PV 0.22 MW above the exact need, everything else free: Optimal
+   h2 sold = surplus only                               got        0.09084  hand        0.10397  <<<<< MISMATCH
+   objective                                            got      -90.83640  hand     -103.96717  <<<<< MISMATCH
+5c. as 5b but max_unserved_frac = 5 %: ue sum 240.00 MWh (cap 240.0), max ue 100.00 MW vs load 100, hours ue>load 0, h2 sold 5.5643 t, objective -5564.28
+
+SOME MISMATCHES: 4 of 120

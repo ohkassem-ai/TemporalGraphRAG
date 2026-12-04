@@ -1,0 +1,37 @@
+F_recommended baseline: tariff 130.75  LCOE 112.13  tariff no-H2 188.91  capex 1024.0 M  fixed opex 18.62 M  var opex 2.70 M  H2 rev y1 43.03 M
+ capex split: {'PV': 378.7, 'Battery': 399.3, 'Electrolyser + compression': 138.2, 'H2 storage': 29.7, 'LM6000 turbines': 78.0}
+ at hurdle: equity IRR 0.1400 project IRR 0.0962 min DSCR 1.35 debt 763 M idc 65.3 M equity 327 M rev_e 112.2 M rev_h2 43.0 M
+ unit capex (USD per MW / MWh / t): {'pv_mwac': 579375, 'csp_field_mwt': 549020, 'tes_mwht': 27396, 'pb_mwt': 682358, 'heater_mw': 74716, 'bess_mw': 169950, 'bess_mwh': 124630, 'ely_mw': 1297800, 'h2_store_t': 772500, 'gt_mw_iso': 1560450}
+ unit FOM   : {'pv_mwac': 10318, 'csp_field_mwt': 8059, 'tes_mwht': 402, 'pb_mwt': 10017, 'heater_mw': 1024, 'bess_mw': 2660, 'bess_mwh': 1951, 'ely_mw': 36691, 'h2_store_t': 10590, 'gt_mw_iso': 26242}
+ var costs  : {'gt': 9.0, 'pb': 3.5, 'ely': 3.4081632653061225, 'h2_price_per_t': 2674.4232698094283}  h2 price/kg 2.674423269809428  gt kg/MWh 80.00800080008001
+ lev factor infl 1.1606
+
+--- single-parameter changes on the stored F_recommended design (fixed design + ops) ---
+ely capex 1200 -> 1500 (floor of IEA range, Chinese abroad)    tariff  137.77  d  +7.02 ( +5.4 %)  capex  1056.9 M ( +32.9)  LCOE 118.67
+ely capex 1200 -> 1800                                         tariff  144.79  d +14.04 (+10.7 %)  capex  1089.8 M ( +65.8)  LCOE 125.22
+compressor capex 60 -> 71 (2500 $/kW shaft at 1.4 kWh/kg)      tariff  130.97  d  +0.23 ( +0.2 %)  capex  1025.2 M (  +1.2)  LCOE 112.34
+H2 store 750 -> 833 (600 gross / 0.72 usable)                  tariff  131.30  d  +0.56 ( +0.4 %)  capex  1027.3 M (  +3.3)  LCOE 112.63
+diesel 0.80 -> 0.65 (import parity delivered), same volumes    tariff  141.65  d +10.91 ( +8.3 %)  capex  1024.0 M (  +0.0)  LCOE 123.56
+diesel 0.80 -> 0.61 (wholesale gasoil), same volumes           tariff  144.56  d +13.81 (+10.6 %)  capex  1024.0 M (  +0.0)  LCOE 126.61
+diesel 0.80 -> 0.41 (Egyptian pump EGP20.5/50), same volumes   tariff  159.10  d +28.36 (+21.7 %)  capex  1024.0 M (  +0.0)  LCOE 141.85
+diesel 0.80 -> 0.37 (pump at README FX), same volumes          tariff  162.01  d +31.27 (+23.9 %)  capex  1024.0 M (  +0.0)  LCOE 144.90
+H2 netback: 2.67 - 0.5 USD/kg delivery = 2.17                  tariff  141.62  d +10.87 ( +8.3 %)  capex  1024.0 M (  +0.0)  LCOE 123.53
+H2 netback: 2.67 - 1.0 USD/kg delivery = 1.67                  tariff  152.50  d +21.75 (+16.6 %)  capex  1024.0 M (  +0.0)  LCOE 134.93
+ely 53.5 kWh/kg (same MWh in, less H2 out: 14733 t sold)       tariff  135.61  d  +4.86 ( +3.7 %)  capex  1024.0 M (  +0.0)  LCOE 117.22
+ely 55.0 kWh/kg (same MWh in, less H2 out: 14331 t sold)       tariff  137.05  d  +6.30 ( +4.8 %)  capex  1024.0 M (  +0.0)  LCOE 118.74
+ely stack degradation avg +6 % consumption (15176 t sold)      tariff  134.04  d  +3.30 ( +2.5 %)  capex  1024.0 M (  +0.0)  LCOE 115.58
+PV FOM 8 -> 5.68 (net of insurance already added separately)   tariff  128.70  d  -2.05 ( -1.6 %)  capex  1024.0 M (  +0.0)  LCOE 109.98
+BESS FOM 1.2 %% -> 0.8 %% (insurance separate)                 tariff  128.65  d  -2.10 ( -1.6 %)  capex  1024.0 M (  +0.0)  LCOE 109.93
+insurance 0.4 % -> 0.0 on everything (bound)                   tariff  125.21  d  -5.54 ( -4.2 %)  capex  1024.0 M (  +0.0)  LCOE 106.32
+integration adder 3 % -> 0 %                                   tariff  126.09  d  -4.66 ( -3.6 %)  capex   994.2 M ( -29.8)  LCOE 107.99
+integration adder 3 % -> 5 %                                   tariff  133.85  d  +3.10 ( +2.4 %)  capex  1043.9 M ( +19.9)  LCOE 114.89
+GT capex 1515 -> 1575 (SCR)                                    tariff  131.23  d  +0.48 ( +0.4 %)  capex  1027.1 M (  +3.1)  LCOE 112.56
+GT capex 1515 -> 2100 (high)                                   tariff  135.45  d  +4.70 ( +3.6 %)  capex  1054.1 M ( +30.1)  LCOE 116.31
+PV 450 -> 500 USD/kWdc                                         tariff  137.46  d  +6.72 ( +5.1 %)  capex  1066.1 M ( +42.1)  LCOE 118.13
+PV field +5 % (offsets 5 % lower specific yield)               tariff  134.15  d  +3.41 ( +2.6 %)  capex  1042.9 M ( +18.9)  LCOE 115.24
+site aux 1 MW continuous: +14.6 MWh BESS, +1 MW PCS, PV pro rata tariff  131.46  d  +0.72 ( +0.5 %)  capex  1027.9 M (  +3.9)  LCOE 112.78
+site aux 1 MW continuous taken from H2 production instead (15915 t sold) tariff  131.37  d  +0.63 ( +0.5 %)  capex  1024.0 M (  +0.0)  LCOE 112.78
+5 % VAT + 2 % customs (=5.5 %) on ely, compressor, store, GT   tariff  133.31  d  +2.56 ( +2.0 %)  capex  1037.5 M ( +13.5)  LCOE 114.48
+12 % owner/contingency on H2 store and compressors             tariff  131.50  d  +0.75 ( +0.6 %)  capex  1028.4 M (  +4.4)  LCOE 112.81
+inflation 2.3 % -> 2.4 %                                       tariff  130.59  d  -0.15 ( -0.1 %)  capex  1024.0 M (  +0.0)  LCOE 111.92
+H2 price flat nominal (no escalation)                          tariff  138.80  d  +8.05 ( +6.2 %)  capex  1024.0 M (  +0.0)  LCOE 122.99

@@ -15,12 +15,15 @@ equity IRR at benchmark tariffs.
 3. **Sizing and dispatch** (`optimize.py`): one linear programme per weather year chooses the capacity of PV,
    heliostat field, salt storage, steam turbine, battery power and energy, electrolyser, hydrogen store and
    LM6000, and schedules all 8,760 hours, so that the firm load is met in every hour at the lowest tariff.
-   Capacity costs enter as the flat annual revenue each unit needs to give the target equity IRR.
+   Capacity costs enter as the flat annual revenue each unit needs to give the target equity IRR. A second pass
+   with the plant fixed removes pointless battery cycling from the schedule so that reported throughput is real.
 4. **Finance** (`finance.py`): nominal USD cash flows over 2 construction and 25 operating years with
    capitalised interest during construction, annuity debt, straight-line tax depreciation, loss carry-forward,
    replacements, escalating O&M and hydrogen price, and a flat electricity tariff.
 5. **Validation**: each fixed design is re-dispatched on all 19 weather years (and on the NASA series) with
    unserved energy priced at 10,000 USD/MWh.
+6. **Robust sizing** (`run_study.robust_design`): plants that lean on stored hydrogen are sized on the design
+   year, re-dispatched on all 19 years, and re-sized with the worst failing year added until no year is short.
 
 `params.py` holds every assumption; `model.py` joins the pieces; `run_study.py` defines and runs the cases.
 
@@ -28,14 +31,14 @@ equity IRR at benchmark tariffs.
 
 ```bash
 pip install numpy pandas scipy pvlib highspy
-python run_study.py all --workers 3        # every design case, then the multi-year validation
+python run_study.py all --workers 4        # every design case, then the multi-year validation
 python run_study.py only F_recommended     # one case
 python run_study.py validate               # re-dispatch the main designs on 2005-2023
 python report_data.py && python make_report.py    # results/summary.json and report/index.html
 ```
 
-A single-year design takes 10 s (PV + battery) to 3 minutes (hydrogen cases); five weather years together take
-10 to 30 minutes. Results are written to `results/cases/<name>.json`.
+A single-year design takes 10 s (PV + battery) to 5 minutes (hydrogen cases); a robustly sized case takes 15 to
+40 minutes. Results are written to `results/cases/<name>.json`.
 
 `build_resource.py` and `build_nasa.py` rebuild the weather files in `data/` from raw PVGIS and NASA POWER
 downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`).
@@ -76,7 +79,9 @@ published sources up to mid-2026 and were not re-checked online in this study.
 
 ## Limits
 
-- Dispatch has perfect foresight within each year; `verify/dispatch` quantifies what limited foresight costs.
+- Dispatch has perfect foresight within each year. `verify/dispatch` shows that a 36-hour solar forecast is
+  enough to reproduce it, and what operation without a forecast costs.
 - Equipment forced outages are not simulated; the hydrogen turbine and its fuel reserve are the cover.
+- Hourly steps; no minimum loads, start costs or standby consumption for the electrolyser and turbine.
 - The hydrogen price is an assumption supplied with the brief (diesel energy parity, sold at the plant gate).
 - A 100 % hydrogen LM6000 and a lined rock cavern for hydrogen are not yet commercially proven.

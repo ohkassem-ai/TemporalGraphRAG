@@ -1,0 +1,32 @@
+{
+ "chained (as coded)": {
+  "design": {
+   "pv_mwac": 412.3627072073707,
+   "csp_field_mwt": 0.0,
+   "tes_mwht": 0.0,
+   "pb_mwt": 0.0,
+   "heater_mw": 0.0,
+   "bess_mw": 233.72749427876528,
+   "bess_mwh": 1589.5603627287267,
+   "ely_mw": 25.118776789545603,
+   "h2_store_t": 349.1984477864914,
+   "gt_mw_iso": 50.0
+  },
+  "objective": 88926207.23639117
+ },
+ "per-year cyclic": {
+  "design": {
+   "pv_mwac": 416.81651678702605,
+   "csp_field_mwt": 0.0,
+   "tes_mwht": 0.0,
+   "pb_mwt": 0.0,
+   "heater_mw": 0.0,
+   "bess_mw": 234.5515317911865,
+   "bess_mwh": 1611.6851649481448,
+   "ely_mw": 27.658911495525874,
+   "h2_store_t": 343.5347309268741,
+   "gt_mw_iso": 50.0
+  },
+  "objective": 89179345.68877229
+ }
+}

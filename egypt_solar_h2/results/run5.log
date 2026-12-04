@@ -1,0 +1,4 @@
+S_store_300                      Optimal     41s  PV    394  BESS   1548 MWh  ELY    21  GT   50  obj/MWh  112.8
+S_store_500                      Optimal     48s  PV    425  BESS   1658 MWh  ELY    30  GT   50  obj/MWh  124.9
+S_store_cavern_no_h2_sales       Optimal     38s  PV    385  BESS   1525 MWh  ELY     7  GT   50  obj/MWh  101.4
+S_store_cavern_diesel_0.37       Optimal     40s  PV    381  BESS   1520 MWh  ELY     9  GT   50  obj/MWh  101.0

@@ -1,0 +1,6 @@
+weights: sum 8760.0, year-1 weight 0.750, year-2 weight 0.250
+(ii) store at 1 $/t-yr, 3,000 t/yr cap: Unknown
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "<string>", line 25, in <module>
+KeyError: 'per_year'

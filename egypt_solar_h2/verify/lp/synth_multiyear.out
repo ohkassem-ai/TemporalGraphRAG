@@ -1,0 +1,16 @@
+weights: sum 8760.0, year-1 weight 0.750, year-2 weight 0.250
+(i) expensive store: Optimal 40 s
+   pv_mwac (sized by the weak year)                           got       270.3488  hand       270.3488  ok
+   bess_mw                                                    got       116.2791  hand       116.2791  ok
+   bess_mwh                                                   got      1293.9933  hand      1293.9933  ok
+   ely_mw                                                     got        51.9494  hand        51.9494  ok
+   H2 sold year 1                                             got      4643.6388  hand      4643.6389  ok
+   H2 sold year 2                                             got         0.0000  hand         0.0000  ok
+   objective = capacity + 0.75 x year-1 revenue               got  56106797.8923  hand  56106797.8534  ok
+   res['annual'] H2 sold (= LAST year, not the expectation 3483) got         0.0000  hand         0.0000  ok
+(ii) free store, 3,000 t/yr cap: Unknown
+Traceback (most recent call last):
+  File "/home/user/TemporalGraphRAG/egypt_solar_h2/verify/lp/synth_multiyear.py", line 35, in <module>
+    check("H2 sold year 1 (cap)", r["per_year"][0]["h2_sold_t"], 3000.0)
+                                  ~^^^^^^^^^^^^
+KeyError: 'per_year'
