@@ -1,0 +1,52 @@
+{
+ "name": "S_store_cavern_diesel_0.37",
+ "arch": "PV + battery + H2 turbine",
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "h2_store_per_kg": 100.0,
+  "diesel_price_per_l": 0.37
+ },
+ "status": "Optimal",
+ "seconds": 39.8,
+ "design": {
+  "pv_mwac": 380.78514284755255,
+  "csp_field_mwt": 0.0,
+  "tes_mwht": 0.0,
+  "pb_mwt": 0.0,
+  "heater_mw": 0.0,
+  "bess_mw": 214.57599332128706,
+  "bess_mwh": 1520.3845878873726,
+  "ely_mw": 9.426787552280967,
+  "h2_store_t": 389.9666396343872,
+  "gt_mw_iso": 50.0
+ },
+ "ops": {
+  "load_mwh": 876000.0,
+  "unserved_mwh": 0.0,
+  "pv_avail_mwh": 1231155.9128675247,
+  "pv_used_mwh": 1018942.9110079781,
+  "csp_heat_avail_mwht": 0.0,
+  "csp_heat_used_mwht": 0.0,
+  "csp_e_mwh": 0.0,
+  "heater_mwh": 0.0,
+  "bess_charge_mwh": 669588.2623158935,
+  "bess_discharge_mwh": 575723.9805083999,
+  "ely_mwh": 57252.38930973213,
+  "comp_mwh": 1627.603638948099,
+  "h2_prod_t": 1162.5740278200708,
+  "h2_to_gt_t": 784.1875186075176,
+  "h2_sold_t": 378.386509212553,
+  "gt_mwh": 9801.36374819571,
+  "gt_hours": 1233.0,
+  "gt_starts": 93.0,
+  "ely_hours_fl": 6073.372184554956,
+  "bess_cycles": 378.6699662013731,
+  "pv_curtailed_mwh": 212213.00185954652,
+  "served_frac": 1.0,
+  "hours_short": 0.0
+ },
+ "gt_units": 1.0,
+ "relaxed_gt_mw": 50.0,
+ "lp_objective": 88499619.41935042
+}

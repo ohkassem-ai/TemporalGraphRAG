@@ -1,0 +1,51 @@
+{
+ "name": "S_pv_low",
+ "arch": "PV + battery + H2 turbine",
+ "over": {
+  "gt_units": 1,
+  "h2_reserve_hours": 8.0,
+  "pv_capex_per_kwdc": 380.0
+ },
+ "status": "Optimal",
+ "seconds": 58.0,
+ "design": {
+  "pv_mwac": 668.1563142923653,
+  "csp_field_mwt": 0.0,
+  "tes_mwht": 0.0,
+  "pb_mwt": 0.0,
+  "heater_mw": 0.0,
+  "bess_mw": 371.2210144961726,
+  "bess_mwh": 2659.744870377607,
+  "ely_mw": 106.70114841557903,
+  "h2_store_t": 36.336573488615905,
+  "gt_mw_iso": 50.0
+ },
+ "ops": {
+  "load_mwh": 876000.0,
+  "unserved_mwh": 0.0,
+  "pv_avail_mwh": 2160285.432643961,
+  "pv_used_mwh": 1850157.433227022,
+  "csp_heat_avail_mwht": 0.0,
+  "csp_heat_used_mwht": 0.0,
+  "csp_e_mwh": 0.0,
+  "heater_mwh": 0.0,
+  "bess_charge_mwh": 1094512.4742607288,
+  "bess_discharge_mwh": 941080.0855124986,
+  "ely_mwh": 798202.3358013737,
+  "comp_mwh": 22691.75211778191,
+  "h2_prod_t": 16208.394369844222,
+  "h2_to_gt_t": 13.524827711870309,
+  "h2_sold_t": 16194.869542132354,
+  "gt_mwh": 169.043440363739,
+  "gt_hours": 8.0,
+  "gt_starts": 6.0,
+  "ely_hours_fl": 7480.72862995382,
+  "bess_cycles": 353.8234422382371,
+  "pv_curtailed_mwh": 310127.9994169392,
+  "served_frac": 1.0,
+  "hours_short": 0.0
+ },
+ "gt_units": 1.0,
+ "relaxed_gt_mw": 50.0,
+ "lp_objective": 104063428.36530942
+}

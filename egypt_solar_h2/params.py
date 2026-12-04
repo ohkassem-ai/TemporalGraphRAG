@@ -1,0 +1,130 @@
+"""Base-case assumptions for the Benban firm solar + hydrogen plant (USD, 2026-27 price level).
+
+Every number is traceable to the research log in SOURCES.md. Capex figures are overnight costs including EPC,
+owner's and development costs but excluding interest during construction (the finance model adds IDC).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+from finance import Fin
+
+H2_LHV_KWH_PER_KG = 33.33
+DIESEL_LHV_KWH_PER_L = 9.97          # 35.9 MJ/L (density 0.835 kg/L x 43.0 MJ/kg)
+
+
+@dataclass
+class Assumptions:
+    # ---- duty ---------------------------------------------------------------------------------------
+    firm_mw: float = 100.0               # flat baseload delivered at the grid connection, 8,760 h/yr
+    peak_mw: float = 0.0                 # extra firm block during system-peak hours
+    peak_start_h: int = 18               # local clock hour (inclusive)
+    peak_end_h: int = 22                 # local clock hour (exclusive)
+    peak_months: tuple = tuple(range(1, 13))
+    max_unserved_frac: float = 0.0       # 0 = every hour of the design weather year is served
+
+    # ---- PV (single-axis tracking, bifacial TOPCon) ---------------------------------------------------
+    pv_capex_per_kwdc: float = 450.0     # all-in overnight, Egypt 2026 (EPC ~400 + owner's ~50)
+    pv_dc_ac: float = 1.25
+    pv_fom_per_kwac: float = 8.0         # USD/kWac-yr
+    pv_degradation: float = 0.005        # /yr, offset by adding modules (augmentation) so output stays flat
+    pv_augment_cost_frac: float = 0.6    # cost of added DC capacity relative to initial all-in $/Wdc
+    pv_inverter_repl_per_kwac: float = 25.0
+    pv_inverter_repl_year: int = 14
+    pv_max_mwac: float = 3000.0          # land / grid cap that keeps the LP bounded
+
+    # ---- CSP molten-salt tower (NREL SAM default cost set; non-Chinese projects have cost this or more) ----
+    csp_heliostat_per_m2: float = 127.0  # installed heliostat field
+    csp_site_per_m2: float = 16.0        # site improvement
+    csp_rec_tower_per_kwt: float = 155.0 # tower + receiver per kWt of receiver design output
+    csp_tes_per_kwht: float = 22.0       # two-tank molten salt, 290/574 C
+    csp_pb_per_kwe: float = 1330.0       # steam cycle + BOP, dry cooled, per kWe gross
+    csp_indirect: float = 0.209          # 7 % contingency x 13 % EPC and owner's cost
+    csp_cost_mult: float = 1.0           # 0.58 reproduces Chinese domestic tower costs
+    csp_fom_pct: float = 0.011           # of capex per year (= ~$66/kWe-yr on a SM 2.4 / 10 h plant)
+    csp_vom_per_mwh: float = 3.5
+    csp_pb_gross_eff: float = 0.412      # design-point gross cycle efficiency at 42 C ambient (dry cooling)
+    csp_pb_eff_curve: tuple = ((25.0, 0.437), (32.5, 0.431), (37.5, 0.423), (42.5, 0.413), (47.5, 0.403))
+    csp_net_to_gross: float = 0.91       # parasitics
+    csp_yield_factor: float = 1.0        # real-world derate of modelled tower output (0.9 = honest mature-plant record)
+    tes_loss_per_day: float = 0.0075
+    heater_per_kw: float = 60.0          # electric molten-salt heater (PV -> TES), optional
+    heater_eff: float = 0.98
+    allow_heater: bool = False
+
+    # ---- BESS (LFP, AC coupled) ------------------------------------------------------------------------
+    bess_energy_per_kwh: float = 110.0   # EPC, usable AC kWh at beginning of life
+    bess_power_per_kw: float = 150.0     # PCS, MV transformers, grid share
+    bess_owner_adder: float = 0.10
+    bess_rte: float = 0.86               # AC-AC incl. auxiliaries in hot climate, lifetime average
+    bess_fom_pct: float = 0.012          # of capex per year, excl. augmentation
+    bess_augment_per_kwh_yr: float = 1.2 # keeps usable energy at nameplate (1.5 %/yr fade x ~$80/kWh)
+    bess_min_hours: float = 2.0
+    bess_max_hours: float = 12.0
+
+    # ---- electrolysis, compression, storage ------------------------------------------------------------
+    ely_kwh_per_kg: float = 49.0         # owner-specified system consumption (optimistic at AC plant level: 52-56)
+    ely_capex_per_kw: float = 1200.0     # pressurised alkaline, Chinese supply + EPC in Egypt, fully installed
+    ely_fom_pct: float = 0.025
+    ely_stack_life_h: float = 80000.0
+    ely_stack_repl_frac: float = 0.20    # of installed capex per stack replacement
+    water_cost_per_kg_h2: float = 0.02   # 18 L raw water per kg at ~$1/m3
+    h2_comp_kwh_per_kg: float = 1.4      # 16-30 bar -> 200-250 bar storage
+    h2_comp_capex_per_kw_ely: float = 60.0   # reciprocating compressors, per kW of electrolyser input
+    h2_loss_frac: float = 0.005          # compression / handling losses
+    h2_store_per_kg: float = 750.0       # per USABLE kg: steel tubes at ~$600/kg gross, 72-83 % usable above 50 bar
+    h2_store_fom_pct: float = 0.01
+    h2_reserve_hours: float = 0.0        # H2 inventory always held back = this many hours of full GT output
+
+    # ---- LM6000 on 100 % hydrogen (SAC combustor, water injection, SPRINT, evaporative inlet cooling) ----------
+    gt_unit_mw_iso: float = 50.0         # LM6000 PC SPRINT class, 50 Hz, ISO net
+    gt_eff_lhv: float = 0.375            # dispatch-average net efficiency on H2 (39 % full load ISO; 40 % on gas)
+    gt_capex_per_kw: float = 1515.0      # turnkey simple cycle incl. H2 fuel skid, demin plant, evap cooler, owner's
+    gt_fom_per_kw: float = 20.0
+    gt_vom_per_mwh: float = 9.0          # hot-section / overhaul reserve, demin water, start costs
+    gt_derate_per_c: float = 0.007       # SPRINT machine: output loss per degC of compressor-inlet air above 15 degC
+    gt_evap_cooling: bool = True         # inlet air cooled towards wet bulb: T_in = 0.45 T_amb + 3.3 (Aswan dry air)
+    gt_inlet_chill_to: float | None = None
+    gt_units: int | None = None          # None = let the LP size, then round to whole units
+
+    # ---- common ----------------------------------------------------------------------------------------
+    integration_adder: float = 0.03      # common facilities, plant controller, internal HV network, spares
+    insurance_pct: float = 0.004         # of capex per year
+    land_levy: float = 0.02              # NREA usufruct: share of electricity revenue
+
+    # ---- prices and benchmarks -----------------------------------------------------------------------
+    diesel_price_per_l: float = 0.80     # USD/L, see scenarios
+    h2_sale_cap_t: float | None = None   # annual offtake cap; None = unlimited
+    h2_sale_flat: bool = False
+    # "existing LCOE" ladder for firm power in Egypt, USD/MWh (see SOURCES.md; estimates, not quoted tariffs)
+    benchmark_tariffs: dict = field(default_factory=lambda: {
+        "Grid cost of supply (subsidised gas)": 50.0,
+        "CCGT on imported LNG": 93.0,
+        "Thermal fleet at LNG parity": 120.0,
+        "Diesel genset, Egyptian pump price": 138.0,
+        "Diesel genset, unsubsidised diesel": 240.0,
+    })
+
+    fin: Fin = field(default_factory=lambda: Fin(target_equity_irr=0.14, gearing=0.70, debt_rate=0.075,
+                                                 debt_tenor=18, inflation=0.023))
+
+    # ---- derived ---------------------------------------------------------------------------------------
+    @property
+    def h2_price_per_kg(self) -> float:
+        """Diesel-energy-parity hydrogen price (LHV basis)."""
+        return self.diesel_price_per_l * H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L
+
+    @property
+    def gt_kg_h2_per_mwh(self) -> float:
+        return 1000.0 / (H2_LHV_KWH_PER_KG * self.gt_eff_lhv)
+
+    def with_(self, **kw) -> "Assumptions":
+        fin_kw = {k[4:]: v for k, v in kw.items() if k.startswith("fin_")}
+        rest = {k: v for k, v in kw.items() if not k.startswith("fin_")}
+        a = replace(self, **rest)
+        if fin_kw:
+            a = replace(a, fin=replace(self.fin, **fin_kw))
+        return a
+
+
+BASE = Assumptions()

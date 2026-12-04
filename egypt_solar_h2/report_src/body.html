@@ -1,0 +1,230 @@
+<main>
+<header class="prose">
+  <p class="kicker">Design study · Benban, Aswan · December 2026</p>
+  <h1>100 MW of round-the-clock solar power at Benban</h1>
+  <p class="lede">The cheapest plant that delivers 100 MW in every hour of 19 years of Aswan weather is PV with a large battery. A hydrogen turbine that runs every night costs two and a half times as much. Hydrogen still earns two places in the design: an electrolyser turns surplus solar into fuel sold at diesel parity, and one LM6000 burning stored hydrogen covers dust storms and evening peaks.</p>
+  <p class="lede">The reference plant costs USD {{rec_capex_bn}} billion. Its levelised cost is USD {{rec_lcoe_kwh}} per kWh after hydrogen sales, and it needs a flat USD {{rec_tariff_kwh}} per kWh for 25 years to return 14% to equity. That is level with Egyptian thermal power fuelled by imported LNG, and far above the subsidised grid price.</p>
+</header>
+
+<section aria-label="Headline figures for the reference plant">
+  <div class="tiles">
+    <div class="tile"><span class="label">Tariff for a 14% equity return</span><span class="value">${{rec_tariff_kwh}}/kWh</span><span class="note">flat nominal USD for 25 years; project IRR {{rec_project_irr}}</span></div>
+    <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">${{rec_lcoe_kwh}}/kWh</span><span class="note">at {{wacc}} WACC, hydrogen sales credited; ${{rec_lcoe_noh2_kwh}} without them</span></div>
+    <div class="tile"><span class="label">Capital cost</span><span class="value">${{rec_capex_bn}} bn</span><span class="note">USD {{rec_capex_per_kw}} per firm kW; debt {{rec_debt_m}} m, equity {{rec_equity_m}} m</span></div>
+    <div class="tile"><span class="label">Equity IRR at LNG-parity tariffs</span><span class="value">{{rec_eq_lng}} to {{rec_eq_fleet}}</span><span class="note">at USD {{bm_lng}} and {{bm_fleet}} per MWh; hurdle is 14%</span></div>
+    <div class="tile"><span class="label">Hydrogen sold</span><span class="value">{{rec_h2_t}} t/yr</span><span class="note">at USD {{h2_price}}/kg, the energy price of diesel at 0.80 USD/L</span></div>
+    <div class="tile"><span class="label">Hours short of 100 MW</span><span class="value">{{v_ref_short_h}}</span><span class="note">in {{v_ref_n}} weather years, 2005 to 2023, re-dispatched hour by hour</span></div>
+  </div>
+</section>
+
+<section id="plant">
+  <h2>What to build</h2>
+  <div class="prose">
+    <p>The reference plant is {{rec_pv}} MWac of single-axis tracking PV ({{rec_pv_dc}} MWdc), a {{rec_bess_mw}} MW / {{rec_bess_mwh}} MWh lithium iron phosphate battery, a {{rec_ely}} MW alkaline electrolyser, {{rec_store}} t of compressed hydrogen storage and one 50 MW LM6000 on 100% hydrogen. The optimiser sized every component against the hardest weather year in the record, then the fixed design was re-run on all 19 years.</p>
+    <p>Each row below is a complete plant that serves a flat 100 MW. Costs are for the 19-year average where the design was re-dispatched on every year.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">{{table_design_main}}</div>
+    <p class="meta">LCOE at {{wacc}} after-tax WACC, net of hydrogen sales. Tariff is the flat nominal price per kWh that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years. One LM6000 unit is 50 MW at ISO conditions.</p></div>
+  <div class="callout">
+    <p><strong>Three results drive the design.</strong></p>
+    <ol>
+      <li><strong>Batteries carry the night.</strong> Solar power stored as hydrogen and burned in the LM6000 returns 25% of the energy; a battery returns 86%. The original concept, with no battery and the turbine running {{lit_gt_hours}} hours a year, needs USD {{lit_tariff_kwh}} per kWh.</li>
+      <li><strong>The electrolyser pays for the oversizing.</strong> A PV and battery plant sized for the worst week throws away {{pvb_curtail_pct}} of its solar output in a normal year. Turning that surplus into hydrogen at diesel parity cuts the required tariff from USD {{pvb_tariff}} to {{free_tariff}} per MWh.</li>
+      <li><strong>The turbine is insurance and peak capacity.</strong> It adds USD {{turbine_premium}} per MWh and ran {{rec_gt_hours_design}} hours in the design year. It becomes a working part of the plant only when hydrogen can be stored cheaply in bulk.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="benchmarks">
+  <h2>Cost against Egypt's existing power</h2>
+  <div class="prose">
+    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD {{bm_grid}} per MWh. The level the country pays at the margin, on imported LNG at about USD 12.5 per MMBtu, is USD {{bm_lng}} per MWh for an efficient combined cycle and about USD {{bm_fleet}} for the thermal fleet as a whole. Diesel generation costs USD {{bm_genset}} per MWh at the subsidised pump price.</p>
+    <p>The reference plant reaches cost equivalence with the LNG-fuelled fleet: at USD {{bm_fleet}} per MWh it returns {{rec_eq_fleet}} to equity, and {{free_eq_fleet}} without the turbine. Against the efficient LNG combined cycle it returns {{rec_eq_lng}}, below the 14% hurdle. No firm solar design comes near the subsidised grid price.</p>
+  </div>
+  <figure class="chart" id="fig-ladder">
+    <figcaption><h3>Firm solar sits on the LNG rung of Egypt's cost ladder</h3>
+      <p class="sub">USD per MWh. Blue bars: flat 25-year tariff each plant needs for a 14% equity return. Grey bars: estimated cost of existing firm power.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <figure class="chart" id="fig-irr">
+    <figcaption><h3>Equity return at any tariff</h3>
+      <p class="sub">Levered after-tax equity IRR against the flat tariff, with hydrogen sold at USD {{h2_price}}/kg. Vertical markers are the benchmark costs in USD per MWh.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="tablecard"><h3>Returns if the plant is paid the benchmark price</h3><div class="tablewrap">{{table_irr}}</div>
+    <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 9% for the project.</p></div>
+</section>
+
+<section id="why-battery">
+  <h2>Why the battery carries the night</h2>
+  <div class="prose">
+    <p>One MWh of solar power makes 19.7 kg of hydrogen at the specified 49 kWh/kg plus 1.4 kWh/kg for compression. The LM6000 burns {{gt_kg_mwh}} kg per MWh, so that hydrogen returns 0.25 MWh. Serving a 13-hour winter night this way takes four times the solar field per delivered MWh, a {{lit_ely}} MW electrolyser that works only in daylight, and three turbines. Capital cost reaches USD {{lit_capex_bn}} billion.</p>
+    <p>There is also an opportunity cost. Hydrogen that can be sold at USD {{h2_price}}/kg is worth USD {{gt_fuel_cost}} per MWh of turbine output in fuel alone. The optimiser therefore burns hydrogen only when the alternative is a blackout.</p>
+  </div>
+  <figure class="chart" id="fig-capex">
+    <figcaption><h3>Where the capital goes</h3>
+      <p class="sub">Overnight capital cost in USD million, before financing costs during construction.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="operation">
+  <h2>How the reference plant runs</h2>
+  <div class="prose">
+    <p>In an average year the solar field can produce {{rec_pv_gwh}} GWh. The grid takes 876 GWh, the electrolyser runs the equivalent of {{rec_ely_hours}} full-load hours, and {{rec_curtail_pct}} of the solar output goes unused. The battery makes about {{rec_cycles}} full cycles a year.</p>
+    <p>The event that sizes the plant is a four-day dust spell on 6 to 9 May 2009, when PV output fell to about a third of normal. Both satellite datasets show it. During such a spell the electrolyser stops, the battery runs down and the turbine fires.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Week shown">
+    <span class="lab">Week shown</span>
+    <button class="seg" type="button" id="btn-stress" data-week="stress" aria-pressed="true">Dust spell, May 2009</button>
+    <button class="seg" type="button" id="btn-summer" data-week="summer" aria-pressed="false">Clear week in June</button>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-serve">
+      <figcaption><h3>What serves the 100 MW</h3><p class="sub">MW delivered to the grid, by source.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-pvuse">
+      <figcaption><h3>Where the solar output goes</h3><p class="sub">MW of available PV output, by use.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-soc">
+      <figcaption><h3>Battery state of charge</h3><p class="sub">Percent of {{rec_bess_mwh}} MWh.</p></figcaption>
+      <div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-ely">
+      <figcaption><h3>Electrolyser load</h3><p class="sub">MW drawn by the electrolyser and its compressors, from PV by day and from the battery at night.</p></figcaption>
+      <div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+</section>
+
+<section id="hydrogen">
+  <h2>Hydrogen: price, buyer and storage</h2>
+  <div class="prose">
+    <p>On an energy basis 1 kg of hydrogen equals 3.34 litres of diesel. The base case prices diesel at USD 0.80 per litre, an unsubsidised delivered price, which makes hydrogen worth USD {{h2_price}}/kg. Egypt's regulated pump price is EGP 20.50 per litre, about USD 0.37, or USD 1.24/kg of hydrogen.</p>
+    <p>The price matters more than any other single input. At USD 0.60 per litre the electrolyser still runs but the tariff rises to USD {{d060_tariff}} per MWh. At the Egyptian pump price hydrogen sales stop altogether and the plant reverts to PV and battery with a hydrogen backup turbine at USD {{pump_tariff}} per MWh. Above about USD 1.10 per litre, making hydrogen for sale pays on its own and the plant size is limited only by land and by buyers.</p>
+  </div>
+  <figure class="chart" id="fig-diesel">
+    <figcaption><h3>The diesel price sets the tariff</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, with the plant re-optimised at each diesel price.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="tablecard"><h3>If the hydrogen market is smaller or cheaper</h3><div class="tablewrap">{{table_design_h2}}</div>
+    <p class="meta">Each row is re-optimised on the 2009 design year with one LM6000 and 8 hours of fuel in reserve. The reference plant sells {{rec_h2_t}} t a year, about 45 t a day. The nearest industrial hydrogen user is the KIMA fertiliser works in Aswan.</p></div>
+  <div class="prose">
+    <h3>Cheap bulk storage changes the turbine's job</h3>
+    <p>Steel tube storage at USD 750 per usable kg makes hydrogen too expensive to hold for rare events, so the reference plant oversizes PV and battery instead. If hydrogen can be stored for a few hundred dollars per kg, the optimiser builds a different plant: a little over half the solar field, a battery sized for a normal night, a small electrolyser, several hundred tonnes of stored hydrogen, and a turbine that covers the poor weeks.</p>
+    <p>{{lean_paragraph}}</p>
+  </div>
+  <figure class="chart" id="fig-storage">
+    <figcaption><h3>Storage cost decides between the two plants</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, against the installed cost of hydrogen storage. Hydrogen sold at USD {{h2_price}}/kg throughout.</p></figcaption>
+    <div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="tower">
+  <h2>PV or tower</h2>
+  <div class="prose">
+    <p>The optimiser was offered a molten-salt tower in every hybrid case and never built one at current costs. A tower depends on direct sunlight, which dust and haze cut far more than they cut the total light a PV panel uses. Holding 100 MW through the record with tower and hydrogen turbine alone takes a solar multiple of {{csp_sm}}, {{csp_tes_h}} hours of salt storage and USD {{csp_capex_bn}} billion, for USD {{csp_tariff}} per MWh.</p>
+    <p>{{tower_paragraph}}</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">{{table_design_csp}}</div>
+    <p class="meta">Tower costs follow the NREL SAM 2025 default set, about USD 6,100 per net kW for a solar multiple of 2.4 with 10 hours of storage; projects outside China have cost this or more. Performance was calibrated to SAM runs at the site.</p></div>
+</section>
+
+<section id="peak">
+  <h2>Peak capacity</h2>
+  <div class="prose">
+    <p>The reference plant can deliver 150 MW whenever asked: 100 MW firm plus the 50 MW turbine, with {{rec_store}} t of hydrogen behind it, enough for {{reserve_hours_full}} hours at full output from a full store. The electrolyser refills that store in less than a day. On hot afternoons the turbine's output falls to about 45 MW even with evaporative inlet cooling.</p>
+    <p>A contracted evening block is cheaper from the battery than from the turbine. Adding 40 MW from 18:00 to 22:00 every day costs USD {{peak_block_cost}} per MWh of peak energy, met almost entirely by more PV and battery. A second turbine adds USD {{two_premium}} per MWh to the base tariff for 50 MW more reserve.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">{{table_design_peak}}</div>
+    <p class="meta">Tariffs are per MWh of all energy delivered, including the peak block where there is one.</p></div>
+</section>
+
+<section id="firmness">
+  <h2>How firm is firm</h2>
+  <div class="prose">
+    <p>The last half percent of energy is the expensive part. A PV and battery plant that may miss 0.5% of the year's energy needs USD {{pvb995_tariff}} per MWh; the same plant held to every hour needs USD {{pvb_tariff}}. The hydrogen loop is the plant's answer to that gap.</p>
+    <p>Each design was sized on one weather year and then run on all 19. {{validation_paragraph}}</p>
+  </div>
+  <figure class="chart" id="fig-firm">
+    <figcaption><h3>The cost of the last half percent</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, against the share of annual energy the plant must deliver.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="grid2">
+    <figure class="chart" id="fig-years">
+      <figcaption><h3>Reference plant across 19 weather years</h3>
+        <p class="sub">Hydrogen sold, thousand tonnes. The table adds load served, turbine use and the NASA weather stress test.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-years-lean">
+      <figcaption><h3>Lean plant: the turbine works every year</h3>
+        <p class="sub">Turbine running hours in each weather year for the lean plant with a rock-cavern store.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+</section>
+
+<section id="sensitivity">
+  <h2>What moves the answer</h2>
+  <div class="prose">
+    <p>Each bar re-optimises the reference plant with one input changed. Battery cost and the cost of capital move the tariff most. The specified 49 kWh/kg is a stack-level figure; a plant-level 53.5 kWh/kg adds about USD {{ely535_delta}} per MWh.</p>
+  </div>
+  <figure class="chart" id="fig-tornado">
+    <figcaption><h3>Tariff range for each input</h3>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh, design year. The vertical line is the reference plant.</p></figcaption>
+    <div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+</section>
+
+<section id="assumptions">
+  <h2>Assumptions and where they come from</h2>
+  <div class="prose">
+    <p>Web search was available for the site, PV, battery and tower research and for the Egyptian diesel price. It ran out before the electrolyser, turbine, benchmark and financing research, so those inputs are recalled from published sources up to mid-2026 and were not re-checked online. They are marked below.</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">
+  <table>
+    <thead><tr><th>Input</th><th>Base value</th><th>Basis</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Site and resource</th><td>Benban / Kom Ombo, 24.45 N 32.72 E. GHI 2,370 and DNI 2,500 kWh/m² a year</td><td>PVGIS-SARAH3 hourly 2005 to 2023, scaled down to ground-measured long-term values; NASA POWER as an independent stress test</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">PV</th><td>USD 450 per kWdc, DC/AC 1.25, 2,604 kWh/kWp, fixed O&amp;M USD 8 per kWac-year</td><td>Recent Egyptian projects at USD 0.41 to 0.49 per Wdc; single-axis tracking, bifacial</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost; 86% round trip</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems; augmentation holds capacity</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">CSP tower</th><td>NREL SAM 2025 default costs; 41.2% gross cycle, dry cooled</td><td>SAM cost set and SAM runs at the site; Chinese towers cost about 58% of this</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Electrolyser</th><td>49 kWh/kg, USD 1,200 per kW installed, stack life 80,000 h</td><td>49 kWh/kg is the owner's figure. Cost is for Chinese pressurised alkaline units built in Egypt</td><td><span class="pill warn">Owner's premise; cost recalled</span></td></tr>
+      <tr><th scope="row">Compression and storage</th><td>1.4 kWh/kg; USD 750 per usable kg in steel tubes</td><td>Buried pipe about USD 500 per kg; lined rock cavern about USD 100 per kg, not yet commercial for hydrogen</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">LM6000 on hydrogen</th><td>50 MW per unit, 37.5% average efficiency, USD 1,515 per kW, 80 kg/MWh</td><td>Water-injected combustor variants are rated for 100% hydrogen; no unit runs on 100% hydrogen commercially yet</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Hydrogen price</th><td>USD 2.67/kg, equal in energy to diesel at USD 0.80 per litre; no sale limit</td><td>Owner's premise of diesel parity. Egyptian pump price EGP 20.50 per litre gives USD 1.24/kg</td><td><span class="pill warn">Owner's premise; pump price sourced</span></td></tr>
+      <tr><th scope="row">Benchmarks</th><td>USD 50, 93, 120, 138 and 240 per MWh</td><td>Estimates built from regulated gas price, LNG at about USD 12.5 per MMBtu and diesel prices</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Finance</th><td>70% debt at 7.5% over 18 years; equity hurdle 14%; tax 22.5%; inflation 2.3%; 25-year life</td><td>Development-bank financing terms seen on recent Egyptian renewables; 2% of electricity revenue paid for land</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section id="limits">
+  <h2>Checks and limits</h2>
+  <div class="prose">
+    {{checks_html}}
+  </div>
+</section>
+
+<footer>
+  <p>Method: hourly weather for 2005 to 2023 feeds a PV model and a tower model. A linear programme sizes every component and schedules every hour of the year to minimise the tariff needed for the target equity return. A project-finance model then computes LCOE, tariff and IRR in nominal USD with tax, debt service and replacements. Model code and results are in the project repository under egypt_solar_h2.</p>
+</footer>
+</main>

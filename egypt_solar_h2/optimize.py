@@ -1,0 +1,286 @@
+"""Hourly capacity-expansion + dispatch linear programme for the firm solar / hydrogen plant.
+
+One LP over a full year of hourly data chooses the size of every component and its hour-by-hour operation so
+that the firm load is met at the lowest net annual cost (annualised capex + O&M - hydrogen sales).
+
+Energy carriers and components
+    PV (MWac)  ---------------------------------+
+    Tower receiver (MWt) -> TES (MWh_t) -> PB --+--> AC bus --> firm load
+    BESS (MW / MWh)  <--------------------------+     |
+    LM6000 on H2 (MW) --------------------------+     +--> electrolyser (MW) -> H2 store (t) -> LM6000 / sale
+    optional electric heater (MW) AC bus -> TES
+
+All hourly variables are in MW (or MWt), stores in MWh / MWh_t / tonnes of H2.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import scipy.sparse as sp
+import highspy
+
+
+# ----------------------------------------------------------------------------------------------------------
+# tiny sparse LP builder
+# ----------------------------------------------------------------------------------------------------------
+class LP:
+    def __init__(self):
+        self.n = 0
+        self.lb, self.ub, self.c = [], [], []
+        self.rows_i, self.rows_j, self.rows_v = [], [], []
+        self.rlo, self.rhi = [], []
+        self.m = 0
+        self.names = {}
+
+    def var(self, name, size=1, lb=0.0, ub=np.inf, cost=0.0):
+        idx = np.arange(self.n, self.n + size)
+        self.n += size
+        self.lb.append(np.broadcast_to(np.asarray(lb, float), (size,)).copy())
+        self.ub.append(np.broadcast_to(np.asarray(ub, float), (size,)).copy())
+        self.c.append(np.broadcast_to(np.asarray(cost, float), (size,)).copy())
+        self.names[name] = idx
+        return idx
+
+    def rows(self, terms, lo, hi, nrows):
+        """terms: list of (col_index_array | scalar col, coef array | scalar). Adds `nrows` constraints."""
+        r = np.arange(self.m, self.m + nrows)
+        for cols, coef in terms:
+            cols = np.broadcast_to(np.asarray(cols), (nrows,))
+            coef = np.broadcast_to(np.asarray(coef, float), (nrows,))
+            keep = coef != 0.0
+            self.rows_i.append(r[keep]); self.rows_j.append(cols[keep]); self.rows_v.append(coef[keep])
+        self.rlo.append(np.broadcast_to(np.asarray(lo, float), (nrows,)).copy())
+        self.rhi.append(np.broadcast_to(np.asarray(hi, float), (nrows,)).copy())
+        self.m += nrows
+        return r
+
+    def row_sum(self, terms, lo, hi):
+        """One constraint: lo <= sum over terms of coef * x[cols] <= hi (cols may be arrays)."""
+        r = self.m
+        for cols, coef in terms:
+            cols = np.atleast_1d(np.asarray(cols))
+            coef = np.broadcast_to(np.asarray(coef, float), cols.shape)
+            self.rows_i.append(np.full(cols.shape, r)); self.rows_j.append(cols); self.rows_v.append(coef.copy())
+        self.rlo.append(np.array([float(lo)])); self.rhi.append(np.array([float(hi)]))
+        self.m += 1
+        return r
+
+    def solve(self, time_limit=900.0, verbose=False, solver="ipm", crossover="off", obj_scale=1e-6):
+        A = sp.csc_matrix((np.concatenate(self.rows_v), (np.concatenate(self.rows_i), np.concatenate(self.rows_j))),
+                          shape=(self.m, self.n))
+        h = highspy.Highs()
+        h.setOptionValue("output_flag", bool(verbose))
+        h.setOptionValue("solver", solver)
+        h.setOptionValue("run_crossover", crossover)
+        h.setOptionValue("time_limit", float(time_limit))
+        h.setOptionValue("primal_feasibility_tolerance", 1e-6)
+        h.setOptionValue("dual_feasibility_tolerance", 1e-6)
+        h.setOptionValue("ipm_optimality_tolerance", 1e-7)
+        lp = highspy.HighsLp()
+        lp.num_col_, lp.num_row_ = self.n, self.m
+        lp.col_cost_ = np.concatenate(self.c) * obj_scale
+        lp.col_lower_, lp.col_upper_ = np.concatenate(self.lb), np.concatenate(self.ub)
+        lp.row_lower_, lp.row_upper_ = np.concatenate(self.rlo), np.concatenate(self.rhi)
+        lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
+        lp.a_matrix_.start_, lp.a_matrix_.index_, lp.a_matrix_.value_ = A.indptr, A.indices, A.data
+        h.passModel(lp)
+        h.run()
+        status = h.modelStatusToString(h.getModelStatus())
+        sol = np.array(h.getSolution().col_value)
+        return status, sol, h.getInfo().objective_function_value / obj_scale
+
+
+# ----------------------------------------------------------------------------------------------------------
+# problem description
+# ----------------------------------------------------------------------------------------------------------
+@dataclass
+class Profiles:
+    pv_cf: np.ndarray          # per MWac
+    csp_q: np.ndarray          # per MWt receiver design
+    t_amb: np.ndarray
+    load: np.ndarray           # MW firm demand each hour
+    gt_avail: np.ndarray       # LM6000 output available per MW ISO rating (ambient derate)
+    pb_eff: np.ndarray         # net electricity per MWt into the power block, each hour
+
+
+@dataclass
+class Design:
+    """Capacities chosen by the optimiser (or fixed by the user)."""
+    pv_mwac: float = 0.0
+    csp_field_mwt: float = 0.0
+    tes_mwht: float = 0.0
+    pb_mwt: float = 0.0          # thermal input capacity of the steam cycle
+    heater_mw: float = 0.0
+    bess_mw: float = 0.0
+    bess_mwh: float = 0.0
+    ely_mw: float = 0.0
+    h2_store_t: float = 0.0
+    gt_mw_iso: float = 0.0
+
+    def as_dict(self):
+        return dict(self.__dict__)
+
+
+CAP_KEYS = ["pv_mwac", "csp_field_mwt", "tes_mwht", "pb_mwt", "heater_mw", "bess_mw", "bess_mwh", "ely_mw",
+            "h2_store_t", "gt_mw_iso"]
+
+
+@dataclass
+class Tech:
+    """Physical parameters used by the dispatch (see params.py for sources)."""
+    ely_kwh_per_kg: float = 49.0
+    h2_comp_kwh_per_kg: float = 2.0
+    gt_kg_h2_per_mwh: float = 73.2
+    bess_eta_c: float = 0.94
+    bess_eta_d: float = 0.94
+    bess_self_discharge_per_h: float = 0.00002
+    bess_min_hours: float = 1.0
+    bess_max_hours: float = 12.0
+    tes_loss_per_h: float = 0.0004
+    heater_eff: float = 0.98
+    pb_gross_eff_design: float = 0.412
+    h2_reserve_hours: float = 0.0      # inventory always held back, in hours of full turbine output
+    site_aux_mw_per_mw_load: float = 0.0
+
+
+@dataclass
+class Costs:
+    """Annual cost coefficients for the LP objective (USD per unit per year, and USD per MWh / per tonne)."""
+    cap: dict = field(default_factory=dict)        # annualised capex + fixed O&M per unit of each CAP_KEY
+    gt_vom: float = 0.0                            # $/MWh
+    pb_vom: float = 0.0                            # $/MWh net
+    ely_vom: float = 0.0                           # $/MWh of electrolyser input (stack wear, water)
+    bess_vom: float = 0.0                          # $/MWh discharged
+    h2_price_per_t: float = 0.0                    # $/tonne sold
+    voll: float = 10000.0                          # $/MWh unserved (only used when unserved energy is allowed)
+
+
+def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None = None,
+                 upper: dict | None = None, lower: dict | None = None, max_unserved_frac: float = 0.0,
+                 h2_sale_cap_t: float | None = None, h2_sale_flat: bool = False,
+                 objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1800.0,
+                 solver_opts: dict | None = None):
+    """Solve the joint sizing + dispatch LP.
+
+    fixed / upper / lower: dicts keyed by CAP_KEYS to pin or bound capacities.
+    max_unserved_frac: share of annual firm energy allowed to go unserved (0 = hard firm).
+    h2_sale_flat: hydrogen offtake must be a constant rate all year (pipeline-style offtake).
+    objective: "cost" (min net annual cost) or "reliability" (min unserved energy, then tiny cost weight) for
+               re-dispatching a fixed design on another weather year.
+    weights: per-hour probability weights for operating costs and hydrogen revenue. The horizon may hold several
+             weather years back to back (each a scenario); weights must then sum to 8,760 so that the objective
+             is annual capacity cost + expected annual operating cost. Default: one year, all ones.
+    Returns dict with design, hourly arrays and annual totals.
+    """
+    T = len(prof.load)
+    fixed, upper, lower = fixed or {}, upper or {}, lower or {}
+    lp = LP()
+    k_h2 = 1.0 / tech.ely_kwh_per_kg                 # tonnes H2 per MWh of electrolyser input
+    comp = tech.h2_comp_kwh_per_kg / tech.ely_kwh_per_kg  # compression MW per MW of electrolyser input
+
+    cap = {}
+    for key in CAP_KEYS:
+        lo = lower.get(key, 0.0); hi = upper.get(key, np.inf)
+        if key in fixed:
+            lo = hi = float(fixed[key])
+        cost = costs.cap.get(key, 0.0) if objective == "cost" else 0.0
+        cap[key] = lp.var(key, 1, lo, hi, cost)[0]
+
+    rel = objective == "reliability"
+    w = np.ones(T) if weights is None else np.asarray(weights, float)
+    sc = w                            # in reliability mode unserved energy costs 10,000 USD/MWh: load is served first
+    pv = lp.var("pv", T)
+    qf = lp.var("qf", T)
+    qpb = lp.var("qpb", T, cost=sc * costs.pb_vom * prof.pb_eff)
+    tes = lp.var("tes", T)
+    qh = lp.var("qh", T)
+    bc = lp.var("bc", T)
+    bd = lp.var("bd", T, cost=sc * costs.bess_vom)
+    be = lp.var("be", T)
+    el = lp.var("el", T, cost=sc * costs.ely_vom)
+    hs = lp.var("hs", T)
+    gt = lp.var("gt", T, cost=sc * costs.gt_vom)
+    hx = lp.var("hx", T, cost=-sc * costs.h2_price_per_t)
+    allow_ue = max_unserved_frac > 0.0 or rel
+    ue = lp.var("ue", T, 0.0, np.inf if allow_ue else 0.0, cost=(1e4 * w if rel else 0.0))
+
+    t = np.arange(T)
+    nxt = (t + 1) % T
+    # --- electricity balance -------------------------------------------------------------------------
+    aux = tech.site_aux_mw_per_mw_load * prof.load
+    lp.rows([(pv, 1.0), (qpb, prof.pb_eff), (bd, 1.0), (gt, 1.0), (ue, 1.0),
+             (bc, -1.0), (el, -(1.0 + comp)), (qh, -1.0)], prof.load + aux, prof.load + aux, T)
+    # --- stores (cyclic over the year) -----------------------------------------------------------------
+    lp.rows([(tes[nxt], 1.0), (tes, -(1.0 - tech.tes_loss_per_h)), (qf, -1.0), (qh, -tech.heater_eff), (qpb, 1.0)],
+            0.0, 0.0, T)
+    lp.rows([(be[nxt], 1.0), (be, -(1.0 - tech.bess_self_discharge_per_h)), (bc, -tech.bess_eta_c),
+             (bd, 1.0 / tech.bess_eta_d)], 0.0, 0.0, T)
+    lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (gt, tech.gt_kg_h2_per_mwh / 1000.0), (hx, 1.0)],
+            0.0, 0.0, T)
+    # --- capacity limits ---------------------------------------------------------------------------
+    lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], -np.inf, 0.0, T)
+    lp.rows([(qf, 1.0), (cap["csp_field_mwt"], -prof.csp_q)], -np.inf, 0.0, T)
+    lp.rows([(qpb, 1.0), (cap["pb_mwt"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(tes, 1.0), (cap["tes_mwht"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(qh, 1.0), (cap["heater_mw"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(bc, 1.0), (bd, 1.0), (cap["bess_mw"], -1.0)], -np.inf, 0.0, T)   # charge+discharge share the PCS
+    lp.rows([(be, 1.0), (cap["bess_mwh"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(el, 1.0), (cap["ely_mw"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(hs, 1.0), (cap["h2_store_t"], -1.0)], -np.inf, 0.0, T)
+    lp.rows([(gt, 1.0), (cap["gt_mw_iso"], -prof.gt_avail)], -np.inf, 0.0, T)
+    if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand
+        lp.rows([(hs, 1.0), (cap["gt_mw_iso"], -tech.h2_reserve_hours * tech.gt_kg_h2_per_mwh / 1000.0)], 0.0, np.inf, T)
+    # battery duration window
+    lp.rows([(cap["bess_mwh"], 1.0), (cap["bess_mw"], -tech.bess_min_hours)], 0.0, np.inf, 1)
+    lp.rows([(cap["bess_mwh"], 1.0), (cap["bess_mw"], -tech.bess_max_hours)], -np.inf, 0.0, 1)
+    # --- reliability / offtake -----------------------------------------------------------------------
+    if allow_ue and not rel:
+        for a in range(0, T, 8760):      # each weather year separately
+            lp.row_sum([(ue[a:a + 8760], 1.0)], 0.0, max_unserved_frac * prof.load[a:a + 8760].sum())
+    if h2_sale_cap_t is not None:
+        for a in range(0, T, 8760):
+            lp.row_sum([(hx[a:a + 8760], 1.0)], 0.0, float(h2_sale_cap_t))
+    if h2_sale_flat:
+        lp.rows([(hx, 1.0), (hx[nxt], -1.0)], 0.0, 0.0, T)
+
+    so = dict(solver_opts or {})
+    if rel:
+        so.setdefault("obj_scale", 1e-3)   # no capacity costs in a re-dispatch: keep hourly prices well above tolerances
+    status, x, obj = lp.solve(time_limit=time_limit, verbose=verbose, **so)
+    if "ptimal" not in status:
+        return dict(status=status)
+    g = lambda idx: np.maximum(x[idx], 0.0)
+    design = Design(**{k: float(max(x[cap[k]], 0.0)) for k in CAP_KEYS})
+    hourly = dict(pv=g(pv), pv_avail=design.pv_mwac * prof.pv_cf, qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
+                  qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
+                  el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), ue=g(ue), load=prof.load)
+    per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
+                for a in range(0, T, 8760)]
+    return dict(status=status, objective=obj, design=design, hourly=hourly, annual=per_year[-1], per_year=per_year)
+
+
+def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
+    T = len(h["load"])
+    scale = 8760.0 / T
+    comp = tech.h2_comp_kwh_per_kg / tech.ely_kwh_per_kg
+    s = lambda a: float(np.sum(a)) * scale
+    out = dict(
+        load_mwh=s(h["load"]), unserved_mwh=s(h["ue"]),
+        pv_avail_mwh=s(h["pv_avail"]), pv_used_mwh=s(h["pv"]),
+        csp_heat_avail_mwht=s(h["qf_avail"]), csp_heat_used_mwht=s(h["qf"]), csp_e_mwh=s(h["csp_e"]),
+        heater_mwh=s(h["qh"]),
+        bess_charge_mwh=s(h["bc"]), bess_discharge_mwh=s(h["bd"]),
+        ely_mwh=s(h["el"]), comp_mwh=s(h["el"]) * comp,
+        h2_prod_t=s(h["el"]) / tech.ely_kwh_per_kg,
+        h2_to_gt_t=s(h["gt"]) * tech.gt_kg_h2_per_mwh / 1000.0, h2_sold_t=s(h["hx"]),
+        gt_mwh=s(h["gt"]),
+        gt_hours=float(np.sum(h["gt"] > 1e-3)) * scale,
+        gt_starts=float(np.sum((h["gt"][1:] > 1e-3) & (h["gt"][:-1] <= 1e-3))) * scale,
+        ely_hours_fl=s(h["el"]) / design.ely_mw if design.ely_mw > 1e-6 else 0.0,
+        bess_cycles=s(h["bd"]) / design.bess_mwh if design.bess_mwh > 1e-6 else 0.0,
+    )
+    out["pv_curtailed_mwh"] = out["pv_avail_mwh"] - out["pv_used_mwh"]
+    out["served_frac"] = 1.0 - out["unserved_mwh"] / out["load_mwh"]
+    out["hours_short"] = float(np.sum(h["ue"] > 0.05)) * scale
+    return out

@@ -1,0 +1,174 @@
+"""Post-process the study results into one JSON (results/summary.json) used by the report page.
+
+    python report_data.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+from dataclasses import replace
+
+import numpy as np
+
+import finance as F
+import model as M
+import run_study as RS
+from optimize import Design
+from params import BASE
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CASES = os.path.join(HERE, "results", "cases")
+OPS_KEYS = None
+
+
+def _round(o, nd=4):
+    if isinstance(o, dict):
+        return {k: _round(v, nd) for k, v in o.items()}
+    if isinstance(o, np.ndarray):
+        return [_round(v, 2) for v in o.tolist()]
+    if isinstance(o, (list, tuple)):
+        return [_round(v, nd) for v in o]
+    if isinstance(o, (float, np.floating)):
+        return None if not np.isfinite(o) else round(float(o), nd)
+    if isinstance(o, np.integer):
+        return int(o)
+    return o
+
+
+def load_cases() -> dict:
+    out = {}
+    for f in sorted(glob.glob(os.path.join(CASES, "*.json"))):
+        j = json.load(open(f))
+        if "design" in j:
+            out[j["name"]] = j
+    return out
+
+
+def assumptions(name: str):
+    return BASE.with_(**RS.cases()[name].get("over", {}))
+
+
+def fin_summary(A, design: dict, ops: dict) -> dict:
+    f = M.financials(A, Design(**design), ops)
+    ah = f["at_hurdle"]
+    return dict(
+        capex_total=f["capex_total"], capex=f["capex"], fixed_opex_y1=f["fixed_opex_y1"], var_opex_y1=f["var_opex_y1"],
+        energy_mwh=f["energy_mwh"], h2_sold_t=f["h2_sold_t"], h2_price_per_kg=f["h2_price_per_kg"],
+        h2_revenue_y1=f["h2_revenue_y1"], lcoe=f["lcoe"], lcoe_no_h2=f["lcoe_no_h2_credit"],
+        tariff=f["tariff_for_equity_hurdle"], tariff_no_h2=f["tariff_for_equity_hurdle_no_h2"],
+        project_irr_at_hurdle=ah["project_irr"], min_dscr=ah["min_dscr"], avg_dscr=ah["avg_dscr"],
+        debt=ah["debt"], idc=ah["idc"], equity=ah["equity"], payback=ah["payback_years"],
+        wacc=f["wacc"], equity_hurdle=f["equity_hurdle"],
+        at_tariff={k: dict(tariff=v["tariff"], equity_irr=v["equity_irr"], project_irr=v["project_irr"],
+                           min_dscr=v["min_dscr"]) for k, v in f["at_tariff"].items()},
+    )
+
+
+def irr_curve(A, design: dict, ops: dict, tariffs) -> list:
+    fin = replace(A.fin, elec_revenue_levy=A.land_levy)
+    s = M.streams(A, Design(**design), ops)
+    out = []
+    for p in tariffs:
+        e = F.evaluate(s, fin, float(p))
+        out.append(dict(tariff=float(p), equity_irr=e["equity_irr"], project_irr=e["project_irr"], min_dscr=e["min_dscr"]))
+    return out
+
+
+def mean_ops(rows: list) -> dict:
+    keys = [k for k, v in rows[0].items() if isinstance(v, (int, float)) and k not in ("year",)]
+    return {k: float(np.mean([r[k] for r in rows])) for k in keys}
+
+
+def dispatch_window(h: dict, start: int, hours: int, tech_comp: float) -> dict:
+    sl = slice(start, start + hours)
+    pv_to_load = np.minimum(h["pv"][sl], h["load"][sl])
+    return dict(
+        start_hour=int(start),
+        pv_avail=h["pv_avail"][sl], pv=h["pv"][sl], bess_charge=h["bc"][sl], bess_discharge=h["bd"][sl],
+        soc=h["be"][sl], ely=h["el"][sl] * (1.0 + tech_comp), gt=h["gt"][sl], load=h["load"][sl],
+        h2_store=h["hs"][sl], unserved=h["ue"][sl],
+    )
+
+
+def main():
+    cases = load_cases()
+    S = dict(cases={}, meta=dict(design_year=RS.DESIGN_YEAR, years=RS.YEARS))
+    for name, j in cases.items():
+        A = assumptions(name)
+        S["cases"][name] = dict(arch=j["arch"], over=j["over"], design=j["design"], ops=j["ops"],
+                                gt_units=j.get("gt_units"), lp_obj_per_mwh=j["lp_objective"] / j["ops"]["load_mwh"],
+                                fin=fin_summary(A, j["design"], j["ops"]))
+
+    # ---- multi-year validation -----------------------------------------------------------------------------
+    vpath = os.path.join(HERE, "results", "validation.json")
+    val = json.load(open(vpath)) if os.path.exists(vpath) else []
+    V = {}
+    for r in val:
+        if "served_frac" in r:
+            V.setdefault(f"{r['case']}|{r['source']}", []).append(r)
+    S["validation"] = {}
+    for key, rows in V.items():
+        rows.sort(key=lambda r: r["year"])
+        name, source = key.split("|")
+        entry = dict(case=name, source=source, n_years=len(rows),
+                     years=[dict(year=r["year"], served_frac=r["served_frac"], unserved_mwh=r["unserved_mwh"],
+                                 hours_short=r["hours_short"], h2_sold_t=r["h2_sold_t"], gt_mwh=r["gt_mwh"],
+                                 gt_hours=r["gt_hours"], pv_avail_mwh=r["pv_avail_mwh"],
+                                 pv_curtailed_mwh=r["pv_curtailed_mwh"], ely_hours_fl=r["ely_hours_fl"],
+                                 bess_cycles=r["bess_cycles"]) for r in rows])
+        if name in cases:
+            mo = mean_ops(rows)
+            entry["mean_ops"] = mo
+            entry["fin_mean"] = fin_summary(assumptions(name), cases[name]["design"], mo)
+        S["validation"][key] = entry
+
+    # ---- IRR versus tariff for the main designs (19-year mean operation where available) ------------------
+    grid = np.arange(40.0, 260.1, 5.0)
+    S["irr_curves"] = {}
+    for name in ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "F_no_h2_sales", "A_pv_h2_no_battery", "D_csp_h2"):
+        if name not in cases:
+            continue
+        ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+        S["irr_curves"][name] = irr_curve(assumptions(name), cases[name]["design"], ops, grid)
+
+    # ---- hourly dispatch windows for the recommended plant ----------------------------------------------
+    hp = os.path.join(CASES, "F_recommended_hourly.npz")
+    if os.path.exists(hp) and "F_recommended" in cases:
+        h = {k: v.astype(float) for k, v in np.load(hp).items()}
+        A = assumptions("F_recommended")
+        comp = A.h2_comp_kwh_per_kg / (A.ely_kwh_per_kg / (1.0 - A.h2_loss_frac))
+        d = cases["F_recommended"]["design"]
+        day_pv = h["pv_avail"].reshape(365, 24).sum(1)
+        roll = np.convolve(day_pv, np.ones(7), "valid")
+        worst = int(np.argmin(roll))                         # start day of the poorest 7-day PV window
+        best = 171                                           # 21 June
+        S["dispatch"] = dict(
+            design=d,
+            stress=dispatch_window(h, worst * 24, 7 * 24, comp),
+            summer=dispatch_window(h, best * 24, 7 * 24, comp),
+            daily=dict(pv_avail=day_pv, pv_used=h["pv"].reshape(365, 24).sum(1),
+                       ely=h["el"].reshape(365, 24).sum(1) * (1 + comp), gt=h["gt"].reshape(365, 24).sum(1),
+                       soc_min=h["be"].reshape(365, 24).min(1), h2_store_min=h["hs"].reshape(365, 24).min(1),
+                       h2_sold=h["hx"].reshape(365, 24).sum(1)),
+            monthly_pv_cf=[float(h["pv_avail"][a:b].mean() / d["pv_mwac"]) for a, b in
+                           zip(np.cumsum([0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30]) * 24,
+                               np.cumsum([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24)],
+        )
+
+    # ---- assumptions snapshot ---------------------------------------------------------------------------
+    a = BASE
+    S["base"] = dict(
+        h2_price_per_kg=a.h2_price_per_kg, diesel=a.diesel_price_per_l, gt_kg_h2_per_mwh=a.gt_kg_h2_per_mwh,
+        wacc=a.fin.wacc, equity_hurdle=a.fin.target_equity_irr, gearing=a.fin.gearing, debt_rate=a.fin.debt_rate,
+        debt_tenor=a.fin.debt_tenor, tax=a.fin.tax, inflation=a.fin.inflation, life=a.fin.life,
+        benchmarks=a.benchmark_tariffs,
+        unit_costs={k: dict(capex=v["capex"], fom=v["fom"]) for k, v in M.component_costs(a).items()},
+        lp_annual_cost={k: v for k, v in M.lp_inputs(a)[1].cap.items()},
+    )
+    json.dump(_round(S), open(os.path.join(HERE, "results", "summary.json"), "w"), indent=1)
+    print("cases:", len(S["cases"]), " validation sets:", {k: v["n_years"] for k, v in S["validation"].items()})
+
+
+if __name__ == "__main__":
+    main()
