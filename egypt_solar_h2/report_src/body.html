@@ -13,7 +13,7 @@
     <div class="tile"><span class="label">PV and battery with no turbine</span><span class="value">${{pvb_tariff_kwh}}/kWh</span><span class="note">same basis; ${{free_tariff_kwh}} with an electrolyser selling hydrogen</span></div>
     <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">${{dsl_lcoe_kwh}} to {{rec_lcoe_kwh}}</span><span class="note">per kWh in 2026 prices at a {{wacc}} WACC, diesel-backed plant to hydrogen plant</span></div>
     <div class="tile"><span class="label">Capital cost</span><span class="value">${{dsl_capex_bn}} to {{rec_capex_bn}} bn</span><span class="note">USD {{dsl_capex_per_kw}} to {{rec_capex_per_kw}} per firm kW, diesel-backed plant to hydrogen plant</span></div>
-    <div class="tile"><span class="label">Equity IRR if paid the cost of LNG power</span><span class="value">{{dsl_eq_lng}}</span><span class="note">diesel-backed plant at USD {{bm_lng_kwh}}/kWh; the hydrogen plant earns {{rec_eq_lng}} there and {{rec_eq_fleet}} at USD {{bm_fleet_kwh}}; the hurdle is 14%</span></div>
+    <div class="tile"><span class="label">Equity IRR if paid the long-run cost of LNG power</span><span class="value">{{dsl_eq_lng}}</span><span class="note">diesel-backed plant at USD {{bm_lng_kwh}}/kWh, against a 14% hurdle; the hydrogen plant earns {{rec_eq_lng}} there, or {{cav_eq_lng}} with a rock cavern. At the late-2026 LNG cost of USD {{spot_ccgt_kwh}} the diesel-backed plant earns {{dsl100_eq_spot}}</span></div>
   </div>
 </section>
 
@@ -58,7 +58,7 @@
   <div class="tablecard"><h3>Returns if the plant is paid the benchmark price</h3><div class="tablewrap">{{table_irr}}</div>
     <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 10% for the project. Benchmark prices are at long-run fuel prices, rising with inflation.</p></div>
   <div class="tablecard"><h3>The same plants at late-2026 fuel prices</h3><div class="tablewrap">{{table_spot}}</div>
-    <p class="meta">Left: the central case of this report. Right: each plant re-optimised with diesel at USD 1.00 per litre, bought by the diesel-backed plant and setting a hydrogen price of USD {{spot_h2}} per kg, and paid the cost of power from LNG at USD 29 per MMBtu. Spot prices are from FRED: Brent and US Gulf Coast diesel on 1 December 2026, LNG in Asia and gas in Europe for October 2026.</p></div>
+    <p class="meta">Left: the central case of this report. Right: each plant re-optimised with diesel at USD 1.00 per litre, bought by the diesel-backed plant and setting a hydrogen price of USD {{spot_h2}} per kg, and paid the cost of power from LNG at USD 29 per MMBtu. Spot prices are from FRED: Brent and US Gulf Coast diesel on 1 December 2026, LNG in Asia and gas in Europe for October 2026. They are wholesale prices with no freight to Egypt, so the late-2026 benchmark costs are a floor.</p></div>
 </section>
 
 <section id="why-battery">

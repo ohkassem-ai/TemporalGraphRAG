@@ -655,8 +655,9 @@ P("result_3", "<strong>Hydrogen is worth selling but costly to keep.</strong> An
   "{h2_price}/kg, takes USD {h2_gain} per MWh off the PV-and-battery tariff. Keeping hydrogen for the turbine in steel "
   "tubes costs more than the PV and battery it would save, so the hydrogen-fuelled turbine runs only {v_rec_gt_h_mean} "
   "hours a year and adds USD {h2_turbine_cost} per MWh.")
-F["ladder_title"] = ("With diesel backup, firm solar undercuts LNG power; all-solar plants cost about what the fleet costs on LNG"
-                     if tar(DIESEL) < BM["CCGT on imported LNG"] and abs(tar(REF) - BM["Thermal fleet at LNG parity"]) < 12
+_spot_ccgt = S["spot"]["benchmarks"]["CCGT on imported LNG"] if S.get("spot") else float("nan")
+F["ladder_title"] = ("With diesel backup, firm solar undercuts LNG power at long-run gas prices; at late-2026 prices the all-solar plants do too"
+                     if tar(DIESEL) < BM["CCGT on imported LNG"] and max(tar(REF), tar(PVB)) < _spot_ccgt
                      else "Where each plant option sits against the cost of existing firm power")
 _bp = []
 if DIESEL in C:
@@ -669,7 +670,7 @@ if CAV in C:
                + ("the same as" if abs(tar(CAV) - BM["CCGT on imported LNG"]) < 1.5 else
                   "below" if tar(CAV) < BM["CCGT on imported LNG"] else "above") + " the LNG combined cycle.")
 _bp.append("The other all-solar plants need USD {free_tariff} to {rec_tariff} per MWh. That is "
-           + ("about the cost of the thermal fleet at LNG parity" if abs(tar(REF) - 120) < 12 else "above the thermal fleet at LNG parity")
+           + ("about the cost of the thermal fleet at long-run LNG prices" if abs(tar(REF) - 120) < 12 else "above the thermal fleet at long-run LNG prices")
            + ", below diesel generation at either diesel price, and above an efficient LNG combined cycle.")
 _bp.append("No firm solar option reaches the regulated USD {bm_grid}, which rests on gas sold to power stations below its import cost.")
 P("benchmark_paragraph", " ".join(_bp))
@@ -718,7 +719,9 @@ P("spot_paragraph", "Fuel prices rose sharply during 2026. On 1 December Brent c
   "above use long-run levels: LNG at USD 12.5 and import-parity diesel at USD 0.65 a litre. At the late-2026 prices a "
   "combined cycle on LNG costs about USD {spot_ccgt} per MWh, the thermal fleet USD {spot_fleet} and a diesel genset USD "
   "{spot_genset}. The diesel-backed plant moves only to USD {dsl100_tariff}, because fuel is {dsl_gt_share} of its "
-  "energy. Hydrogen at diesel parity is then worth USD {spot_h2} per kg, and every plant that sells it gets cheaper.")
+  "energy. Hydrogen at diesel parity is then worth USD {spot_h2} per kg, and every plant that sells it gets cheaper."
+  + (" At these prices every PV-based plant in this report costs less than power from LNG."
+     if max(tar(REF), tar(PVB)) < _spot_ccgt else ""))
 P("why_battery_2", "A battery returns 86% of what it stores. With {pvb_bess_mwh} MWh of battery the same 100 MW is served "
   "with no turbine at all for USD {pvb_tariff} per MWh, less than half the cost of the original concept. The turbine "
   "earns its place only on the nights the battery cannot reach. Adding one LM6000 on diesel for those nights lets the "

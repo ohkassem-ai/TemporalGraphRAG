@@ -3840,6 +3840,254 @@
     }
    }
   },
+  "S_pv_high": {
+   "arch": "PV + battery + H2 turbine",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "pv_capex_per_kwdc": 560.0
+   },
+   "design": {
+    "pv_mwac": 501.1333,
+    "csp_field_mwt": 0.0,
+    "tes_mwht": 0.0,
+    "pb_mwt": 0.0,
+    "heater_mw": 0.0,
+    "bess_mw": 356.7094,
+    "bess_mwh": 1549.9158,
+    "ely_mw": 19.9311,
+    "h2_store_t": 258.0512,
+    "gt_mw_iso": 50.0
+   },
+   "ops": {
+    "load_mwh": 876000.0,
+    "unserved_mwh": 0.0,
+    "pv_avail_mwh": 1620265.8849,
+    "pv_used_mwh": 1111384.1373,
+    "csp_heat_avail_mwht": 0.0,
+    "csp_heat_used_mwht": 0.0,
+    "csp_e_mwh": 0.0,
+    "heater_mwh": 0.0,
+    "bess_charge_mwh": 627467.7197,
+    "bess_discharge_mwh": 539491.3399,
+    "ely_mwh": 137586.6267,
+    "comp_mwh": 3911.3912,
+    "h2_prod_t": 2793.8509,
+    "h2_to_gt_t": 228.0436,
+    "h2_sold_t": 2565.8072,
+    "gt_mwh": 2850.2604,
+    "gt_hours": 61.0,
+    "gt_starts": 9.0,
+    "gt_flh": 57.0052,
+    "ely_hours_fl": 6903.0973,
+    "bess_cycles": 348.0778,
+    "pv_curtailed_mwh": 508881.7476,
+    "served_frac": 1.0,
+    "hours_short": 0.0
+   },
+   "sizing_years": [
+    2009
+   ],
+   "robust_ok": null,
+   "gt_units": 1.0,
+   "lp_obj_per_mwh": 134.7723,
+   "fin": {
+    "tariff_flat": 161.692,
+    "lcoe_flat": 146.3905,
+    "bank_tariff": 139.3001,
+    "bank_gearing": 0.7,
+    "bank_constrained": false,
+    "min_dscr_elec_only": 1.4226,
+    "avg_dscr_elec_only": 1.5666,
+    "h2_share_y1": 0.0445,
+    "capex_total": 945761717.8708,
+    "capex": {
+     "PV": 361317080.5605,
+     "CSP field + receiver": 0.0,
+     "Thermal storage": 0.0,
+     "Steam power block": 0.0,
+     "Battery": 253788764.3694,
+     "Electrolyser + compression": 32025362.1969,
+     "H2 storage": 220608010.7441,
+     "LM6000 turbines": 78022500.0
+    },
+    "fixed_opex_y1": 12052128.9164,
+    "var_opex_y1": 494570.0308,
+    "energy_mwh": 876000.0,
+    "h2_sold_t": 2565.8072,
+    "h2_price_per_kg": 2.173,
+    "h2_revenue_y1": 5575419.374,
+    "lcoe": 120.2997,
+    "lcoe_no_h2": 126.7962,
+    "tariff": 139.3001,
+    "tariff_no_h2": 145.7963,
+    "project_irr_at_hurdle": 0.0991,
+    "min_dscr": 1.4824,
+    "avg_dscr": 1.638,
+    "debt": 708639496.8953,
+    "idc": 66580420.551,
+    "equity": 303702641.5265,
+    "payback": 10.0,
+    "wacc": 0.0827,
+    "equity_hurdle": 0.14,
+    "at_tariff": {
+     "Grid cost of supply (subsidised gas)": {
+      "tariff": 50.0,
+      "equity_irr": -0.0916,
+      "project_irr": -0.0019,
+      "min_dscr": 0.3582
+     },
+     "CCGT on imported LNG": {
+      "tariff": 93.0,
+      "equity_irr": 0.0406,
+      "project_irr": 0.0561,
+      "min_dscr": 0.9571
+     },
+     "Thermal fleet at LNG parity": {
+      "tariff": 120.0,
+      "equity_irr": 0.1011,
+      "project_irr": 0.0824,
+      "min_dscr": 1.278
+     },
+     "Diesel genset, Egyptian pump price": {
+      "tariff": 138.0,
+      "equity_irr": 0.1375,
+      "project_irr": 0.098,
+      "min_dscr": 1.4704
+     },
+     "Diesel genset, import-parity diesel": {
+      "tariff": 212.0,
+      "equity_irr": 0.2739,
+      "project_irr": 0.1534,
+      "min_dscr": 2.1456
+     }
+    }
+   }
+  },
+  "S_pv_low": {
+   "arch": "PV + battery + H2 turbine",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "pv_capex_per_kwdc": 380.0
+   },
+   "design": {
+    "pv_mwac": 664.5095,
+    "csp_field_mwt": 0.0,
+    "tes_mwht": 0.0,
+    "pb_mwt": 0.0,
+    "heater_mw": 0.0,
+    "bess_mw": 409.2686,
+    "bess_mwh": 2091.2809,
+    "ely_mw": 61.719,
+    "h2_store_t": 73.6622,
+    "gt_mw_iso": 50.0
+   },
+   "ops": {
+    "load_mwh": 876000.0,
+    "unserved_mwh": 0.0,
+    "pv_avail_mwh": 2148494.5063,
+    "pv_used_mwh": 1495505.7254,
+    "csp_heat_avail_mwht": 0.0,
+    "csp_heat_used_mwht": 0.0,
+    "csp_e_mwh": 0.0,
+    "heater_mwh": 0.0,
+    "bess_charge_mwh": 846021.9325,
+    "bess_discharge_mwh": 727404.1017,
+    "ely_mwh": 479084.6893,
+    "comp_mwh": 13619.6933,
+    "h2_prod_t": 9728.3524,
+    "h2_to_gt_t": 46.1237,
+    "h2_sold_t": 9682.2287,
+    "gt_mwh": 576.488,
+    "gt_hours": 13.0,
+    "gt_starts": 4.0,
+    "gt_flh": 11.5298,
+    "ely_hours_fl": 7762.3576,
+    "bess_cycles": 347.8271,
+    "pv_curtailed_mwh": 652988.7809,
+    "served_frac": 1.0,
+    "hours_short": 0.0
+   },
+   "sizing_years": [
+    2009
+   ],
+   "robust_ok": null,
+   "gt_units": 1.0,
+   "lp_obj_per_mwh": 115.1516,
+   "fin": {
+    "tariff_flat": 138.1754,
+    "lcoe_flat": 123.5642,
+    "bank_tariff": 119.0402,
+    "bank_gearing": 0.7,
+    "bank_constrained": false,
+    "min_dscr_elec_only": 1.2048,
+    "avg_dscr_elec_only": 1.3556,
+    "h2_share_y1": 0.1707,
+    "capex_total": 895469127.7943,
+    "capex": {
+     "PV": 325111267.8419,
+     "CSP field + receiver": 0.0,
+     "Thermal storage": 0.0,
+     "Steam power block": 0.0,
+     "Battery": 330191531.9391,
+     "Electrolyser + compression": 99170034.4496,
+     "H2 storage": 62973793.5636,
+     "LM6000 turbines": 78022500.0
+    },
+    "fixed_opex_y1": 13660660.6549,
+    "var_opex_y1": 1637987.2311,
+    "energy_mwh": 876000.0,
+    "h2_sold_t": 9682.2287,
+    "h2_price_per_kg": 2.173,
+    "h2_revenue_y1": 21039181.9348,
+    "lcoe": 101.5417,
+    "lcoe_no_h2": 126.0569,
+    "tariff": 119.0402,
+    "tariff_no_h2": 143.554,
+    "project_irr_at_hurdle": 0.0988,
+    "min_dscr": 1.4887,
+    "avg_dscr": 1.6402,
+    "debt": 670956309.8345,
+    "idc": 63039886.255,
+    "equity": 287552704.2148,
+    "payback": 10.0,
+    "wacc": 0.0827,
+    "equity_hurdle": 0.14,
+    "at_tariff": {
+     "Grid cost of supply (subsidised gas)": {
+      "tariff": 50.0,
+      "equity_irr": -0.0341,
+      "project_irr": 0.0225,
+      "min_dscr": 0.5324
+     },
+     "CCGT on imported LNG": {
+      "tariff": 93.0,
+      "equity_irr": 0.0825,
+      "project_irr": 0.0743,
+      "min_dscr": 1.1853
+     },
+     "Thermal fleet at LNG parity": {
+      "tariff": 120.0,
+      "equity_irr": 0.142,
+      "project_irr": 0.0997,
+      "min_dscr": 1.4981
+     },
+     "Diesel genset, Egyptian pump price": {
+      "tariff": 138.0,
+      "equity_irr": 0.1787,
+      "project_irr": 0.115,
+      "min_dscr": 1.673
+     },
+     "Diesel genset, import-parity diesel": {
+      "tariff": 212.0,
+      "equity_irr": 0.3196,
+      "project_irr": 0.1706,
+      "min_dscr": 2.3888
+     }
+    }
+   }
+  },
   "X_surplus_export_20": {
    "arch": "PV + battery + H2 turbine",
    "over": {
