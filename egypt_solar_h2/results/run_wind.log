@@ -1,3 +1,4 @@
 W_rg_salt_robust                 Optimal    563s  PV    399  BESS   1353 MWh  ELY    24  GT   50  obj/MWh   90.8
 W_bb_cavern_robust               Optimal    636s  PV    315  BESS   1039 MWh  ELY    36  GT   50  obj/MWh   84.5
 W_bb_diesel_robust               Optimal    973s  PV    253  BESS    907 MWh  ELY     0  GT   50  obj/MWh   75.1
+W_rg_salt_no_sales_robust        Optimal   1459s  PV    399  BESS   1377 MWh  ELY    10  GT   50  obj/MWh   92.5
