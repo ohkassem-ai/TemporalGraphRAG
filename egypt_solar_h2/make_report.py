@@ -245,7 +245,11 @@ def dec_row(k):
     tag = (' <span class="flag">(phase 1)</span>' if k == PH1 else ' <span class="flag">(phase 2)</span>' if k == PH2 else
            ' <span class="flag">(phase 1 if the wind mast confirms)</span>' if k == PH1W else "")
     return dict(cls="rec" if k in (PH1, PH2, PH1W) else "", cells=[
-        esc(LABEL[k]) + tag + (f'<br><span class="flag">{flags(k)}</span>' if flags(k) else ""), n0(r["capex_m"]), num(r["tariff"]), num(r["tariff_flat"]), num(r["lcoe"]),
+        esc(LABEL[k]) + tag + (f'<br><span class="flag">{flags(k)}</span>' if flags(k) else ""), n0(r["capex_m"]),
+        # a plant whose debt cannot rest on its power contract alone shows the tariff lenders would finance (debt sized
+        # on power revenue), with the tariff if they counted the uncontracted sales in brackets
+        (f'{num(r["bank_tariff"])} <span class="flag">({num(r["tariff"])})</span>' if r.get("bank_constrained") else num(r["tariff"])),
+        num(r["tariff_flat"]), num(r["lcoe"]),
         (kt(r["h2_sold_t"]) + f" ({kt(r['h2_sold_p90_t'])})") if r["h2_sold_t"] > 50 else "–", h2_cost_cell(k),
         num(r["diesel_ml"], 2) if r["diesel_ml"] > 0.005 else "–", num(r["co2_kt"], 1) if r["co2_kt"] > 0.05 else "–",
         num(r["spot"]["tariff"]), num(r["min_dscr_power"], 2)])
