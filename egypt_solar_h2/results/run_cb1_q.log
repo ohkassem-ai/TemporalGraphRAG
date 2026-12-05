@@ -15,3 +15,4 @@ T_bb_cavern_train1_robust        Optimal   1648s  PV    373  BESS   1291 MWh  EL
 T_cavern_train1_robust           Optimal    740s  PV    427  BESS   1536 MWh  ELY    20  GT   50  obj/MWh   90.5
 N_cavern_nobess_robust           Optimal     81s  PV    969  BESS      0 MWh  ELY   648  GT  150  obj/MWh  295.3
 W_bb_diesel_w070_robust          Optimal    361s  PV    350  BESS   1341 MWh  ELY     0  GT   50  obj/MWh   80.7
+T_bb_cavern_train2_robust        Optimal   1560s  PV    376  BESS   1300 MWh  ELY    34  GT   50  obj/MWh   89.4
