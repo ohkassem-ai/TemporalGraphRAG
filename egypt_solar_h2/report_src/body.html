@@ -13,6 +13,7 @@
     <li><a href="#wind">Solar and wind together</a></li>
     <li><a href="#grid">Selling surplus to the grid</a></li>
     <li><a href="#fulluse">Using every MWh</a></li>
+    <li><a href="#train">The all-hydrogen plant: its battery, and a hydrogen train</a></li>
     <li><a href="#finance">Financing and bankability</a></li>
     <li><a href="#sensitivity">What moves the answer</a></li>
     <li><a href="#reliability">Reliability checks</a></li>
@@ -338,6 +339,32 @@
       <li><strong>With solar and wind together</strong> (Benban, 0.78): grid or hydrogen gives {{fu_bbd_gx_lcoe}} ({{fu_bbd_gx_dl}}) on the diesel-backed plant and {{fu_bbc_gx_lcoe}} ({{fu_bbc_gx_dl}}) on the all-hydrogen plant; hydrogen only, {{fu_bbd_h2_lcoe}} ({{fu_bbd_h2_dl}}) and {{fu_bbc_h2_lcoe}} ({{fu_bbc_h2_dl}}). Ras Ghareb, grid or hydrogen: {{fu_rgd_gx_lcoe}} ({{fu_rgd_gx_dl}}). The hybrid: {{fu_hyb_gx_lcoe}} ({{fu_hyb_gx_dl}}) with the grid, {{fu_hyb_h2_lcoe}} ({{fu_hyb_h2_dl}}) on hydrogen alone.</li>
       <li><strong>It is not bankable as it stands.</strong> The grid gain needs EETC to take energy whenever the plant has it, at a price tied to LNG, through a link of about {{fu_dsl_gx_grid}} MW in a region already crowded with the Benban park. Lenders give it no credit: the diesel-backed plant's tariff on power alone is {{fu_dsl_gx_bank}}, against {{fu_dsl_gx_tariff}} with the sales counted. It belongs in the PPA negotiation as an as-available energy clause.</li>
     </ul>
+  </div>
+</section>
+
+<section id="train">
+  <h2>The all-hydrogen plant: its battery, and a hydrogen train</h2>
+  <div class="prose">
+    <h3>The battery does the nightly work</h3>
+    <p>"All-hydrogen" means the turbine burns only the plant's own hydrogen. It does not mean hydrogen carries the night. In the Benban solar + wind cavern plant, a {{bbc_bess_mw}} MW / {{bbc_bess_mwh}} GWh battery (USD {{bbc_bess_capex}} m) delivers {{bbc_bess_share}} of the 876 GWh a year. The turbine delivers {{bbc_gt_share}}, burning {{bbc_burn_t}} t of hydrogen a year in cloudy and windless spells; the rest of the hydrogen is sold. The PV-only cavern plant is the same story: battery {{cav_bess_share}}, turbine {{cav_gt_share}}.</p>
+    <p>The battery is chosen because it is efficient. It returns 86% of the energy put in. Hydrogen made, stored and burned in the LM6000 returns {{h2_round_trip}}, so each night MWh from hydrogen needs about three and a half times the solar energy, plus an electrolyser and turbines sized for it. Without a battery the plant also needs three LM6000 instead of one to carry 100 MW in the hottest hour. The optimiser was asked to build each all-hydrogen plant with no battery:</p>
+  </div>
+  <div class="tablecard"><h3>All-hydrogen plants with and without a battery</h3><div class="tablewrap">{{table_nobess}}</div>
+    <p class="meta">Both designs firm in all 19 weather years with the 8-hour hydrogen reserve held. With no battery, the turbines serve every hour the sun and wind do not; three LM6000 (150 MW ISO) cover the load in the hottest hour after derating.</p></div>
+  <div class="prose">
+    <p>Without the battery the Benban plant costs {{nbc_lcoe}} ({{nbc_dl}}), with {{nbc_ely}} MW of electrolyser and {{nbc_burn}} kt of hydrogen burned a year. The battery is what makes the all-hydrogen plant affordable; hydrogen is its seasonal backup and its product.</p>
+    <h3>A hydrogen freight train fed every day</h3>
+    <p>Benban sits beside the Aswan-Cairo railway. Here part of the hydrogen fuels a fuel-cell freight locomotive, as a separate use alongside the plant's other sales. One daily round trip of about 400 km hauling some 1,500 t burns roughly 3,000 L of diesel today. A fuel-cell locomotive does the same work on about 0.7 t of hydrogen, because it turns fuel into work about 1.3 times as efficiently. The central case is 1 t a day ({{tbc1_train_kt}} kt a year), with 2 t a day as a second train or a heavier service.</p>
+    <ul>
+      <li><strong>Firm, every day.</strong> The plant must deliver the train's tonnes on every day of all 19 weather years, winter included, out of its hydrogen store. A missed day counts as a shortfall, exactly like a missed MWh.</li>
+      <li><strong>Price.</strong> The train pays diesel energy parity ({{h2l}}/kg), like every other sale. A locomotive gets more work from a kg of hydrogen than from the same energy in diesel. At parity on work done (about {{train_work_price}}/kg), the railway pays no more for fuel than it does today.</li>
+      <li><strong>Not costed here:</strong> the 350 bar refuelling station and the locomotive, which are the railway's.</li>
+    </ul>
+  </div>
+  <div class="tablecard"><h3>The all-hydrogen plants with a train fed every day</h3><div class="tablewrap">{{table_train}}</div>
+    <p class="meta">USD/MWh, long-run prices; each plant re-sized with the train and firm in all 19 weather years. "vs no train": against the same plant sized with no train. The train price that leaves the LCOE unchanged is the marginal cost of the train's hydrogen: what the plant spends to deliver it every day, per kg. Other hydrogen sold: sold as available at {{h2l}}/kg, as before.</p></div>
+  <div class="prose">
+    <p>With a 1 t/day train, the Benban solar + wind cavern plant's LCOE becomes {{tbc1_lcoe}} ({{tbc1_dl}} against no train) at {{h2l}}/kg, and {{tbc1_work}} ({{tbc1_work_dl}}) if the train pays {{train_work_price}}/kg. The plant adds {{tbc1_adds}}. The firm train hydrogen costs about {{tbc1_be}}/kg at the margin: dearer than the plant's as-available hydrogen, because the train must be fed every winter day as well as in summer.</p>
   </div>
 </section>
 

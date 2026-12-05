@@ -273,6 +273,8 @@ P = dict(
     bba="W_bb_h2asmade_w078_robust", bba20="W_bb_h2asmade_e20_w078_robust", bbhyb="W_bb_hybrid_cap320_w078_robust",
     rga="W_rg_h2asmade_robust", rga20="W_rg_h2asmade_e20_robust", rghyb="W_rg_hybrid_cap320_robust",
     spa20="W_split_h2asmade_e20_robust", rgs_ns="W_rg_salt_100_no_sales_robust",
+    tbc1="T_bb_cavern_train1_robust", tbc2="T_bb_cavern_train2_robust", tcav1="T_cavern_train1_robust",
+    tbh1="T_bb_hybrid_train1_robust", nbc="N_bb_cavern_nobess_robust", ncav="N_cavern_nobess_robust",
     spd="W_split_diesel_robust", spc="W_split_cavern_robust", spa="W_split_h2asmade_robust",
     sphyb="W_split_hybrid_cap320_robust",
     rgd="W_rg_diesel_robust", rgs="W_rg_salt_100_robust", rgs60="W_rg_salt_60_robust", rgs30="W_rg_salt_robust",
@@ -314,7 +316,8 @@ TWINS = dict(cav="cav_ns", pipe="pipe_ns", bbc="bbc_ns", bbc89="bbc89_ns", spc="
 # the diesel-backed plant on the same site and resource, for each plant
 SITE_DIESEL = dict(asm="dsl", asm20="dsl", asm20_e535="dsl", hyb="dsl", hyb130="dsl", hybp="dsl", cav="dsl", pipe="dsl",
                    s300="dsl", tube="dsl", cav_e535="dsl", cav_s200="dsl", bbc="bbd", bbc89="bbd89", bbc70="bbd70",
-                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", bbhyb="bbd", rga="rgd", rga20="rgd", rghyb="rgd", spa20="spd", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
+                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", bbhyb="bbd", rga="rgd", rga20="rgd", rghyb="rgd", spa20="spd", tbc1="bbd", tbc2="bbd", tcav1="dsl", tbh1="bbd",
+                   nbc="bbd", ncav="dsl", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
                    cav_d100="dsl_d100", hyb_d100="dsl_d100")
 # re-sized at the late-2026 diesel price (1.00 USD/L, hydrogen 3.34 USD/kg)
 RESIZED_D100 = dict(dsl="dsl_d100", cav="cav_d100", asm="asm_d100", hyb="hyb_d100", spc="spc_d100", bbc="bbc_d100")
@@ -431,7 +434,12 @@ def plant(cases: dict, name: str, full: bool = True) -> dict:
         wind_share=wu / (wu + pu) if wu + pu > 0 else 0.0, wind_used_mwh=wu, pv_used_mwh=pu,
         export_mwh=mo.get("export_mwh", 0.0) if d.get("grid_x_mw", 0.0) > 0 else 0.0,
         n_years=len(rows), years_short=sum(1 for x in rows if x["unserved_mwh"] > 1.0),
+        # a freight train fed every day (firm), on top of the sales above
+        h2_train_t=mo.get("h2_train_t", 0.0), train_tpd=A.h2_train_tpd,
+        train_short_years=sum(1 for x in rows if x.get("h2_short_t", 0.0) > 0.1) if A.h2_train_tpd > 0 else 0,
+        bess_out_mwh=mo.get("bess_discharge_mwh", 0.0), h2_to_gt_t=mo.get("h2_to_gt_t", 0.0),
     )
+    r["diesel_displaced_ml"] += r["h2_train_t"] * 1000.0 * L_PER_KG / 1e6
     if full:
         r.update(capex_m=f["capex_total"] / 1e6, capex_per_kw=f["capex_total"] / 1e5, capex_parts=f["capex"],
                  tariff_flat=f["tariff_flat"], bank_tariff=f["bank_tariff"], bank_gearing=f["bank_gearing"],
@@ -959,6 +967,51 @@ def monthly_h2(cases: dict, keys) -> dict:
     return out
 
 
+TRAIN_BASE = dict(tbc1="bbc", tbc2="bbc", tcav1="cav", tbh1="bbhyb")      # the same plant with no train
+NOBESS_BASE = dict(nbc="bbc", ncav="cav")                                   # the same plant with its battery
+TRAIN_WORK_PRICE = 2.85      # USD/kg: diesel parity on work done (a fuel-cell locomotive ~1.3x as efficient as diesel)
+
+
+def train_and_battery(cases: dict, R: dict) -> dict:
+    """The freight train fed every day, against the same plant with no train: LCOE, tariff, what changes in the plant,
+    the train price at which the LCOE is unchanged (the marginal cost of firm train hydrogen), and the LCOE if the train
+    pays diesel parity on work done. The all-hydrogen plants with no battery, against the same plants with one."""
+    out = dict(train=[], nobess=[], work_price=TRAIN_WORK_PRICE)
+    for k, b in TRAIN_BASE.items():
+        if k not in R or b not in R:
+            continue
+        r, rb = R[k], R[b]
+        A, d, mo = assumptions(P[k]), cases[P[k]]["design"], r["_mo"]
+        lc = lambda p: quick(A.with_(h2_train_price_per_kg=p), d, mo)
+        q0, q1, qw = lc(0.0), lc(A.h2_price_per_kg), lc(TRAIN_WORK_PRICE)
+        slope = (q1["lcoe"] - q0["lcoe"]) / A.h2_price_per_kg            # LCOE per USD/kg the train pays (negative)
+        tslope = (q1["tariff"] - q0["tariff"]) / A.h2_price_per_kg
+        be = (rb["lcoe"] - q0["lcoe"]) / slope if abs(slope) > 1e-9 else None
+        be_t = (rb["tariff"] - q0["tariff"]) / tslope if abs(tslope) > 1e-9 else None
+        dd = {kk: d.get(kk, 0.0) - cases[P[b]]["design"].get(kk, 0.0) for kk in
+              ("pv_mwac", "wind_mw", "bess_mw", "bess_mwh", "ely_mw", "h2_store_t", "fuel_tank_t")}
+        out["train"].append(dict(key=k, base=b, tpd=r["train_tpd"], train_t=r["h2_train_t"], lcoe=r["lcoe"], tariff=r["tariff"],
+                                 base_lcoe=rb["lcoe"], base_tariff=rb["tariff"], d_lcoe=r["lcoe"] - rb["lcoe"],
+                                 d_tariff=r["tariff"] - rb["tariff"], lcoe_work=qw["lcoe"], tariff_work=qw["tariff"],
+                                 breakeven_lcoe=be, breakeven_tariff=be_t, spot_lcoe=r["spot"]["lcoe"],
+                                 base_spot_lcoe=rb["spot"]["lcoe"], sold_t=r["h2_sold_t"], base_sold_t=rb["h2_sold_t"],
+                                 capex_m=r["capex_m"], base_capex_m=rb["capex_m"], d_design=dd,
+                                 short_years=r["train_short_years"], years_short=r["years_short"], n_years=r["n_years"],
+                                 diesel_ml=r["diesel_ml"], base_diesel_ml=rb["diesel_ml"]))
+    for k, b in NOBESS_BASE.items():
+        if k not in R or b not in R:
+            continue
+        r, rb = R[k], R[b]
+        out["nobess"].append(dict(key=k, base=b, lcoe=r["lcoe"], tariff=r["tariff"], base_lcoe=rb["lcoe"],
+                                  base_tariff=rb["tariff"], capex_m=r["capex_m"], base_capex_m=rb["capex_m"],
+                                  design=r["design"], base_design=rb["design"], gt_mwh=r["gt_mwh"], base_gt_mwh=rb["gt_mwh"],
+                                  bess_out_mwh=rb["bess_out_mwh"], h2_to_gt_t=r["h2_to_gt_t"],
+                                  base_h2_to_gt_t=rb["h2_to_gt_t"], sold_t=r["h2_sold_t"], base_sold_t=rb["h2_sold_t"],
+                                  capex_parts=r["capex_parts"], base_capex_parts=rb["capex_parts"],
+                                  years_short=r["years_short"], n_years=r["n_years"]))
+    return out
+
+
 def monthly_unused(cases: dict, keys) -> dict:
     """PV and wind the plant could have made but did not use, month by month, in its last sizing year (hourly file):
     available output minus output used, in MWh."""
@@ -1065,6 +1118,7 @@ def main():
     S["wind"] = wind_pairs(cases, R, ST)
     S["grid"] = grid_options(cases, R)
     S["full_use"] = full_use(cases, R)
+    S["train_battery"] = train_and_battery(cases, R)
     S["regret"] = regret(cases, R, ST)
     fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb",
                             "rgs", "spd", "spa20", "spc", "pvb") if k in R]

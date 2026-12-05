@@ -541,6 +541,70 @@ F.update(
 )
 
 # ---------------------------------------------------------------------------------------------------------------------
+# the all-hydrogen plant: its battery, and a freight train fed every day
+# ---------------------------------------------------------------------------------------------------------------------
+TB = S.get("train_battery", {"train": [], "nobess": [], "work_price": 2.85})
+TB_ADD = dict(pv_mwac="MWac of PV", wind_mw="MW of wind", bess_mwh="MWh of battery", ely_mw="MW of electrolyser",
+              h2_store_t="t of hydrogen store")
+
+
+def tb_adds(dd):
+    parts = [f"{signed(v, 0)} {TB_ADD[k]}" for k, v in dd.items() if k in TB_ADD and abs(v) >= (5.0 if k != "ely_mw" else 0.5)]
+    return ", ".join(parts) if parts else "almost nothing"
+
+
+F["table_train"] = table(
+    ["Plant, with the train", "Train<br>t/day", "LCOE", "vs no<br>train", "Tariff", "vs no<br>train",
+     "Train price that leaves<br>the LCOE unchanged, USD/kg", f"LCOE if the train<br>pays {num(TB['work_price'], 2)}/kg",
+     "Other H2 sold, kt/yr<br>(no train)", "What the plant adds for the train"],
+    [[esc(LABEL.get(t["base"], t["base"])), num(t["tpd"], 0), num(t["lcoe"]), signed(t["d_lcoe"], 2), num(t["tariff"]),
+      signed(t["d_tariff"], 2), num(t["breakeven_lcoe"], 2), num(t["lcoe_work"]),
+      f'{kt(t["sold_t"], 2)} ({kt(t["base_sold_t"], 2)})', tb_adds(t["d_design"])] for t in TB["train"]]
+) if TB["train"] else '<p class="meta">The train runs had not finished when this page was built.</p>'
+F["table_nobess"] = table(
+    ["All-hydrogen plant", "Battery<br>MW / GWh", "LM6000<br>units", "PV<br>MWac", "Wind<br>MW", "Electrolyser<br>MW",
+     "H2 store<br>t", "H2 burned<br>kt/yr", "Capex<br>USD m", "LCOE", "Tariff"],
+    [x for n in TB["nobess"] for x in (
+        [esc(LABEL.get(n["base"], n["base"])) + " (as designed)",
+         f'{n0(n["base_design"].get("bess_mw", 0))} / {num(n["base_design"].get("bess_mwh", 0) / 1000, 2)}',
+         n0(n["base_design"].get("gt_mw_iso", 0) / 50.0), n0(n["base_design"].get("pv_mwac", 0)),
+         n0(n["base_design"].get("wind_mw", 0)) if n["base_design"].get("wind_mw") else "–", n0(n["base_design"].get("ely_mw", 0)),
+         n0(n["base_design"].get("h2_store_t", 0)), kt(n["base_h2_to_gt_t"], 2), n0(n["base_capex_m"]), num(n["base_lcoe"]),
+         num(n["base_tariff"])],
+        dict(cls="rec", cells=["Same, with no battery", "–", n0(n["design"].get("gt_mw_iso", 0) / 50.0), n0(n["design"].get("pv_mwac", 0)),
+         n0(n["design"].get("wind_mw", 0)) if n["design"].get("wind_mw") else "–", n0(n["design"].get("ely_mw", 0)),
+         n0(n["design"].get("h2_store_t", 0)), kt(n["h2_to_gt_t"], 1), n0(n["capex_m"]), num(n["lcoe"]), num(n["tariff"])]))]
+) if TB["nobess"] else '<p class="meta">The no-battery runs had not finished when this page was built.</p>'
+_tr = {t["key"]: t for t in TB["train"]}
+_nb = {n["key"]: n for n in TB["nobess"]}
+for k in ("tbc1", "tbc2", "tcav1", "tbh1"):
+    t = _tr.get(k)
+    F.update({f"{k}_dl": signed(t["d_lcoe"], 2) if t else "n/a", f"{k}_dt": signed(t["d_tariff"], 2) if t else "n/a",
+              f"{k}_be": num(t["breakeven_lcoe"], 2) if t else "n/a", f"{k}_work": num(t["lcoe_work"]) if t else "n/a",
+              f"{k}_work_dl": signed(t["lcoe_work"] - t["base_lcoe"], 2) if t else "n/a",
+              f"{k}_adds": tb_adds(t["d_design"]) if t else "n/a", f"{k}_train_kt": kt(t["train_t"], 2) if t else "n/a",
+              f"{k}_lcoe": num(t["lcoe"]) if t else "n/a", f"{k}_tariff": num(t["tariff"]) if t else "n/a",
+              f"{k}_sold": kt(t["sold_t"], 2) if t else "n/a", f"{k}_base_sold": kt(t["base_sold_t"], 2) if t else "n/a"})
+for k in ("nbc", "ncav"):
+    n = _nb.get(k)
+    F.update({f"{k}_lcoe": num(n["lcoe"]) if n else "n/a", f"{k}_dl": signed(n["lcoe"] - n["base_lcoe"]) if n else "n/a",
+              f"{k}_tariff": num(n["tariff"]) if n else "n/a", f"{k}_capex": n0(n["capex_m"]) if n else "n/a",
+              f"{k}_dcapex": signed(n["capex_m"] - n["base_capex_m"], 0) if n else "n/a",
+              f"{k}_burn": kt(n["h2_to_gt_t"], 1) if n else "n/a", f"{k}_base_burn": kt(n["base_h2_to_gt_t"], 2) if n else "n/a",
+              f"{k}_ely": n0(n["design"].get("ely_mw", 0)) if n else "n/a", f"{k}_pv": n0(n["design"].get("pv_mwac", 0)) if n else "n/a"})
+for k in ("bbc", "cav"):
+    r = P[k]
+    F[f"{k}_bess_share"] = pct(r["bess_out_mwh"] / 876000.0)
+    F[f"{k}_gt_share"] = pct(r["gt_mwh"] / 876000.0, 1)
+    F[f"{k}_burn_t"] = n0(r["h2_to_gt_t"])
+    F[f"{k}_bess_mwh"] = num(r["design"].get("bess_mwh", 0) / 1000.0, 2)
+    F[f"{k}_bess_mw"] = n0(r["design"].get("bess_mw", 0))
+    F[f"{k}_bess_capex"] = n0(r["capex_parts"].get("Battery", 0) / 1e6)
+F["h2_round_trip"] = pct(33.33 / (B["ely_kwh_per_kg"] / 0.995 + B["h2_comp_kwh_per_kg"]) * B.get("gt_eff_lhv", 0.375))
+F["train_work_price"] = num(TB["work_price"], 2)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # financing
 # ---------------------------------------------------------------------------------------------------------------------
 LD = S["lender"]
