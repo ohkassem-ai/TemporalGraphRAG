@@ -336,7 +336,7 @@ def lp_inputs(A: Assumptions):
                   pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours,
                   ely_pv_only=A.ely_pv_only, bess_avail=A.bess_availability, ely_avail=A.ely_availability,
                   site_aux_mw_per_mw_load=A.site_aux_frac,
-                  fuel_tank_separate=A.fuel_tank_separate, h2_sell_as_made=A.h2_sell_as_made,
+                  fuel_tank_separate=A.fuel_tank_separate, h2_sell_as_made=A.h2_sell_as_made, no_curtail=A.no_curtail,
                   fuel_buy_max_t_per_yr=A.gt_fuel_buy_max_t_per_yr,
                   fuel_buy_max_t_per_h=None if A.gt_fuel_delivery_m3_per_day is None else
                   A.gt_fuel_delivery_m3_per_day * DIESEL_LHV_KWH_PER_L / H2_LHV_KWH_PER_KG / 24.0)   # m3/day -> t H2-eq/h

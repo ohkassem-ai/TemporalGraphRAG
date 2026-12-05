@@ -20,6 +20,7 @@ for it in "$@"; do
       stress:*) j=${item#stress:}
         if [ -f "verify/cb1/stress/$j.json" ]; then log "skip $j"; continue; fi
         log "start stress $j"; nohup python3 -B verify/cb1/stress.py --only "$j" --workers 1 >> results/run_cb1_stress.log 2>&1 & ;;
+      futest) log "start fu_test"; nohup python3 -B verify/cb1/fu_test.py >> results/run_cb1_futest.log 2>&1 & ;;
       regress) log "start regress"; nohup python3 -B verify/cb1/regress.py >> results/run_cb1_regress.log 2>&1 & ;;
     esac
     sleep 90

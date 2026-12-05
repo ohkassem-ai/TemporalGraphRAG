@@ -162,6 +162,7 @@ class Tech:
     fuel_tank_separate: bool = False   # bought fuel in its own tank (fuel_tank_t); the hydrogen store holds hydrogen only
     fuel_buy_max_t_per_yr: float | None = None  # most fuel bought in each weather year, t of hydrogen-equivalent
     h2_sell_as_made: bool = False      # hydrogen made is sold in the same hour: never stored or burned
+    no_curtail: bool = False           # every MWh of PV and wind available is used (see params.Assumptions.no_curtail)
 
 
 @dataclass
@@ -238,16 +239,37 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     rel = objective == "reliability"
     w = np.ones(T) if weights is None else np.asarray(weights, float)
     sc = w                            # in reliability mode unserved energy costs 10,000 USD/MWh: load is served first
-    pv = lp.var("pv", T)
-    wd = lp.var("wd", T, cost=sc * costs.wind_vom) if has_wind else None
+    # no-curtailment rule: strict in sizing; in a reliability re-dispatch each MWh left unused costs 1,000 USD
+    # (after unserved load at 10,000), so a fixed design uses all it physically can and stays feasible
+    cu_pen = -1000.0 * w if (tech.no_curtail and rel) else 0.0
+    pv = lp.var("pv", T, cost=cu_pen)
+    wd = lp.var("wd", T, cost=sc * costs.wind_vom + cu_pen) if has_wind else None
     qf = lp.var("qf", T)
     qpb = lp.var("qpb", T, cost=sc * costs.pb_vom * prof.pb_eff)
     tes = lp.var("tes", T)
     qh = lp.var("qh", T)
-    bc = lp.var("bc", T)
+    # With no curtailment and the PV and wind sizes fixed, the renewable surplus of each hour is known. The battery
+    # may then only charge in surplus hours and only discharge in deficit hours, so that it cannot "use" surplus by
+    # charging and discharging at once and losing the round-trip losses (curtailment in disguise).
+    bc_hi, bd_hi = np.inf, np.inf
+
+    def pinned(key):                   # a size held fixed, either directly or by equal bounds (the polish pass)
+        if key in fixed:
+            return float(fixed[key])
+        lo_, hi_ = lower.get(key), upper.get(key)
+        if lo_ is not None and hi_ is not None and hi_ - lo_ <= 1e-6 * max(1.0, abs(lo_)) + 1e-9:
+            return float(lo_)
+        return None
+    pv_fix, wd_fix = pinned("pv_mwac"), (pinned("wind_mw") if has_wind else 0.0)
+    if tech.no_curtail and pv_fix is not None and wd_fix is not None:
+        gen = pv_fix * prof.pv_cf + (wd_fix * prof.wind_cf if has_wind else 0.0)
+        sur = gen - prof.load * (1.0 + tech.site_aux_mw_per_mw_load)
+        bc_hi = np.where(sur < -1e-6, 0.0, np.inf)
+        bd_hi = np.where(sur > 1e-6, 0.0, np.inf)
+    bc = lp.var("bc", T, 0.0, bc_hi)
     if tie_break is None:
         tie_break = 0.01 if rel else 0.0
-    bd = lp.var("bd", T, cost=sc * (costs.bess_vom + tie_break))
+    bd = lp.var("bd", T, 0.0, bd_hi, cost=sc * (costs.bess_vom + tie_break))
     be = lp.var("be", T)
     el = lp.var("el", T, cost=sc * costs.ely_vom)
     hs = lp.var("hs", T)
@@ -296,9 +318,10 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     if tech.h2_sell_as_made:
         lp.rows([(hx, 1.0), (el, -k_h2)], 0.0, 0.0, T)
     # --- capacity limits ---------------------------------------------------------------------------
-    lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], -np.inf, 0.0, T)
+    strict = tech.no_curtail and not rel
+    lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], 0.0 if strict else -np.inf, 0.0, T)
     if has_wind:
-        lp.rows([(wd, 1.0), (cap["wind_mw"], -prof.wind_cf)], -np.inf, 0.0, T)
+        lp.rows([(wd, 1.0), (cap["wind_mw"], -prof.wind_cf)], 0.0 if strict else -np.inf, 0.0, T)
     lp.rows([(qf, 1.0), (cap["csp_field_mwt"], -prof.csp_q)], -np.inf, 0.0, T)
     lp.rows([(qpb, 1.0), (cap["pb_mwt"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(tes, 1.0), (cap["tes_mwht"], -1.0)], -np.inf, 0.0, T)

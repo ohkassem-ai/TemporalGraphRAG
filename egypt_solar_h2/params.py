@@ -32,6 +32,11 @@ class Assumptions:
                                          # (set by the run's fixed-point iteration, see run_study.run_case)
     grid_export_capex_per_kw: float = 60.0   # extra transformer, bay and line capacity for the export
     grid_export_fom_pct: float = 0.01
+    # ---- use every MWh: no PV or wind curtailed ------------------------------------------------------------
+    no_curtail: bool = False             # sizing: every MWh the PV and wind could make goes to load, battery,
+                                         # electrolyser or export (strict); re-dispatch of a fixed design on another
+                                         # weather year: curtailment allowed at a 1,000 USD/MWh penalty, so any
+                                         # residual that no sink can take is reported rather than made infeasible
 
     # ---- PV (single-axis tracking, bifacial TOPCon) ---------------------------------------------------
     pv_capex_per_kwdc: float = 450.0     # all-in overnight, Egypt 2026 (EPC ~400 + owner's ~50)

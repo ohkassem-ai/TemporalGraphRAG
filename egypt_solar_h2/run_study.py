@@ -301,6 +301,37 @@ def cases() -> dict:
     c["W_rg_h2asmade_robust"] = dict(arch=ARCH_PBH, over={**ASM, **RG}, **M6, **R)
     c["W_bb_hybrid_cap320_w078_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **BB78}, hourly=True, **M6, **R)
     c["W_rg_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **RG, **RGSALT}, hourly=True, **M6, **R)
+    # ---- use every MWh: no PV or wind curtailed --------------------------------------------------------------
+    # Each base plant keeps its PV and wind (the generation the study already sized); the optimiser may enlarge the
+    # battery, electrolyser, hydrogen store and an export connection, and must put every MWh the PV and wind could
+    # make to use: firm load, storage, hydrogen sold at diesel parity, or the grid at 80 USD/MWh in any hour (a
+    # combined cycle's gas at the long-run LNG import price; the unsubsidised value of energy that is not firm).
+    # "_h2": hydrogen is the only outlet; "_gx": grid and hydrogen, the optimiser takes the more profitable;
+    # "_best": the same outlets with curtailment allowed, to show what forcing full use costs or gains.
+    FU = {"no_curtail": True}
+    GXA = {"export_mw_max": 400.0, "export_start_h": 0, "export_end_h": 24, "export_price_per_mwh": 80.0}
+
+    def gen(name):                     # the base plant's PV and wind, read from its stored result
+        p = os.path.join(OUT, name + ".json")
+        if not os.path.exists(p):
+            return None
+        d = json.load(open(p))["design"]
+        return dict(pv_mwac=float(d["pv_mwac"]), wind_mw=float(d.get("wind_mw", 0.0)))
+
+    for tag, base, over, extra in (
+            ("diesel", "L_diesel_turbine_robust", ASM, dict(hourly=True)),
+            ("hybrid", "L_hybrid_cap320_robust", HYBRID, {}),
+            ("bb_diesel", "W_bb_diesel_w078_robust", {**ASM, **BB78}, dict(hourly=True)),
+            ("bb_cavern", "W_bb_cavern_w078_robust", {**CAV1, **BB78}, {}),
+            ("rg_diesel", "W_rg_diesel_robust", {**ASM, **RG}, {})):
+        g = gen(base)
+        if g is None:
+            continue
+        if tag != "rg_diesel":
+            c[f"U_{tag}_h2_robust"] = dict(arch=ARCH_PBH, over={**over, **FU}, fixed=dict(g), **M6, **R)
+        c[f"U_{tag}_gx_robust"] = dict(arch=ARCH_PBH, over={**over, **FU, **GXA}, fixed=dict(g), **extra, **M6, **R)
+    if gen("L_diesel_turbine_robust"):
+        c["U_diesel_best_robust"] = dict(arch=ARCH_PBH, over={**ASM, **GXA}, fixed=gen("L_diesel_turbine_robust"), **M6, **R)
     # priority 4, if cores are free
     c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
     c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)
