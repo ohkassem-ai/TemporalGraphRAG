@@ -1,1 +1,2 @@
 L_hybrid_cap130_robust           Optimal   1839s  PV    422  BESS   1532 MWh  ELY    19  GT   50  obj/MWh   87.7
+W_bb_cavern_w078_no_sales_robust Optimal   1328s  PV    414  BESS   1480 MWh  ELY     4  GT   50  obj/MWh   91.3
