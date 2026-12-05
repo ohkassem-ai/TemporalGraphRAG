@@ -125,6 +125,60 @@
   yearChart('fig-years', Y.ref, Y.ref_nasa, S(5), false);
   yearChart('fig-years-dual', Y.dual, Y.dual_nasa, S(5), true);
 
+  /* 10. wind and the salt cavern */
+  if (D.wind) {
+    const WD = D.wind;
+    const hh = (h) => String(h).padStart(2, '0') + ':00';
+    const shapeSeries = (k) => [
+      { name: 'Wind at Benban', color: S(1), points: WD.shape[k].bb.map((y, i) => ({ x: i, y: y })) },
+      { name: 'Wind at Ras Ghareb', color: S(2), points: WD.shape[k].rg.map((y, i) => ({ x: i, y: y })) },
+      { name: 'PV at Benban', color: MUTED, points: WD.shape[k].pv.map((y, i) => ({ x: i, y: y })) },
+    ];
+    R.register('fig-wind-hour', (fig) => R.lines(fig, shapeSeries('hour'), {
+      height: 260, xs: WD.shape.hour.bb.map((_, i) => i), xMin: 0, xMax: 23, xTicks: [0, 6, 12, 18].map((h) => ({ value: h, label: hh(h) })),
+      xName: 'Hour, local time', yUnit: '%', ySuffix: '%', yMin: 0, yMax: 100, yDigits: 0, xTitle: (x) => hh(x) + ' local time' }));
+    R.register('fig-wind-month', (fig) => R.lines(fig, shapeSeries('month'), {
+      height: 260, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m.slice(0, 1) })),
+      xName: 'Month', yUnit: '%', ySuffix: '%', yMin: 0, yMax: 100, yDigits: 0, xTitle: (x) => MON[x] }));
+    const sweepChart = (id, key, yKey, o) => {
+      if (!WD[key] || !WD[key].length) return;
+      R.register(id, (fig) => {
+        R.lines(fig, WD[key].map((s) => ({ name: s.name, color: S(s.slot), points: s.pts.map((p) => ({ x: p.x, y: p[yKey] })) })),
+          Object.assign({ height: 300, markers: true, table: false, yDigits: yKey === 'tariff' ? 1 : 0 }, o));
+        R.table(fig, [o.xName].concat(WD[key].flatMap((s) => [s.name + ': tariff, USD/MWh', 'H2 made, t/yr'])),
+          Array.from(new Set(WD[key].flatMap((s) => s.pts.map((p) => p.x)))).sort((a, b) => a - b).map((x) => [fmt(x)].concat(WD[key].flatMap((s) => {
+            const p = s.pts.find((q) => q.x === x);
+            return p ? [fmt(p.tariff, 1) + (p.opt ? ' (optimum)' : ''), fmt(p.h2)] : ['', ''];
+          }))));
+      });
+    };
+    sweepChart('fig-bess-sweep', 'bess', 'tariff', { xName: 'Battery, MWh', xLabel: 'Battery energy fixed at, MWh (everything else re-optimised)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: WD.bess_range[0], yMax: WD.bess_range[1], xTitle: (x) => fmt(x) + ' MWh battery' });
+    sweepChart('fig-bess-h2', 'bess', 'h2', { xName: 'Battery, MWh', xLabel: 'Battery energy fixed at, MWh', yUnit: 't/yr', xMin: 0, yMin: 0, xTitle: (x) => fmt(x) + ' MWh battery' });
+    sweepChart('fig-wind-sweep', 'wsweep', 'tariff', { xName: 'Wind, MW', xLabel: 'Wind capacity fixed at, MW (everything else re-optimised)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: WD.wsweep_range[0], yMax: WD.wsweep_range[1], xTitle: (x) => fmt(x) + ' MW of wind' });
+    sweepChart('fig-ely-sweep', 'ely', 'tariff', { xName: 'Electrolyser, MW', xLabel: 'Electrolyser fixed at, MW (everything else re-optimised)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: (WD.ely_range || [60, 140])[0], yMax: (WD.ely_range || [60, 140])[1], xTitle: (x) => fmt(x) + ' MW electrolyser' });
+    sweepChart('fig-ely-h2', 'ely', 'h2', { xName: 'Electrolyser, MW', xLabel: 'Electrolyser fixed at, MW', yUnit: 't/yr', xMin: 0, yMin: 0,
+      xTitle: (x) => fmt(x) + ' MW electrolyser' });
+    sweepChart('fig-store-sweep', 'store', 'tariff', { xName: 'Cavern, t', xLabel: 'Usable hydrogen in the salt cavern fixed at, tonnes (everything else re-optimised)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: (WD.store_range || [60, 140])[0], yMax: (WD.store_range || [60, 140])[1], xTitle: (x) => fmt(x) + ' t usable', forceLegend: true });
+    if (WD.cavern) {
+      const cv = WD.cavern;
+      R.register('fig-cavern-flow', (fig) => R.lines(fig, [
+        { name: 'Hydrogen made', color: S(3), points: cv.made.map((y, i) => ({ x: i, y: y })) },
+        { name: 'Burned in the LM6000', color: S(5), points: cv.burned.map((y, i) => ({ x: i, y: y })) },
+        { name: 'Sold', color: S(4), points: cv.sold.map((y, i) => ({ x: i, y: y })) },
+      ], { height: 280, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m.slice(0, 1) })),
+        xName: 'Month', yUnit: 't', yMin: 0, yDigits: 0, xTitle: (x) => MON[x] + ' ' + cv.year }));
+      R.register('fig-cavern-level', (fig) => R.lines(fig, [
+        { name: 'Usable hydrogen in the cavern at month end', color: S(3), wash: true, points: cv.level.map((y, i) => ({ x: i, y: y })) },
+      ], { height: 280, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m.slice(0, 1) })),
+        xName: 'Month', yUnit: 't', yMin: 0, yMax: cv.cap * 1.05, yDigits: 0, xTitle: (x) => 'End of ' + MON[x] + ' ' + cv.year,
+        hrefs: [{ value: cv.cap, label: 'Usable capacity ' + fmt(cv.cap) + ' t', short: fmt(cv.cap) + ' t' }] }));
+    }
+  }
+
   /* 9. sensitivities */
   R.register('fig-tornado', (fig) => R.ranges(fig, D.tornado.rows, { base: D.tornado.base, unit: 'USD/MWh', color: S(1) }));
 

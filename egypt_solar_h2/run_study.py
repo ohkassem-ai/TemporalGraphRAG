@@ -175,6 +175,12 @@ def cases() -> dict:
     c["W_bb_cavern_w100_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 1.00}, **R)
     c["W_rg_salt_w115_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "wind_speed_scale": 1.15}, **R)
     c["W_rg_salt_60_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 60.0}, **R)
+    # The plant wants only a few hundred tonnes of storage, and one small cavern costs 80-200 USD per usable kg because
+    # its wells, leaching plant and brine line are a fixed cost: priced at 100, like the lined rock cavern at Benban.
+    # And a full-size cavern (2,500 t usable, the size of the Clemens Dome cavern in Texas) at 30 USD/kg, to see
+    # what the plant does with seasonal storage once it has it.
+    c["W_rg_salt_100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0}, **R)
+    c["W_rg_salt_big_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT}, lower=dict(h2_store_t=2500.0), hourly=True, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
     # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.

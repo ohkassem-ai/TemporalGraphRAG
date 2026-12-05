@@ -122,6 +122,7 @@ table.wide { min-width: 52rem; }
 table.wide thead th { white-space: normal; line-height: 1.25; }
 table.wide tbody th { min-width: 15rem; max-width: 20rem; }
 table.wide td.key { font-weight: 600; }
+table.wide tr.group th { font-weight: 600; color: var(--ink-2); font-size: 0.82rem; padding-top: 0.9rem; min-width: 0; max-width: none; }
 table.irr tbody th { min-width: 11rem; }
 table.irr { min-width: 44rem; }
 tbody th { font-weight: 500; }

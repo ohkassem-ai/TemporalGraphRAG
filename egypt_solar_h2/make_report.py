@@ -433,6 +433,14 @@ KEYS = {REF: "rec", FREE: "free", PVB: "pvb", LIT: "lit", CSP: "csp", HYB: "hyb"
         "S_bess_high": "bess_high", "S_gearing_50": "g50", "S_h2_price_flat": "h2flat", "S_pv_yield_m4": "pvm4",
         "S_pv_yield_m8": "pvm8", "S_reserve_24h": "res24", "S_gt_combined_cycle": "ccgt", "S_store_high": "store_high",
         "S_ely_low": "ely_low", "S_ely_high": "ely_high", "S_equity_11": "eq11", "S_equity_17": "eq17"}
+# wind cases: rg = Ras Ghareb (salt cavern at 30 USD/kg unless named), bb = Benban (rock cavern at 100 USD/kg unless named)
+KEYS.update({"W_rg_salt_robust": "rgs", "W_rg_salt_no_sales_robust": "rgs_ns", "W_rg_salt_no_wind_robust": "rgs_nw",
+             "W_rg_salt_wind_only_robust": "rgs_wo", "W_rg_salt_d100_robust": "rgs100", "W_rg_diesel_robust": "rgd",
+             "W_rg_pv_battery_robust": "rgpb", "W_rg_free_robust": "rgf", "W_rg_salt_w115_robust": "rgs115",
+             "W_rg_salt_60_robust": "rgs60", "W_rg_salt_100_robust": "rgs_c100", "W_rg_salt_big_robust": "rgbig",
+             "W_bb_cavern_robust": "bbw", "W_bb_cavern_no_sales_robust": "bbw_ns", "W_bb_diesel_robust": "bbwd",
+             "W_bb_steel_robust": "bbws", "W_bb_pv_battery_robust": "bbwpb", "W_bb_cavern_w078_robust": "bbw078",
+             "W_bb_cavern_w100_robust": "bbw100"})
 for nme, key in KEYS.items():
     if nme not in C:
         continue
@@ -479,6 +487,11 @@ for nme, key in KEYS.items():
     F[f"{key}_litres_m"] = f"{o['gt_mwh'] * KG_MWH * L_PER_KG / 1e6:.1f}"
     F[f"{key}_gt_starts"] = n0(o.get("gt_starts", 0))
     F[f"{key}_solar_share"] = pct(1 - o["gt_mwh"] / o["load_mwh"], 1)
+    F[f"{key}_wind"] = n0(d.get("wind_mw", 0.0))
+    F[f"{key}_h2_made_kt"] = f"{o.get('h2_prod_t', 0.0) / 1000:.1f}"
+    if d.get("wind_mw", 0.0) > 0.5:
+        F[f"{key}_wind_gwh"] = n0(o.get("wind_used_mwh", 0.0) / 1e3)
+        F[f"{key}_wind_curtail_pct"] = pct(o.get("wind_curtailed_mwh", 0.0) / max(o.get("wind_avail_mwh", 0.0), 1.0), 0)
     for k, lab in (("CCGT on imported LNG", "lng"), ("Thermal fleet at LNG parity", "fleet"),
                    ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset"),
                    ("Diesel genset, import-parity diesel", "genset_ip")):
@@ -525,6 +538,7 @@ if "dispatch" in D:
     F["stress_gt_to_bat_h"] = n0(D["dispatch"]["stress"]["gt_to_bat_h"])
     F["stress_gt_to_bat_mwh"] = n0(round(D["dispatch"]["stress"]["gt_to_bat_mwh"], -1))
 if DIESEL in C:
+    F["dsl_bess_high_fixed"] = n0(S.get("diesel_fixed", {}).get(DIESEL, {}).get("S_bess_high", float("nan")))
     F["dsl_bess_kwh_allin"] = n0(C[DIESEL]["fin"]["capex"]["Battery"] / (C[DIESEL]["design"]["bess_mwh"] * 1000.0))
 F["h2_price"] = f"{S['base']['h2_price_per_kg']:.2f}"
 F["diesel"] = f"{S['base']['diesel']:.2f}"
@@ -1239,6 +1253,281 @@ F["firm_gap"] = n0(tar(PVB09, False) - tar("R_pv_battery_unserved_0.005", False)
 P("next_firm_text", "Whether the buyer needs every hour or will accept 99.5%, and whether a second turbine is required "
   "for the loss of one unit. The first is worth about USD {firm_gap} per MWh to a plant without a turbine; the second "
   "costs about USD {dsl_spare_premium} per MWh.")
+# ------------------------------------------------------------------------------------------------------------
+# wind, and a salt cavern for the hydrogen
+# ------------------------------------------------------------------------------------------------------------
+WS = S.get("wind", {})
+RGS, RGS_NS, RGBIG, RGS100 = "W_rg_salt_robust", "W_rg_salt_no_sales_robust", "W_rg_salt_big_robust", "W_rg_salt_100_robust"
+BBW, BBWD, BBWPB = "W_bb_cavern_robust", "W_bb_diesel_robust", "W_bb_pv_battery_robust"
+SITE_NAME = {"benban": "Benban", "ras_ghareb": "Ras Ghareb"}
+MON_NAME = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+            "December"]
+
+
+def wind_row(name, label, mean=True):
+    if name in NOT_FIRM:
+        label += " (short in some years)"
+    f, o, d = fin(name, mean), ops(name, mean), C[name]["design"]
+    bess = f"{d['bess_mw']:,.0f} / {d['bess_mwh']:,.0f}" if d["bess_mwh"] > 1 else "none"
+    ely = f"{d['ely_mw']:,.1f}" if 0.5 <= d["ely_mw"] < 9.5 else f"{d['ely_mw']:,.0f}"
+    made = o.get("h2_prod_t", 0.0) / 1000 if d["ely_mw"] >= 0.5 else 0.0
+    sold = o["h2_sold_t"] / 1000 if d["ely_mw"] >= 0.5 else 0.0
+    return (f"<tr><th scope=\"row\">{esc(label)}</th><td class=\"num\">{d.get('wind_mw', 0.0):,.0f}</td>"
+            f"<td class=\"num\">{d['pv_mwac']:,.0f}</td><td class=\"num\">{bess}</td><td class=\"num\">{ely}</td>"
+            f"<td class=\"num\">{store_cell(name)}</td><td class=\"num\">{d['gt_mw_iso'] / 50:,.0f}</td>"
+            f"<td class=\"num\">{o['gt_hours']:,.0f}</td><td class=\"num\">{made:,.1f}</td><td class=\"num\">{sold:,.1f}</td>"
+            f"<td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td><td class=\"num\">{kwh(f['lcoe'])}</td>"
+            f"<td class=\"num key\">{kwh(f['tariff'])}</td><td class=\"num\">{kwh(f['tariff_flat'])}</td></tr>")
+
+
+WIND_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">Wind<br>MW</th><th class=\"num\">PV<br>MWac</th>"
+             "<th class=\"num\">Battery<br>MW / MWh</th><th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">Fuel<br>store</th>"
+             "<th class=\"num\">LM6000<br>units</th><th class=\"num\">Turbine<br>h/yr</th><th class=\"num\">H2 made<br>kt/yr</th>"
+             "<th class=\"num\">H2 sold<br>kt/yr</th><th class=\"num\">Capex<br>USD m</th><th class=\"num\">LCOE<br>USD/kWh</th>"
+             "<th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th><th class=\"num\">Same, fixed<br>for 25 years</th></tr></thead>")
+
+
+def wind_table(groups):
+    """groups: [(group heading, [(case, label), ...]), ...]"""
+    body = ""
+    for head, rows in groups:
+        rows = [(n, lab) for n, lab in rows if n in C]
+        if not rows:
+            continue
+        body += f"<tr class=\"group\"><th colspan=\"14\" scope=\"rowgroup\">{esc(head)}</th></tr>"
+        body += "".join(wind_row(n, lab) for n, lab in rows)
+    return "<table class=\"wide\">" + WIND_HEAD + "<tbody>" + body + "</tbody></table>"
+
+
+WIND_ROWS = [
+    ("W_bb_diesel_robust", "Benban: wind + PV + battery + one LM6000 on diesel"),
+    ("W_bb_cavern_robust", "Benban: hydrogen plant with wind, rock cavern"),
+    ("W_bb_cavern_no_sales_robust", "Benban: same, no hydrogen sold"),
+    ("W_bb_steel_robust", "Benban: hydrogen plant with wind, steel tubes"),
+    ("W_bb_pv_battery_robust", "Benban: wind + PV + battery only"),
+    ("W_bb_cavern_w078_robust", "Benban: hydrogen plant with wind, wind 22% lower (ERA5 level)"),
+    ("W_bb_cavern_w100_robust", "Benban: hydrogen plant with wind, wind at the MERRA-2 level"),
+    ("W_rg_diesel_robust", "Ras Ghareb: wind + PV + battery + one LM6000 on diesel"),
+    ("W_rg_salt_robust", "Ras Ghareb: hydrogen plant with wind, salt cavern"),
+    ("W_rg_salt_no_sales_robust", "Ras Ghareb: same, no hydrogen sold"),
+    ("W_rg_salt_100_robust", "Ras Ghareb: same, one small cavern at 100 USD/kg"),
+    ("W_rg_salt_60_robust", "Ras Ghareb: same, cavern at 60 USD/kg"),
+    ("W_rg_salt_big_robust", "Ras Ghareb: same, cavern held at 2,500 t or more"),
+    ("W_rg_salt_wind_only_robust", "Ras Ghareb: same, wind only, no PV"),
+    ("W_rg_salt_no_wind_robust", "Ras Ghareb: same, PV only, no wind"),
+    ("W_rg_salt_w115_robust", "Ras Ghareb: same, wind 15% stronger"),
+    ("W_rg_salt_d100_robust", "Ras Ghareb: same, hydrogen at 3.34 USD/kg (diesel 1.00 USD/L)"),
+    ("W_rg_pv_battery_robust", "Ras Ghareb: wind + PV + battery only"),
+    ("W_rg_free_robust", "Ras Ghareb: optimiser free to drop turbine, store and sales"),
+]
+if WS:
+    sites = WS["sites"]
+    D["wind"] = dict(shape=dict(
+        hour=dict(bb=[100 * x for x in sites["benban"]["wind_cf_by_hour"]], rg=[100 * x for x in sites["ras_ghareb"]["wind_cf_by_hour"]],
+                  pv=[100 * x for x in sites["benban"]["pv_cf_by_hour"]]),
+        month=dict(bb=[100 * x for x in sites["benban"]["wind_cf_by_month"]], rg=[100 * x for x in sites["ras_ghareb"]["wind_cf_by_month"]],
+                   pv=[100 * x for x in sites["benban"]["pv_cf_by_month"]])))
+    for site, k in (("benban", "bb"), ("ras_ghareb", "rg")):
+        z = sites[site]
+        F[f"{k}_wind_cf"] = pct(z["wind_cf"], 0)
+        F[f"{k}_wind_cf1"] = pct(z["wind_cf_scale_1"], 0)
+        F[f"{k}_wind_winter_cf"] = pct(z["winter_wind_cf"], 0)
+        F[f"{k}_wind_night_cf"] = pct(z["night_wind_cf"], 0)
+        F[f"{k}_hub_speed"] = f"{z['hub_speed']:.1f}"
+        F[f"{k}_hub_m"] = n0(z["hub_m"])
+        F[f"{k}_sp"] = n0(z["specific_power"])
+        F[f"{k}_speed_scale"] = f"{z['speed_scale']:.2f}"
+        F[f"{k}_pv_kwh_kwp"] = n0(round(z["pv_kwh_per_kwp"], -1))
+        mo = z["wind_cf_by_month"]
+        F[f"{k}_wind_best_month"] = MON_NAME[mo.index(max(mo))]
+        F[f"{k}_wind_worst_month"] = MON_NAME[mo.index(min(mo))]
+        F[f"{k}_wind_best_cf"], F[f"{k}_wind_worst_cf"] = pct(max(mo), 0), pct(min(mo), 0)
+        yr = z["wind_cf_by_year"]
+        F[f"{k}_wind_year_lo"], F[f"{k}_wind_year_hi"] = pct(min(yr), 0), pct(max(yr), 0)
+
+    # what a MWh costs from each source, and what hydrogen can pay for one
+    _lpc = S["base"]["lp_annual_cost"]
+    _pv_mwh_per_mwac = sites["benban"]["pv_kwh_per_kwp"] * 1.25          # kWh/kWp x DC/AC = MWh per MWac a year
+    F["pv_mwh_cost"] = n0(_lpc["pv_mwac"] / _pv_mwh_per_mwac)
+    F["wind_k_per_mw"] = n0(_lpc["wind_mw"] / 1e3)
+    for site, k in (("benban", "bb"), ("ras_ghareb", "rg")):
+        F[f"{k}_wind_mwh_cost"] = n0(_lpc["wind_mw"] / (sites[site]["wind_cf"] * 8760.0))
+    _kg_per_mwh = 1000.0 / _kwhkg
+    _vom = S["base"].get("ely_vom_per_mwh", 3.408)
+    _ely_fl = 8000.0
+    for price, k in ((S["base"]["h2_price_per_kg"], "lr"), (3.343, "spot")):
+        _gross = price * _kg_per_mwh - _vom
+        F[f"h2_pays_{k}"] = n0(_gross - _lpc["ely_mw"] / _ely_fl)      # per MWh of electrolyser input, at 8,000 full-load hours
+        F[f"h2_gross_{k}"] = n0(_gross)
+    F["ely_cap_mwh"] = n0(_lpc["ely_mw"] / _ely_fl)
+    F["h2_kg_per_mwh"] = f"{_kg_per_mwh:.1f}"
+
+    # sweeps: tariff and hydrogen made against a fixed battery size or wind size, each point re-optimised
+    SW_SERIES = {"bess_mwh": [(BBW, "Benban, wind + PV, rock cavern", 1), (RGS, "Ras Ghareb, wind + PV, salt cavern", 2),
+                              (CAV, "Benban, PV only, rock cavern", 3)],
+                 "wind_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
+                 "ely_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
+                 "h2_store_t": [(RGS, "Ras Ghareb, salt cavern at 30 USD/kg", 2)]}
+    for var, key in (("bess_mwh", "bess"), ("wind_mw", "wsweep"), ("ely_mw", "ely"), ("h2_store_t", "store")):
+        series = []
+        for case, name, slot in SW_SERIES[var]:
+            sw = WS["sweeps"].get(f"{case}__{var}")
+            if not sw or case not in C:
+                continue
+            pts = [dict(x=p["value"], tariff=p["tariff"], h2=p["ops"].get("h2_prod_t", 0.0), opt=False)
+                   for p in sw["points"] if "tariff" in p]
+            opt_x = C[case]["design"][var]           # the case's own optimum, on its design-year operation
+            pts.append(dict(x=round(opt_x), tariff=C[case]["fin"]["tariff"], h2=C[case]["ops"].get("h2_prod_t", 0.0), opt=True))
+            pts.sort(key=lambda p: p["x"])
+            series.append(dict(name=name, slot=slot, case=case, pts=pts))
+        D["wind"][key] = series
+        ys = [p["tariff"] for s_ in series for p in s_["pts"]]
+        D["wind"][key + "_range"] = [5 * math.floor(min(ys) / 5) - 5, 5 * math.ceil(max(ys) / 5) + 5] if ys else [60, 140]
+
+    # the cavern through the year: monthly hydrogen made, burned and sold, and the level at month end
+    for cav_case in (RGBIG, RGS):
+        sea = WS["season"].get(cav_case)
+        if sea:
+            D["wind"]["cavern"] = dict(case=cav_case, year=sea["year"], made=sea["h2_made_t"], burned=sea["h2_burned_t"],
+                                       sold=sea["h2_sold_t"], level=sea["store_end_t"], cap=sea["store_cap_t"])
+            break
+
+    # ---- comparisons the text makes ----
+    def _have(*ns):
+        return all(n in C for n in ns)
+
+    if _have(BBW, CAV):
+        F["bbw_gain"] = f"{tar(CAV) - tar(BBW):.1f}"
+        F["bbw_bess_cut"] = pct(1 - C[BBW]["design"]["bess_mwh"] / C[CAV]["design"]["bess_mwh"], 0)
+        F["bbw_h2_ratio"] = f"{ops(BBW)['h2_prod_t'] / max(ops(CAV)['h2_prod_t'], 1.0):.1f}"
+        F["cav_h2_made_kt"] = f"{ops(CAV)['h2_prod_t'] / 1000:.1f}"
+    if _have(BBWD, DIESEL):
+        F["bbwd_gain"] = f"{tar(DIESEL) - tar(BBWD):.1f}"
+    if _have(BBWPB, PVB):
+        F["bbwpb_gain"] = n0(tar(PVB) - tar(BBWPB))
+    if _have(RGS, CAV):
+        F["rgs_vs_cav"] = f"{tar(RGS) - tar(CAV):+.1f}"
+    if _have(RGS, "W_rg_salt_no_wind_robust"):
+        F["rgs_wind_gain"] = f"{tar('W_rg_salt_no_wind_robust') - tar(RGS):.1f}"
+    if _have(RGS, RGS100):
+        F["rgs_100_cost"] = f"{tar(RGS100) - tar(RGS):.1f}"
+    if _have(RGS, RGBIG):
+        F["rgbig_cost"] = f"{tar(RGBIG) - tar(RGS):.1f}"
+    for n, k in ((BBW, "bbw"), (RGS, "rgs"), (CAV, "cav"), (RGBIG, "rgbig")):
+        if n in C:
+            o = ops(n)
+            F[f"{k}_pv_curt_pct"] = pct(o["pv_curtailed_mwh"] / max(o["pv_avail_mwh"], 1.0), 0)
+            F[f"{k}_store_days"] = f"{C[n]['design']['h2_store_t'] * 1000 / KG_MWH / 50 / 24:.1f}"
+            F[f"{k}_h2_burn_t"] = n0(round(o.get("h2_to_gt_t", 0.0), -1))
+            F[f"{k}_cav_km3"] = n0(round(C[n]["design"]["h2_store_t"] * 1000 / 6.0 / 1000, -1))     # 6 kg usable per m3
+            F[f"{k}_brine_mm3"] = f"{C[n]['design']['h2_store_t'] * 1000 / 6.0 * 7.0 / 1e6:.1f}"
+
+    T["design_wind"] = wind_table([
+        ("Benban, as above, no wind", [(DIESEL, "PV + battery + one LM6000 on diesel"), (CAV, "Hydrogen plant, rock cavern (100 USD/kg)"),
+                                       (PVB, "PV + battery only")]),
+        ("Benban with wind allowed", [(BBWD, "Wind + PV + battery + one LM6000 on diesel"),
+                                      (BBW, "Hydrogen plant, rock cavern (100 USD/kg)"),
+                                      ("W_bb_cavern_no_sales_robust", "Same, no hydrogen sold"),
+                                      ("W_bb_steel_robust", "Hydrogen plant, steel tubes (830 USD/kg)"),
+                                      (BBWPB, "Wind + PV + battery only")]),
+        ("Ras Ghareb, Gulf of Suez, wind allowed", [("W_rg_diesel_robust", "Wind + PV + battery + one LM6000 on diesel"),
+                                                    (RGS, "Hydrogen plant, salt cavern (30 USD/kg)"),
+                                                    (RGS_NS, "Same, no hydrogen sold"),
+                                                    (RGS100, "Same, one small cavern (100 USD/kg)"),
+                                                    (RGBIG, "Same, full-size cavern of at least 2,500 t"),
+                                                    ("W_rg_salt_wind_only_robust", "Same, wind only, no PV"),
+                                                    ("W_rg_salt_no_wind_robust", "Same, PV only, no wind"),
+                                                    ("W_rg_pv_battery_robust", "Wind + PV + battery only"),
+                                                    ("W_rg_free_robust", "Optimiser free to drop turbine, store and sales")]),
+    ])
+    T["design_wind_sens"] = wind_table([
+        ("Wind resource", [("W_bb_cavern_w078_robust", "Benban, wind 22% below the reanalysis (ERA5 level)"),
+                           ("W_bb_cavern_w100_robust", "Benban, wind as the reanalysis gives it"),
+                           ("W_rg_salt_w115_robust", "Ras Ghareb, wind 15% above the reanalysis")]),
+        ("Prices", [("W_rg_salt_60_robust", "Ras Ghareb, salt cavern at 60 USD/kg"),
+                    ("W_rg_salt_d100_robust", "Ras Ghareb, hydrogen at the late-2026 diesel price (USD 3.34/kg)")]),
+    ])
+
+# ---- the wind section's text ----
+if WS and BBW in C and RGS in C:
+    F["wind_hour_title"] = "Benban's wind blows at night; the Gulf of Suez wind barely changes over the day"
+    F["wind_month_title"] = "The Gulf of Suez wind is a summer wind, weakest in the months PV is weakest"
+    P("wind_paragraph_1",
+      "A wind farm could serve the load at night and in winter, when the PV cannot, and send its surplus to the "
+      "electrolyser. Two sites were tested, with the optimiser choosing the wind farm's size together with everything "
+      "else and the plant held to 100 MW in every hour of 19 years: Benban itself, and the Gulf of Suez coast west of Ras "
+      "Ghareb, where Egypt's wind farms are being built and where the rock salt of the Gulf of Suez rift could hold a "
+      "hydrogen cavern. At Benban, wind lowers the hydrogen plant's tariff by USD {bbw_gain} per MWh, to USD "
+      "{bbw_tariff_kwh} per kWh: {bbw_wind} MW of wind lets the battery shrink by {bbw_bess_cut} and the plant makes "
+      "{bbw_h2_ratio} times as much hydrogen, {bbw_h2_made_kt} kt a year. That rests on a night-time wind that has not "
+      "been measured at Benban. At Ras Ghareb, where the wind is proven, the optimiser builds only {rgs_wind} MW and the "
+      "plant needs USD {rgs_tariff_kwh} per kWh, {rgs_vs_cav} per MWh against the Benban plant without wind, even with a "
+      "salt cavern at a third of the rock cavern's cost per kg.")
+    P("wind_paragraph_2",
+      "At Ras Ghareb a turbine with a 182 m rotor on a 110 m tower, the kind being built there, runs at a net capacity "
+      "factor of {rg_wind_cf}, inside the 45 to 52% that developers expect for the farms beside the site. Its wind is "
+      "strongest in {rg_wind_best_month} ({rg_wind_best_cf}) and weakest in {rg_wind_worst_month} "
+      "({rg_wind_worst_cf}), and changes little over the day. At Benban the reanalysis shows the opposite shape: a "
+      "midday lull and a strong wind from evening to dawn, {bb_wind_night_cf} of capacity between 19:00 and 06:00 "
+      "against {bb_wind_cf} over the year. That is the hour the battery and the turbine cover now. Benban's wind is "
+      "uncertain: no wind farm or public measurement exists there, and two reanalyses disagree by 22% on its strength. "
+      "The central case takes the midpoint; at the stronger of the two the capacity factor is {bb_wind_cf1}.")
+    P("wind_paragraph_3",
+      "Wind is not cheap energy for an electrolyser. A MW of wind costs USD {wind_k_per_mw},000 a year in capital and "
+      "running cost at the 14% equity return, so its output costs about USD {rg_wind_mwh_cost} per MWh at Ras Ghareb "
+      "and {bb_wind_mwh_cost} at Benban, twice the USD {pv_mwh_cost} of PV. One MWh into the electrolyser makes "
+      "{h2_kg_per_mwh} kg of hydrogen, worth USD {h2_gross_lr} at USD {h2_price}/kg after stack wear and water; the "
+      "electrolyser's own capital takes USD {ely_cap_mwh} of that even at 8,000 full-load hours a year, which leaves "
+      "about USD {h2_pays_lr} for the electricity. At the late-2026 diesel price it is USD {h2_pays_spot}. So no wind "
+      "farm pays for itself by making hydrogen to sell. Wind is built only where it serves the load at times the PV "
+      "cannot, and then its surplus is free, and goes to hydrogen, as the solar surplus does.")
+    P("wind_paragraph_4",
+      "That is the point about surplus: power that would otherwise be thrown away is worth turning into hydrogen even at "
+      "25% round trip, because the alternative is nothing. The optimiser does this, but it still pays for each MW of "
+      "electrolyser, and an electrolyser that runs only on surplus runs few hours. At Benban the night wind fills "
+      "those hours: the electrolyser grows to {bbw_ely_x} MW and runs {bbw_ely_hours} full-load hours a year, and "
+      "{bbw_pv_curt_pct} of the PV output is still unused. At Ras Ghareb the wind's surplus comes in summer, on top of "
+      "the solar surplus, and the electrolyser stays at {rgs_ely_x} MW; {rgs_pv_curt_pct} of the PV output is unused.")
+    P("bess_paragraph",
+      "The battery's best size falls when wind is added, but not to zero. Each curve below re-sizes the whole plant with "
+      "the battery fixed. Without a battery the plant has to carry every night on hydrogen at 25% round trip, and the "
+      "tariff rises steeply; past the optimum, extra battery costs more than the hydrogen it saves. The bottom is flat: "
+      "{bess_flat_text}")
+    P("ely_paragraph", "{ely_text}")
+    P("salt_paragraph_1",
+      "The Gulf of Suez rift holds thick Upper Miocene rock salt, the South Gharib and Zeit Formations, laid down as "
+      "the rift closed. Salt caverns have held hydrogen at Teesside since the 1970s and in Texas since the 1980s, "
+      "and a large one costs about USD 20 to 60 per kg of usable hydrogen, a fraction of steel tubes. The hydrogen "
+      "plant at Ras Ghareb wants only {rgs_store} t of usable storage, {rgs_store_days} days of the turbine at full "
+      "load, because the battery carries the nights and the turbine runs only {rgs_gt_hours} hours a year. That is "
+      "one small cavern, and a small cavern does not get the large one's price: its wells, leaching plant and brine "
+      "line cost much the same whatever its size, which puts it at USD 80 to 200 per kg. Priced at USD 100, like the "
+      "rock cavern at Benban, the plant needs USD {rgs_c100_tariff_kwh} per kWh, {rgs_100_cost} per MWh more.")
+    P("salt_paragraph_2", "{bigcav_text}")
+    P("salt_paragraph_3", "{store_sweep_text}")
+    P("lede_3",
+      "Wind helps only where it blows when the sun does not. At Benban the reanalysis shows a night-time wind, and "
+      "{bbw_wind} MW of it would cut the hydrogen plant's price to USD {bbw_tariff_kwh} per kWh and double its "
+      "hydrogen output, but that wind has never been measured. On the Gulf of Suez, where the wind is proven and a "
+      "salt cavern could hold the hydrogen, the wind is a summer wind, the optimiser builds little of it, and the plant "
+      "needs USD {rgs_tariff_kwh}.")
+    P("wind_summary",
+      "<strong>Wind and a salt cavern.</strong> Allowed to add wind, the optimiser builds {bbw_wind} MW at Benban, "
+      "where the reanalysis shows a night-time wind: the battery shrinks by {bbw_bess_cut}, the plant makes "
+      "{bbw_h2_made_kt} kt of hydrogen a year instead of {cav_h2_made_kt}, and the rock-cavern plant's tariff falls "
+      "from USD {cav_tariff_kwh} to {bbw_tariff_kwh} per kWh. The diesel-backed plant with wind needs USD "
+      "{bbwd_tariff_kwh}. These need the Benban wind measured first. On the Gulf of Suez near Ras Ghareb it builds "
+      "only {rgs_wind} MW, and the plant with a salt cavern needs USD {rgs_tariff_kwh}.")
+    P("wind_measure_paragraph",
+      "Wind at Benban needs a year of measurement before it can be counted on: a met mast or a ground lidar measuring "
+      "up to hub height, correlated with the long-term reanalysis, to confirm the night-time wind and its shear. "
+      "A Gulf of Suez cavern needs an appraisal well to find clean salt at a workable depth, clear of the old wells of the "
+      "Ras Gharib oil field, where 116 were drilled in the Second World War alone; public sources do not give the salt's "
+      "depth or thickness at any plot there. Leaching then takes 1.5 to 3 years. A cavern for {rgs_store} t of usable "
+      "hydrogen is about {rgs_cav_km3},000 m3 at 6 kg per m3, and leaching it returns about 7 m3 of brine for every m3 "
+      "of cavern, some {rgs_brine_mm3} million m3 to the Gulf, which needs an outfall and an environmental permit. "
+      "Egypt has no hydrogen cavern yet. Until both are proven, the Benban plants without wind remain the base case.")
+
 CHECKS = os.path.join(SRC, "checks.html")
 F["checks_html"] = open(CHECKS).read() if os.path.exists(CHECKS) else "<p>Audit results pending.</p>"
 F.update({f"table_{k}": v for k, v in T.items()})
@@ -1303,6 +1592,24 @@ def results_md():
                    f"| {pct(f['at_tariff']['CCGT on imported LNG']['equity_irr'])} | {pct(f['at_tariff']['Thermal fleet at LNG parity']['equity_irr'])} "
                    f"| {pct(f['project_irr_at_hurdle'])} |")
     out += ["", "Benchmarks (USD/kWh): " + "; ".join(f"{k} {v / 1000:.3f}" for k, v in BM.items()) + ".", ""]
+    wrows = [(n, lab) for n, lab in WIND_ROWS if n in C]
+    if wrows:
+        out += ["## Wind, and a salt cavern for the hydrogen", "",
+                "Same basis. Benban as above; Ras Ghareb is the Gulf of Suez coast. Salt cavern at 30 USD per usable kg unless "
+                "stated, lined rock cavern at Benban 100 USD/kg. Wind 1,100 USD/kW.", "",
+                "| Plant | Wind MW | PV MWac | Battery MW / MWh | Electrolyser MW | Fuel store | LM6000 units | Turbine h/yr "
+                "| H2 made kt/yr | H2 sold kt/yr | Capex USD m | LCOE USD/kWh | Tariff USD/kWh | Tariff, flat |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for n, lab in wrows:
+            f, o, d = fin(n), ops(n), C[n]["design"]
+            if n in NOT_FIRM:
+                lab += " (short in some years)"
+            made = o.get("h2_prod_t", 0.0) / 1000 if d["ely_mw"] >= 0.5 else 0.0
+            sold = o["h2_sold_t"] / 1000 if d["ely_mw"] >= 0.5 else 0.0
+            out.append(f"| {lab} | {d.get('wind_mw', 0.0):,.0f} | {d['pv_mwac']:,.0f} | {d['bess_mw']:,.0f} / {d['bess_mwh']:,.0f} "
+                       f"| {d['ely_mw']:,.0f} | {store_cell(n)} | {d['gt_mw_iso'] / 50:.0f} | {o['gt_hours']:,.0f} | {made:.1f} "
+                       f"| {sold:.1f} | {f['capex_total'] / 1e6:,.0f} | {kwh(f['lcoe'])} | {kwh(f['tariff'])} | {kwh(f['tariff_flat'])} |")
+        out.append("")
     open(os.path.join(HERE, "results", "RESULTS.md"), "w").write("\n".join(out))
 
 

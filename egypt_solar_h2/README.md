@@ -50,6 +50,41 @@ IRR, and project and equity IRR at benchmark tariffs.
   contracted 40 MW block from 18:00 to 22:00, and `L_diesel_h2_free_*` leave the optimiser free to add an
   electrolyser (the hydrogen then shares the fuel tank in the model; a real plant would sell it as made).
 
+## Wind, and a salt cavern on the Gulf of Suez
+
+`site` in `params.py` picks the plant's location and `allow_wind` lets the optimiser add a wind farm next to the
+PV (cases `W_*`, run with `python run_study.py wind --workers 4`).
+
+- **Sites**: Benban (24.45 N, 32.72 E) as before, and the Gulf of Suez coast west of Ras Ghareb (PV at
+  28.30 N, 32.90 E; wind at the NASA POWER grid point 28.35 N, 33.00 E), next to the Masdar/Infinity
+  200 MW and Suez Wind farms. Ras Ghareb solar uses PVGIS-SARAH3 with Benban's ground calibration
+  (2,556 kWh/kWp against 2,604 at Benban).
+- **Wind output** (`wind_resource.py`): NASA POWER hourly MERRA-2 wind at 10 m and 50 m, 2005-2023,
+  extrapolated to hub height with each hour's own shear exponent (clipped to 0-0.30), corrected for air density,
+  run through a generic power curve set by the rotor's specific power, smoothed for turbulence and spread across
+  the farm, less 14.7 % losses (wakes 8 %, electrical 2.5 %, availability 3 %, performance 2 %).
+  Ras Ghareb: 110 m hub, 300 W/m2 (7.2-7.8 MW turbines with 182 m rotors, as being built there), speed scale
+  1.0, net capacity factor 45 %; developers' expected output for the farms around it is 45-52 %.
+  Benban: 120 m hub, 230 W/m2, speed scale 0.89, net capacity factor 42 %. No wind farm operates near Benban and
+  the reanalyses disagree there (ERA5 is 22 % below MERRA-2 at 10 m), so 0.78 and 1.0 are run as cases. The
+  Benban night-time wind that makes wind useful there needs a measurement campaign before it can be relied on.
+- **Wind cost**: 1,100 USD/kW installed plus the 3 % integration allowance, 32 USD/kW-yr O&M plus 0.4 %
+  insurance. EBRD project summaries for six Gulf of Suez farms approved 2023-26 give 933-1,366 USD/kW of total
+  project cost (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283; Alcazar
+  2 x 250 MW 1,284-1,289); Shadwan 900 MW at 802 is not yet approved.
+- **Salt cavern** (Ras Ghareb): 30 USD per usable kg installed, 2 % a year O&M and 0.4 kg of cushion gas per
+  usable kg bought once at the hydrogen price. 30 USD/kg is a large cavern (3,000 t and more); one small cavern
+  costs 80-200 USD/kg because wells, leaching plant and brine line are fixed costs, so the cases also run 60 and
+  100 USD/kg and one with the cavern held at 2,500 t or more. The Gulf of Suez rift holds Upper Miocene rock salt
+  (South Gharib and Zeit Formations), but its depth, thickness and purity at any onshore plot near Ras Ghareb
+  are not known from public sources, the salt is interbedded with anhydrite and shale, and the area has been
+  drilled for oil since 1938. A cavern there would be the first in Egypt and depends on an appraisal well.
+- **Sweeps** (`sweep.py CASE VARIABLE V1,V2,...`): the case re-sized with one capacity fixed at each value, on the
+  weather years its robust sizing ended with: the battery-size and wind-size curves in the report.
+
+`build_wind.py RAW_DIR` rebuilds `data/*_wind_nasa_2005_2023.csv.gz` and the Ras Ghareb solar files from raw
+NASA POWER and PVGIS downloads.
+
 ## Fuel prices: long run and late 2026
 
 The central case uses long-run planning prices: diesel 0.65 USD/L (hydrogen 2.17 USD/kg) and LNG
@@ -90,13 +125,16 @@ downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`).
 |---|---|
 | `params.py` | Assumptions (costs, efficiencies, finance terms, benchmark tariffs) |
 | `solar_resource.py` | Weather loading, calibration, PV and CSP hourly profiles, turbine derate |
+| `wind_resource.py` | Hourly wind-farm output per MW from NASA POWER wind, both sites |
 | `optimize.py` | Capacity and dispatch linear programme (HiGHS interior point) |
 | `finance.py` | Cash-flow model: LCOE, required tariff, IRR, DSCR, lender's case |
 | `model.py` | Cost roll-up, `optimise()`, `simulate()`, `financials()` |
 | `run_study.py` | Case definitions, robust sizing, batch runner, multi-year validation |
 | `dispatch_extra.py` | Hourly dispatch and monthly turbine statistics for the report |
+| `sweep.py` | Tariff against a fixed battery or wind size, everything else re-optimised |
+| `build_wind.py`, `build_resource.py`, `build_nasa.py` | Rebuild the files in `data/` from raw downloads |
 | `report_data.py`, `make_report.py`, `report_src/` | Build the report page and the results table |
-| `data/` | Hourly weather, 2005 to 2023 (PVGIS-SARAH3 and NASA POWER) |
+| `data/` | Hourly weather, 2005 to 2023: PVGIS-SARAH3 and NASA POWER solar at both sites, NASA POWER wind |
 | `results/` | Case results, validation, summary; `results/pre_audit/` is the first-draft snapshot |
 | `verify/` | Scripts and outputs of the independent checks |
 
@@ -125,6 +163,8 @@ directly from FRED, the US Treasury, PwC tax summaries, Damodaran's country-risk
 | Common facilities | 3 % added to the capital cost of every component | Allowance for shared buildings, plant controller, internal HV network and spares (`integration_adder`); capital costs in the report include it | allowance, not sourced |
 | Hydrogen and diesel price | 0.65 USD/L diesel, hydrogen 2.17 USD/kg at the gate | Owner's premise of diesel parity at a long-run price; scenarios at 0.37, 0.80 and 1.00 USD/L; spot 0.99 USD/L on 1 Dec 2026 | premise; spot checked |
 | Benchmarks | 50 / 93 / 120 / 138 / 212 USD/MWh long run; 199 / 259 / 304 at late-2026 prices | Regulated gas 4 USD/MMBtu, LNG 12.5 (long run) and 29 (Oct 2026) USD/MMBtu, diesel gensets at 0.37, 0.65 and 1.00 USD/L | spot prices checked; heat rates and regulated prices recalled |
+| Wind | 1,100 USD/kW, 32 USD/kW-yr; Ras Ghareb net capacity factor 45 %, Benban 42 % | EBRD project summaries for Gulf of Suez farms 2023-26 (933-1,366 USD/kW); developers' expected output 45-52 % near Ras Ghareb; Benban unvalidated | fetched from EBRD in December 2026 |
+| Salt cavern | 30 USD per usable kg, 2 %/yr O&M, cushion gas 0.4 kg/kg | Large caverns 20-60 USD/kg; one cavern under 1,000 t 80-200; Gulf of Suez Miocene halite confirmed regionally, not at a plot | geology fetched (Wikipedia); costs recalled |
 | Finance | 70 % debt at 7.5 % / 18 yr, 14 % equity hurdle, 22.5 % tax, 2.3 % inflation | 7.5 % is 2.4 points over the 10-year US Treasury (5.08 % on 3 Dec 2026): development-bank terms. Tax rate and health levy confirmed (PwC, Aug 2026) | tax and base rates checked; loan terms recalled |
 
 Not in the model, found by the second pass: Egypt's thin-capitalisation limit is now 2:1 (Law 151 of 2026), which

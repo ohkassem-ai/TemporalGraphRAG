@@ -4,6 +4,7 @@
   <h1>100 MW of round-the-clock solar power at Benban</h1>
   <p class="lede">{{lede_1}}</p>
   <p class="lede">{{lede_2}}</p>
+  <p class="lede">{{lede_3}}</p>
 </header>
 
 <section aria-label="Headline figures">
@@ -33,6 +34,9 @@
       <li>{{result_3}}</li>
     </ol>
     <p>The battery does not take all the solar output. The diesel-backed plant leaves {{dsl_curtail_pct}} of its PV output unused, {{sur_gwh}} GWh a year, and the optimiser counts that surplus as free. Left free to turn it into hydrogen, it builds only a {{hyb_ely_x}} MW electrolyser at long-run prices and {{hyb100_ely_x}} MW at late-2026 prices: the surplus exists in about {{sur_hours}} hours a year and comes in summer, while the turbine is needed in winter. See <a href="#surplus">Surplus solar to hydrogen: how much of it pays</a>.</p>
+  </div>
+  <div class="prose">
+    <p>{{wind_summary}} See <a href="#wind">Wind, and a salt cavern for the hydrogen</a>.</p>
   </div>
 </section>
 
@@ -173,6 +177,95 @@
   </div>
 </section>
 
+<section id="wind">
+  <h2>Wind, and a salt cavern for the hydrogen</h2>
+  <div class="prose">
+    <p>{{wind_paragraph_1}}</p>
+    <p>{{wind_paragraph_2}}</p>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-wind-hour">
+      <figcaption><h3>{{wind_hour_title}}</h3><p class="sub">Average output in each hour of the day, percent of installed capacity, 2005 to 2023, local time. Wind is net of losses; PV is AC output per MW of inverter.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-wind-month">
+      <figcaption><h3>{{wind_month_title}}</h3><p class="sub">Average output in each month, percent of installed capacity, 2005 to 2023.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <div class="tablecard"><h3>The plant with wind allowed</h3><div class="tablewrap">{{table_design_wind}}</div>
+    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023, each year run on its own, and is costed on 19-year average operation. Wind costs USD 1,100 per kW installed. Hydrogen stores are priced per usable kg: a salt cavern at Ras Ghareb USD 30 (plus cushion gas of 0.4 kg per usable kg, bought once), a lined rock cavern at Benban USD 100, steel tubes USD 830. Plants with a turbine have one LM6000 and 8 hours of fuel in reserve; hydrogen sells at USD {{h2_price}}/kg. H2 made counts all hydrogen produced; the rest of what is not sold is burned in the turbine.</p></div>
+  <div class="prose">
+    <h3>Does wind give a lot more surplus for hydrogen?</h3>
+    <p>{{wind_paragraph_3}}</p>
+    <p>{{wind_paragraph_4}}</p>
+  </div>
+  <div class="prose">
+    <h3 id="battery-size">The battery size</h3>
+    <p>{{bess_paragraph}}</p>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-bess-sweep">
+      <figcaption><h3>{{bess_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh in 2026 prices, with the battery's energy fixed and everything else re-sized. Design-year operation on each plant's sizing years; the marked optimum is the plant in the table.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-bess-h2">
+      <figcaption><h3>{{bess_h2_title}}</h3><p class="sub">Tonnes of hydrogen made a year at each fixed battery size, same plants.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <div class="prose">
+    <p>{{ely_paragraph}}</p>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-wind-sweep">
+      <figcaption><h3>{{wsweep_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the wind farm's size fixed and everything else re-sized.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-ely-sweep">
+      <figcaption><h3>{{ely_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the electrolyser's size fixed and everything else re-sized. The table gives the hydrogen made.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <div class="prose">
+    <h3 id="salt">The salt cavern</h3>
+    <p>{{salt_paragraph_1}}</p>
+    <p>{{salt_paragraph_2}}</p>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-cavern-flow">
+      <figcaption><h3>{{cavern_flow_title}}</h3><p class="sub">{{cavern_flow_sub}}</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-cavern-level">
+      <figcaption><h3>{{cavern_level_title}}</h3><p class="sub">Usable hydrogen in the cavern at the end of each month, same plant and year.</p></figcaption>
+      <div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <figure class="chart" id="fig-store-sweep">
+    <figcaption><h3>{{store_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the salt cavern's usable size fixed and everything else re-sized, at USD 30 per usable kg.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="prose">
+    <p>{{salt_paragraph_3}}</p>
+  </div>
+  <div class="tablecard"><h3>Wind resource and price tests</h3><div class="tablewrap">{{table_design_wind_sens}}</div>
+    <p class="meta">Same basis as the table above.</p></div>
+  <div class="prose">
+    <h3>Before relying on wind or a cavern</h3>
+    <p>{{wind_measure_paragraph}}</p>
+  </div>
+</section>
+
 <section id="tower">
   <h2>PV or tower</h2>
   <div class="prose">
@@ -240,7 +333,7 @@
 <section id="assumptions">
   <h2>Assumptions and where they come from</h2>
   <div class="prose">
-    <p>Web search was available for the site, PV, battery and tower research and for the Egyptian diesel price. It ran out before the electrolyser, turbine, benchmark and financing research, so those inputs were first recalled from published sources up to mid-2026. On 4 December 2026 a second pass compared every input it could with pages fetched directly from FRED, the US Treasury, PwC's tax summaries, Damodaran's country-risk tables and Wikipedia. The last column says what that pass confirmed and what is still unchecked.</p>
+    <p>Web search was available for the site, PV, battery and tower research and for the Egyptian diesel price. It ran out before the electrolyser, turbine, benchmark and financing research, so those inputs were first recalled from published sources up to mid-2026. On 4 December 2026 a second pass compared every input it could with pages fetched directly from FRED, the US Treasury, PwC's tax summaries, Damodaran's country-risk tables and Wikipedia. On 5 December 2026 a third pass fetched EBRD project summaries and environmental studies for the Gulf of Suez wind farms and the Benban batteries, NASA POWER hourly wind, and Wikipedia's pages on Gulf of Suez geology and hydrogen caverns. The last column says what was confirmed and what is still unchecked.</p>
   </div>
   <div class="tablecard"><div class="tablewrap">
   <table>
@@ -248,10 +341,12 @@
     <tbody>
       <tr><th scope="row">Site and resource</th><td>Benban / Kom Ombo, 24.45 N 32.72 E. GHI 2,370 and DNI 2,500 kWh/m² a year</td><td>PVGIS-SARAH3 hourly 2005 to 2023, scaled down to ground-measured long-term values; NASA POWER as an independent stress test. Aswan climate normals match the weather file to 0.4 °C</td><td><span class="pill ok">Sourced online</span></td></tr>
       <tr><th scope="row">PV</th><td>USD 450 per kWdc, DC/AC 1.25, 2,604 kWh/kWp, fixed O&amp;M USD 8 per kWac-year</td><td>Recent Egyptian projects at USD 0.41 to 0.49 per Wdc; single-axis tracking, bifacial. The Benban park's reported output implies 2,100 to 2,500 kWh per kWp, so this yield is above the park's</td><td><span class="pill ok">Sourced online</span></td></tr>
-      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost, about USD {{dsl_bess_kwh_allin}} per kWh all in for the diesel-backed plant's {{dsl_bess_h}}-hour battery, with the 3% allowance below; 86% round trip; 97.5% available; cells replaced in year 20 at USD 55 per kWh</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems. The 2025 world average system price was about USD 120 per kWh. Yearly augmentation holds capacity until the replacement</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost, about USD {{dsl_bess_kwh_allin}} per kWh all in for the diesel-backed plant's {{dsl_bess_h}}-hour battery, with the 3% allowance below; 86% round trip; 97.5% available; cells replaced in year 20 at USD 55 per kWh</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems. The 2025 world average system price was about USD 120 per kWh. Yearly augmentation holds capacity until the replacement. EBRD summaries for 2-hour battery projects at Benban approved in 2025 and 2026 give about USD 290 to 300 per kWh of total project cost, financing included; the high case in the sensitivity chart (USD 140 per kWh + USD 230 per kW + 15%) gives USD 293 for a 2-hour system. At the high case the diesel-backed plant, not re-sized, needs USD {{dsl_bess_high_fixed}} per MWh</td><td><span class="pill ok">Sourced online</span></td></tr>
       <tr><th scope="row">CSP tower</th><td>NREL SAM 2025 default costs plus 6% for a 36-month build, about USD 6,500 per kW; 41.2% gross cycle, dry cooled; 96% available</td><td>SAM cost set and SAM runs at the site. Towers built outside China have cost USD 7,150 to 8,860 per kW (Redstone, Crescent Dunes). The Chinese cost level, about 58% of SAM, was not re-checked</td><td><span class="pill ok">Sourced online</span></td></tr>
       <tr><th scope="row">Electrolyser</th><td>49 kWh/kg, USD 1,500 per kW installed, 97% available, stack life 80,000 h</td><td>49 kWh/kg is the owner's figure. Published figures for working plants are 50 to 55, so it is at the optimistic end. Cost is the low end of published figures for Chinese pressurised alkaline units installed abroad; a 2022 trade report gives Chinese units a 60,000 h life, worth about USD 0.05/kg</td><td><span class="pill warn">Premise; cost recalled</span></td></tr>
       <tr><th scope="row">Compression and storage</th><td>1.4 kWh/kg and USD 60 per kW of electrolyser for compressors; USD 830 per usable kg in steel tubes</td><td>Buried pipe about USD 500 per kg plus a booster compressor; lined rock cavern about USD 100 per kg, not yet commercial for hydrogen and with no pipeline to a granite site costed</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Wind</th><td>USD 1,100 per kW installed, O&amp;M USD 32 per kW-year plus 0.4% insurance. Ras Ghareb: 110 m hub, 300 W/m² of rotor, net capacity factor {{rg_wind_cf}}. Benban: 120 m hub, 230 W/m², {{bb_wind_cf}}</td><td>EBRD summaries for Gulf of Suez farms approved 2023 to 2026 give USD 933 to 1,366 per kW of total project cost (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283); Shadwan, not yet approved, 802. Output is modelled from NASA POWER hourly reanalysis wind; developers expect 45 to 52% for the farms next to the Ras Ghareb site. No wind farm or public wind measurement exists near Benban</td><td><span class="pill warn">Gulf of Suez sourced online; Benban unvalidated</span></td></tr>
+      <tr><th scope="row">Salt cavern</th><td>USD 30 per usable kg installed, 2% a year O&amp;M, 0.4 kg of cushion gas per usable kg bought once at the hydrogen price; tested at USD 60 and 100</td><td>About USD 20 to 60 per usable kg for a large cavern of 3,000 t or more, USD 80 to 200 for one cavern under 1,000 t, recalled from US and European studies; the only cost fetched, FERC's USD 10 to 25 million per billion cubic feet of natural-gas working capacity, is about USD 4 to 11 per kg of hydrogen in an unstated dollar year. Working caverns hold 30 to 50% of their maximum inventory as cushion gas; 0.4 kg per kg is 29%. Upper Miocene halite (South Gharib and Zeit Formations) is present in the Gulf of Suez rift, but no public source gives its depth, thickness or purity at a plot near Ras Ghareb</td><td><span class="pill warn">Geology sourced regionally; cost recalled</span></td></tr>
       <tr><th scope="row">LM6000</th><td>50 MW per unit, 37.5% average efficiency, USD 1,515 per kW, 80 kg of hydrogen or 267 litres of diesel per MWh</td><td>50 MW is the rating with spray intercooling; the basic unit gives about 43 MW. The standard combustor with water injection is rated for 100% hydrogen, but no unit runs on it commercially yet. Diesel operation is standard</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
       <tr><th scope="row">Common facilities</th><td>3% added to the capital cost of every component</td><td>An allowance for shared buildings, the plant controller, the high-voltage network inside the fence and spares. Capital costs in the charts and tables include it, so they are 3% above plant size times the unit costs in this table</td><td><span class="pill warn">Allowance, not sourced</span></td></tr>
       <tr><th scope="row">Hydrogen and diesel price</th><td>Diesel USD 0.65 per litre, so hydrogen USD 2.17/kg at the plant gate, rising with inflation; no sale limit</td><td>Owner's premise of diesel parity. USD 0.65 is a long-run planning price. US Gulf Coast diesel was USD 0.99 per litre on 1 December 2026, which gives USD 3.3/kg before freight. The Egyptian pump price, EGP 20.50 per litre, gives USD 1.24/kg</td><td><span class="pill warn">Premise; spot price checked</span></td></tr>
