@@ -1,0 +1,82 @@
+{
+ "L_diesel_turbine_robust|PV 5% and battery 5% unavailable": {
+  "years": 19,
+  "years_short": 2,
+  "hours_short": 3.0,
+  "unserved_mwh": 114.7172860678072,
+  "worst_year_unserved_mwh": 96.46195544677109,
+  "gt_hours_mean": 686.2105263157895,
+  "gt_hours_max": 810.0,
+  "h2_sold_t_mean": 0.0
+ },
+ "L_diesel_turbine_robust|turbine unavailable": {
+  "years": 19,
+  "years_short": 19,
+  "hours_short": 5493.0,
+  "unserved_mwh": 305073.5704435987,
+  "worst_year_unserved_mwh": 21551.429736069334,
+  "gt_hours_mean": 0.0,
+  "gt_hours_max": 0.0,
+  "h2_sold_t_mean": 0.0
+ },
+ "F_recommended|PV 5% and battery 5% unavailable": {
+  "years": 19,
+  "years_short": 1,
+  "hours_short": 2.0,
+  "unserved_mwh": 70.08043350527406,
+  "worst_year_unserved_mwh": 70.0803463200654,
+  "gt_hours_mean": 6.0,
+  "gt_hours_max": 26.0,
+  "h2_sold_t_mean": 8558.10632807175
+ },
+ "F_recommended|turbine unavailable": {
+  "years": 19,
+  "years_short": 7,
+  "hours_short": 46.0,
+  "unserved_mwh": 3610.1204483535757,
+  "worst_year_unserved_mwh": 868.8233339603682,
+  "gt_hours_mean": 0.0,
+  "gt_hours_max": 0.0,
+  "h2_sold_t_mean": 9120.51267452183
+ },
+ "B_pv_battery|PV 5% and battery 5% unavailable": {
+  "years": 19,
+  "years_short": 3,
+  "hours_short": 10.0,
+  "unserved_mwh": 806.9719983436248,
+  "worst_year_unserved_mwh": 508.54836714338,
+  "gt_hours_mean": 0.0,
+  "gt_hours_max": 0.0,
+  "h2_sold_t_mean": 0.0
+ },
+ "B_pv_battery|turbine unavailable": {
+  "years": 19,
+  "years_short": 0,
+  "hours_short": 0.0,
+  "unserved_mwh": 8.574411993690041e-09,
+  "worst_year_unserved_mwh": 2.05501552967138e-09,
+  "gt_hours_mean": 0.0,
+  "gt_hours_max": 0.0,
+  "h2_sold_t_mean": 0.0
+ },
+ "L_lean_cavern_robust|PV 5% and battery 5% unavailable": {
+  "years": 19,
+  "years_short": 5,
+  "hours_short": 275.0,
+  "unserved_mwh": 9689.851314350954,
+  "worst_year_unserved_mwh": 4322.376027027436,
+  "gt_hours_mean": 153.31578947368422,
+  "gt_hours_max": 243.0,
+  "h2_sold_t_mean": 1661.040861057619
+ },
+ "L_lean_cavern_robust|turbine unavailable": {
+  "years": 19,
+  "years_short": 19,
+  "hours_short": 813.0,
+  "unserved_mwh": 58142.113118199384,
+  "worst_year_unserved_mwh": 7367.930393983168,
+  "gt_hours_mean": 0.0,
+  "gt_hours_max": 0.0,
+  "h2_sold_t_mean": 2522.2930902176386
+ }
+}

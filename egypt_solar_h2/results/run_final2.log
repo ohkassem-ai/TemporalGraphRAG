@@ -12,3 +12,10 @@ S_debt_9                         Optimal    119s  PV    661  BESS   2097 MWh  EL
 S_ely_high                       Optimal     64s  PV    523  BESS   1472 MWh  ELY     5  GT   50  obj/MWh  125.9
 S_ely_low                        Optimal    162s  PV    660  BESS   2468 MWh  ELY    99  GT   50  obj/MWh  117.3
 L_lean_300_robust                Optimal (gap 1e-05)    886s  PV    428  BESS   1572 MWh  ELY    22  GT   50  obj/MWh  100.5
+S_reserve_24h                    Optimal     77s  PV    660  BESS   2096 MWh  ELY    62  GT   50  obj/MWh  130.9
+S_gearing_50                     Optimal     86s  PV    661  BESS   2098 MWh  ELY    57  GT   50  obj/MWh  138.0
+S_store_high                     Optimal    187s  PV    662  BESS   2498 MWh  ELY    87  GT   50  obj/MWh  126.0
+S_h2_price_flat                  Optimal     58s  PV    527  BESS   1491 MWh  ELY    11  GT   50  obj/MWh  125.7
+S_gearing_60                     Optimal     84s  PV    661  BESS   2097 MWh  ELY    59  GT   50  obj/MWh  130.6
+S_gearing_80                     Optimal    106s  PV    659  BESS   2307 MWh  ELY    79  GT   50  obj/MWh  115.1
+S_gt_combined_cycle              Optimal     50s  PV    419  BESS   1476 MWh  ELY    12  GT   65  obj/MWh  129.2

@@ -564,6 +564,7 @@ if os.path.exists(OUT):
                 F[f"{ck}_{key}_gt_h"] = n0(o["gt_hours_mean"])
                 F[f"{ck}_{key}_gt_h_max"] = n0(o["gt_hours_max"])
                 F[f"{ck}_{key}_h2_kt"] = f"{o['h2_sold_t_mean'] / 1000:.1f}"
+                F[f"{ck}_{key}_unserved_pct"] = pct(o["unserved_mwh"] / (876000.0 * 19), 1 if o["unserved_mwh"] > 8e4 else 2)
 # operation on a solar forecast instead of perfect foresight (verify/lean_rules/forecast_rule.py)
 def frule(case, H, skill, margin, buf):
     p_ = os.path.join(HERE, "verify", "lean_rules", f"forecast_{case}_h{H}_s{skill}_m{margin}_b{buf:.0f}.json")
@@ -1009,8 +1010,10 @@ P("outage_paragraph", "Average availability of the PV, battery and electrolyser 
   "to start whenever it is called. As a harder test, each plant was re-run with 5% of "
   "the PV and 5% of the battery out of service for whole years. The diesel-backed plant is then short in "
   "{outdsl_both_short_h} hours over 19 years with its turbine running {outdsl_both_gt_h} hours a year, the hydrogen plant "
-  "in {out_both_short_h} hours and PV with a battery alone in {outpvb_both_short_h}. With the single turbine itself out "
-  "for a whole year the diesel-backed plant misses {outdsl_gt_unserved} MWh over 19 years; a second unit covers that.")
+  "in {out_both_short_h} hours and PV with a battery alone in {outpvb_both_short_h}. The rock-cavern plant is the most "
+  "exposed, short in {outcav_both_short_h} hours ({outcav_both_unserved_pct} of the energy): with less surplus it makes "
+  "less hydrogen and has no other fuel. With the single turbine out for a whole year the diesel-backed plant misses "
+  "{outdsl_gt_unserved_pct} of the energy and the cavern plant {outcav_gt_unserved_pct}; a second unit covers that.")
 P("sensitivity_paragraph", "Battery cost, PV cost and the cost of capital move the tariff most. The bars are for the "
   "hydrogen plant; the diesel-backed plant has the same PV and battery cost shares and moves in proportion. Electrolyser "
   "cost and efficiency matter less because the electrolyser is a small part of the capital.")
@@ -1022,7 +1025,8 @@ P("forecast_text", "A separate hour-by-hour simulation with a 36-hour solar fore
   "for the hydrogen plant with no shortfall, at an added cost of about USD 0.1 per MWh; a forecast with realistic errors "
   "adds USD 0.4 to 1.6. {rules_text}")
 P("outage_text", "With 5% of the PV and 5% of the battery out for whole years the diesel-backed plant is short in "
-  "{outdsl_both_short_h} hours over 19 years and the hydrogen plant in {out_both_short_h}.")
+  "{outdsl_both_short_h} hours over 19 years, the hydrogen plant in {out_both_short_h} and the rock-cavern plant in "
+  "{outcav_both_short_h}.")
 P("nasa_text", "On the NASA series the diesel-backed plant is short in {v_dsl_nasa_short_h} hours over 19 years and "
   "serves at least {v_dsl_nasa_min_served} of each year's energy; the hydrogen plant is short in {v_rec_nasa_short_h} hours.")
 F["turbine_starts_text"] = (f"{n0(ops(DIESEL).get('gt_starts', 0))}" if DIESEL in C else "??")

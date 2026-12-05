@@ -1,0 +1,9 @@
+L_diesel_turbine_robust  PV 5% and battery 5% unavailable     short      3 h in  2 of 19 yrs, unserved      115 MWh, turbine   686 h/yr (max 810), H2 sold       0 t/yr
+L_diesel_turbine_robust  turbine unavailable                  short   5493 h in 19 of 19 yrs, unserved   305074 MWh, turbine     0 h/yr (max 0), H2 sold       0 t/yr
+F_recommended            PV 5% and battery 5% unavailable     short      2 h in  1 of 19 yrs, unserved       70 MWh, turbine     6 h/yr (max 26), H2 sold    8558 t/yr
+F_recommended            turbine unavailable                  short     46 h in  7 of 19 yrs, unserved     3610 MWh, turbine     0 h/yr (max 0), H2 sold    9121 t/yr
+B_pv_battery             PV 5% and battery 5% unavailable     short     10 h in  3 of 19 yrs, unserved      807 MWh, turbine     0 h/yr (max 0), H2 sold       0 t/yr
+B_pv_battery             turbine unavailable                  short      0 h in  0 of 19 yrs, unserved        0 MWh, turbine     0 h/yr (max 0), H2 sold       0 t/yr
+L_lean_cavern_robust     PV 5% and battery 5% unavailable     short    275 h in  5 of 19 yrs, unserved     9690 MWh, turbine   153 h/yr (max 243), H2 sold    1661 t/yr
+L_lean_cavern_robust     turbine unavailable                  short    813 h in 19 of 19 yrs, unserved    58142 MWh, turbine     0 h/yr (max 0), H2 sold    2522 t/yr
+OUTAGE_DONE
