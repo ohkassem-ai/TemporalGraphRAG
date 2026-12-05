@@ -2858,6 +2858,32 @@
     }
    }
   },
+  "W_bb_diesel_w070_robust": {
+   "key": "bbd70",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "h2_sale_cap_t": 0.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.7
+   },
+   "basis": "CB1",
+   "code_rev": "91dea7b",
+   "assump_sig": "e54670567b6f",
+   "lp_sig": "fe676ad43ad9",
+   "sizing_years": [
+    2019,
+    2009
+   ],
+   "regress": null
+  },
   "W_bb_diesel_w078_robust": {
    "key": "bbd",
    "tier": "main",
@@ -5011,6 +5037,109 @@
     }
    },
    "tier": "main"
+  },
+  "bbd70": {
+   "case": "W_bb_diesel_w070_robust",
+   "key": "bbd70",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "h2_sale_cap_t": 0.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.7
+   },
+   "design": {
+    "pv_mwac": 349.940701,
+    "bess_mw": 200.241755,
+    "bess_mwh": 1341.150887,
+    "gt_mw_iso": 50.0,
+    "wind_mw": 11.13884,
+    "fuel_tank_t": 280.723727
+   },
+   "sizing_years": [
+    2019,
+    2009
+   ],
+   "lcoe": 72.81203,
+   "gross": 72.81203,
+   "tariff": 82.389548,
+   "h2_made_t": 0.0,
+   "h2_sold_t": 0.0,
+   "h2_sold_p90_t": 0.0,
+   "h2_sold_min_t": 0.0,
+   "h2_sold_max_t": 0.0,
+   "burned_t": 1565.228001,
+   "diesel_burned_t": 1565.228001,
+   "own_h2_burned_t": 0.0,
+   "h2_fuel_share": 0.0,
+   "diesel_ml": 5.232603,
+   "tankers": 158.563719,
+   "co2_kt": 14.023375,
+   "diesel_displaced_ml": 0.0,
+   "gt_hours": 483.789474,
+   "gt_mwh": 19563.393477,
+   "gt_starts": 149.052632,
+   "pv_curtail_share": 0.198731,
+   "pv_curtail_mwh": 226251.65192,
+   "wind_curtail_mwh": 0.096736,
+   "gen_avail_mwh": 1163631.545853,
+   "bess_cycles": 330.033681,
+   "ely_flh": 0.0,
+   "wind_share": 0.026829,
+   "wind_used_mwh": 25148.982527,
+   "pv_used_mwh": 912230.814671,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "h2_train_t": 0.0,
+   "train_tpd": 0.0,
+   "train_short_years": 0,
+   "bess_out_mwh": 442624.964337,
+   "h2_to_gt_t": 1565.228001,
+   "capex_m": 496.642452,
+   "capex_per_kw": 4966.424516,
+   "capex_parts": {
+    "PV": 202746893.713903,
+    "Wind": 12620305.343267,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 201178721.327285,
+    "Electrolyser + compression": 0.0,
+    "LM6000 turbines": 78022500.0,
+    "Diesel tank": 2074031.240202
+   },
+   "tariff_flat": 95.638099,
+   "bank_tariff": 82.389548,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.490518,
+   "min_dscr_power": 1.490518,
+   "avg_dscr_power": 1.643975,
+   "h2_rev_share": 0.0,
+   "equity_m": 159.481634,
+   "debt_m": 372.123813,
+   "project_irr": 0.098655,
+   "irr_long": {
+    "CCGT on imported LNG": 0.179247,
+    "Thermal fleet at LNG parity": 0.273616,
+    "Diesel genset, import-parity diesel": 0.559538
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 75.018182,
+    "tariff": 84.597006,
+    "irr": {
+     "CCGT on imported LNG": 0.513925,
+     "Thermal fleet at LNG parity": 0.682612,
+     "Diesel genset, import-parity diesel": 0.801083
+    }
+   },
+   "tier": "support"
   },
   "bbc70": {
    "case": "W_bb_cavern_w070_robust",
@@ -9458,7 +9587,12 @@
    "min_t": 1936.299389,
    "price": 2.172969,
    "G": 86.239704,
-   "N": 80.413279
+   "N": 80.413279,
+   "N_diesel": 72.81203,
+   "p_full": 5.007859,
+   "tariff_vs_diesel": 10.204136,
+   "p_tariff": 5.978818,
+   "lcoe_vs_diesel": 7.601249
   },
   "bbc89": {
    "sold_t": 4435.930511,
@@ -10495,6 +10629,7 @@
    {
     "label": "Benban wind at the low bracket, 0.70 (co-located)",
     "keys": [
+     "bbd70",
      "bbc70"
     ]
    },
@@ -10569,6 +10704,23 @@
    }
   },
   "levels": {
+   "diesel": {
+    "levels": [
+     0.7,
+     0.78,
+     0.89
+    ],
+    "weights": [
+     0.3,
+     0.4,
+     0.3
+    ],
+    "lcoe": [
+     72.81203,
+     71.591184,
+     67.99219
+    ]
+   },
    "cavern": {
     "levels": [
      0.7,
