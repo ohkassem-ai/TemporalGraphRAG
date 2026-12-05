@@ -805,6 +805,8 @@ F["ely_annual_k"] = n0(S["base"]["lp_annual_cost"]["ely_mw"] / 1e3)
 _kwhkg = S["base"]["ely_kwh_per_kg"] / 0.995 + 1.4
 F["ely_breakeven_h"] = n0(round(S["base"]["lp_annual_cost"]["ely_mw"] / (S["base"]["h2_price_per_kg"] * 1000.0 / _kwhkg), -2))
 F["store_annual_cavern"] = n0(S["base"]["lp_annual_cost"]["h2_store_t"] / 1000.0 * 100.0 / S["base"]["h2_store_per_kg"])
+if HYB in C and ops(HYB).get("ely_hours_fl", 0) > 0:
+    F["hyb_h2_cost"] = f"{S['base']['lp_annual_cost']['ely_mw'] / (ops(HYB)['ely_hours_fl'] * 1000.0 / _kwhkg):.1f}"
 P("surplus_paragraph_1", "The optimiser sizes the battery, the electrolyser and the hydrogen store together and counts "
   "unused solar output as free, so it already sends surplus to hydrogen wherever that lowers the tariff. The "
   "diesel-backed plant leaves {dsl_curtail_pct} of its PV output unused, {sur_gwh} GWh a year. As hydrogen that would "
@@ -816,7 +818,10 @@ P("surplus_paragraph_2", "The first is the electrolyser. The surplus is free but
   "USD {spot_h2} at late-2026 prices. Burned in the LM6000, hydrogen made this way is USD {capt_fuel_low} to "
   "{capt_fuel_high} of fuel per MWh, against USD {diesel_fuel_mwh} for diesel at long-run prices and USD "
   "{diesel_fuel_mwh_spot} at late-2026 prices. At the higher diesel price the first slice of surplus hydrogen costs "
-  "about the same as diesel, before storage.")
+  "about the same as diesel, before storage."
+  + (" A small electrolyser can do better by running through the night on battery output that the next day's surplus "
+     "refills: it then reaches about {hyb_ely_hours} hours a year and its hydrogen costs about USD {hyb_h2_cost} per kg."
+     if HYB in C and C[HYB]["design"]["ely_mw"] >= 1.0 else ""))
 P("surplus_paragraph_3", "The second is timing. The surplus comes in summer and the turbine is needed in winter. In "
   "December the surplus could make {sur_dec_possible} t of hydrogen and the turbine needs {sur_dec_need} t. Carrying "
   "summer hydrogen into winter takes a store of about {sur_carry_t} t: USD {sur_carry_steel_m} million in steel tubes, "
