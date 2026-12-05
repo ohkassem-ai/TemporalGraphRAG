@@ -22,6 +22,16 @@ class Assumptions:
     peak_end_h: int = 22                 # local clock hour (exclusive)
     peak_months: tuple = tuple(range(1, 13))
     max_unserved_frac: float = 0.0       # 0 = every hour of the design weather year is served
+    # ---- power sold to the grid above the firm load, in the evening peak only ---------------------------
+    export_mw_max: float = 0.0           # largest export connection the optimiser may build (0 = no exports)
+    export_start_h: int = 18             # local clock hour (inclusive): the summer evening peak, 19:00-23:00 under
+    export_end_h: int = 22               # Egyptian summer time, is 18:00-22:00 on the model's UTC+2 clock
+    export_price_per_mwh: float | None = None   # year-1 USD/MWh, indexed like the tariff; None = paid the plant's own
+                                                # tariff, so the LCOE is spread over every MWh sold
+    export_lp_price: float = 0.0         # with export_price_per_mwh None: the tariff the optimiser credits exports at
+                                         # (set by the run's fixed-point iteration, see run_study.run_case)
+    grid_export_capex_per_kw: float = 60.0   # extra transformer, bay and line capacity for the export
+    grid_export_fom_pct: float = 0.01
 
     # ---- PV (single-axis tracking, bifacial TOPCon) ---------------------------------------------------
     pv_capex_per_kwdc: float = 450.0     # all-in overnight, Egypt 2026 (EPC ~400 + owner's ~50)
@@ -164,6 +174,13 @@ class Assumptions:
     @property
     def gt_kg_h2_per_mwh(self) -> float:
         return 1000.0 / (H2_LHV_KWH_PER_KG * self.gt_eff_lhv)
+
+    @property
+    def export_price_lp(self) -> float:
+        """Price at which the optimiser credits a MWh exported in the peak window (year-1 USD/MWh)."""
+        if self.export_mw_max <= 0.0:
+            return 0.0
+        return self.export_lp_price if self.export_price_per_mwh is None else self.export_price_per_mwh
 
     def with_(self, **kw) -> "Assumptions":
         fin_kw = {k[4:]: v for k, v in kw.items() if k.startswith("fin_")}

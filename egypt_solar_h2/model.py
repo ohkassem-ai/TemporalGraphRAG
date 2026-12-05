@@ -34,6 +34,14 @@ def load_profile(A: Assumptions, n: int = 8760) -> np.ndarray:
     return A.firm_mw + A.peak_mw * peak
 
 
+def export_window(A: Assumptions, n: int = 8760) -> np.ndarray | None:
+    """1 in the hours when power may be sold to the grid above the firm load (every day, local clock)."""
+    if A.export_mw_max <= 0.0:
+        return None
+    hod = np.arange(n) % 24
+    return ((hod >= A.export_start_h) & (hod < A.export_end_h)).astype(float)
+
+
 _PROFILE_CACHE: dict = {}
 
 
@@ -60,6 +68,8 @@ def profiles(A: Assumptions, year, source: str = "pvgis") -> O.Profiles:
         p = O.Profiles(**{f: cat(f) for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")})
         if A.allow_wind:
             p.wind_cf = cat("wind_cf")
+        if A.export_mw_max > 0.0:
+            p.export_ok = cat("export_ok")
         return p
     w, pv, cs = _series(source, A.pv_dc_ac, A.site)
     ta = R.year_slice(w["t2m"], year)
@@ -69,7 +79,8 @@ def profiles(A: Assumptions, year, source: str = "pvgis") -> O.Profiles:
                       load=load_profile(A), pb_eff=pb_eff,
                       gt_avail=R.gt_derate(np.minimum(ta, 0.45 * ta + 3.3) if A.gt_evap_cooling else ta,
                                            slope_per_c=A.gt_derate_per_c, inlet_cooling_to=A.gt_inlet_chill_to),
-                      wind_cf=R.year_slice(_wind(A), year) if A.allow_wind else None)
+                      wind_cf=R.year_slice(_wind(A), year) if A.allow_wind else None,
+                      export_ok=export_window(A))
 
 
 def scenario_weights(years, probs=None) -> np.ndarray | None:
@@ -100,7 +111,9 @@ def component_costs(A: Assumptions) -> dict:
 
     pv_capex = A.pv_capex_per_kwdc * A.pv_dc_ac * 1000.0
     pv_sus = {y: A.pv_degradation * A.pv_augment_cost_frac * pv_capex for y in range(2, N + 1)}
-    pv_sus[A.pv_inverter_repl_year] = pv_sus.get(A.pv_inverter_repl_year, 0.0) + A.pv_inverter_repl_per_kwac * 1000.0
+    # inverters are replaced every pv_inverter_repl_year years (once in a 25-year life, twice in 30), never in the last year
+    for yr in range(A.pv_inverter_repl_year, N, A.pv_inverter_repl_year):
+        pv_sus[yr] = pv_sus.get(yr, 0.0) + A.pv_inverter_repl_per_kwac * 1000.0
     add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus, insured=True)
 
     csp_c = 1.0 + A.csp_constr_adder    # third construction year, expressed as a cost uplift
@@ -115,12 +128,16 @@ def component_costs(A: Assumptions) -> dict:
 
     own = 1.0 + A.bess_owner_adder
     bp = A.bess_power_per_kw * 1000.0 * own
-    add("bess_mw", bp, A.bess_fom_pct * bp, {A.bess_pcs_repl_year: A.bess_pcs_repl_per_kw * 1000.0}, insured=True)
+    add("bess_mw", bp, A.bess_fom_pct * bp, {yr: A.bess_pcs_repl_per_kw * 1000.0
+                                             for yr in range(A.bess_pcs_repl_year, N, A.bess_pcs_repl_year)}, insured=True)
     be = A.bess_energy_per_kwh * 1000.0 * own
     # capacity is held at nameplate by yearly augmentation until the DC blocks are replaced once
     be_sus = {y: A.bess_augment_per_kwh_yr * 1000.0 for y in range(2, min(A.bess_repl_year, N + 1))}
     if A.bess_repl_year <= N:
         be_sus[A.bess_repl_year] = A.bess_repl_per_kwh * 1000.0
+    # new cells carry five years of fade margin; in a life longer than 25 years augmentation starts again after that
+    for yr in range(A.bess_repl_year + 6, N + 1):
+        be_sus[yr] = A.bess_augment_per_kwh_yr * 1000.0
     add("bess_mwh", be, A.bess_fom_pct * be, be_sus, insured=True)
 
     ely = (A.ely_capex_per_kw + A.h2_comp_capex_per_kw_ely) * 1000.0
@@ -133,6 +150,8 @@ def component_costs(A: Assumptions) -> dict:
     add("h2_store_t", st + fill, A.h2_store_fom_pct * st)
     gt = A.gt_capex_per_kw * 1000.0
     add("gt_mw_iso", gt, A.gt_fom_per_kw * 1000.0)
+    gx = A.grid_export_capex_per_kw * 1000.0
+    add("grid_x_mw", gx, A.grid_export_fom_pct * gx)
     return c
 
 
@@ -154,7 +173,10 @@ def lp_inputs(A: Assumptions):
     lev = F.levelisation_factor(fin) / lev_t
     lev_h2 = F.levelisation_factor(fin, fin.inflation if fin.h2_escalation is None else fin.h2_escalation) / lev_t
     vc = variable_costs(A)
+    # an exported MWh earns its price, indexed like the tariff, less the charges taken from electricity revenue
+    x_net = 1.0 - replace(fin, elec_revenue_levy=A.land_levy).revenue_shares()[0]
     costs = O.Costs(cap=cap, gt_vom=vc["gt"] * lev, pb_vom=vc["pb"] * lev, ely_vom=vc["ely"] * lev,
+                    export_price=A.export_price_lp * x_net,
                     h2_price_per_t=vc["h2_price_per_t"] * lev_h2 * (1.0 - fin.revenue_shares()[1]),
                     fuel_buy_per_t=None if vc["fuel_buy_per_t"] is None else vc["fuel_buy_per_t"] * lev)
     eta = math.sqrt(A.bess_rte)
@@ -195,7 +217,7 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
     if not A.allow_wind:
         fx["wind_mw"] = 0.0
     fx.update(fixed or {})
-    up = {"pv_mwac": A.pv_max_mwac, "wind_mw": A.wind_max_mw, **(upper or {})}
+    up = {"pv_mwac": A.pv_max_mwac, "wind_mw": A.wind_max_mw, "grid_x_mw": A.export_mw_max, **(upper or {})}
     kw = dict(upper=up, lower=lower or {}, max_unserved_frac=A.max_unserved_frac, weights=scenario_weights(year, probs),
               **sale_kw(A))
     if A.gt_units is not None and "gt_mw_iso" not in fx:
@@ -289,6 +311,7 @@ def capex_breakdown(A: Assumptions, d: O.Design) -> dict:
         "Electrolyser + compression": g("ely_mw"),
         "H2 storage": g("h2_store_t"),
         "LM6000 turbines": g("gt_mw_iso"),
+        **({"Grid export connection": g("grid_x_mw")} if dd.get("grid_x_mw", 0.0) > 0.0 else {}),
     }
 
 
@@ -305,9 +328,14 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
             sus[y] = sus.get(y, 0.0) + amt * dd[k]
     var = vc["gt"] * ops["gt_mwh"] + vc["pb"] * ops["csp_e_mwh"] + vc["ely"] * ops["ely_mwh"]
     var += (vc["fuel_buy_per_t"] or 0.0) * ops.get("fuel_bought_t", 0.0)
-    return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus,
-                     energy_mwh=ops["load_mwh"] - ops["unserved_mwh"], h2_t=ops["h2_sold_t"],
-                     h2_price=vc["h2_price_per_t"])
+    firm = ops["load_mwh"] - ops["unserved_mwh"]
+    xm = ops.get("export_mwh", 0.0) if dd.get("grid_x_mw", 0.0) > 0.0 else 0.0
+    if A.export_price_per_mwh is None:
+        # exports are paid the plant's own tariff: one price for every MWh, so the LCOE is over all of them
+        return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, energy_mwh=firm + xm,
+                         h2_t=ops["h2_sold_t"], h2_price=vc["h2_price_per_t"])
+    return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, energy_mwh=firm, h2_t=ops["h2_sold_t"],
+                     h2_price=vc["h2_price_per_t"], export_mwh=xm, export_price=A.export_price_per_mwh)
 
 
 def financials(A: Assumptions, d: O.Design, ops: dict, tariffs: dict | None = None) -> dict:
@@ -318,6 +346,10 @@ def financials(A: Assumptions, d: O.Design, ops: dict, tariffs: dict | None = No
     out = dict(
         capex_total=s.capex, capex=capex_breakdown(A, d), fixed_opex_y1=s.fixed_opex, var_opex_y1=s.var_opex,
         energy_mwh=s.energy_mwh, h2_sold_t=s.h2_t, h2_price_per_kg=A.h2_price_per_kg,
+        export_mwh=ops.get("export_mwh", 0.0) if d.as_dict().get("grid_x_mw", 0.0) > 0.0 else 0.0,
+        export_revenue_y1=s.export_mwh * s.export_price,
+        # every MWh sold (firm and export) at one price: the LCOE over all the electricity
+        lcoe_all_mwh=F.lcoe(replace(s, energy_mwh=s.energy_mwh + s.export_mwh, export_mwh=0.0), fin),
         h2_revenue_y1=s.h2_t * s.h2_price,
         lcoe=F.lcoe(s, fin), lcoe_no_h2_credit=F.lcoe(s0, fin),
         tariff_for_equity_hurdle=F.tariff_for_equity_irr(s, fin),

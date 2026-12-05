@@ -27,7 +27,7 @@ KEEP = ("pv_avail_mwh", "pv_used_mwh", "wind_avail_mwh", "wind_used_mwh", "bess_
 def point(job):
     name, var, val = job
     spec = RS.cases()[name]
-    A = BASE.with_(**spec.get("over", {}))
+    A = RS.case_assumptions(name)
     stored = json.load(open(os.path.join(RS.OUT, name + ".json")))
     years = stored.get("robust_years") or [RS.DESIGN_YEAR]
     fixed = {**(spec.get("fixed") or {}), var: float(val)}

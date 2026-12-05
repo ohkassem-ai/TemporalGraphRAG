@@ -46,7 +46,7 @@ def load_cases() -> dict:
 
 
 def assumptions(name: str):
-    return BASE.with_(**RS.cases()[name].get("over", {}))
+    return RS.case_assumptions(name)
 
 
 def fin_summary(A, design: dict, ops: dict) -> dict:
@@ -61,6 +61,7 @@ def fin_summary(A, design: dict, ops: dict) -> dict:
         capex_total=f["capex_total"], capex=f["capex"], fixed_opex_y1=f["fixed_opex_y1"], var_opex_y1=f["var_opex_y1"],
         energy_mwh=f["energy_mwh"], h2_sold_t=f["h2_sold_t"], h2_price_per_kg=f["h2_price_per_kg"],
         h2_revenue_y1=f["h2_revenue_y1"], lcoe=f["lcoe"], lcoe_no_h2=f["lcoe_no_h2_credit"],
+        export_mwh=f["export_mwh"], export_revenue_y1=f["export_revenue_y1"], lcoe_all_mwh=f["lcoe_all_mwh"],
         tariff=f["tariff_for_equity_hurdle"], tariff_no_h2=f["tariff_for_equity_hurdle_no_h2"],
         project_irr_at_hurdle=ah["project_irr"], min_dscr=ah["min_dscr"], avg_dscr=ah["avg_dscr"],
         debt=ah["debt"], idc=ah["idc"], equity=ah["equity"], payback=ah["payback_years"],

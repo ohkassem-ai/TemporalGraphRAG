@@ -61,6 +61,8 @@ class Streams:
     h2_t: float = 0.0                       # hydrogen sold per year
     h2_price: float = 0.0                   # USD/t in year-1 dollars
     other_revenue: float = 0.0              # USD/yr flat nominal (e.g. capacity payment)
+    export_mwh: float = 0.0                 # electricity sold above the firm energy at its own price
+    export_price: float = 0.0               # USD/MWh in year-1 terms, indexed like the tariff
 
 
 def irr(cf: np.ndarray, lo=-0.99, hi=1.0) -> float:
@@ -110,7 +112,7 @@ def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
     # ---- operation -----------------------------------------------------------------------------------
     y = np.arange(1, N + 1)
     infl = (1.0 + fin.inflation) ** (y - 1)
-    gross_e = tariff * s.energy_mwh * (1.0 + fin.tariff_escalation) ** (y - 1)
+    gross_e = (tariff * s.energy_mwh + s.export_price * s.export_mwh) * (1.0 + fin.tariff_escalation) ** (y - 1)
     rev_e = gross_e * (1.0 - fin.elec_revenue_levy)
     rev_h = s.h2_t * s.h2_price * (1.0 + h2_esc) ** (y - 1)
     rev = rev_e + rev_h + s.other_revenue

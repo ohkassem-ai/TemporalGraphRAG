@@ -110,6 +110,7 @@ class Profiles:
     gt_avail: np.ndarray       # LM6000 output available per MW ISO rating (ambient derate)
     pb_eff: np.ndarray         # net electricity per MWt into the power block, each hour
     wind_cf: np.ndarray | None = None   # per MW of wind capacity; None = no wind at this site
+    export_ok: np.ndarray | None = None  # 1 in hours when power may be sold to the grid above the firm load
 
 
 @dataclass
@@ -127,13 +128,14 @@ class Design:
     gt_mw_iso: float = 0.0
     wind_mw: float = 0.0
     h2_sale_tpd: float = 0.0     # hydrogen sale contract: tonnes delivered every day (0 = no daily contract)
+    grid_x_mw: float = 0.0       # export connection above the firm load (peak-hour sales to the grid)
 
     def as_dict(self):
         return dict(self.__dict__)
 
 
 CAP_KEYS = ["pv_mwac", "csp_field_mwt", "tes_mwht", "pb_mwt", "heater_mw", "bess_mw", "bess_mwh", "ely_mw",
-            "h2_store_t", "gt_mw_iso", "wind_mw", "h2_sale_tpd"]
+            "h2_store_t", "gt_mw_iso", "wind_mw", "h2_sale_tpd", "grid_x_mw"]
 
 
 @dataclass
@@ -167,6 +169,7 @@ class Costs:
     ely_vom: float = 0.0                           # $/MWh of electrolyser input (stack wear, water)
     bess_vom: float = 0.0                          # $/MWh discharged
     h2_price_per_t: float = 0.0                    # $/tonne sold
+    export_price: float = 0.0                      # $/MWh sold to the grid above the firm load (peak window only)
     fuel_buy_per_t: float | None = None            # $/tonne of hydrogen-equivalent liquid fuel bought for a dual-fuel
                                                    # turbine; None = the turbine burns only hydrogen made on site
     voll: float = 10000.0                          # $/MWh unserved (only used when unserved energy is allowed)
@@ -207,6 +210,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     comp = tech.h2_comp_kwh_per_kg / tech.ely_kwh_per_kg  # compression MW per MW of electrolyser input
 
     cap = {}
+    has_export = prof.export_ok is not None and costs.export_price > 0.0 and not (
+        "grid_x_mw" in fixed and float(fixed["grid_x_mw"]) == 0.0)
     has_wind = prof.wind_cf is not None and not ("wind_mw" in fixed and float(fixed["wind_mw"]) == 0.0)
     if prof.wind_cf is None and (float(fixed.get("wind_mw", 0.0)) > 0.0 or float(lower.get("wind_mw", 0.0)) > 0.0):
         raise ValueError("a design with wind needs a wind profile (Profiles.wind_cf)")
@@ -217,6 +222,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         if key == "wind_mw" and not has_wind:
             lo = hi = 0.0
         if key == "h2_sale_tpd" and not h2_sale_daily:
+            lo = hi = 0.0
+        if key == "grid_x_mw" and not has_export:
             lo = hi = 0.0
         cost = costs.cap.get(key, 0.0) if objective == "cost" else 0.0
         cap[key] = lp.var(key, 1, lo, hi, cost)[0]
@@ -243,6 +250,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     # bought fuel goes into the tank at no more than the delivery rate, so long turbine runs draw the tank down
     hb_max = (np.inf if tech.fuel_buy_max_t_per_h is None else tech.fuel_buy_max_t_per_h) if buy else 0.0
     hb = lp.var("hb", T, 0.0, hb_max, cost=sc * (costs.fuel_buy_per_t if buy else 0.0))
+    # power sold above the firm load, only in the peak window and up to the export connection
+    gx = lp.var("gx", T, 0.0, np.where(prof.export_ok > 0, np.inf, 0.0), cost=-sc * costs.export_price) if has_export else None
     allow_ue = max_unserved_frac > 0.0 or rel
     ue = lp.var("ue", T, 0.0, prof.load if allow_ue else 0.0, cost=(1e4 * w if rel else 0.0))
 
@@ -254,7 +263,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     # --- electricity balance -------------------------------------------------------------------------
     aux = tech.site_aux_mw_per_mw_load * prof.load
     lp.rows([(pv, 1.0), (qpb, prof.pb_eff), (bd, 1.0), (gt, 1.0), (ue, 1.0),
-             (bc, -1.0), (el, -(1.0 + comp)), (qh, -1.0)] + ([(wd, 1.0)] if has_wind else []),
+             (bc, -1.0), (el, -(1.0 + comp)), (qh, -1.0)] + ([(wd, 1.0)] if has_wind else [])
+            + ([(gx, -1.0)] if has_export else []),
             prof.load + aux, prof.load + aux, T)
     # --- stores (cyclic over the year) -----------------------------------------------------------------
     lp.rows([(tes[nxt], 1.0), (tes, -(1.0 - tech.tes_loss_per_h)), (qf, -1.0), (qh, -tech.heater_eff), (qpb, 1.0)],
@@ -280,6 +290,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     lp.rows([(el, 1.0), (cap["ely_mw"], -tech.ely_avail)], -np.inf, 0.0, T)
     lp.rows([(hs, 1.0), (cap["h2_store_t"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(gt, 1.0), (cap["gt_mw_iso"], -prof.gt_avail)], -np.inf, 0.0, T)
+    if has_export:
+        lp.rows([(gx, 1.0), (cap["grid_x_mw"], -1.0)], -np.inf, 0.0, T)
     if tech.ely_pv_only:              # an operating rule that needs no weather forecast
         lp.rows([(el, 1.0 + comp), (bc, 1.0), (pv, -1.0)] + ([(wd, -1.0)] if has_wind else []), -np.inf, 0.0, T)
     if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand
@@ -330,7 +342,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
                   qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
                   el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load,
-                  h2_short=np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero)
+                  h2_short=np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero,
+                  gx=g(gx) if has_export else zero)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
                 for a in range(0, T, 8760)]
     return dict(status=status, objective=obj, design=design, hourly=hourly, annual=per_year[-1], per_year=per_year)
@@ -362,6 +375,7 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         bess_cycles=s(h["bd"]) / design.bess_mwh if design.bess_mwh > 1e-6 else 0.0,
         h2_short_t=s(h["h2_short"]) if "h2_short" in h else 0.0,
         h2_short_days=float(np.sum(h["h2_short"][::24] * 24.0 > 0.01)) * scale if "h2_short" in h else 0.0,
+        export_mwh=s(h["gx"]) if "gx" in h else 0.0,
     )
     out["pv_curtailed_mwh"] = out["pv_avail_mwh"] - out["pv_used_mwh"]
     out["wind_curtailed_mwh"] = out["wind_avail_mwh"] - out["wind_used_mwh"]

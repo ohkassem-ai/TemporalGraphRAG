@@ -214,13 +214,13 @@ def cases() -> dict:
     return c
 
 
-def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> dict:
+def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0, start_years: list | None = None) -> dict:
     """Size on the design year, re-dispatch the result on every weather year with the hydrogen reserve held, add
     the year with the most unserved energy to the sizing set and repeat until no year is short. Returns the last
     successful optimise() result with the list of sizing years and the per-year re-dispatch of that design."""
     from optimize import Design
     max_years = spec.get("max_years", max_years)
-    years, trail, best = [DESIGN_YEAR], [], None
+    years, trail, best = list(start_years or [DESIGN_YEAR]), [], None
     while True:
         r = M.optimise(A, spec["arch"], years if len(years) > 1 else years[0], lower=spec.get("lower"), fixed=spec.get("fixed"))
         if "design" not in r:
@@ -248,7 +248,26 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> di
 def run_case(name: str, spec: dict) -> dict:
     t0 = time.time()
     A = BASE.with_(**spec.get("over", {}))
-    if spec.get("robust"):
+    xit = None
+    if spec.get("robust") and A.export_mw_max > 0.0 and A.export_price_per_mwh is None:
+        # Exports paid the plant's own tariff: the LP credits them at a guessed tariff, the plant is priced, and the
+        # guess is replaced by the result until the two agree (a Dinkelbach iteration on cost per MWh sold).
+        lam, start, xit = float(spec.get("export_guess", 85.0)), None, []
+        for _ in range(5):
+            Ai = A.with_(export_lp_price=lam)
+            r = robust_design(Ai, spec, start_years=start)
+            if "design" not in r:
+                break
+            mo = {k: float(np.mean([v[k] for v in r["robust_validation"]])) for k in r["robust_validation"][0]
+                  if isinstance(r["robust_validation"][0][k], (int, float)) and k != "year"}
+            new = M.financials(Ai, r["design"], mo)["tariff_for_equity_hurdle"]
+            xit.append(dict(lp_price=lam, tariff=new, export_mwh=mo.get("export_mwh", 0.0),
+                            grid_x_mw=r["design"].grid_x_mw, years=r.get("robust_years")))
+            A = Ai
+            if abs(new - lam) < 0.5:
+                break
+            lam, start = new, r.get("robust_years")
+    elif spec.get("robust"):
         r = robust_design(A, spec)
     else:
         r = M.optimise(A, spec["arch"], spec.get("year", DESIGN_YEAR), lower=spec.get("lower"), fixed=spec.get("fixed"))
@@ -257,6 +276,8 @@ def run_case(name: str, spec: dict) -> dict:
     for k in ("robust_trail", "robust_years", "robust_validation", "robust_ok"):
         if k in r:
             out[k] = r[k]
+    if xit is not None:
+        out["export_iter"], out["export_lp_price"] = xit, A.export_lp_price
     if "design" in r:
         out.update(design=r["design"].as_dict(), ops=r["annual"], gt_units=r["gt_units"],
                    relaxed_gt_mw=r.get("relaxed_gt_mw"), lp_objective=r["objective"], polished=r.get("polished"),
@@ -275,9 +296,19 @@ def design_sig(name: str) -> str:
     return hashlib.md5(json.dumps({k: round(float(v), 6) for k, v in sorted(d.items())}).encode()).hexdigest()[:12]
 
 
+def case_assumptions(name: str):
+    """The case's assumptions, with the export price its optimiser settled on when exports earn the plant's tariff."""
+    A = BASE.with_(**cases()[name].get("over", {}))
+    p = os.path.join(OUT, name + ".json")
+    if os.path.exists(p):
+        lp = json.load(open(p)).get("export_lp_price")
+        if lp is not None:
+            A = A.with_(export_lp_price=float(lp))
+    return A
+
+
 def run_validation(name: str, year: int, source: str) -> dict:
-    spec = cases()[name]
-    A = BASE.with_(**spec.get("over", {}))
+    A = case_assumptions(name)
     d = json.load(open(os.path.join(OUT, name + ".json")))["design"]
     from optimize import Design
     r = M.simulate(A, Design(**d), year, source, keep_reserve=(source == "pvgis"))
