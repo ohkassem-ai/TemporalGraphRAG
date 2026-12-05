@@ -442,9 +442,9 @@ KEYS.update({"W_rg_salt_robust": "rgs", "W_rg_salt_no_sales_robust": "rgs_ns", "
              "W_bb_steel_robust": "bbws", "W_bb_pv_battery_robust": "bbwpb", "W_bb_cavern_w078_robust": "bbw078",
              "W_bb_cavern_w100_robust": "bbw100",
              # hydrogen sold under a daily contract
-             "W_rg_salt_daily_robust": "rgdc", "W_rg_salt_daily_band10_robust": "rgdc10",
+             "W_rg_salt_daily_robust": "rgdc", "W_rg_salt_daily5_robust": "rgdc5",
              "W_rg_salt_daily_d100_robust": "rgdc100", "W_bb_cavern_daily_robust": "bbwdc",
-             "L_lean_cavern_daily_robust": "cavdc", "L_steel_daily_robust": "steeldc"})
+             "W_bb_cavern_daily10_robust": "bbwdc10", "L_lean_cavern_daily_robust": "cavdc"})
 for nme, key in KEYS.items():
     if nme not in C:
         continue
@@ -1259,6 +1259,15 @@ F["firm_gap"] = n0(tar(PVB09, False) - tar("R_pv_battery_unserved_0.005", False)
 P("next_firm_text", "Whether the buyer needs every hour or will accept 99.5%, and whether a second turbine is required "
   "for the loss of one unit. The first is worth about USD {firm_gap} per MWh to a plant without a turbine; the second "
   "costs about USD {dsl_spare_premium} per MWh.")
+def spec_fixed(case):
+    """Capacities a case fixes (its point on a sweep is then not an optimum)."""
+    try:
+        import run_study as _RS
+        return tuple((_RS.cases().get(case, {}).get("fixed") or {}).keys())
+    except Exception:
+        return ()
+
+
 # ------------------------------------------------------------------------------------------------------------
 # wind, and a salt cavern for the hydrogen
 # ------------------------------------------------------------------------------------------------------------
@@ -1373,8 +1382,12 @@ if WS:
                               (CAV, "Benban, PV only, rock cavern", 3)],
                  "wind_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
                  "ely_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
-                 "h2_store_t": [(RGS, "Ras Ghareb, salt cavern at 30 USD/kg", 2)]}
-    for var, key in (("bess_mwh", "bess"), ("wind_mw", "wsweep"), ("ely_mw", "ely"), ("h2_store_t", "store")):
+                 "h2_store_t": [(RGS, "Ras Ghareb, salt cavern at 30 USD/kg", 2)],
+                 "h2_sale_tpd": [("W_bb_cavern_daily10_robust", "Benban, wind + PV, rock cavern", 1),
+                                 ("W_rg_salt_daily5_robust", "Ras Ghareb, salt cavern, hydrogen at USD 2.17/kg", 2),
+                                 ("W_rg_salt_daily_d100_robust", "Ras Ghareb, salt cavern, hydrogen at USD 3.34/kg", 4)]}
+    for var, key in (("bess_mwh", "bess"), ("wind_mw", "wsweep"), ("ely_mw", "ely"), ("h2_store_t", "store"),
+                     ("h2_sale_tpd", "contract")):
         series = []
         for case, name, slot in SW_SERIES[var]:
             sw = WS["sweeps"].get(f"{case}__{var}")
@@ -1385,7 +1398,8 @@ if WS:
             opt_x = C[case]["design"][var]           # the case's own optimum, on its design-year operation
             pts.append(dict(x=round(opt_x), tariff=C[case]["fin"]["tariff"], h2=C[case]["ops"].get("h2_prod_t", 0.0), opt=True))
             pts.sort(key=lambda p: p["x"])
-            series.append(dict(name=name, slot=slot, case=case, pts=pts))
+            series.append(dict(name=name, slot=slot, case=case, pts=pts,
+                               mark="optimum" if var not in (spec_fixed(case)) else "the plant in the table"))
         D["wind"][key] = series
         ys = [p["tariff"] for s_ in series for p in s_["pts"]]
         D["wind"][key + "_range"] = [5 * math.floor(min(ys) / 5) - 5, 5 * math.ceil(max(ys) / 5) + 5] if ys else [60, 140]
@@ -1461,12 +1475,12 @@ if WS:
                                                     ("W_rg_free_robust", "Optimiser free to drop turbine, store and sales")]),
     ])
     # ---- hydrogen sold under a daily contract ----
-    CONTRACT = [("W_rg_salt_daily_robust", RGS, "Ras Ghareb, wind + PV, salt cavern (30 USD/kg)"),
-                ("W_rg_salt_daily_band10_robust", RGS, "Same, each day within 10% of the contract"),
-                ("W_rg_salt_daily_d100_robust", "W_rg_salt_d100_robust", "Same as the first, hydrogen at USD 3.34/kg"),
-                ("W_bb_cavern_daily_robust", BBW, "Benban, wind + PV, rock cavern (100 USD/kg)"),
-                ("L_lean_cavern_daily_robust", CAV, "Benban, PV only, rock cavern (100 USD/kg)"),
-                ("L_steel_daily_robust", REF, "Benban, PV only, steel tubes (830 USD/kg)")]
+    CONTRACT = [("W_rg_salt_daily_robust", RGS, "Ras Ghareb, wind + PV, salt cavern (30 USD/kg): contract chosen by the optimiser"),
+                ("W_rg_salt_daily5_robust", RGS, "Same, contract fixed at 5 t a day"),
+                ("W_rg_salt_daily_d100_robust", "W_rg_salt_d100_robust", "Same, contract chosen, hydrogen at USD 3.34/kg"),
+                ("W_bb_cavern_daily_robust", BBW, "Benban, wind + PV, rock cavern (100 USD/kg): contract chosen"),
+                ("W_bb_cavern_daily10_robust", BBW, "Same, contract fixed at 10 t a day"),
+                ("L_lean_cavern_daily_robust", CAV, "Benban, PV only, rock cavern (100 USD/kg): contract chosen")]
     _rows = ""
     for n, ref, lab in CONTRACT:
         if n not in C:
@@ -1617,6 +1631,74 @@ if RGBIG in C and RGS in C:
         f"so the battery stays the cheaper way to carry the nights.")
 else:
     F["bigcav_text"] = ""
+
+# ---- hydrogen sold under a daily contract ----
+RGDC, RGDC5, RGDC100 = "W_rg_salt_daily_robust", "W_rg_salt_daily5_robust", "W_rg_salt_daily_d100_robust"
+BBWDC, BBWDC10, CAVDC = "W_bb_cavern_daily_robust", "W_bb_cavern_daily10_robust", "L_lean_cavern_daily_robust"
+
+
+def _tpd(n):
+    return C[n]["design"].get("h2_sale_tpd", 0.0) if n in C else float("nan")
+
+
+def _chosen(n, lab):
+    t = _tpd(n)
+    return f"no contract at all {lab}" if t < 0.05 else f"{t:.1f} t a day {lab}"
+
+
+if any(n in C for n in (RGDC, BBWDC, CAVDC)):
+    _ch = [_chosen(n, lab) for n, lab in ((RGDC, "at Ras Ghareb"), (BBWDC, "at Benban with wind"), (CAVDC, "at Benban without wind"))
+           if n in C]
+    _sea = WS.get("season", {}).get(RGS) if WS else None
+    _lo_hi = ""
+    if _sea:
+        mm = _sea["h2_made_t"]
+        _lo_hi = (f" The Ras Ghareb plant that sells as it makes produces {max(mm):,.0f} t of hydrogen in its best month and "
+                  f"{min(mm):,.0f} t in its worst, and burns most of its winter output in the LM6000.")
+    F["contract_paragraph_1"] = (
+        "A buyer such as a fertiliser or refining plant wants the same amount of hydrogen every day. In the cases below the "
+        "optimiser chooses a daily contract with the rest of the plant: every day of every weather year it must deliver that "
+        "tonnage, and it can buffer with the store, make less, or burn hydrogen in the LM6000 in place of battery output. "
+        "Left to choose, it signs " + _join(_ch) + "." + _lo_hi + " Winter is the problem: from November to February the PV and "
+        "battery have little to spare and the turbine is running, so every tonne promised for a winter day has to be made in "
+        "summer and held for months. Held for one cycle a year, even a salt cavern at USD 30 per kg costs more to own than "
+        f"the USD {F['h2_price']} a kg of hydrogen it holds is worth.")
+    _p2 = []
+    for n, ref, site in ((RGDC5, RGS, "Ras Ghareb"), (BBWDC10, BBW, "Benban with wind")):
+        if n in C and ref in C:
+            d, dr, o, orf = C[n]["design"], C[ref]["design"], ops(n), ops(ref)
+            _p2.append(
+                f"Held at {_tpd(n):.0f} t a day at {site}, the contract costs USD {tar(n) - tar(ref):.1f} per MWh more than "
+                f"selling as made (USD {kwh(tar(n))} per kWh): the store grows from {dr['h2_store_t']:,.0f} to "
+                f"{d['h2_store_t']:,.0f} t, the electrolyser from {dr['ely_mw']:,.0f} to {d['ely_mw']:,.0f} MW and the "
+                f"battery from {dr['bess_mwh']:,.0f} to {d['bess_mwh']:,.0f} MWh, and the plant sells "
+                f"{o['h2_sold_t'] / 1000:.1f} kt a year where it sold {orf['h2_sold_t'] / 1000:.1f} kt as made, burning "
+                f"{o.get('h2_to_gt_t', 0.0) / 1000:.1f} kt in the turbine")
+    F["contract_paragraph_2"] = (". ".join(_p2) + ".") if _p2 else ""
+    # what one more tonne a day of contract costs, from the sweep: USD/MWh per t/day x 876 GWh / 365 t = USD per kg
+    _p3 = []
+    for case, lab in (("W_rg_salt_daily5_robust", "Ras Ghareb"), ("W_bb_cavern_daily10_robust", "Benban with wind")):
+        pts = _sw("contract", case)
+        if not pts:
+            continue
+        p0 = _at(pts, 0) or min(pts, key=lambda p: p["x"])
+        pc = _opt(pts)
+        if pc["x"] - p0["x"] > 0.5:
+            slope = (pc["tariff"] - p0["tariff"]) / (pc["x"] - p0["x"])
+            per_kg = slope * (ops(case)["load_mwh"] / 365.0) / 1000.0
+            _p3.append(f"at {lab} each tonne a day of contract, up to {pc['x']:.0f}, adds about USD {slope:.2f} per MWh, "
+                       f"about USD {per_kg:.2f} per kg of hydrogen delivered on top of the USD {F['h2_price']} it earns, so a "
+                       f"buyer would have to pay about USD {float(F['h2_price']) + per_kg:.2f} per kg for a level supply")
+    F["contract_paragraph_3"] = ("Measured against no contract, " + "; ".join(_p3) + ". ") if _p3 else ""
+    F["contract_paragraph_3"] += (
+        "What the plant does with hydrogen it cannot sell on the day is the point the contract turns on. It keeps what the "
+        "store can hold, makes less of it, or burns it in the LM6000 in place of battery output; burning it returns only a "
+        "quarter of the energy that made it, so the optimiser sizes the store and electrolyser so that little is burned for "
+        "that reason. Without a buyer for surplus at the gate, all three plants above sit between their no-sales and "
+        "sold-as-made designs.")
+    F["contract_title"] = "A level daily contract costs more the larger it is"
+for k in ("contract_paragraph_1", "contract_paragraph_2", "contract_paragraph_3", "contract_title"):
+    F.setdefault(k, "")
 
 # ---- the wind section's text ----
 if WS and BBW in C and RGS in C:

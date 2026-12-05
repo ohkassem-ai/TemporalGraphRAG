@@ -148,7 +148,7 @@
         R.table(fig, [o.xName].concat(WD[key].flatMap((s) => [s.name + ': tariff, USD/MWh', 'H2 made, t/yr'])),
           Array.from(new Set(WD[key].flatMap((s) => s.pts.map((p) => p.x)))).sort((a, b) => a - b).map((x) => [fmt(x)].concat(WD[key].flatMap((s) => {
             const p = s.pts.find((q) => q.x === x);
-            return p ? [fmt(p.tariff, 1) + (p.opt ? ' (optimum)' : ''), fmt(p.h2)] : ['', ''];
+            return p ? [fmt(p.tariff, 1) + (p.opt ? ' (' + (s.mark || 'optimum') + ')' : ''), fmt(p.h2)] : ['', ''];
           }))));
       });
     };
@@ -163,6 +163,8 @@
       xTitle: (x) => fmt(x) + ' MW electrolyser' });
     sweepChart('fig-store-sweep', 'store', 'tariff', { xName: 'Cavern, t', xLabel: 'Usable hydrogen in the salt cavern fixed at, tonnes (everything else re-optimised)', yUnit: 'USD/MWh',
       xMin: 0, yMin: (WD.store_range || [60, 140])[0], yMax: (WD.store_range || [60, 140])[1], xTitle: (x) => fmt(x) + ' t usable', forceLegend: true });
+    sweepChart('fig-contract-sweep', 'contract', 'tariff', { xName: 'Contract, t/day', xLabel: 'Hydrogen sold every day under the contract, tonnes (everything else re-sized)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: (WD.contract_range || [60, 140])[0], yMax: (WD.contract_range || [60, 140])[1], xDigits: 1, xTitle: (x) => fmt(x, 1) + ' t a day' });
     if (WD.cavern) {
       let cvk = WD.cavern.first;
       const MI = MON.map((_, i) => i), MT = MON.map((m, i) => ({ value: i, label: m.slice(0, 1) }));

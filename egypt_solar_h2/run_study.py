@@ -185,14 +185,17 @@ def cases() -> dict:
     # The optimiser sizes the contract with the plant; the store carries hydrogen from the months it is made to the
     # months it is short, and what the store cannot hold is either not made or burned in the LM6000 in place of
     # battery output. A day the plant cannot deliver counts as a failure in the robust sizing, like a short hour.
+    # Left free, the optimiser may choose a contract of zero (all hydrogen to the turbine); the cases with a contract
+    # fixed at a level show what holding it costs, and sweep.py over h2_sale_tpd gives the whole curve.
     DAILY = {"h2_sale_daily": True}
-    c["W_rg_salt_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY}, hourly=True, **R)
-    c["W_rg_salt_daily_band10_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY, "h2_sale_band": 0.10}, **R)
-    c["W_rg_salt_daily_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY, "diesel_price_per_l": 1.00},
-                                            hourly=True, **R)
+    c["W_rg_salt_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY}, **R)
+    c["W_rg_salt_daily5_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY}, fixed=dict(h2_sale_tpd=5.0),
+                                        hourly=True, **R)
+    c["W_rg_salt_daily_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY, "diesel_price_per_l": 1.00}, **R)
     c["W_bb_cavern_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, **DAILY}, hourly=True, **R)
-    c["L_lean_cavern_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, **DAILY}, hourly=True, **R)
-    c["L_steel_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **DAILY}, **R)
+    c["W_bb_cavern_daily10_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, **DAILY},
+                                           fixed=dict(h2_sale_tpd=10.0), hourly=True, **R)
+    c["L_lean_cavern_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, **DAILY}, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
     # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.
