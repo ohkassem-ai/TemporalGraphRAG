@@ -256,6 +256,7 @@ python verify/chain/chained_years.py L_lean_cavern_robust F_recommended   # 2005
 python verify/chain/winter_years.py L_lean_cavern_robust F_recommended    # July-to-June years, each winter in one piece
 python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300   # horizon, skill, margin, buffer
 python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300 1.0 0.02 24 1   # + start failures
+python verify/wind/xcheck.py ERA5_DIR GWA_DIR   # Benban and Ras Ghareb wind against ERA5 100 m and the Global Wind Atlas
 python report_data.py && python make_report.py   # results/summary.json, results/RESULTS.md, report/index.html
 ```
 
@@ -266,7 +267,9 @@ design it was run on (`design_sig`); `report_data.py` ignores rows whose signatu
 `robust_ok: false` and flagged in the report tables.
 
 `build_resource.py` and `build_nasa.py` rebuild the weather files in `data/` from raw PVGIS and NASA POWER
-downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`).
+downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`). The wind cross-check reads ERA5 from
+`archive-api.open-meteo.com` and the Global Wind Atlas from `globalwindatlas.info` (files served by
+`gwa.cdn.nazkamapps.com`); the download URLs are in the script's docstring.
 
 ## Files
 
