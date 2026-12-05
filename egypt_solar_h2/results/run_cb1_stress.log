@@ -7,3 +7,4 @@ W_split_diesel_robust              pv95  years short  4  unserved    5578.2 MWh 
 W_split_cavern_robust              pv95  years short  4  unserved    5339.3 MWh  hours    139  sold    2319 t  62s
 W_bb_diesel_w078_robust            pv95  years short  2  unserved    2171.7 MWh  hours     86  sold       0 t  74s
 W_bb_cavern_w078_robust            pv95  years short  5  unserved    3906.5 MWh  hours    155  sold    3742 t  77s
+W_bb_h2asmade_e20_w078_robust      pv95  years short  3  unserved    1906.7 MWh  hours     82  sold    2062 t  79s
