@@ -158,48 +158,58 @@ def wind_summary(cases: dict) -> dict:
 LIVES = (25, 30, 35, 40, 45, 50)
 LIFE_CASES = ("L_diesel_turbine_robust", "P_diesel_own_robust", "L_lean_cavern_robust", "P_cavern_own_robust",
               "F_recommended", "W_bb_diesel_robust", "W_bb_cavern_robust", "W_rg_salt_robust", "W_split_cavern_robust")
-EVENT = {"pv_mwac": "PV inverters replaced", "bess_mw": "Battery inverters (PCS) replaced", "bess_mwh": "Battery DC blocks replaced",
-         "wind_mw": "Wind farm repowered", "ely_mw": "Electrolyser balance of plant refurbished",
-         "gt_mw_iso": "LM6000 life-extension package", "h2_store_t": "Fuel store refurbished",
-         "grid_x_mw": "Export connection refurbished", "csp_field_mwt": "CSP refurbishment", "tes_mwht": "CSP refurbishment",
-         "pb_mwt": "CSP refurbishment", "heater_mw": "CSP refurbishment"}
+BOP_EVENT = "Common facilities: substation, SCADA, buildings, HV transformer"
+PLANT_EVENT = {"bop": BOP_EVENT, "gridcode": "Plant controller upgraded to the grid code then"}
+
+
+EXT_P = 0.8            # probability that the extension happens (range 0.6-0.95), for the expected LCOE
+EARLY_REFI_YEAR = 5    # S4, an upside case: the first loan refinanced at the end of this year
 
 
 def structures(fin):
-    """The financing structures compared for a long life."""
-    return {"S1": replace(fin, refi_capex_share=0.0),                 # refurbishment paid by equity
-            "S2": fin,                                                # refurbishment 70% debt-financed
-            "S3": replace(fin, relever_year=fin.debt_tenor + 1)}      # S2 + re-levered when the first loan is repaid
+    """The financing structures compared. A life past 25 years assumes a second contract signed in fin.ppa2_sign."""
+    long_ = fin.life > fin.ppa1_end
+    return {"S1": replace(fin, refi_capex_share=0.0),                              # refurbishment paid by equity
+            "S2": replace(fin, mra_years=3),                                       # refurbishment loans
+            "S3": replace(fin, relever_year=fin.ppa2_sign if long_ else None,      # S2 + re-levered on the new contract
+                          mra_years=3),
+            "S4": replace(fin, relever_year=fin.ppa2_sign if long_ else None,      # S3 + first loan refinanced in year 5
+                          early_refi_year=EARLY_REFI_YEAR, mra_years=3)}
 
 
 def refurb_schedule(A, design: dict) -> list:
-    """Capitalised events of a life, by component and year, in year-1 USD."""
-    cc = M.component_costs(A)
-    rows, bop = [], {}
-    for k, v in cc.items():
+    """Events of a life by year, in year-1 USD: the replacements inside the first 25 years (base=True, as in the
+    25-year model), the events after them, and PV module swaps summed by rate band."""
+    agg = {}
+    # events the 25-year plant has as well
+    in_base = {(e["year"], e["event"]) for v in M.component_costs(A.with_(fin_life=A.fin.ppa1_end)).values()
+               for e in v["events"]}
+    for k, v in M.component_costs(A).items():
         q = design.get(k, 0.0)
         if q <= 0:
             continue
-        for yr, amt in v["capital"].items():
-            b = A.bop_refurb_frac * v["capex"] if yr == A.bop_refurb_year and A.fin.life - yr >= A.ext_min_left else 0.0
-            if b:
-                bop[yr] = bop.get(yr, 0.0) + b * q
-            own = (amt - b) * q
-            if own > 1.0:
-                lab = EVENT.get(k, k)
-                if k == "pv_mwac" and yr == A.pv_repower_year:
-                    lab = "PV repowered: modules, tracker drives, DC cabling"
-                rows.append(dict(component=k, event=lab, year=yr, usd=own))
-    for yr, v in bop.items():
-        rows.append(dict(component="bop", event="Common facilities: substation, switchgear, SCADA, buildings", year=yr, usd=v))
-    # replacements inside the first 25 years, in every plant (expensed in the cash flows, as in the 25-year model)
-    N, own = A.fin.life, 1.0 + A.bess_owner_adder
-    base = [("pv_mwac", "PV inverters replaced", A.pv_inverter_repl_year, A.pv_inverter_repl_per_kwac * 1000.0),
-            ("bess_mw", "Battery inverters (PCS) replaced", A.bess_pcs_repl_year, A.bess_pcs_repl_per_kw * 1000.0),
-            ("bess_mwh", "Battery DC blocks replaced", A.bess_repl_year, A.bess_repl_per_kwh * 1000.0)]
-    for k, lab, yr, unit in base:
-        if design.get(k, 0.0) > 0 and yr <= min(A.capital_after_year, N - A.repl_min_left):
-            rows.append(dict(component=k, event=lab, year=yr, usd=unit * design[k], base=True))
+        for e in v["events"]:
+            lab = PLANT_EVENT.get(e["event"], e["event"])
+            comp = e["event"] if e["event"] in PLANT_EVENT else k
+            key = (e["year"], lab)
+            r = agg.setdefault(key, dict(component=comp, event=lab, year=e["year"], usd=0.0,
+                                         base=(e["year"], e["event"]) in in_base))
+            r["usd"] += e["usd"] * q
+        bands = sorted(A.pv_swap_rates)
+        for i, (y0, rate) in enumerate(bands):
+            y1 = (bands[i + 1][0] - 1) if i + 1 < len(bands) else A.fin.life
+            tot = sum(v for y, v in v.get("swaps", {}).items() if y0 <= y <= y1) * q
+            if tot > 0:
+                lab = "PV failed modules swapped, years %d-%d (%.1f %% of DC a year)" % (y0, min(y1, A.fin.life), 100 * rate)
+                agg[(y0, lab)] = dict(component=k, event=lab, year=y0, usd=tot, base=False)
+    dev = M.ext_dev_years(A)
+    for j in range(0, len(dev), 3):
+        lab = ("Second" if j == 0 else "Third") + " contract, permits and lenders' due diligence"
+        agg[(dev[j], lab)] = dict(component="ext", event=lab, year=dev[j], usd=A.ext_dev_usd, base=False)
+    rows = [r for r in agg.values() if r["usd"] > 1.0]
+    for r in rows:
+        if not r["base"]:
+            r.pop("base")
     return sorted(rows, key=lambda r: (r["year"], -r["usd"]))
 
 
@@ -219,15 +229,37 @@ def life_summary(cases: dict, S: dict) -> dict:
             fin = replace(A.fin, elec_revenue_levy=A.land_levy)
             s = M.streams(A, d, ops)
             s_all = replace(s, energy_mwh=s.energy_mwh + s.export_mwh, export_mwh=0.0)
+            s0a = replace(s0, energy_mwh=s0.energy_mwh + s0.export_mwh, export_mwh=0.0)
             r = dict(life=life, lcoe=F.lcoe(s_all, fin), refurb_usd=sum(s.capital.values()),
-                     replace_usd=sum(v for y, v in s.sustaining.items()))
+                     replace_usd=sum(v for y, v in s.sustaining.items()),
+                     # every event the 25-year plant does not have, PV module swaps and arranging contracts included
+                     ext_usd=sum(e["usd"] for e in refurb_schedule(A, cases[name]["design"]) if not e.get("base")),
+                     # the same with one discount rate for the whole life, with a tariff flat in nominal USD, and
+                     # weighted by the chance that the extension happens
+                     lcoe_one_rate=F.lcoe(s_all, replace(fin, wacc_late=None)),
+                     lcoe_flat=F.lcoe(s_all, replace(fin, tariff_escalation=0.0)),
+                     lcoe_exp=F.lcoe_expected(s_all, fin, s0a, fin0, EXT_P) if life > fin.ppa1_end else None)
+            if life >= 45:      # stress case: the PV modules repowered in year 30
+                Ar = A.with_(pv_repower=True)
+                sr = M.streams(Ar, d, ops)
+                r["lcoe_pv_repower"] = F.lcoe(replace(sr, energy_mwh=sr.energy_mwh + sr.export_mwh, export_mwh=0.0), fin)
             for key, f in structures(fin).items():
                 t = F.tariff_for_equity_irr(s, f)
+                if f.early_refi_year:
+                    # a tariff that counts on the refinancing must still let the first loan be covered until then
+                    t = max(t, F.tariff_for_min_dscr(s, f, f.early_refi_dscr, f.early_refi_year))
                 e = F.evaluate(s, f, t)
                 # loan amounts in year-1 (2026) dollars, like the refurbishment costs
-                r[key] = dict(tariff=t, min_dscr=e["min_dscr"], refi_debt=e["refi_debt_real"] - e["relever_real"],
-                              relever=e["relever_real"], equity=e["equity"])
-            r["ext_price"] = F.extension_price(s_all, fin, lc25, 25) if life > 25 else None
+                r[key] = dict(tariff=t, min_dscr=e["min_dscr"], refi_debt=e["refi_debt_real"], relever=e["relever_real"],
+                              early=e["early_refi_real"], early_net=e["early_refi_net_real"], equity=e["equity"],
+                              ppa2=t * f.ppa2_share if life > f.ppa1_end and f.ppa2_share is not None else None)
+            if life > 25:
+                # the extension as its own decision: the cash flows it adds to a plant closed at 25
+                r["ext_price"] = F.extension_price(s_all, fin, s0a, fin0, lc25)
+                r["ext_price_fid"] = F.extension_price(s_all, fin, s0a, fin0, lc25, rate=fin.wacc)
+                r["ext_share"] = r["ext_price"] / rows[0]["S2"]["tariff"]      # of the first contract's tariff
+            else:
+                r["ext_price"] = None
             rows.append(r)
         # the 50-year plant's refurbishment, and its debt through life under each structure
         A50 = A0.with_(fin_life=max(LIVES))
@@ -251,6 +283,9 @@ def life_summary(cases: dict, S: dict) -> dict:
             st = structures(fin)
             out["reopt"][name] = dict(life=A.fin.life, design=j["design"], lcoe=F.lcoe(s, fin),
                                       tariff={k: F.tariff_for_equity_irr(s, f) for k, f in st.items()})
+    # one-year sizing for 25, 35 and 50 years (verify/life/reopt_one_year.py)
+    p = os.path.join(HERE, "verify", "life", "reopt_one_year.json")
+    out["reopt1"] = json.load(open(p)) if os.path.exists(p) else {}
     return out
 
 

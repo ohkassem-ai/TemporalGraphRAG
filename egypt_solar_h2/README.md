@@ -107,14 +107,95 @@ NASA POWER and PVGIS downloads.
   the price beats the marginal cost of the source, so on own-tariff terms the energy comes from PV and battery
   headroom, not from turbine fuel (about 174 USD/MWh of diesel or hydrogen at diesel parity).
 - **LCOE**: the year-1 price, indexed at 2.3 % a year, that sets the after-tax NPV at the WACC (8.27 %) to zero, over
-  25 years of operation after a 2-year build. The report's LCOE counts every kWh sold, firm and peak. The tariff
+  25 years of operation after a 2-year build (years after 25, for longer lives, at 9.25 %). The report's LCOE counts every kWh sold, firm and peak. The tariff
   for a 14 % equity return is higher because the 70 % debt is repaid over 18 years.
 - **Equipment lives inside the 25 years**: PV inverters replaced in year 14 and modules topped up each year for
   0.5 %/yr degradation; battery cells topped up each year (1.2 USD/kWh-yr), DC blocks replaced in year 20
   (55 USD/kWh) and inverters in year 15; electrolyser stacks every 80,000 h (16 % of capex, charged per MWh);
   LM6000 overhauls in its 9 USD/MWh running cost plus 20 USD/kW-yr. Parts that outlast 25 years (modules, caverns,
   turbine casing, grid connection) get no residual value, and 2 % of capex is spent on decommissioning.
-  `fin_life = 30` re-prices a plant over 30 years with a second set of inverters and fresh battery augmentation.
+  `fin_life` from 30 to 50 re-prices a plant over a longer life (next section).
+
+## Lives of 30 to 50 years: refurbishment and refinancing
+
+`fin_life` sets the operating life. A 25-year plant is unchanged by everything below except the wind fade, which
+applies from year 1. Values were set with a review panel of three specialists (PV and wind; storage, hydrogen and
+turbine; finance and tax), each proposal challenged by a second reviewer, from recalled sources: web search was not
+available, and only PwC's Egypt tax summary was read online. Low-high ranges are given where the panel gave them.
+
+- **Rules** (`params.py`, life block): a periodic replacement is made only if 5 operating years follow it
+  (`repl_min_left`; 8 for battery DC blocks and PCS after year 25, `bess_late_min_left`, otherwise the old blocks
+  are kept with 2.5 USD/kWh-yr augmentation and the PCS gets a 5 USD/kW refresh); a life-extension package only if
+  10 do (`ext_min_left`); a full repowering only if 15 do (`repower_min_left`). Otherwise the part runs to the end,
+  repaired out of O&M.
+- **PV runs on** (`pv_repower = False`): no full repowering. Module fade is 0.7 %/yr in years 26-35 and 0.9 %/yr
+  after (range 0.5-1.4), made up by augmentation; failed modules are swapped string by string at 0.3 %, 1 % and 2 %
+  of the DC a year in years 26-30, 31-40 and 41-50 (pessimistic 0.5/2.0/3.5) at 160 USD/kWdc plus 7 % owner's
+  costs, and each kWdc swapped for a higher-power module adds 0.5 kWdc, which is credited against augmentation.
+  Inverters in years 14, 28 and 42 (10 % more after year 25 for the grid code then); tracker drives in year 25
+  (15 USD/kWdc) and year 40 (10); transformer oil in year 25 (1 USD/kWac); string cables and connectors in year 30
+  (8 USD/kWdc); MV transformers in year 35 (15 USD/kWac); piles 3 USD/kWdc at Benban, 20 at Ras Ghareb. PV kit
+  bought after year 25 costs 1 %/yr less in real terms from 2026, floor 75 %. `pv_repower = True` is the stress case:
+  new modules in year 30 at 180 USD/kWdc; it costs about 0.7-0.8 USD/MWh more at 45-50 years.
+- **Wind**: life-extension packages of 40 USD/kW (to 30 years) or 75 (to 35-40) in year 25, a second at 120 USD/kW
+  in year 35 for 40 years (range 60-250); for 45-50 years a repowering in year 30 at 75 % of greenfield before
+  owner's costs (range 70-95 %), turbines 0.5 %/yr cheaper in real terms to a floor of 85 %, with a quarter of a
+  year's wind lost while it is staged (charged at 85 USD/MWh). No turbine runs past 40 without a repowering. Output
+  fades 0.2 %/yr from year 1 (range 0.1-0.5) and availability falls 1 point in years 21-30 and 2 after, both reset
+  by a repowering; the lost energy is charged at 60 USD/MWh. The optimiser does not see the fade.
+- **Storage, hydrogen, turbine**: battery DC blocks again in year 40 (50 USD/kWh), battery MV transformers in year 35
+  (10 USD/kW); electrolyser balance of plant, rectifier and controls (17 % of electrolyser capex) and compressors
+  (60 % of theirs) in year 25, transformers in year 35, controls again in year 40; fuel store in year 30 (steel tubes
+  6 %, rock cavern 8 %, diesel tank 15 %) or year 25 (salt cavern 20 %, a well workover); LM6000 package in year 30
+  (14 %), or a 4 % controls and inspection event when only 5-9 years follow; common facilities 1.5 % of MW-scaled
+  capex in year 30 and 1 % in year 40 (0.3 % for protection and SCADA only when 5-9 years follow); export connection
+  15 % in year 30; 0.5 % of capex for the grid code in year 26. Fixed O&M ageing from year 26 by part: PV +10/20/30 %
+  (years 26/31/41), wind +30/40/55 % (26/31/36; less after a repowering), electrolyser and LM6000 +15 %, battery
+  +5 %, the rest +10 %.
+- **Costs and accounting**: every event after year 25, and every refurbishment, carries 7 % owner's costs
+  (`refurb_owner_frac`) and 10 % contingency and customs (`refurb_contingency`). Refurbishments and repowering are
+  capitalised and written off straight line over min(6, years left) (`Fin.dep_years_capital`: Egypt's 25 % declining
+  balance with the 30 % first-year allowance, in present-value terms); periodic replacements are expensed in every
+  year, as in the 25-year model. Tax losses expire after 5 years (`Fin.loss_cf_years`). USD 2.7 m is spent over
+  years 21-23 to arrange a second contract, and again over years 36-38 for a third.
+- **Contracts** (`Fin.ppa*`): the first PPA ends in year 25; a second is signed in year 23 and runs to year 40 (or
+  the end of life); a third, signed in year 38, covers years 41-50. The later ones pay `ppa2_share` (60 %, range
+  35-90 %) of the first contract's indexed price in the tariff calculations. Neither the PPA nor the NREA usufruct
+  gives a right to renew.
+- **LCOE over a long life**: one indexed price for the whole life, with years 26 on discounted at `Fin.wacc_late`
+  (9.25 %, range 8.3-10.5 %: no development-bank loans or guarantees for an extension, and Egypt's USD bonds yield
+  8.6-9.5 %). `report_data` also reports it with the WACC for all years, with a tariff flat in nominal USD, and as
+  an expected value with an 80 % chance of the extension (`finance.lcoe_expected`; otherwise the plant closes at 25).
+- **Extension price**: `finance.extension_price` gives the year-1-indexed price the years after 25 must earn for the
+  extension, valued as its own decision at `Fin.wacc_ext` (9.25 %), to break even, if years 1 to 25 earn the
+  25-year LCOE.
+- **Financing structures** (`report_data.structures()`; `Fin.refi_*`, `relever_*`, `early_refi_*`, `mra_years`):
+  - S1: equity pays for the refurbishments.
+  - S2: loans for 70 % of each refurbishment, and from year 23 of each one-off replacement, of USD 20 m or more, at
+    8.5 % over up to 10 years, maturing 2 years before the contract in force ends, with a 1.75 % fee and
+    USD 0.75 m of costs; a maintenance reserve funded over the 3 years before each event.
+  - S3 (headline): also re-levered in year 23 with a loan of up to 10 years at 8.5%, sculpted so that contracted
+    electricity cash flow (hydrogen left out) at the second contract's price covers all debt service 1.40 times;
+    proceeds to equity.
+  - S4 (upside only): also the first loan refinanced at the end of year 5 into a loan to year 21 at 8 %, sculpted to
+    1.35, with a 1.75 % fee and USD 1 m of costs; the tariff is raised where needed to keep the first loan covered
+    1.35 times until then.
+
+  The LCOE is the same under all four, since it is set on cash flow before debt. Only the tariff for a 14 % equity
+  return changes, and little: at 14 % a dollar earned in year 30 is worth about 1.5 cents at financial close.
+  Cover is measured on cash flow before reserve funding, with replacements paid from the reserve or a loan added
+  back.
+- **Re-sized designs**: `verify/life/reopt_one_year.py` sizes the diesel-backed and rock-cavern plants on 2009 for
+  25, 35 and 50 years and prices each design over each life. A longer life lowers the optimiser's capacity costs by
+  only 3 to 5 %, so the designs change little.
+- **Not modelled**: the battery augmentation pause after a block replacement is kept at 5 years (the panel suggested
+  2); electrolyser stacks are charged per MWh, not per operating hour with a calendar floor; no plant output is
+  lost while a battery block campaign or a PV or LM6000 refurbishment is under way; no residual value at the end;
+  Egypt's thin-capitalisation limit (interest deductible on debt up to twice equity, Law 151 of 2026) is not
+  applied to the re-levering; dividends to foreign holders pay 10 % withholding tax, outside the
+  14 % equity return; a payout as large as the re-levering needs a capital reduction or shareholder-loan
+  repayments under Companies Law 159/1981; land for augmentation to year 50 (about 30 % more rows) must be secured
+  at the start.
 
 ## Fuel prices: long run and late 2026
 
@@ -221,3 +302,6 @@ August 2026 (about -0.1 %); tax losses expire after five years (no effect with s
 - A 100 % hydrogen LM6000 and a lined rock cavern for hydrogen are not yet commercially proven. Benban stands
   on Nubian sandstone; the nearest granite is around Aswan, about 40 km away.
 - Grid connection beyond the fence, VAT and customs duty are not costed.
+- Refurbishment costs, wear-out rates and timings for lives beyond 25 years are recalled, not quoted. Lives beyond
+  25 years assume a second contract (and a third past 40) and renewed land, licence and grid rights; only the cost of
+  arranging them is counted, and the price they pay (60 % of the first) is a judgement.

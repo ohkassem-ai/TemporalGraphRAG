@@ -1,0 +1,14 @@
+L_diesel_turbine_robust: sized in 33s
+L_diesel_turbine_life35_robust: sized in 29s
+L_diesel_turbine_life50_robust: sized in 29s
+L_diesel_turbine_robust sized for 25 {'pv_mwac': 349.7, 'bess_mw': 200.0, 'bess_mwh': 1348.9, 'h2_store_t': 306.2, 'gt_mw_iso': 50.0} {25: 73.52, 35: 67.43, 50: 64.88}
+L_diesel_turbine_robust sized for 35 {'pv_mwac': 351.8, 'bess_mw': 201.1, 'bess_mwh': 1358.0, 'h2_store_t': 303.2, 'gt_mw_iso': 50.0} {25: 73.48, 35: 67.36, 50: 64.79}
+L_diesel_turbine_robust sized for 50 {'pv_mwac': 352.3, 'bess_mw': 201.5, 'bess_mwh': 1358.9, 'h2_store_t': 302.5, 'gt_mw_iso': 50.0} {25: 73.47, 35: 67.35, 50: 64.77}
+L_lean_cavern_robust: sized in 45s
+L_lean_cavern_life35_robust: sized in 50s
+L_lean_cavern_life50_robust: sized in 50s
+L_lean_cavern_robust sized for 25 {'pv_mwac': 383.3, 'bess_mw': 220.8, 'bess_mwh': 1462.7, 'ely_mw': 10.5, 'h2_store_t': 396.0, 'gt_mw_iso': 50.0} {25: 78.5, 35: 71.29, 50: 68.19}
+L_lean_cavern_robust sized for 35 {'pv_mwac': 383.0, 'bess_mw': 220.9, 'bess_mwh': 1463.0, 'ely_mw': 10.7, 'h2_store_t': 396.2, 'gt_mw_iso': 50.0} {25: 78.49, 35: 71.29, 50: 68.19}
+L_lean_cavern_robust sized for 50 {'pv_mwac': 382.9, 'bess_mw': 221.0, 'bess_mwh': 1462.0, 'ely_mw': 10.9, 'h2_store_t': 396.4, 'gt_mw_iso': 50.0} {25: 78.49, 35: 71.28, 50: 68.18}
+REOPT_DONE
+REOPT_DONE

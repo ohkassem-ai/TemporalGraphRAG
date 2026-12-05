@@ -106,85 +106,192 @@ def _years(first: int, every: int | None, N: int, min_left: int) -> list:
     return out
 
 
+def store_kind(A: Assumptions) -> str:
+    """What the fuel store is: a diesel tank, a salt cavern, a lined rock cavern or steel tubes."""
+    if A.gt_fuel_buy_diesel_per_l is not None or A.h2_store_per_kg <= 10.0:
+        return "diesel"
+    if A.h2_cushion_kg_per_kg > 0.0:
+        return "salt"
+    return "rock" if A.h2_store_per_kg <= 300.0 else "tubes"
+
+
 def component_costs(A: Assumptions) -> dict:
     """Per unit of each LP capacity variable: overnight capex, fixed O&M (USD/yr), sustaining capex by year
-    (expensed) and life-extension refurbishment by year (capitalised)."""
+    (expensed), capitalised events by year, and the list of events (year, label, USD, capitalised or not)."""
     N = A.fin.life
     m2 = R.csp_design_factors()["mirror_m2_per_mwt"]
     ind = (1.0 + A.csp_indirect) * A.csp_cost_mult
     adder = 1.0 + A.integration_adder
+    own_r = 1.0 + A.refurb_owner_frac + A.refurb_contingency
+    late = lambda y: y > A.capital_after_year
+    # real price of kit bought in operating year y, against 2026
+    pv_real = lambda y: max(A.pv_real_floor, (1.0 - A.pv_real_decline) ** (y + A.cod_year_offset)) if late(y) else 1.0
+    wind_real = lambda y: max(A.wind_real_floor, (1.0 - A.wind_real_decline) ** (y + A.cod_year_offset))
     rep = lambda first, every=None: _years(first, every, N, A.repl_min_left)       # periodic replacement
-    ext = lambda first: _years(first, None, N, A.ext_min_left)                      # life-extension refurbishment
+    ext = lambda first: _years(first, None, N, A.ext_min_left)                      # life-extension package
+    rpw = lambda first: _years(first, None, N, A.repower_min_left)                  # full repowering
     c = {}
 
-    def add(key, capex, fom, sustaining=None, insured=False, refurb=None, refurb_base=None, replace_=None):
-        """refurb: {year: share of refurb_base (default: this component's own capital cost before the adder)};
-        replace_: {year: USD} periodic replacements, expensed within the base life and capitalised after it."""
-        base = capex if refurb_base is None else refurb_base
+    def add(key, capex, fom, sustaining=None, insured=False, events=(), age=None, mw_scaled=True):
+        """events: (year, label, USD per unit before owner's costs, kind); kind "replace" is a periodic replacement,
+        expensed (as in the 25-year model), "refurb" a refurbishment or repowering, capitalised. Events after
+        capital_after_year carry owner's costs and contingency. age: fixed O&M uplift schedule ((from_year, extra
+        share), ...). mw_scaled: the common facilities' refurbishment is charged on this capex."""
         capex *= adder
-        sus = dict(sustaining or {})
-        late = {}
-        for yr, amt in (replace_ or {}).items():
-            tgt = late if yr > A.capital_after_year else sus
-            tgt[yr] = tgt.get(yr, 0.0) + amt
-        for yr in range(A.fom_age_year, N + 1):           # older plant needs more corrective maintenance
-            sus[yr] = sus.get(yr, 0.0) + A.fom_age_uplift * fom
-        capital = dict(late)
-        for yr in ext(A.bop_refurb_year):                  # common facilities: substation, switchgear, SCADA, buildings
-            capital[yr] = capital.get(yr, 0.0) + A.bop_refurb_frac * capex
-        for yr, share in (refurb or {}).items():
-            capital[yr] = capital.get(yr, 0.0) + share * base * adder
+        sus, capital, evs = dict(sustaining or {}), {}, []
+        for yr, lab, usd, kind in events:
+            if usd <= 0.0 or yr > N:
+                continue
+            usd = usd * (own_r if kind == "refurb" or late(yr) else 1.0)
+            if kind == "replace":
+                sus[yr] = sus.get(yr, 0.0) + usd
+            else:
+                capital[yr] = capital.get(yr, 0.0) + usd
+            evs.append(dict(year=yr, event=lab, usd=usd, capital=kind != "replace"))
+        bop = [(y, A.bop_refurb_frac) for y in ext(A.bop_refurb_year)] + [(y, A.bop_refurb2_frac) for y in ext(A.bop_refurb2_year)]
+        if not ext(A.bop_refurb_year):                     # 5-9 years left: protection and controls only
+            bop += [(y, A.bop_controls_frac) for y in rep(A.bop_refurb_year)]
+        for y, frac in (bop if mw_scaled else ()):       # common facilities: substation, SCADA, buildings, HV transformer
+            capital[y] = capital.get(y, 0.0) + frac * capex * own_r
+            evs.append(dict(year=y, event="bop", usd=frac * capex * own_r, capital=True))
+        for y in rep(A.capital_after_year + 1):            # the grid code in force when the second contract starts
+            capital[y] = capital.get(y, 0.0) + A.ext_gridcode_frac * capex
+            evs.append(dict(year=y, event="gridcode", usd=A.ext_gridcode_frac * capex, capital=True))
+        sched = sorted(age if age is not None else ((A.fom_age_year, A.fom_age_uplift),))
+        for yr in range(sched[0][0], N + 1):              # older plant needs more corrective maintenance
+            up = [u for y0, u in sched if y0 <= yr][-1]
+            sus[yr] = sus.get(yr, 0.0) + up * fom
         c[key] = dict(capex=capex, fom=fom + (0.0 if insured else A.insurance_pct * capex), sustaining=sus,
-                      capital=capital)
+                      capital=capital, events=evs)
 
+    # wind: life-extension packages, or a repowering when enough years follow it
     wind = A.wind_capex_per_kw * 1000.0
-    add("wind_mw", wind, A.wind_fom_per_kw * 1000.0, refurb={yr: A.wind_repower_frac for yr in ext(A.wind_repower_year)})
+    w_rp = rpw(A.wind_repower_year)
+    w_ev = [(y, "Wind farm repowered: new turbines, towers, foundations", A.wind_repower_frac * wind * wind_real(y), "refurb")
+            for y in w_rp]
+    if N > A.wind_ext_year:
+        long_ = not w_rp and N > A.wind_ext_year + 5
+        w_ev += [(y, "Wind turbines life-extension package", 1000.0 * (A.wind_ext_long_per_kw if long_ else A.wind_ext_short_per_kw),
+                  "refurb") for y in rep(A.wind_ext_year)]
+    if not w_rp:
+        w_ev += [(y, "Wind turbines second life-extension package", 1000.0 * A.wind_ext2_per_kw, "refurb")
+                 for y in rep(A.wind_ext2_year)]
+    add("wind_mw", wind, A.wind_fom_per_kw * 1000.0, events=w_ev,
+        age=A.fom_age_wind_repowered if w_rp else A.fom_age_wind)
 
+    # PV: augmentation holds output at nameplate. The modules run on with faster fade and a rising rate of failed modules
+    # swapped (a new, higher-power module adds DC, so augmentation is credited); trackers, cabling and transformers are
+    # renewed. A full repowering only in the stress case (A.pv_repower)
     pv_capex = A.pv_capex_per_kwdc * A.pv_dc_ac * 1000.0
-    pv_sus = {y: A.pv_degradation * A.pv_augment_cost_frac * pv_capex for y in range(2, N + 1)}
-    # inverters are replaced every pv_inverter_repl_year years while enough life remains
-    pv_inv = {yr: A.pv_inverter_repl_per_kwac * 1000.0 for yr in rep(A.pv_inverter_repl_year, A.pv_inverter_repl_year)}
-    pv_rp = A.pv_repower_per_kwdc * A.pv_dc_ac * 1000.0 / pv_capex      # repower as a share of the PV capex
-    add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus, insured=True,
-        refurb={yr: pv_rp for yr in ext(A.pv_repower_year)}, replace_=pv_inv)
+    dc = A.pv_dc_ac * 1000.0
+    p_rp = rpw(A.pv_repower_year) if A.pv_repower else []
+    ry = p_rp[0] if p_rp else None
+    def _fade(y):
+        if ry is not None and y >= ry:
+            return 0.0
+        return A.pv_degradation if y <= 25 else A.pv_degradation_26 if y <= 35 else A.pv_degradation_36
+    def _swap(y):
+        if ry is not None and y >= ry or not late(y):
+            return 0.0
+        return ([0.0] + [r for y0, r in sorted(A.pv_swap_rates) if y0 <= y])[-1]
+    pv_sus = {}
+    for y in range(2, N + 1):
+        sw = _swap(y)
+        aug = max(_fade(y) - A.pv_swap_aug_credit * sw, 0.0)
+        pv_sus[y] = aug * A.pv_augment_cost_frac * pv_capex
+        if sw > 0:                              # swaps, with owner's costs, at the real price of kit then
+            pv_sus[y] += sw * A.pv_swap_per_kwdc * dc * (1.0 + A.refurb_owner_frac) * pv_real(y)
+    inv = rep(A.pv_inverter_repl_year, A.pv_inverter_repl_year)
+    if ry is not None:          # the replacement due just before a repowering moves to it; the next follows 14 years on
+        inv = [y for y in inv if y < ry - 2] + [ry] + _years(ry + A.pv_inverter_repl_year, A.pv_inverter_repl_year, N, A.repl_min_left)
+    inv_usd = A.pv_inverter_repl_per_kwac * 1000.0
+    p_ev = [(y, "PV inverters replaced", inv_usd * (1.0 + (A.grid_code_uplift if late(y) else 0.0)) * pv_real(y), "replace")
+            for y in inv]
+    p_ev += [(y, "PV repowered: new modules, cabling, MV transformers", A.pv_repower_per_kwdc * dc * pv_real(y), "refurb") for y in p_rp]
+    p_ev += [(y, "PV tracker drives and controllers refurbished", A.pv_tracker_refurb_per_kwdc * dc, "refurb")
+             for y in ([ry] if ry is not None else _years(A.pv_tracker_refurb_year, None, N, A.pv_tracker_min_left))]
+    pile = A.pv_structure_coast_per_kwdc if A.site == "ras_ghareb" else A.pv_structure_per_kwdc
+    p_ev += [(y, "PV piles and torque tubes remediated", pile * dc, "refurb") for y in ext(A.bop_refurb_year)]
+    if ry is None:              # renewed inside a repowering otherwise
+        p_ev += [(y, "PV transformer oil regenerated", A.pv_trafo_oil_per_kwac * 1000.0, "replace")
+                 for y in rep(A.capital_after_year)]
+        p_ev += [(y, "PV string cables and connectors renewed", A.pv_cable_per_kwdc * dc, "refurb") for y in ext(A.pv_cable_year)]
+        p_ev += [(y, "PV MV transformers and ring-main units replaced", A.pv_mv_trafo_per_kwac * 1000.0, "refurb")
+                 for y in ext(A.pv_mv_trafo_year)]
+        p_ev += [(y, "PV tracker drives and controllers renewed again", A.pv_tracker2_per_kwdc * dc, "refurb")
+                 for y in _years(A.pv_tracker2_year, None, N, A.pv_tracker_min_left)]
+    add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus, insured=True, events=p_ev,
+        age=A.fom_age_pv_repowered if p_rp else A.fom_age_pv)
+    c["pv_mwac"]["swaps"] = {y: _swap(y) * A.pv_swap_per_kwdc * dc * (1.0 + A.refurb_owner_frac) * pv_real(y)
+                             for y in range(2, N + 1) if _swap(y) > 0}
 
     csp_c = 1.0 + A.csp_constr_adder    # third construction year, expressed as a cost uplift
-    csp_rf = {yr: A.csp_refurb_frac for yr in ext(A.bop_refurb_year)}
+    csp_ev = lambda base: [(y, "CSP refurbishment", A.csp_refurb_frac * base, "refurb") for y in ext(A.bop_refurb_year)]
     field = ((A.csp_heliostat_per_m2 + A.csp_site_per_m2) * m2 + A.csp_rec_tower_per_kwt * 1000.0) * ind
-    add("csp_field_mwt", field * csp_c, A.csp_fom_pct * field, refurb=csp_rf, refurb_base=field)
+    add("csp_field_mwt", field * csp_c, A.csp_fom_pct * field, events=csp_ev(field))
     tes = A.csp_tes_per_kwht * 1000.0 * ind
-    add("tes_mwht", tes * csp_c, A.csp_fom_pct * tes, refurb=csp_rf, refurb_base=tes)
+    add("tes_mwht", tes * csp_c, A.csp_fom_pct * tes, events=csp_ev(tes), mw_scaled=False)
     pb = A.csp_pb_per_kwe * 1000.0 * A.csp_pb_gross_eff * ind
-    add("pb_mwt", pb * csp_c, A.csp_fom_pct * pb, refurb=csp_rf, refurb_base=pb)
+    add("pb_mwt", pb * csp_c, A.csp_fom_pct * pb, events=csp_ev(pb))
     heater = A.heater_per_kw * 1000.0 * ind
-    add("heater_mw", heater, 0.01 * heater, refurb=csp_rf)
+    add("heater_mw", heater, 0.01 * heater, events=csp_ev(heater))
 
     own = 1.0 + A.bess_owner_adder
     bp = A.bess_power_per_kw * 1000.0 * own
-    add("bess_mw", bp, A.bess_fom_pct * bp, insured=True,
-        replace_={yr: A.bess_pcs_repl_per_kw * 1000.0 for yr in rep(A.bess_pcs_repl_year, A.bess_pcs_repl_year)})
+    pcs = A.bess_pcs_repl_per_kw * 1000.0
+    # after year 25 blocks and PCS are replaced only if bess_late_min_left years follow
+    late_ok = lambda y: y <= A.capital_after_year or N - y >= A.bess_late_min_left
+    pcs_y = rep(A.bess_pcs_repl_year, A.bess_pcs_repl_year)
+    b_ev = [(y, "Battery inverters (PCS) replaced", pcs * (1.0 + (A.grid_code_uplift if y > A.capital_after_year else 0.0)), "replace")
+            for y in pcs_y if late_ok(y)]
+    b_ev += [(y, "Battery inverters (PCS) refreshed: fans, capacitors", A.bess_pcs_refresh_per_kw * 1000.0, "replace")
+             for y in pcs_y if not late_ok(y)]
+    b_ev += [(y, "Battery MV transformers replaced", A.bess_trafo_per_kw * 1000.0, "refurb") for y in ext(A.bess_trafo_year)]
+    add("bess_mw", bp, A.bess_fom_pct * bp, insured=True, events=b_ev, age=A.fom_age_bess)
     be = A.bess_energy_per_kwh * 1000.0 * own
     # capacity is held at nameplate by yearly augmentation; the DC blocks are replaced every bess_repl_year years
     # while enough life remains, and new cells carry five years of fade margin before augmentation starts again
-    repl = rep(A.bess_repl_year, A.bess_repl_year)
+    sched = rep(A.bess_repl_year, A.bess_repl_year)
+    repl = [r for r in sched if late_ok(r)]
+    kept = [r for r in sched if not late_ok(r)]              # blocks kept past 20 years: heavier augmentation to the end
     quiet = {y for r in repl for y in range(r, r + 6)}
-    be_sus = {y: A.bess_augment_per_kwh_yr * 1000.0 for y in range(2, N + 1) if y not in quiet}
-    add("bess_mwh", be, A.bess_fom_pct * be, be_sus, insured=True,
-        replace_={r: A.bess_repl_per_kwh * 1000.0 for r in repl})
+    aug = lambda y: (A.bess_augment_old_per_kwh_yr if kept and y >= kept[0] else
+                     A.bess_augment_per_kwh_yr if not repl or y < repl[0] else A.bess_augment_late_per_kwh_yr)
+    be_sus = {y: aug(y) * 1000.0 for y in range(2, N + 1) if y not in quiet}
+    e_ev = [(r, "Battery DC blocks replaced", 1000.0 * (A.bess_repl_per_kwh if i == 0 else A.bess_repl2_per_kwh), "replace")
+            for i, r in enumerate(repl)]
+    add("bess_mwh", be, A.bess_fom_pct * be, be_sus, insured=True, events=e_ev, age=A.fom_age_bess, mw_scaled=False)
 
     ely = (A.ely_capex_per_kw + A.h2_comp_capex_per_kw_ely) * 1000.0
-    add("ely_mw", ely, A.ely_fom_pct * ely, refurb={yr: A.ely_bop_refurb_frac for yr in ext(A.ely_bop_refurb_year)})
+    y_ev = [(y, "Electrolyser balance of plant and compressors refurbished",
+             1000.0 * (A.ely_bop_refurb_frac * A.ely_capex_per_kw + A.h2_comp_refurb_frac * A.h2_comp_capex_per_kw_ely), "refurb")
+            for y in ext(A.ely_bop_refurb_year)]
+    y_ev += [(y, "Electrolyser transformers replaced", 1000.0 * A.ely_trafo_frac * A.ely_capex_per_kw, "refurb")
+             for y in ext(A.ely_trafo_year)]
+    y_ev += [(y, "Electrolyser controls and instruments renewed", 1000.0 * A.ely_controls_frac * A.ely_capex_per_kw, "replace")
+             for y in rep(A.ely_controls_year) if y > A.capital_after_year]
+    add("ely_mw", ely, A.ely_fom_pct * ely, events=y_ev, age=A.fom_age_ely)
     st = A.h2_store_per_kg * 1000.0
     # a tank for bought diesel is filled once at the start; that first fill is part of the capital cost
     fill = 0.0 if A.gt_fuel_buy_diesel_per_l is None else variable_costs(A)["fuel_buy_per_t"]
     # a salt cavern keeps cushion gas that never comes out: bought once at the hydrogen sale price
     fill += A.h2_cushion_kg_per_kg * A.h2_price_per_kg * 1000.0
-    add("h2_store_t", st + fill, A.h2_store_fom_pct * st, refurb={yr: A.h2_store_refurb_frac for yr in ext(A.h2_store_refurb_year)},
-        refurb_base=st)
+    kind = store_kind(A)
+    yr0, frac = getattr(A, f"store_refurb_{kind}")
+    s_ev = [(y, "Fuel store refurbished", frac * st, "refurb") for y in ext(yr0)]
+    if kind == "tubes":
+        s_ev += [(y, "Hydrogen tube valves and seals replaced", A.store_tube_valves[1] * st, "replace")
+                 for y in rep(A.store_tube_valves[0])]
+    add("h2_store_t", st + fill, A.h2_store_fom_pct * st, events=s_ev, mw_scaled=False)
     gt = A.gt_capex_per_kw * 1000.0
-    add("gt_mw_iso", gt, A.gt_fom_per_kw * 1000.0, refurb={yr: A.gt_life_ext_frac for yr in ext(A.gt_life_ext_year)})
+    g_ext = ext(A.gt_life_ext_year)
+    g_ev = [(y, "LM6000 life-extension package", A.gt_life_ext_frac * gt, "refurb") for y in g_ext]
+    g_ev += [(y, "LM6000 controls, protection and inspection", A.gt_keepalive_frac * gt, "refurb")
+             for y in rep(A.gt_life_ext_year) if not g_ext]
+    add("gt_mw_iso", gt, A.gt_fom_per_kw * 1000.0, events=g_ev, age=A.fom_age_gt)
     gx = A.grid_export_capex_per_kw * 1000.0
-    add("grid_x_mw", gx, A.grid_export_fom_pct * gx, refurb={yr: A.grid_x_refurb_frac for yr in ext(A.bop_refurb_year)})
+    add("grid_x_mw", gx, A.grid_export_fom_pct * gx,
+        events=[(y, "Export connection refurbished", A.grid_x_refurb_frac * gx, "refurb") for y in ext(A.bop_refurb_year)])
     return c
 
 
@@ -349,6 +456,13 @@ def capex_breakdown(A: Assumptions, d: O.Design) -> dict:
     }
 
 
+def ext_dev_years(A: Assumptions) -> list:
+    """Years in which a later contract is arranged (USD ext_dev_usd spread over the three years to its signing)."""
+    f = A.fin
+    ys = list(range(f.ppa2_sign - 2, f.ppa2_sign + 1)) if f.life > f.ppa1_end else []
+    return ys + (list(range(f.ppa3_sign - 2, f.ppa3_sign + 1)) if f.life > f.ppa2_end else [])
+
+
 def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
     """Plant-level cash-flow inputs from a design and its (average) annual operating results."""
     cc = component_costs(A)
@@ -358,11 +472,29 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
     fom = sum(cc[k]["fom"] * dd[k] for k in cc)
     sus: dict = {}
     capital: dict = {}
+    lumpy: dict = {}
     for k in cc:
         for y, amt in cc[k]["sustaining"].items():
             sus[y] = sus.get(y, 0.0) + amt * dd[k]
+        for e in cc[k]["events"]:
+            if not e["capital"]:
+                lumpy[e["year"]] = lumpy.get(e["year"], 0.0) + e["usd"] * dd[k]
         for y, amt in cc[k]["capital"].items():
             capital[y] = capital.get(y, 0.0) + amt * dd[k]
+    for y in ext_dev_years(A):                     # arranging each later contract: contract, permits, due diligence
+        sus[y] = sus.get(y, 0.0) + A.ext_dev_usd / 3.0
+    # wind fade and lost availability, made up at the firm plant's cost; a repowering resets both and loses part of a
+    # year's wind while it is staged
+    wu = ops.get("wind_used_mwh", 0.0) if dd.get("wind_mw", 0.0) > 0.0 else 0.0
+    if wu > 0.0:
+        N = A.fin.life
+        rp = _years(A.wind_repower_year, None, N, A.repower_min_left)
+        for y in range(1, N + 1):
+            age = y - rp[0] if rp and y > rp[0] else y
+            lost = A.wind_fade * (age - 1) + ([0.0] + [u for y0, u in sorted(A.wind_avail_loss) if y0 <= age])[-1]
+            sus[y] = sus.get(y, 0.0) + wu * lost * A.wind_fade_usd_mwh
+        for y in rp:
+            sus[y] = sus.get(y, 0.0) + wu * A.wind_repower_gap * A.wind_gap_usd_mwh
     var = vc["gt"] * ops["gt_mwh"] + vc["pb"] * ops["csp_e_mwh"] + vc["ely"] * ops["ely_mwh"]
     var += (vc["fuel_buy_per_t"] or 0.0) * ops.get("fuel_bought_t", 0.0)
     var += vc["wind"] * ops.get("wind_used_mwh", 0.0)
@@ -370,9 +502,9 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
     xm = ops.get("export_mwh", 0.0) if dd.get("grid_x_mw", 0.0) > 0.0 else 0.0
     if A.export_price_per_mwh is None:
         # exports are paid the plant's own tariff: one price for every MWh, so the LCOE is over all of them
-        return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital,
+        return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital, lumpy=lumpy,
                          energy_mwh=firm + xm, h2_t=ops["h2_sold_t"], h2_price=vc["h2_price_per_t"])
-    return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital, energy_mwh=firm,
+    return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital, lumpy=lumpy, energy_mwh=firm,
                      h2_t=ops["h2_sold_t"], h2_price=vc["h2_price_per_t"], export_mwh=xm, export_price=A.export_price_per_mwh)
 
 
