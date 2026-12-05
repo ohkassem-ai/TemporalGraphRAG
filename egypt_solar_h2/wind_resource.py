@@ -46,9 +46,19 @@ ALPHA_CLIP = (0.0, 0.30)
 RHO0 = 1.225
 
 
+# ERA5 alternative (wind_source = "era5"): ERA5's own hourly wind at 10 and 100 m (data/<site>_wind_era5_2005_2023.csv.gz,
+# built by verify/wind/build_era5.py), carried to hub height with each hour's own 10-100 m shear and multiplied by
+# ERA5_SCALE: the ratio of MERRA-2 to ERA5 mean 100 m speed at Ras Ghareb (8.115 / 7.522), which holds ERA5 to the
+# Ras Ghareb level the Gulf of Suez farms are expected to deliver. At Benban this is the "ERA5, held to the Ras Ghareb
+# level" estimate of verify/wind/xcheck.py, with ERA5's weaker night-time wind instead of MERRA-2's.
+ERA5_FILE = {"benban": "benban_wind_era5_2005_2023.csv.gz", "ras_ghareb": "rasghareb_wind_era5_2005_2023.csv.gz"}
+ERA5_SCALE = 8.1146 / 7.5220
+
+
 @functools.lru_cache(maxsize=4)
-def load_wind(site: str) -> pd.DataFrame:
-    df = pd.read_csv(os.path.join(HERE, "data", SITE_WIND[site]["file"]), parse_dates=["time_utc"]).set_index("time_utc")
+def load_wind(site: str, source: str = "merra2") -> pd.DataFrame:
+    f = SITE_WIND[site]["file"] if source == "merra2" else ERA5_FILE[site]
+    df = pd.read_csv(os.path.join(HERE, "data", f), parse_dates=["time_utc"]).set_index("time_utc")
     return df
 
 
@@ -72,10 +82,16 @@ def farm_curve(specific_power: float):
     return v, out
 
 
-def hub_speed(site: str, speed_scale: float | None = None) -> pd.Series:
+def hub_speed(site: str, speed_scale: float | None = None, source: str = "merra2") -> pd.Series:
+    """Hub-height speed. speed_scale: the site factor for MERRA-2; for ERA5 a multiplier on ERA5_SCALE."""
     cfg = SITE_WIND[site]
-    w = load_wind(site)
+    w = load_wind(site, source)
     ws10 = w["ws10m"].clip(lower=0.3)
+    if source == "era5":
+        ws100 = w["ws100m"].clip(lower=0.0)
+        alpha = (np.log(ws100.clip(lower=0.3) / ws10) / np.log(10.0)).clip(*ALPHA_CLIP)
+        k = ERA5_SCALE * (1.0 if speed_scale is None else speed_scale)
+        return (ws100 * (cfg["hub_m"] / 100.0) ** alpha * k).rename("ws_hub")
     ws50 = w["ws50m"].clip(lower=0.0)
     alpha = (np.log(ws50.clip(lower=0.3) / ws10) / np.log(5.0)).clip(*ALPHA_CLIP)
     k = cfg["speed_scale"] if speed_scale is None else speed_scale
@@ -83,11 +99,11 @@ def hub_speed(site: str, speed_scale: float | None = None) -> pd.Series:
 
 
 def wind_profile(site: str, speed_scale: float | None = None, specific_power: float | None = None,
-                 losses: dict | None = None) -> pd.Series:
+                 losses: dict | None = None, source: str = "merra2") -> pd.Series:
     """Net AC output at the delivery point per MW of installed wind capacity, each UTC hour (0..~0.85)."""
     cfg = SITE_WIND[site]
-    w = load_wind(site)
-    v = hub_speed(site, speed_scale)
+    w = load_wind(site, source)
+    v = hub_speed(site, speed_scale, source)
     rho = w["ps_kpa"] * 1000.0 / (287.05 * (w["t2m"] + 273.15)) * np.exp(-cfg["hub_m"] / 8500.0)
     v_eq = v * (rho / RHO0) ** (1.0 / 3.0)
     grid, curve = farm_curve(specific_power or cfg["specific_power"])

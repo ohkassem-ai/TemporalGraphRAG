@@ -51,6 +51,8 @@ class Assumptions:
                                          # the 900 MW Shadwan farm, not yet approved, 802 (see README)
     wind_fom_per_kw: float = 32.0        # USD/kW-yr full-service O&M (recalled: 25-45); insurance is added on top
     wind_speed_scale: float | None = None    # multiplies hub-height wind speed; None = the site's calibrated value
+    wind_source: str = "merra2"          # "merra2" (NASA POWER, calibrated) or "era5" (ERA5's own hourly shape, held to the
+                                         # Ras Ghareb level; wind_speed_scale then multiplies that level)
     wind_specific_power: float | None = None # W per m2 of rotor; None = the site's turbine class
     wind_max_mw: float = 3000.0
     wind_site: str | None = None         # wind farm at another site than the PV (None = same site), e.g. Gulf of Suez wind

@@ -55,9 +55,10 @@ def _series(source: str, dc_ac: float, site: str = "benban"):
 
 def _wind(A: Assumptions):
     site = A.wind_site or A.site
-    key = ("wind", site, A.wind_speed_scale, A.wind_specific_power, A.wind_grid_loss)
+    key = ("wind", site, A.wind_speed_scale, A.wind_specific_power, A.wind_grid_loss, A.wind_source)
     if key not in _PROFILE_CACHE:
-        _PROFILE_CACHE[key] = W.wind_profile(site, A.wind_speed_scale, A.wind_specific_power) * (1.0 - A.wind_grid_loss)
+        _PROFILE_CACHE[key] = (W.wind_profile(site, A.wind_speed_scale, A.wind_specific_power, source=A.wind_source)
+                               * (1.0 - A.wind_grid_loss))
     return _PROFILE_CACHE[key]
 
 
