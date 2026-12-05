@@ -341,6 +341,14 @@ if "dsl" in _cv and "cav" in _cv:
     F["x_diesel_only"] = num(_xonly, 2)      # diesel price for parity with hydrogen still sold at the long-run price
 else:
     F["x_co2_dieselonly"] = F["x_diesel_only"] = "n/a"
+# the same on the main case, with Benban wind: the all-hydrogen plant against the diesel-backed plant on the same site
+if "bbd" in _cv and "bbc" in _cv:
+    _slw = (_cv["bbd"][_i(1.0)] - _cv["bbd"][_i(0.65)]) / (_xs[_i(1.0)] - _xs[_i(0.65)])
+    _xw = 0.65 + (_cv["bbc"][_i(0.65)] - _cv["bbd"][_i(0.65)]) / _slw
+    F["x_diesel_only_bbc"] = num(_xw, 2)
+    F["x_co2_dieselonly_bbc"] = n0((_xw - 0.65) / 0.00268)
+else:
+    F["x_diesel_only_bbc"] = F["x_co2_dieselonly_bbc"] = "n/a"
 # PV and wind output left unused by the plants that make their own turbine fuel, on the design table's basis (PV + wind):
 # on solar alone, and with wind (co-located, Ras Ghareb and wheeled)
 F["own_curtail"] = pct_range([unused_share(P[k]) for k in ("hyb", "cav", "pipe") if k in P])
@@ -433,11 +441,13 @@ F["table_menu"] = table(
     by_site([m["key"] for m in MENU], lambda k: (lambda m: [
         esc(full_label(m["key"])), kt(m["sold"]), kt(m["p90"]), kt(m["mn"]), num(m["cost"], 2),
         {"stand-alone": "the diesel-backed plant on the same site", "marginal": "the same plant selling none",
-         "full": "the diesel-backed plant on the same site"}[m["kind"]], num(m["full"], 2), num(m["pt"], 2), signed(m["dt"])])(
+         "full": "the diesel-backed plant on the same site, fully charged (overstates: the premium also buys the plant's "
+                 "own turbine fuel)"}[m["kind"]], num(m["full"], 2), num(m["pt"], 2), signed(m["dt"])])(
         next(x for x in MENU if x["key"] == k))))
 D["menu"] = [dict(label=SHORT.get(m["key"], m["key"]), value=m["cost"], kind=m["kind"], sold=m["sold"] / 1000.0,
-                  note=f'{kt(m["sold"])} kt/yr; ' + ("cost over the diesel-backed plant" if m["kind"] != "marginal" else
-                                                    "cost over the same plant with no sales"))
+                  note=f'{kt(m["sold"])} kt/yr; ' + {"stand-alone": "cost over the diesel-backed plant",
+                                                     "marginal": "cost over the same plant with no sales",
+                                                     "full": "fully charged over the diesel-backed plant (overstates)"}[m["kind"]])
              for m in MENU if m["cost"] is not None]
 D["h2_refs"] = dict(long=H2L, spot=H2S)
 
@@ -463,7 +473,15 @@ D["waterfall"] = {}
 for key, w in S["waterfall"].items():
     acc = w["lcoe_a"]
     rows = []
-    for stp in w["steps"]:
+    # fold a negligible 'Other' step into variable O&M, so that the chart shows no '-0.0' bar
+    steps = [dict(s) for s in w["steps"]]
+    _oth = next((s for s in steps if s["name"] == "Other"), None)
+    _vom = next((s for s in steps if s["name"] == "Variable O&M and wheeling"), None)
+    if _oth and _vom and abs(_oth["delta"]) < 0.05:
+        _vom["delta"] += _oth["delta"]
+        _vom["name"] = "Variable O&M, wheeling and other"
+        steps.remove(_oth)
+    for stp in steps:
         rows.append(dict(label=stp["name"], low=acc, high=acc + stp["delta"], delta=stp["delta"]))
         acc += stp["delta"]
     D["waterfall"][key] = dict(base=w["lcoe_a"], end=w["lcoe_b"], rows=rows, a=SHORT.get(w["a"]), b=SHORT.get(w["b"]))
@@ -474,14 +492,10 @@ F["wf_ely"] = num(wf.get("Electrolyser and compressors", 0.0))
 F["wf_pvb"] = num(wf.get("PV", 0.0) + wf.get("Battery", 0.0))
 F["wf_fuel"] = num(-wf.get("Diesel fuel", 0.0))
 F["wf_credit"] = num(-wf.get("Hydrogen sales credit", 0.0))
-# everything the text does not name (turbine, variable O&M, any 'Other' step, steps too small to draw), taken from the
-# printed gap less the printed named items so that the items in the text add up to the gap it states (slot cav_dl)
+# everything the text does not name (turbine, variable O&M, any 'Other' step), its true value (the items are rounded,
+# so they need not add to the printed gap)
 _WF_NAMED = ("Hydrogen store", "Electrolyser and compressors", "PV", "Battery", "Diesel fuel", "Hydrogen sales credit")
-_wf_printed = (round(wf.get("Hydrogen store", 0.0), 1) + round(wf.get("Electrolyser and compressors", 0.0), 1)
-               + round(wf.get("PV", 0.0) + wf.get("Battery", 0.0), 1) + round(wf.get("Diesel fuel", 0.0), 1)
-               + round(wf.get("Hydrogen sales credit", 0.0), 1))
-F["wf_other"] = (signed(round(_wf["lcoe_b"] - _wf["lcoe_a"], 1) - _wf_printed) if "lcoe_a" in _wf and "lcoe_b" in _wf
-                 else signed(sum(v for n, v in wf.items() if n not in _WF_NAMED)))
+F["wf_other"] = signed(sum(v for n, v in wf.items() if n not in _WF_NAMED))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # diesel-price chart
@@ -547,11 +561,15 @@ F["table_wind"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Wind share<br>of 
                          "LCOE", "Tariff", "LCOE vs Benban plant<br>with no wind, same fuel"], WROWS)
 AB = W.get("as_built", {})
 ST_LABEL = dict(w078="wind at 0.78", w070="wind at 0.70", era5="ERA5 hourly shape", rg93="wheeled wind 7% slower, 6% line loss",
-                rgw93="Ras Ghareb wind 7% slower")
+                rgw93="Ras Ghareb wind 7% slower",
+                # at Benban the ERA5 series is held to the Ras Ghareb level, so it changes the level as well as the shape
+                era5_bb="ERA5 hourly wind, held to the Ras Ghareb level (above the 0.78 design)")
 F["table_asbuilt"] = table(
     ["Design, as built", "Wind it meets", "Years short<br>of 19", "Hours short<br>in 19 years", "Energy short<br>MWh in 19 years",
      "LCOE as designed", "LCOE as met, shortfall<br>bought at the genset cost", "Hydrogen sold<br>kt/yr"],
-    [[esc(LABEL.get(v["key"], v["key"])), ST_LABEL.get(v["state"], v["state"]), str(v["years_short"]), n0(v["hours_short"]),
+    [[esc(LABEL.get(v["key"], v["key"])),
+      ST_LABEL.get(v["state"] + ("_bb" if v["state"] == "era5" and v["key"].startswith("bb") else ""), v["state"]),
+      str(v["years_short"]), n0(v["hours_short"]),
       n0(v["unserved_mwh"]), num(v["base_lcoe"]), num(v["lcoe_pen"]), kt(v["h2_sold_t"]) if v["h2_sold_t"] > 50 else "–"]
      for v in AB.values()]) if AB else '<p class="meta">The as-built re-dispatch had not finished when this page was built.</p>'
 lv = W.get("levels", {})
@@ -694,6 +712,7 @@ F["fu_ph1_vs_dsl"] = signed(_fu_d("u_ph1_gx", "u_dsl_gx"))
 # phase 1's full-use design back on selling hydrogen, with grid sales unpaid: its own operation re-priced on that design
 _fb = _fu.get("u_ph1_gx", {}).get("tariff_fallback")
 F["fu_ph1_fallback_dt"] = signed(_fb - P[PH1]["tariff"]) if _fb is not None else "n/a"
+F["fu_ph1_fallback"] = num(_fb) if _fb is not None else "n/a"
 # the diesel-backed plant with curtailment allowed against every MWh used: the battery rule, not the last MWh
 F["fu_best_gap"] = num(_fu_d("u_dsl_gx", "u_dsl_best"))
 _gx = [r["bank_gearing"] for r in P.values() if r.get("export_mwh", 0.0) > 0 and r.get("bank_constrained")]
@@ -737,7 +756,7 @@ F["table_nobess"] = table(
     ["All-hydrogen plant", "Battery<br>MW / GWh", "LM6000<br>units", "PV<br>MWac", "Wind<br>MW", "Electrolyser<br>MW",
      "H2 store<br>t", "H2 burned<br>kt/yr", "Capex<br>USD m", "LCOE", "Tariff"],
     [x for n in TB["nobess"] for x in (
-        [esc(LABEL.get(n["base"], n["base"])) + " (as designed)",
+        [esc(LABEL.get(n["base"], n["base"])) + ", as designed",
          f'{n0(n["base_design"].get("bess_mw", 0))} / {num(n["base_design"].get("bess_mwh", 0) / 1000, 2)}',
          n0(n["base_design"].get("gt_mw_iso", 0) / 50.0), n0(n["base_design"].get("pv_mwac", 0)),
          n0(n["base_design"].get("wind_mw", 0)) if n["base_design"].get("wind_mw") else "–", n0(n["base_design"].get("ely_mw", 0)),
@@ -844,6 +863,7 @@ for k, v in LD.items():
 _ldb, _ldh = LD.get("bbc", {}), LD.get("bbhyb", {})
 F["bbc_dscr"] = num(_ldb.get("min_dscr_power"), 2)
 F["bbc_h2share"] = pct(_ldb.get("h2_rev_share"))
+F["rgs_dscr"] = num(LD.get("rgs", {}).get("min_dscr_power"), 2)
 F["bbc_conc"] = conc_cell(_ldb) if _ldb else "n/a"
 F["bbhyb_conc"] = conc_cell(_ldh) if _ldh else "n/a"
 # the finance charts: the phases, on solar alone and with Benban wind, and the all-hydrogen plants
@@ -878,8 +898,10 @@ if RG.get("complete"):
     F["table_regret"] = table(["Design, held fixed"] + [st_lab[s] for s in RG["complete"]] +
                               ["Largest regret", "Largest regret<br>on the tariff"], rows)
     F["regret_choice"] = LABEL.get(RG["choice"], "")
-    F["regret_states"] = "; ".join(st_lab[s_] for s_ in RG["complete"])
-    _pend = [st_lab[s_["key"]] for s_ in RG["states"] if s_["key"] not in RG["complete"]]
+    # the state labels sit mid-sentence here: lower-case their first letter unless they start with an acronym (PV)
+    _lc = lambda l: l if l[:2].isupper() else l[:1].lower() + l[1:]
+    F["regret_states"] = "; ".join(_lc(st_lab[s_]) for s_ in RG["complete"])
+    _pend = [_lc(st_lab[s_["key"]]) for s_ in RG["states"] if s_["key"] not in RG["complete"]]
     F["regret_pending"] = ("still running: " + "; ".join(_pend)) if _pend else "every state has been run"
     F["regret_ph1"] = num(RG["max_regret"].get(PH1))
     F["regret_ph1w"] = num(RG["max_regret"].get(PH1W))
@@ -1048,7 +1070,8 @@ def nasa_cell(k):
 
 STRESS_KEYS = [k for k in dict.fromkeys(("dsl", PH1, "bbd", "bba20", PH2, "bbhyb", "cav", "bbc")) if k in P]
 F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Electrolyser at 53.5 kWh/kg", "NASA POWER weather",
-                           "Benban wind at 0.70", "Benban wind with ERA5's hourly shape"],
+                           "Benban wind at 0.70",
+                           f"Benban wind, ERA5's hourly series<br>(about {F.get('era5_level', 'n/a')} of MERRA-2, above the 0.78 design)"],
                           [[esc(LABEL[k]), stress_cell(k, "pv95"), stress_cell(k, "e535") if P[k]["design"].get("ely_mw") else "no electrolyser",
                             nasa_cell(k),
                             stress_cell(k, "w070") if P[k]["design"].get("wind_mw") else "no wind",

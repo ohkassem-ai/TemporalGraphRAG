@@ -97,10 +97,11 @@
 
   /* 7. hydrogen price menu */
   if (D.menu && D.menu.length) {
-    R.register('fig-menu', (fig) => R.hbars(fig, D.menu.map((m) => ({ label: m.label, value: m.value, color: m.kind === 'marginal' ? S(3) : S(1), note: m.note })), {
+    R.register('fig-menu', (fig) => R.hbars(fig, D.menu.map((m) => ({ label: m.label, value: m.value, color: m.kind === 'marginal' ? S(3) : (m.kind === 'full' ? S(2) : S(1)), note: m.note })), {
       unit: 'USD/kg', digits: 2, cols: ['Source', 'USD/kg', ''],
       refs: [{ value: D.h2_refs.long, label: 'Diesel parity ' + fmt(D.h2_refs.long, 2) }, { value: D.h2_refs.spot, label: 'Late 2026 ' + fmt(D.h2_refs.spot, 2), anchor: 'end' }],
-      legend: [{ name: 'Against the diesel-backed plant', color: S(1) }, { name: 'Marginal, on a hydrogen-fuelled plant', color: S(3) }],
+      legend: [{ name: 'Against the diesel-backed plant', color: S(1) }, { name: 'Hybrid, fully charged (overstates)', color: S(2) },
+        { name: 'Marginal, on a hydrogen-fuelled plant', color: S(3) }],
     }));
   }
 
