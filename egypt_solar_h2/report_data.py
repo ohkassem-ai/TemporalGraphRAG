@@ -534,10 +534,13 @@ def price_curves(cases: dict, R: dict) -> dict:
         dk = SITE_DIESEL.get(k)
         if k in curves and dk in curves:
             x[k] = dict(fixed=crossover(prices, [a - b for a, b in zip(curves[k], curves[dk])]))
-            # re-sized hydrogen points against the diesel plant re-priced at the same price (re-sizing it saves <0.3)
+            # re-sized hydrogen points against the diesel plant re-sized at the same price where that run exists, else
+            # the diesel design re-priced (re-sizing the diesel plant moves its LCOE by under 2 USD/MWh)
             m = marks.get(k, [])
+            dm = {round(mm["x"], 4): mm["y"] for mm in marks.get(dk, [])}
             if len(m) >= 2:
-                dd = [mm["y"] - float(np.interp(mm["x"], prices, curves[dk])) for mm in m]
+                dd = [mm["y"] - dm.get(round(mm["x"], 4), float(np.interp(mm["x"], prices, curves[dk]))) for mm in m]
+                x[k]["resized_vs_resized"] = [round(mm["x"], 4) in dm for mm in m]
                 xs = [mm["x"] for mm in m]
                 c = crossover(xs, dd)
                 if c is None and dd[-1] > 0 and len(xs) >= 2 and dd[-1] < dd[-2]:     # extrapolate the last segment

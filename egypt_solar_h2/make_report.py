@@ -459,6 +459,11 @@ for g_ in FU:
             kt(r["h2_sold_t"]) if r["h2_sold_t"] > 50 else "–", num(r["lcoe"]),
             signed(r["d_lcoe"]) if "d_lcoe" in r else "–", num(r["tariff"]), num(r["tariff_unpaid"]), num(r["spot_lcoe"]),
             n0(r["worth_per_mwh"]) if r.get("worth_per_mwh") is not None else "–"]))
+# unused share of PV + wind across the main plants as sized, and what a MWh of surplus earns as hydrogen
+_ush = [(P[k]["pv_curtail_mwh"] + P[k].get("wind_curtail_mwh", 0.0)) / P[k]["gen_avail_mwh"]
+        for k in ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rgs") if k in P and P[k].get("gen_avail_mwh")]
+F["unused_lo"], F["unused_hi"] = (pct(min(_ush))[:-1], pct(max(_ush))) if _ush else ("n/a", "n/a")
+F["h2_per_mwh"] = n0(H2L * 1000.0 / (B["ely_kwh_per_kg"] + B["h2_comp_kwh_per_kg"]))
 MU = S.get("monthly_unused", {})
 MU_SHOW = (("dsl", "Benban PV only, diesel-backed", 1), ("asm20", "Benban PV only, + 20 MW H2 sales", 3),
            ("hyb", "Benban PV only, hydrogen-first hybrid", 7), ("bba20", "Benban PV + wind, + 20 MW H2 sales", 2))
@@ -490,6 +495,9 @@ F.update(
     fu_dsl_unused=fu("dsl", "unused_gwh", n0), fu_dsl_share=fu("dsl", "unused_share", pct),
     fu_dsl_gx_lcoe=fu("u_dsl_gx", "lcoe"), fu_dsl_gx_dl=fu("u_dsl_gx", "d_lcoe", signed), fu_dsl_gx_export=fu("u_dsl_gx", "export_gwh", n0),
     fu_dsl_gx_grid=fu("u_dsl_gx", "grid_mw", n0), fu_dsl_gx_ely=fu("u_dsl_gx", "ely_mw", n0), fu_dsl_gx_bank=fu("u_dsl_gx", "bank_tariff"), fu_dsl_gx_unpaid=fu("u_dsl_gx", "tariff_unpaid"),
+    fu_dsl_gx_ely_text=("no electrolyser" if _fu.get("u_dsl_gx", {}).get("ely_mw", 0.0) < 0.5
+                        else f'only {n0(_fu["u_dsl_gx"]["ely_mw"])} MW of electrolyser') if "u_dsl_gx" in _fu else "n/a",
+    fu_dsl_gx_unpaid_dt=signed(_fu["u_dsl_gx"]["tariff_unpaid"] - dsl["tariff"]) if "u_dsl_gx" in _fu else "n/a",
     fu_dsl_gx_tariff=fu("u_dsl_gx", "tariff"), fu_dsl_gx_spot=fu("u_dsl_gx", "spot_lcoe"), fu_dsl_gx_worth=fu("u_dsl_gx", "worth_per_mwh", n0),
     fu_dsl_h2_lcoe=fu("u_dsl_h2", "lcoe"), fu_dsl_h2_dl=fu("u_dsl_h2", "d_lcoe", signed), fu_dsl_h2_ely=fu("u_dsl_h2", "ely_mw", n0),
     fu_dsl_h2_bess=fu("u_dsl_h2", "bess_mwh", lambda x: num(x / 1000.0, 2)), fu_dsl_h2_sold=fu("u_dsl_h2", "h2_sold_t", kt),
@@ -661,7 +669,7 @@ F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Ele
 d1, d2 = p1["design"], p2["design"]
 h1 = H.get(PH1, {})
 F.update(
-    ph1_label=LABEL[PH1], ph2_label=LABEL[PH2], ph1_ely=n0(d1.get("ely_mw", 0.0)), ph1_sold=kt(p1["h2_sold_t"]),
+    ph1_label=LABEL[PH1].replace("Same + ", "Benban PV + battery + one LM6000 on diesel + "), ph2_label=LABEL[PH2], ph1_ely=n0(d1.get("ely_mw", 0.0)), ph1_sold=kt(p1["h2_sold_t"]),
     ph1_ptar=num(h1.get("p_tariff"), 2), ph1_p90=kt(p1["h2_sold_p90_t"]), ph1_min=kt(p1["h2_sold_min_t"]), ph1_cost=num(h1.get("p_full"), 2), ph1_tariff=num(p1["tariff"]),
     ph1_lcoe=num(p1["lcoe"]), ph1_dt=signed(p1["tariff"] - dsl["tariff"]), ph1_dl=signed(p1["lcoe"] - dsl["lcoe"]),
     ph1_capex=n0(p1["capex_m"]), ph1_spot=num(p1["spot"]["tariff"]), ph1_spot_dt=signed(p1["spot"]["tariff"] - dsl["spot"]["tariff"]),
