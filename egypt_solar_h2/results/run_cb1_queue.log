@@ -5,3 +5,9 @@
 12:40:50 start W_bb_hybrid_cap320_w078_robust
 12:44:53 start fu_test
 12:46:25 start W_rg_hybrid_cap320_robust
+13:00:17 start U_diesel_gx_robust
+13:02:52 start U_diesel_h2_robust
+13:03:48 queue restarted: busy threshold 10%
+13:04:53 start U_bb_diesel_gx_robust
+13:08:29 start U_hybrid_gx_robust
+13:10:39 queue reordered: stress before minor sensitivities

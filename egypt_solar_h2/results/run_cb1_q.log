@@ -1,2 +1,6 @@
 W_bb_h2asmade_e20_w078_robust    Optimal   1125s  PV    291  BESS   1058 MWh  ELY    20  GT   50  obj/MWh   79.6
 W_split_cavern_no_sales_robust   Optimal   1489s  PV    426  BESS   1529 MWh  ELY     3  GT   50  obj/MWh   91.7
+U_diesel_gx_robust               Optimal    184s  PV    364  BESS   1493 MWh  ELY     0  GT   50  obj/MWh   62.2
+W_bb_hybrid_cap320_w078_robust   Optimal   1376s  PV    399  BESS   1423 MWh  ELY    18  GT   50  obj/MWh   84.7
+U_diesel_h2_robust               Optimal     99s  PV    364  BESS   1835 MWh  ELY    51  GT   50  obj/MWh   90.7
+U_bb_diesel_gx_robust            Optimal    176s  PV    316  BESS   1251 MWh  ELY     0  GT   50  obj/MWh   62.9
