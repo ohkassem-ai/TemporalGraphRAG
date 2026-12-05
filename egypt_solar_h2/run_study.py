@@ -332,6 +332,10 @@ def cases() -> dict:
         c[f"U_{tag}_gx_robust"] = dict(arch=ARCH_PBH, over={**over, **FU, **GXA}, fixed=dict(g), **extra, **M6, **R)
     if gen("L_diesel_turbine_robust"):
         c["U_diesel_best_robust"] = dict(arch=ARCH_PBH, over={**ASM, **GXA}, fixed=gen("L_diesel_turbine_robust"), **M6, **R)
+    # wheeled alternative: the 20 MW as-made plant, to complete its row; Ras Ghareb salt plant with no sales (twin)
+    c["W_split_h2asmade_e20_robust"] = dict(arch=ARCH_PBH, over={**ASM, **SPLIT}, fixed=dict(ely_mw=20.0), **M6, **R)
+    c["W_rg_salt_100_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0,
+                                                                   "h2_sale_cap_t": 0.0}, **M6, **R)
     # priority 4, if cores are free
     c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
     c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)
