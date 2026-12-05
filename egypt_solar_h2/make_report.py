@@ -42,6 +42,8 @@ LABEL = {
     "dsl2": "PV + battery + two LM6000 on diesel (N-1)",
     "bbd": "Benban wind (0.78) + PV + battery + LM6000 on diesel",
     "bbc": "Benban wind (0.78) + PV + battery + LM6000 on own hydrogen, cavern",
+    "bba20": "Benban wind (0.78) + PV + battery + LM6000 on diesel + 20 MW electrolyser selling hydrogen as made",
+    "bba": "Benban wind (0.78), diesel-backed + electrolyser selling hydrogen as made (size chosen by the optimiser)",
     "bbd70": "Benban wind at 0.70, diesel-backed", "bbc70": "Benban wind at 0.70, hydrogen (cavern)",
     "bbd89": "Benban wind at 0.89, diesel-backed", "bbc89": "Benban wind at 0.89, hydrogen (cavern)",
     "spd": "Gulf of Suez wind wheeled to Benban + PV + battery + LM6000 on diesel",
@@ -56,6 +58,7 @@ SHORT = {
     "hyb": "Hybrid, diesel cap 320 t", "hyb130": "Hybrid, diesel cap 130 t", "hybp": "Hybrid 320 t, pipe store",
     "cav": "Hydrogen, rock cavern", "pipe": "Hydrogen, buried pipe", "s300": "Hydrogen, store 300 USD/kg",
     "tube": "Hydrogen, steel tubes", "pvb": "PV + battery only", "bbd": "Benban wind, diesel", "bbc": "Benban wind, hydrogen",
+    "bba20": "Benban wind, diesel + 20 MW H2 sales", "bba": "Benban wind, diesel + H2 sales (free size)",
     "spd": "Suez wind, diesel", "spc": "Suez wind, hydrogen", "spa": "Suez wind, diesel + H2 sales", "rgd": "Ras Ghareb, diesel",
     "rgs": "Ras Ghareb, salt cavern", "rgs60": "Ras Ghareb, salt 60", "rgs30": "Ras Ghareb, salt 30", "dsl2": "Diesel-backed, two LM6000",
     "bbc89": "Benban wind 0.89, hydrogen", "bbd89": "Benban wind 0.89, diesel", "bbc70": "Benban wind 0.70, hydrogen",
@@ -145,7 +148,7 @@ def h2_cost_cell(k):
     h = H.get(k, {})
     if "p_marginal" in h:
         return num(h["p_marginal"], 2) + "<sup>m</sup>"
-    if k.startswith(("asm", "spa")) and "p_full" in h:
+    if k.startswith(("asm", "spa", "bba")) and "p_full" in h:
         return num(h["p_full"], 2) + "<sup>s</sup>"
     if "p_full" in h:
         return num(h["p_full"], 2) + "<sup>f</sup>"
@@ -170,7 +173,7 @@ def flags(k):
     return "; ".join(f)
 
 
-DEC = [k for k in ("dsl", "asm", "asm20", "hyb", "hyb130", "cav", "pipe", "bbd", "bbc", "spd", "spc", "rgd", "rgs", "pvb")
+DEC = [k for k in ("dsl", "asm", "asm20", "hyb", "hyb130", "cav", "pipe", "bbd", "bba20", "bbc", "spd", "spc", "rgd", "rgs", "pvb")
        if k in P and P[k]["tier"] == "main" or k in ("hyb130",) and k in P]
 DEC = list(dict.fromkeys(DEC))
 
@@ -238,20 +241,21 @@ else:
 # hydrogen sales: the price menu
 # ---------------------------------------------------------------------------------------------------------------------
 MENU = []
-for k in (PH1, "asm", "asm20", "spa", "cav", "pipe", "bbc", "spc", "rgs", "rgs30", PH2):
+for k in (PH1, "asm", "asm20", "bba20", "spa", "cav", "pipe", "bbc", "spc", "rgs", "rgs30", PH2):
     if k not in H or k in [m["key"] for m in MENU]:
         continue
     h, r = H[k], P[k]
-    kind = "stand-alone" if k.startswith(("asm", "spa")) else ("marginal" if "p_marginal" in h else "full")
+    kind = "stand-alone" if k.startswith(("asm", "spa", "bba")) else ("marginal" if "p_marginal" in h else "full")
     cost = h.get("p_marginal") if kind == "marginal" else h.get("p_full")
     MENU.append(dict(key=k, kind=kind, cost=cost, full=h.get("p_full"), sold=r["h2_sold_t"], p90=r["h2_sold_p90_t"],
-                     mn=r["h2_sold_min_t"], dt=h.get("tariff_vs_diesel")))
+                     mn=r["h2_sold_min_t"], dt=h.get("tariff_vs_diesel"), pt=h.get("p_tariff")))
 F["table_menu"] = table(
     ["Where the hydrogen comes from", "Sold, kt/yr<br>mean", "P90 year<br>kt", "Lowest year<br>kt", "Cost per kg sold<br>USD",
-     "Measured against", "Fully charged<br>USD/kg", "Tariff vs diesel<br>plant, USD/MWh"],
+     "Measured against", "Fully charged<br>USD/kg", "Price that holds the<br>diesel plant's tariff<br>USD/kg",
+     "Tariff vs diesel<br>plant at 2.17/kg"],
     [[esc(LABEL[m["key"]]), kt(m["sold"]), kt(m["p90"]), kt(m["mn"]), num(m["cost"], 2),
       {"stand-alone": "the diesel-backed plant", "marginal": "the same plant selling none",
-       "full": "the diesel-backed plant"}[m["kind"]], num(m["full"], 2), signed(m["dt"])] for m in MENU])
+       "full": "the diesel-backed plant"}[m["kind"]], num(m["full"], 2), num(m["pt"], 2), signed(m["dt"])] for m in MENU])
 D["menu"] = [dict(label=SHORT.get(m["key"], m["key"]), value=m["cost"], kind=m["kind"], sold=m["sold"] / 1000.0,
                   note=f'{kt(m["sold"])} kt/yr; ' + ("cost over the diesel-backed plant" if m["kind"] != "marginal" else
                                                     "cost over the same plant with no sales"))
@@ -293,7 +297,7 @@ F["wf_credit"] = num(-wf.get("Hydrogen sales credit", 0.0))
 # ---------------------------------------------------------------------------------------------------------------------
 # diesel-price chart
 # ---------------------------------------------------------------------------------------------------------------------
-COL = dict(dsl=1, asm20=3, asm=3, hyb=4, cav=2, bbc=6, spc=7, pipe=5, bbd=8, spd=8, hyb130=5)
+COL = dict(dsl=1, asm20=3, asm=3, hyb=4, cav=2, bbc=6, spc=7, pipe=5, bbd=8, spd=8, hyb130=5, bba20=6, bba=6)
 D["dprice"] = dict(prices=PR["prices"], series=[
     dict(key=k, name=SHORT[k] + ", design fixed", color=COL.get(k, 5), points=[dict(x=x, y=y) for x, y in zip(PR["prices"], PR["curves"][k])])
     for k in dict.fromkeys(("dsl", PH1, PH2, "cav")) if k in PR["curves"]], dots=[
@@ -324,7 +328,7 @@ F["table_spot"] = table(["Plant", "Tariff at long-run prices", "Re-priced at lat
 # ---------------------------------------------------------------------------------------------------------------------
 W = S["wind"]
 NOWIND = dict(bbd="dsl", bbd70="dsl", bbd89="dsl", spd="dsl", rgd="dsl", bbc="cav", bbc70="cav", bbc89="cav", spc="cav",
-              rgs="cav", rgs60="cav", rgs30="cav", spa=PH1)
+              rgs="cav", rgs60="cav", rgs30="cav", spa=PH1, bba20="asm20", bba="asm")
 
 
 def wind_row(k):
@@ -552,7 +556,7 @@ d1, d2 = p1["design"], p2["design"]
 h1 = H.get(PH1, {})
 F.update(
     ph1_label=LABEL[PH1], ph2_label=LABEL[PH2], ph1_ely=n0(d1.get("ely_mw", 0.0)), ph1_sold=kt(p1["h2_sold_t"]),
-    ph1_p90=kt(p1["h2_sold_p90_t"]), ph1_min=kt(p1["h2_sold_min_t"]), ph1_cost=num(h1.get("p_full"), 2), ph1_tariff=num(p1["tariff"]),
+    ph1_ptar=num(h1.get("p_tariff"), 2), ph1_p90=kt(p1["h2_sold_p90_t"]), ph1_min=kt(p1["h2_sold_min_t"]), ph1_cost=num(h1.get("p_full"), 2), ph1_tariff=num(p1["tariff"]),
     ph1_lcoe=num(p1["lcoe"]), ph1_dt=signed(p1["tariff"] - dsl["tariff"]), ph1_dl=signed(p1["lcoe"] - dsl["lcoe"]),
     ph1_capex=n0(p1["capex_m"]), ph1_spot=num(p1["spot"]["tariff"]), ph1_spot_dt=signed(p1["spot"]["tariff"] - dsl["spot"]["tariff"]),
     ph1_flat=num(p1["tariff_flat"]), ph1_dscr=num(p1["min_dscr_power"], 2), ph1_diesel=num(p1["diesel_ml"], 1),
@@ -573,7 +577,7 @@ F["stage_stranded"] = ", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sg.get(
 if has("asm"):
     F.update(asm_ely=num(ely("asm"), 1), asm_sold=kt(P["asm"]["h2_sold_t"], 2), asm_dl=signed(P["asm"]["lcoe"] - dsl["lcoe"], 2))
 for k in ("asm_d100", "hyb_d100", "cav_d100", "dsl_d100", "asm20_e535", "cav_e535", "hyb130", "hybp", "bbd", "bbc", "spd", "spc",
-          "spa", "rgd", "rgs", "rgs60", "rgs30", "bbc89", "bbd89", "bbc70", "bbd70", "cav_d120", "dsl_pv95", "cav_pv95",
+          "spa", "bba20", "bba", "rgd", "rgs", "rgs60", "rgs30", "bbc89", "bbd89", "bbc70", "bbd70", "cav_d120", "dsl_pv95", "cav_pv95",
           "cav_s200", "cav_band5", "dsl_x25", "cav_x25", "dsl_p120", "cav_p120", "asm", "asm20"):
     if k in P:
         r = P[k]
@@ -584,7 +588,7 @@ for k in ("asm_d100", "hyb_d100", "cav_d100", "dsl_d100", "asm20_e535", "cav_e53
         F[f"{k}_sold"] = kt(r["h2_sold_t"])
         F[f"{k}_cost"] = num(H.get(k, {}).get("p_marginal") or H.get(k, {}).get("p_full"), 2)
         dk = dict(bbc="cav", bbd="dsl", spc="cav", spd="dsl", rgs="cav", rgd="dsl", bbc89="cav", bbd89="dsl", bbc70="cav",
-                  bbd70="dsl", spa=PH1).get(k, "dsl")
+                  bbd70="dsl", spa=PH1, bba20="asm20", bba="asm").get(k, "dsl")
         F[f"{k}_dl"] = signed(r["lcoe"] - P[dk]["lcoe"]) if dk in P else "n/a"
         F[f"{k}_dt"] = signed(r["tariff"] - P[dk]["tariff"]) if dk in P else "n/a"
 for k, v in WR.items():

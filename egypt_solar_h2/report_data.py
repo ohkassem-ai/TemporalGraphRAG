@@ -428,7 +428,27 @@ def pstar(G: float, N: float, N0: float, price: float):
     return price * (G - N0) / (G - N) if G - N > 0.05 else None
 
 
-def hydrogen_costs(R: dict) -> dict:
+def tariff_breakeven(cases: dict, R: dict, k: str, dk: str) -> float | None:
+    """Hydrogen sale price at which plant k needs the same tariff as the diesel-backed plant dk (equity view)."""
+    if P[k] not in cases or P[dk] not in cases:
+        return None
+    A, d, mo = assumptions(P[k]), cases[P[k]]["design"], R[k]["_mo"]
+    Ad = assumptions(P[dk])
+    target = quick(Ad, cases[P[dk]]["design"], R[dk]["_mo"])["tariff"]
+    t = lambda p: quick(A.with_(diesel_price_per_l=p / L_PER_KG), d, mo)["tariff"] - target
+    p0, p1 = 2.0, 4.0
+    f0, f1 = t(p0), t(p1)
+    for _ in range(4):                       # secant; the tariff is close to linear in the hydrogen price
+        if abs(f1 - f0) < 1e-9:
+            return None
+        p0, f0, p1 = p1, f1, p1 - f1 * (p1 - p0) / (f1 - f0)
+        f1 = t(p1)
+        if abs(f1) < 0.005:
+            break
+    return p1
+
+
+def hydrogen_costs(R: dict, cases: dict | None = None) -> dict:
     """p* (marginal, against the no-sales twin), p_sa (stand-alone, against the diesel-backed plant) and the cost of
     hydrogen fully attributed against the diesel plant, for every plant that sells hydrogen."""
     out = {}
@@ -448,6 +468,9 @@ def hydrogen_costs(R: dict) -> dict:
             # every USD/MWh the plant costs above the diesel-backed plant, charged to the hydrogen sold
             row["p_full"] = pstar(r["gross"], r["lcoe"], R[dk]["lcoe"], price)
             row["tariff_vs_diesel"] = r["tariff"] - R[dk]["tariff"]
+            if cases is not None:
+                # the same on the tariff, so the equity investor is no worse off than with the diesel-backed plant
+                row["p_tariff"] = tariff_breakeven(cases, R, k, dk)
             row["lcoe_vs_diesel"] = r["lcoe"] - R[dk]["lcoe"]
         out[k] = row
     return out
@@ -936,7 +959,7 @@ def main():
             R[k]["tier"] = reg[n]["tier"]
     S["plants"] = {k: {kk: vv for kk, vv in v.items() if kk != "_mo"} for k, v in R.items()}
     S["main"] = [k for k in MAIN if k in R]
-    S["h2_costs"] = hydrogen_costs(R)
+    S["h2_costs"] = hydrogen_costs(R, cases)
     S["prices"] = price_curves(cases, R)
     S["hybrid"] = hybrid_curve(R)
     S["waterfall"] = {f"{a}__{b}": waterfall(cases, R, a, b) for a, b in
