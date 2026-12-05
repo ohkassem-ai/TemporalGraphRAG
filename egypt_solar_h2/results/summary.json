@@ -13434,6 +13434,29 @@
     74.384442,
     74.578914
    ],
+   "bbhyb": [
+    76.870248,
+    76.458356,
+    76.046464,
+    75.634566,
+    75.222674,
+    74.810782,
+    74.398884,
+    73.986992,
+    73.5751,
+    73.163202,
+    72.75131,
+    72.339413,
+    71.927521,
+    71.515629,
+    71.103731,
+    70.691839,
+    70.279947,
+    69.868049,
+    69.456157,
+    69.044265,
+    68.632367
+   ],
    "bbc": [
     80.895856,
     80.127838,
@@ -13583,6 +13606,409 @@
     }
    ]
   },
+  "tariff_curves": {
+   "dsl": [
+    81.822082,
+    82.082286,
+    82.342491,
+    82.602689,
+    82.862893,
+    83.123097,
+    83.383295,
+    83.643499,
+    83.903697,
+    84.163901,
+    84.424105,
+    84.684303,
+    84.944507,
+    85.204706,
+    85.46491,
+    85.725114,
+    85.985312,
+    86.245516,
+    86.505714,
+    86.765918,
+    87.026122
+   ],
+   "asm20": [
+    83.912602,
+    83.783284,
+    83.653966,
+    83.524647,
+    83.395329,
+    83.266011,
+    83.136693,
+    83.007374,
+    82.878056,
+    82.748732,
+    82.619414,
+    82.490095,
+    82.360777,
+    82.231459,
+    82.102141,
+    81.972823,
+    81.843504,
+    81.714186,
+    81.584868,
+    81.45555,
+    81.326231
+   ],
+   "asm": [
+    82.064822,
+    82.224694,
+    82.384571,
+    82.544443,
+    82.704321,
+    82.864192,
+    83.024064,
+    83.183941,
+    83.343813,
+    83.50369,
+    83.663562,
+    83.823434,
+    83.983311,
+    84.143183,
+    84.303054,
+    84.462932,
+    84.622803,
+    84.782681,
+    84.942552,
+    85.102424,
+    85.262302
+   ],
+   "hyb": [
+    88.83532,
+    88.428047,
+    88.020775,
+    87.613502,
+    87.206236,
+    86.798963,
+    86.39169,
+    85.984418,
+    85.577145,
+    85.169873,
+    84.7626,
+    84.355333,
+    83.948061,
+    83.540788,
+    83.133516,
+    82.726243,
+    82.318971,
+    81.911698,
+    81.504425,
+    81.097159,
+    80.689886
+   ],
+   "hyb130": [
+    91.464576,
+    91.021851,
+    90.579125,
+    90.1364,
+    89.693674,
+    89.250949,
+    88.808224,
+    88.365498,
+    87.922773,
+    87.480047,
+    87.037322,
+    86.594597,
+    86.151865,
+    85.70914,
+    85.266414,
+    84.823689,
+    84.380963,
+    83.938238,
+    83.495513,
+    83.052787,
+    82.610062
+   ],
+   "cav": [
+    93.923196,
+    93.479648,
+    93.0361,
+    92.592558,
+    92.14901,
+    91.705468,
+    91.26192,
+    90.818372,
+    90.37483,
+    89.931282,
+    89.487734,
+    89.044192,
+    88.600644,
+    88.157097,
+    87.713555,
+    87.270007,
+    86.826465,
+    86.382917,
+    85.939369,
+    85.495827,
+    85.052279
+   ],
+   "pipe": [
+    115.228507,
+    114.765903,
+    114.303294,
+    113.84069,
+    113.378081,
+    112.915477,
+    112.452868,
+    111.990264,
+    111.527655,
+    111.065051,
+    110.602441,
+    110.139838,
+    109.677228,
+    109.214619,
+    108.752015,
+    108.289406,
+    107.826802,
+    107.364193,
+    106.901589,
+    106.43898,
+    105.976376
+   ],
+   "bbd": [
+    80.012456,
+    80.335125,
+    80.657801,
+    80.980471,
+    81.303141,
+    81.625816,
+    81.948486,
+    82.271162,
+    82.593831,
+    82.916507,
+    83.239177,
+    83.561853,
+    83.884522,
+    84.207198,
+    84.529868,
+    84.852543,
+    85.175213,
+    85.497889,
+    85.820559,
+    86.143228,
+    86.465904
+   ],
+   "bba20": [
+    81.648621,
+    81.541708,
+    81.434789,
+    81.327876,
+    81.220958,
+    81.114045,
+    81.007126,
+    80.900213,
+    80.793294,
+    80.686381,
+    80.579469,
+    80.47255,
+    80.365637,
+    80.258718,
+    80.151805,
+    80.044886,
+    79.937974,
+    79.831061,
+    79.724142,
+    79.617229,
+    79.51031
+   ],
+   "bba": [
+    80.267528,
+    80.462012,
+    80.65649,
+    80.850974,
+    81.045458,
+    81.239936,
+    81.43442,
+    81.628904,
+    81.823382,
+    82.017866,
+    82.21235,
+    82.406828,
+    82.601312,
+    82.795796,
+    82.990274,
+    83.184758,
+    83.379242,
+    83.57372,
+    83.768204,
+    83.962688,
+    84.157172
+   ],
+   "bbhyb": [
+    88.214371,
+    87.80292,
+    87.391463,
+    86.980006,
+    86.568549,
+    86.157098,
+    85.745642,
+    85.334185,
+    84.922734,
+    84.511277,
+    84.09982,
+    83.688363,
+    83.276913,
+    82.865456,
+    82.453999,
+    82.042542,
+    81.631091,
+    81.219634,
+    80.808178,
+    80.396727,
+    79.98527
+   ],
+   "bbc": [
+    93.346176,
+    92.578205,
+    91.810235,
+    91.042265,
+    90.274295,
+    89.506325,
+    88.738349,
+    87.970379,
+    87.202409,
+    86.434439,
+    85.666469,
+    84.898499,
+    84.130529,
+    83.362558,
+    82.594588,
+    81.826618,
+    81.058648,
+    80.290672,
+    79.522702,
+    78.754732,
+    77.986762
+   ],
+   "spd": [
+    80.412248,
+    80.858585,
+    81.304923,
+    81.75126,
+    82.197592,
+    82.643929,
+    83.090267,
+    83.536598,
+    83.982936,
+    84.429273,
+    84.87561,
+    85.321942,
+    85.768279,
+    86.214617,
+    86.660954,
+    87.107286,
+    87.553623,
+    87.999961,
+    88.446298,
+    88.89263,
+    89.338967
+   ],
+   "spc": [
+    93.964747,
+    93.476138,
+    92.987534,
+    92.498931,
+    92.010322,
+    91.521719,
+    91.033116,
+    90.544507,
+    90.055904,
+    89.567301,
+    89.078692,
+    88.590088,
+    88.101485,
+    87.612876,
+    87.124273,
+    86.635664,
+    86.147061,
+    85.658458,
+    85.169849,
+    84.681246,
+    84.192643
+   ]
+  },
+  "resized_tariff": {
+   "dsl": [
+    {
+     "x": 0.65,
+     "y": 82.602689,
+     "case": "L_diesel_turbine_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 84.376886,
+     "case": "L_diesel_turbine_d100_robust"
+    }
+   ],
+   "cav": [
+    {
+     "x": 0.65,
+     "y": 92.592558,
+     "case": "L_lean_cavern_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 88.409635,
+     "case": "L_lean_cavern_d100_robust"
+    },
+    {
+     "x": 1.2,
+     "y": 84.879431,
+     "case": "L_lean_cavern_d120_robust"
+    }
+   ],
+   "asm": [
+    {
+     "x": 0.65,
+     "y": 82.544443,
+     "case": "L_diesel_h2asmade_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 82.033059,
+     "case": "L_diesel_h2asmade_d100_robust"
+    }
+   ],
+   "hyb": [
+    {
+     "x": 0.65,
+     "y": 87.613502,
+     "case": "L_hybrid_cap320_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 83.986863,
+     "case": "L_hybrid_cap320_d100_robust"
+    }
+   ],
+   "spc": [
+    {
+     "x": 0.65,
+     "y": 92.498931,
+     "case": "W_split_cavern_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 87.084976,
+     "case": "W_split_cavern_d100_robust"
+    }
+   ],
+   "bbc": [
+    {
+     "x": 0.65,
+     "y": 91.042265,
+     "case": "W_bb_cavern_w078_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 84.72065,
+     "case": "W_bb_cavern_w078_d100_robust"
+    }
+   ]
+  },
   "cross": {
    "cav": {
     "fixed": 1.183374,
@@ -13597,8 +14023,22 @@
      "1.0": 1.258624,
      "1.2": -4.48153
     },
+    "fixed_tariff": 1.359762,
+    "resized_tariff_vs_resized": [
+     true,
+     true,
+     false
+    ],
+    "resized_tariff": 1.174645,
+    "resized_tariff_gaps": {
+     "0.65": 9.98987,
+     "1.0": 4.032749,
+     "1.2": -0.585479
+    },
     "fixed_co2": 199.020046,
-    "resized_co2": 146.960189
+    "resized_co2": 146.960189,
+    "fixed_tariff_co2": 264.8366,
+    "resized_tariff_co2": 195.763015
    },
    "hyb": {
     "fixed": 0.896332,
@@ -13611,8 +14051,20 @@
      "0.65": 3.289378,
      "1.0": -2.536142
     },
+    "fixed_tariff": 1.025357,
+    "resized_tariff_vs_resized": [
+     true,
+     true
+    ],
+    "resized_tariff": 0.974725,
+    "resized_tariff_gaps": {
+     "0.65": 5.010813,
+     "1.0": -0.390023
+    },
     "fixed_co2": 91.915008,
-    "resized_co2": 73.741561
+    "resized_co2": 73.741561,
+    "fixed_tariff_co2": 140.05849,
+    "resized_tariff_co2": 121.165913
    },
    "bbc": {
     "fixed": 0.970935,
@@ -13625,8 +14077,21 @@
      "0.65": 7.000631,
      "1.0": -2.491707
     },
+    "fixed_tariff": 1.111278,
+    "resized_tariff_vs_resized": [
+     false,
+     false
+    ],
+    "resized_tariff_extrapolated": true,
+    "resized_tariff": 1.060431,
+    "resized_tariff_gaps": {
+     "0.65": 10.061795,
+     "1.0": 1.481473
+    },
     "fixed_co2": 119.751723,
-    "resized_co2": 96.315739
+    "resized_co2": 96.315739,
+    "fixed_tariff_co2": 172.11866,
+    "resized_tariff_co2": 153.145823
    },
    "spc": {
     "fixed": 1.067156,
@@ -13639,15 +14104,31 @@
      "0.65": 7.801586,
      "1.0": -1.740837
     },
+    "fixed_tariff": 1.224778,
+    "resized_tariff_vs_resized": [
+     false,
+     false
+    ],
+    "resized_tariff_extrapolated": true,
+    "resized_tariff": 1.090566,
+    "resized_tariff_gaps": {
+     "0.65": 10.747671,
+     "1.0": 2.209365
+    },
     "fixed_co2": 155.655301,
-    "resized_co2": 106.772027
+    "resized_co2": 106.772027,
+    "fixed_tariff_co2": 214.469396,
+    "resized_tariff_co2": 164.390197
    },
    "asm20": {
     "fixed": 0.673019,
-    "fixed_co2": 8.5891
+    "fixed_tariff": 0.768345,
+    "fixed_co2": 8.5891,
+    "fixed_tariff_co2": 44.158606
    },
    "pipe": {
-    "fixed": null
+    "fixed": null,
+    "fixed_tariff": null
    }
   },
   "h2_price_cross": {
@@ -13797,40 +14278,40 @@
    "steps": [
     {
      "name": "PV",
-     "delta": 4.027893
+     "delta": 4.510051
     },
     {
      "name": "Battery",
-     "delta": 2.269689
-    },
-    {
-     "name": "Turbine",
-     "delta": -0.17008
+     "delta": 2.761957
     },
     {
      "name": "Electrolyser and compressors",
-     "delta": 4.297809
+     "delta": 4.335907
     },
     {
      "name": "Hydrogen store",
-     "delta": 4.685573
+     "delta": 4.731305
     },
     {
      "name": "Diesel fuel",
-     "delta": -2.90953
+     "delta": -3.378099
     },
     {
      "name": "Variable O&M and wheeling",
-     "delta": 0.311525
+     "delta": 0.316629
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -5.009126
+     "delta": -5.766416
+    },
+    {
+     "name": "Other",
+     "delta": -0.00758
     }
    ],
    "scale": {
-    "a": 0.9126,
-    "b": 0.897877
+    "a": 0.906492,
+    "b": 0.905836
    }
   },
   "dsl__hyb": {
@@ -13841,44 +14322,44 @@
    "steps": [
     {
      "name": "PV",
-     "delta": 3.769777
+     "delta": 4.224016
     },
     {
      "name": "Battery",
-     "delta": 2.296508
-    },
-    {
-     "name": "Turbine",
-     "delta": -0.154761
+     "delta": 2.763243
     },
     {
      "name": "Electrolyser and compressors",
-     "delta": 4.016993
+     "delta": 4.049431
     },
     {
      "name": "Hydrogen store",
-     "delta": 0.48361
+     "delta": 0.491499
     },
     {
      "name": "Diesel tank",
-     "delta": 0.14835
+     "delta": 0.149548
     },
     {
      "name": "Diesel fuel",
-     "delta": -2.650318
+     "delta": -3.038132
     },
     {
      "name": "Variable O&M and wheeling",
-     "delta": 0.287159
+     "delta": 0.291702
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -4.907941
+     "delta": -5.641603
+    },
+    {
+     "name": "Other",
+     "delta": -0.000325
     }
    ],
    "scale": {
-    "a": 0.9126,
-    "b": 0.899203
+    "a": 0.906492,
+    "b": 0.906464
    }
   },
   "dsl__asm20": {
@@ -13889,32 +14370,36 @@
    "steps": [
     {
      "name": "PV",
-     "delta": -0.061017
+     "delta": 0.184543
     },
     {
-     "name": "Turbine",
-     "delta": -0.0909
+     "name": "Battery",
+     "delta": 0.221111
     },
     {
      "name": "Electrolyser and compressors",
-     "delta": 4.523659
+     "delta": 4.532108
     },
     {
      "name": "Diesel fuel",
-     "delta": -0.308461
+     "delta": -0.325489
     },
     {
      "name": "Variable O&M and wheeling",
-     "delta": 0.308492
+     "delta": 0.310357
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -4.148304
+     "delta": -4.739273
+    },
+    {
+     "name": "Other",
+     "delta": -0.003997
     }
    ],
    "scale": {
-    "a": 0.9126,
-    "b": 0.904731
+    "a": 0.906492,
+    "b": 0.906421
    }
   },
   "bbd__bbc": {
@@ -13925,44 +14410,44 @@
    "steps": [
     {
      "name": "PV",
-     "delta": 3.362785
+     "delta": 4.001523
     },
     {
      "name": "Battery",
-     "delta": 1.142727
+     "delta": 1.760751
     },
     {
      "name": "Wind",
-     "delta": 4.310492
-    },
-    {
-     "name": "Turbine",
-     "delta": -0.242188
+     "delta": 4.5275
     },
     {
      "name": "Electrolyser and compressors",
-     "delta": 6.980959
+     "delta": 7.088754
     },
     {
      "name": "Hydrogen store",
-     "delta": 3.154796
+     "delta": 3.208957
     },
     {
      "name": "Diesel fuel",
-     "delta": -3.647752
+     "delta": -4.194438
     },
     {
      "name": "Variable O&M and wheeling",
-     "delta": 0.576066
+     "delta": 0.589397
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -8.637254
+     "delta": -9.984177
+    },
+    {
+     "name": "Other",
+     "delta": 0.002365
     }
    ],
    "scale": {
-    "a": 0.915145,
-    "b": 0.894179
+    "a": 0.907781,
+    "b": 0.907986
    }
   },
   "dsl__pipe": {
@@ -13973,40 +14458,40 @@
    "steps": [
     {
      "name": "PV",
-     "delta": 4.912067
+     "delta": 5.364755
     },
     {
      "name": "Battery",
-     "delta": 2.562125
-    },
-    {
-     "name": "Turbine",
-     "delta": -0.20013
+     "delta": 3.020454
     },
     {
      "name": "Electrolyser and compressors",
-     "delta": 4.232748
+     "delta": 4.26557
     },
     {
      "name": "Hydrogen store",
-     "delta": 21.979505
+     "delta": 22.153841
     },
     {
      "name": "Diesel fuel",
-     "delta": -2.90953
+     "delta": -3.378099
     },
     {
      "name": "Variable O&M and wheeling",
-     "delta": 0.313926
+     "delta": 0.318537
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -5.209251
+     "delta": -6.014222
+    },
+    {
+     "name": "Other",
+     "delta": -0.049377
     }
    ],
    "scale": {
-    "a": 0.9126,
-    "b": 0.895275
+    "a": 0.906492,
+    "b": 0.902218
    }
   },
   "asm20__bba20": {
@@ -14017,23 +14502,23 @@
    "steps": [
     {
      "name": "PV",
-     "delta": -5.850513
+     "delta": -5.869695
     },
     {
      "name": "Battery",
-     "delta": -8.009554
+     "delta": -8.032593
     },
     {
      "name": "Wind",
-     "delta": 11.603062
+     "delta": 11.620532
     },
     {
      "name": "Hydrogen store",
-     "delta": -0.053358
+     "delta": -0.053534
     },
     {
      "name": "Diesel fuel",
-     "delta": 1.007924
+     "delta": 1.128179
     },
     {
      "name": "Variable O&M and wheeling",
@@ -14041,12 +14526,16 @@
     },
     {
      "name": "Hydrogen sales credit",
-     "delta": -0.741122
+     "delta": -0.831085
+    },
+    {
+     "name": "Other",
+     "delta": 0.036619
     }
    ],
    "scale": {
-    "a": 0.904731,
-    "b": 0.907268
+    "a": 0.906421,
+    "b": 0.908634
    }
   }
  },
@@ -14120,6 +14609,7 @@
     "lcoe": 76.783982,
     "lcoe_pen": 77.013342,
     "tariff": 88.855067,
+    "tariff_pen": 89.084427,
     "years_short": 8,
     "hours_short": 570.0,
     "unserved_mwh": 18006.902704,
@@ -14134,6 +14624,7 @@
     "lcoe": 71.144953,
     "lcoe_pen": 71.222615,
     "tariff": 79.936346,
+    "tariff_pen": 80.014008,
     "years_short": 6,
     "hours_short": 220.0,
     "unserved_mwh": 6097.156602,
@@ -14148,6 +14639,7 @@
     "lcoe": 79.204616,
     "lcoe_pen": 80.196172,
     "tariff": 91.340122,
+    "tariff_pen": 92.331678,
     "years_short": 16,
     "hours_short": 2299.0,
     "unserved_mwh": 77846.542025,
@@ -14162,6 +14654,7 @@
     "lcoe": 74.794009,
     "lcoe_pen": 75.365585,
     "tariff": 83.613655,
+    "tariff_pen": 84.185231,
     "years_short": 15,
     "hours_short": 1473.0,
     "unserved_mwh": 44874.118769,
@@ -14176,6 +14669,7 @@
     "lcoe": 79.854718,
     "lcoe_pen": 79.933831,
     "tariff": 92.324367,
+    "tariff_pen": 92.40348,
     "years_short": 6,
     "hours_short": 224.0,
     "unserved_mwh": 6211.116745,
@@ -14190,6 +14684,7 @@
     "lcoe": 73.007837,
     "lcoe_pen": 73.024445,
     "tariff": 82.402304,
+    "tariff_pen": 82.418912,
     "years_short": 2,
     "hours_short": 41.0,
     "unserved_mwh": 1303.918823,
@@ -14204,6 +14699,7 @@
     "lcoe": 79.087958,
     "lcoe_pen": 79.094296,
     "tariff": 91.534975,
+    "tariff_pen": 91.541314,
     "years_short": 1,
     "hours_short": 21.0,
     "unserved_mwh": 497.625136,
@@ -14218,6 +14714,7 @@
     "lcoe": 72.039321,
     "lcoe_pen": 72.039629,
     "tariff": 81.425163,
+    "tariff_pen": 81.425472,
     "years_short": 1,
     "hours_short": 2.0,
     "unserved_mwh": 24.212175,
@@ -14232,6 +14729,7 @@
     "lcoe": 74.111035,
     "lcoe_pen": 74.147537,
     "tariff": 84.245804,
+    "tariff_pen": 84.282305,
     "years_short": 5,
     "hours_short": 96.0,
     "unserved_mwh": 2865.684306,
@@ -14246,6 +14744,7 @@
     "lcoe": 72.340474,
     "lcoe_pen": 72.341283,
     "tariff": 82.456943,
+    "tariff_pen": 82.457753,
     "years_short": 1,
     "hours_short": 5.0,
     "unserved_mwh": 63.560157,
@@ -14260,6 +14759,7 @@
     "lcoe": 75.969389,
     "lcoe_pen": 75.992686,
     "tariff": 87.320241,
+    "tariff_pen": 87.343538,
     "years_short": 3,
     "hours_short": 44.0,
     "unserved_mwh": 1829.018278,
@@ -14274,6 +14774,7 @@
     "lcoe": 77.133766,
     "lcoe_pen": 77.136987,
     "tariff": 86.917379,
+    "tariff_pen": 86.920601,
     "years_short": 3,
     "hours_short": 9.0,
     "unserved_mwh": 252.915772,
@@ -14288,6 +14789,7 @@
     "lcoe": 76.947543,
     "lcoe_pen": 76.950829,
     "tariff": 87.451372,
+    "tariff_pen": 87.454657,
     "years_short": 3,
     "hours_short": 9.0,
     "unserved_mwh": 257.948358,
@@ -14302,6 +14804,7 @@
     "lcoe": 85.115036,
     "lcoe_pen": 85.137785,
     "tariff": 98.383847,
+    "tariff_pen": 98.406595,
     "years_short": 4,
     "hours_short": 49.0,
     "unserved_mwh": 1785.960151,
@@ -14316,6 +14819,7 @@
     "lcoe": 81.369534,
     "lcoe_pen": 81.410227,
     "tariff": 93.835518,
+    "tariff_pen": 93.876211,
     "years_short": 3,
     "hours_short": 88.0,
     "unserved_mwh": 3194.792284,
@@ -14330,6 +14834,7 @@
     "lcoe": 76.919523,
     "lcoe_pen": 76.921992,
     "tariff": 86.698672,
+    "tariff_pen": 86.701141,
     "years_short": 3,
     "hours_short": 7.0,
     "unserved_mwh": 193.847579,
@@ -14344,6 +14849,7 @@
     "lcoe": 76.511136,
     "lcoe_pen": 76.513686,
     "tariff": 87.010291,
+    "tariff_pen": 87.012842,
     "years_short": 3,
     "hours_short": 7.0,
     "unserved_mwh": 200.225984,
@@ -14358,6 +14864,7 @@
     "lcoe": 80.36131,
     "lcoe_pen": 80.365354,
     "tariff": 92.579773,
+    "tariff_pen": 92.583817,
     "years_short": 2,
     "hours_short": 8.0,
     "unserved_mwh": 317.490269,
@@ -14372,6 +14879,7 @@
     "lcoe": 73.013303,
     "lcoe_pen": 73.020389,
     "tariff": 82.284579,
+    "tariff_pen": 82.291665,
     "years_short": 1,
     "hours_short": 17.0,
     "unserved_mwh": 556.349806,
@@ -14611,7 +15119,8 @@
      "export_price": null,
      "min_dscr_power": 1.413112,
      "years_short": 0,
-     "tariff_unpaid": 83.524647
+     "tariff_unpaid": 83.524647,
+     "tariff_fallback": 83.524647
     },
     {
      "key": "u_ph1_gx",
@@ -14638,10 +15147,11 @@
      "min_dscr_power": 1.062037,
      "years_short": 0,
      "tariff_unpaid": 89.688906,
+     "tariff_fallback": 85.647246,
      "recovered_gwh": 147.011901,
      "d_lcoe": -16.44579,
      "d_tariff": -16.193283,
-     "worth_per_mwh": 97.995551
+     "worth_per_mwh": 58.846499
     }
    ]
   },
@@ -14672,7 +15182,8 @@
      "export_price": null,
      "min_dscr_power": 1.392609,
      "years_short": 0,
-     "tariff_unpaid": 81.327876
+     "tariff_unpaid": 81.327876,
+     "tariff_fallback": 81.327876
     },
     {
      "key": "u_bba20_gx",
@@ -14699,10 +15210,11 @@
      "min_dscr_power": 1.076148,
      "years_short": 0,
      "tariff_unpaid": 88.407764,
+     "tariff_fallback": 83.790699,
      "recovered_gwh": 110.889021,
      "d_lcoe": -13.886704,
      "d_tariff": -13.60423,
-     "worth_per_mwh": 109.702044
+     "worth_per_mwh": 53.709631
     }
    ]
   },
@@ -14733,7 +15245,8 @@
      "export_price": null,
      "min_dscr_power": 1.49103,
      "years_short": 0,
-     "tariff_unpaid": 82.602689
+     "tariff_unpaid": 82.602689,
+     "tariff_fallback": 82.602689
     },
     {
      "key": "u_dsl_h2",
@@ -14760,6 +15273,7 @@
      "min_dscr_power": 1.320378,
      "years_short": 0,
      "tariff_unpaid": 93.023214,
+     "tariff_fallback": 93.023214,
      "recovered_gwh": 241.120265,
      "d_lcoe": 7.842189,
      "d_tariff": 10.420525,
@@ -14790,10 +15304,11 @@
      "min_dscr_power": 1.047899,
      "years_short": 0,
      "tariff_unpaid": 84.494475,
+     "tariff_fallback": 84.974071,
      "recovered_gwh": 241.123984,
      "d_lcoe": -20.121141,
      "d_tariff": -19.846368,
-     "worth_per_mwh": 73.099818
+     "worth_per_mwh": 74.049124
     },
     {
      "key": "u_dsl_best",
@@ -14820,10 +15335,11 @@
      "min_dscr_power": 1.031428,
      "years_short": 0,
      "tariff_unpaid": 83.500943,
+     "tariff_fallback": 83.356693,
      "recovered_gwh": 241.123986,
      "d_lcoe": -21.253531,
      "d_tariff": -21.142745,
-     "worth_per_mwh": 77.213774
+     "worth_per_mwh": 77.141804
     }
    ]
   },
@@ -14854,7 +15370,8 @@
      "export_price": null,
      "min_dscr_power": 1.406209,
      "years_short": 0,
-     "tariff_unpaid": 87.613502
+     "tariff_unpaid": 87.613502,
+     "tariff_fallback": 87.613502
     },
     {
      "key": "u_hyb_h2",
@@ -14881,6 +15398,7 @@
      "min_dscr_power": 1.230939,
      "years_short": 0,
      "tariff_unpaid": 100.887808,
+     "tariff_fallback": 100.887808,
      "recovered_gwh": 273.588384,
      "d_lcoe": 10.234076,
      "d_tariff": 13.274306,
@@ -14911,10 +15429,11 @@
      "min_dscr_power": 0.751101,
      "years_short": 0,
      "tariff_unpaid": 91.390833,
+     "tariff_fallback": 85.960147,
      "recovered_gwh": 273.590487,
      "d_lcoe": -32.524897,
      "d_tariff": -32.724722,
-     "worth_per_mwh": 104.140353
+     "worth_per_mwh": 71.283435
     }
    ]
   },
@@ -14945,7 +15464,8 @@
      "export_price": null,
      "min_dscr_power": 1.489872,
      "years_short": 0,
-     "tariff_unpaid": 80.980471
+     "tariff_unpaid": 80.980471,
+     "tariff_fallback": 80.980471
     },
     {
      "key": "u_bbd_h2",
@@ -14972,6 +15492,7 @@
      "min_dscr_power": 1.335411,
      "years_short": 0,
      "tariff_unpaid": 90.696892,
+     "tariff_fallback": 90.696892,
      "recovered_gwh": 211.501141,
      "d_lcoe": 7.292807,
      "d_tariff": 9.716421,
@@ -15002,10 +15523,11 @@
      "min_dscr_power": 1.084391,
      "years_short": 0,
      "tariff_unpaid": 82.498482,
+     "tariff_fallback": 82.841018,
      "recovered_gwh": 211.577271,
      "d_lcoe": -17.79245,
      "d_tariff": -17.57322,
-     "worth_per_mwh": 73.666637
+     "worth_per_mwh": 74.557571
     }
    ]
   },
@@ -15036,7 +15558,8 @@
      "export_price": null,
      "min_dscr_power": 1.335291,
      "years_short": 0,
-     "tariff_unpaid": 91.042265
+     "tariff_unpaid": 91.042265,
+     "tariff_fallback": 91.042265
     },
     {
      "key": "u_bbc_h2",
@@ -15063,6 +15586,7 @@
      "min_dscr_power": 1.216151,
      "years_short": 0,
      "tariff_unpaid": 105.953881,
+     "tariff_fallback": 105.953881,
      "recovered_gwh": 214.346652,
      "d_lcoe": 11.996108,
      "d_tariff": 14.911616,
@@ -15093,10 +15617,11 @@
      "min_dscr_power": 0.780248,
      "years_short": 0,
      "tariff_unpaid": 98.047617,
+     "tariff_fallback": 88.888302,
      "recovered_gwh": 214.432915,
      "d_lcoe": -32.315783,
      "d_tariff": -32.647745,
-     "worth_per_mwh": 132.016235
+     "worth_per_mwh": 65.196994
     }
    ]
   },
@@ -15127,7 +15652,8 @@
      "export_price": null,
      "min_dscr_power": 1.490441,
      "years_short": 0,
-     "tariff_unpaid": 86.207965
+     "tariff_unpaid": 86.207965,
+     "tariff_fallback": 86.207965
     },
     {
      "key": "u_rgd_gx",
@@ -15154,10 +15680,11 @@
      "min_dscr_power": 0.88482,
      "years_short": 0,
      "tariff_unpaid": 87.981156,
+     "tariff_fallback": 88.10049,
      "recovered_gwh": 314.816097,
      "d_lcoe": -27.077074,
      "d_tariff": -26.836802,
-     "worth_per_mwh": 75.344042
+     "worth_per_mwh": 75.713614
     }
    ]
   }
@@ -15203,7 +15730,12 @@
     "base_made_t": 4255.443771,
     "to_gt_t": 268.114412,
     "base_to_gt_t": 312.208522,
-    "h2_price": 2.172969
+    "h2_price": 2.172969,
+    "lcoe_work_spot": 72.889617,
+    "tariff_work_spot": 85.452846,
+    "base_spot_lcoe_q": 73.215714,
+    "base_spot_tariff": 85.666469,
+    "breakeven_spot": 3.617869
    },
    {
     "key": "tbc2",
@@ -15244,7 +15776,12 @@
     "base_made_t": 4255.443771,
     "to_gt_t": 240.124901,
     "base_to_gt_t": 312.208522,
-    "h2_price": 2.172969
+    "h2_price": 2.172969,
+    "lcoe_work_spot": 72.469959,
+    "tariff_work_spot": 85.165557,
+    "base_spot_lcoe_q": 73.215714,
+    "base_spot_tariff": 85.666469,
+    "breakeven_spot": 3.507883
    },
    {
     "key": "tcav1",
@@ -15285,7 +15822,12 @@
     "base_made_t": 2522.293164,
     "to_gt_t": 226.916908,
     "base_to_gt_t": 244.855087,
-    "h2_price": 2.172969
+    "h2_price": 2.172969,
+    "lcoe_work_spot": 77.075085,
+    "tariff_work_spot": 89.347169,
+    "base_spot_lcoe_q": 77.315554,
+    "base_spot_tariff": 89.487734,
+    "breakeven_spot": 3.819217
    },
    {
     "key": "tbh1",
@@ -15326,7 +15868,12 @@
     "base_made_t": 2403.301615,
     "to_gt_t": 140.453995,
     "base_to_gt_t": 170.277238,
-    "h2_price": 2.172969
+    "h2_price": 2.172969,
+    "lcoe_work_spot": 72.098425,
+    "tariff_work_spot": 83.586058,
+    "base_spot_lcoe_q": 72.75131,
+    "base_spot_tariff": 84.09982,
+    "breakeven_spot": 2.849505
    }
   ],
   "nobess": [
@@ -15441,7 +15988,8 @@
     "n_years": 19
    }
   ],
-  "work_price": 2.85
+  "work_price": 2.85,
+  "work_price_spot": 4.384615
  },
  "regret": {
   "cands": [
@@ -15756,7 +16304,269 @@
    "spd": 7.361841,
    "spc": 9.076595
   },
-  "choice": "bba20"
+  "choice": "bba20",
+  "tariff": {
+   "dsl": {
+    "base": 82.602689,
+    "d100": 84.424105,
+    "d120": 85.46491,
+    "pv95": 84.125613,
+    "pv95_d100": 86.725965,
+    "wlo": 82.602689
+   },
+   "asm": {
+    "base": 82.544443,
+    "d100": 83.663562,
+    "d120": 84.303054,
+    "pv95": 84.098849,
+    "pv95_d100": 86.016843,
+    "wlo": 82.544443
+   },
+   "asm20": {
+    "base": 83.524647,
+    "d100": 82.619414,
+    "d120": 82.102141,
+    "pv95": 85.289246,
+    "pv95_d100": 85.305869,
+    "wlo": 83.524647
+   },
+   "hyb": {
+    "base": 87.613502,
+    "d100": 84.7626,
+    "d120": 83.133516,
+    "pv95": 88.222628,
+    "pv95_d100": 85.673381,
+    "wlo": 87.613502
+   },
+   "cav": {
+    "base": 92.592558,
+    "d100": 89.487734,
+    "d120": 87.713555,
+    "pv95": 93.142862,
+    "pv95_d100": 90.316619,
+    "wlo": 92.592558
+   },
+   "bbd": {
+    "base": 80.980471,
+    "d100": 83.239177,
+    "d120": 84.529868,
+    "pv95": 82.430741,
+    "pv95_d100": 85.424645,
+    "wlo": 82.418912
+   },
+   "bba20": {
+    "base": 81.327876,
+    "d100": 80.579469,
+    "d120": 80.151805,
+    "pv95": 82.644934,
+    "pv95_d100": 82.587357,
+    "wlo": 84.282305
+   },
+   "bbhyb": {
+    "base": 86.980006,
+    "d100": 84.09982,
+    "d120": 82.453999,
+    "pv95": 87.515303,
+    "pv95_d100": 84.905945,
+    "wlo": 87.343538
+   },
+   "bbc": {
+    "base": 91.042265,
+    "d100": 85.666469,
+    "d120": 82.594588,
+    "pv95": 91.597037,
+    "pv95_d100": 86.515698,
+    "wlo": 92.40348
+   },
+   "rgd": {
+    "base": 86.207965,
+    "d100": 89.447054,
+    "d120": 91.297963,
+    "pv95": 87.587044,
+    "pv95_d100": 91.514043,
+    "wlo": 86.920601
+   },
+   "rga20": {
+    "base": 86.514381,
+    "d100": 86.806628,
+    "d120": 86.973622,
+    "pv95": 88.009889,
+    "pv95_d100": 89.070949,
+    "wlo": 87.454657
+   },
+   "rghyb": {
+    "base": 93.348864,
+    "d100": 88.872847,
+    "d120": 86.315128,
+    "pv95": 94.075603,
+    "pv95_d100": 89.957508,
+    "wlo": 93.876211
+   },
+   "rgs": {
+    "base": 97.859493,
+    "d100": 92.387447,
+    "d120": 89.260557,
+    "pv95": 98.487545,
+    "pv95_d100": 93.335609,
+    "wlo": 98.406595
+   },
+   "spd": {
+    "base": 81.75126,
+    "d100": 84.87561,
+    "d120": 86.660954,
+    "pv95": 83.374387,
+    "pv95_d100": 87.306388,
+    "wlo": 82.291665
+   },
+   "spc": {
+    "base": 92.498931,
+    "d100": 89.078692,
+    "d120": 87.124273,
+    "pv95": 93.064651,
+    "pv95_d100": 89.931293,
+    "wlo": 92.583817
+   }
+  },
+  "regret_tariff": {
+   "dsl": {
+    "base": 1.622218,
+    "d100": 3.844637,
+    "d120": 5.313104,
+    "pv95": 1.694873,
+    "pv95_d100": 4.138608,
+    "wlo": 0.311024
+   },
+   "asm": {
+    "base": 1.563972,
+    "d100": 3.084093,
+    "d120": 4.151249,
+    "pv95": 1.668109,
+    "pv95_d100": 3.429486,
+    "wlo": 0.252778
+   },
+   "asm20": {
+    "base": 2.544177,
+    "d100": 2.039945,
+    "d120": 1.950336,
+    "pv95": 2.858505,
+    "pv95_d100": 2.718511,
+    "wlo": 1.232982
+   },
+   "hyb": {
+    "base": 6.633031,
+    "d100": 4.183131,
+    "d120": 2.98171,
+    "pv95": 5.791887,
+    "pv95_d100": 3.086023,
+    "wlo": 5.321837
+   },
+   "cav": {
+    "base": 11.612087,
+    "d100": 8.908266,
+    "d120": 7.561749,
+    "pv95": 10.712122,
+    "pv95_d100": 7.729261,
+    "wlo": 10.300893
+   },
+   "bbd": {
+    "base": 0.0,
+    "d100": 2.659708,
+    "d120": 4.378062,
+    "pv95": 0.0,
+    "pv95_d100": 2.837288,
+    "wlo": 0.127247
+   },
+   "bba20": {
+    "base": 0.347406,
+    "d100": 0.0,
+    "d120": 0.0,
+    "pv95": 0.214193,
+    "pv95_d100": 0.0,
+    "wlo": 1.99064
+   },
+   "bbhyb": {
+    "base": 5.999535,
+    "d100": 3.520352,
+    "d120": 2.302194,
+    "pv95": 5.084562,
+    "pv95_d100": 2.318588,
+    "wlo": 5.051873
+   },
+   "bbc": {
+    "base": 10.061795,
+    "d100": 5.087,
+    "d120": 2.442783,
+    "pv95": 9.166296,
+    "pv95_d100": 3.92834,
+    "wlo": 10.111815
+   },
+   "rgd": {
+    "base": 5.227494,
+    "d100": 8.867586,
+    "d120": 11.146158,
+    "pv95": 5.156303,
+    "pv95_d100": 8.926685,
+    "wlo": 4.628936
+   },
+   "rga20": {
+    "base": 5.53391,
+    "d100": 6.22716,
+    "d120": 6.821817,
+    "pv95": 5.579149,
+    "pv95_d100": 6.483591,
+    "wlo": 5.162992
+   },
+   "rghyb": {
+    "base": 12.368393,
+    "d100": 8.293378,
+    "d120": 6.163323,
+    "pv95": 11.644862,
+    "pv95_d100": 7.370151,
+    "wlo": 11.584546
+   },
+   "rgs": {
+    "base": 16.879022,
+    "d100": 11.807978,
+    "d120": 9.108752,
+    "pv95": 16.056805,
+    "pv95_d100": 10.748251,
+    "wlo": 16.11493
+   },
+   "spd": {
+    "base": 0.770789,
+    "d100": 4.296142,
+    "d120": 6.509149,
+    "pv95": 0.943646,
+    "pv95_d100": 4.71903,
+    "wlo": 0.0
+   },
+   "spc": {
+    "base": 11.518461,
+    "d100": 8.499223,
+    "d120": 6.972468,
+    "pv95": 10.63391,
+    "pv95_d100": 7.343935,
+    "wlo": 10.292152
+   }
+  },
+  "max_regret_tariff": {
+   "dsl": 5.313104,
+   "asm": 4.151249,
+   "asm20": 2.858505,
+   "hyb": 6.633031,
+   "cav": 11.612087,
+   "bbd": 4.378062,
+   "bba20": 1.99064,
+   "bbhyb": 5.999535,
+   "bbc": 10.111815,
+   "rgd": 11.146158,
+   "rga20": 6.821817,
+   "rghyb": 12.368393,
+   "rgs": 16.879022,
+   "spd": 6.509149,
+   "spc": 11.518461
+  },
+  "choice_tariff": "bba20"
  },
  "lender": {
   "dsl": {
@@ -15790,6 +16600,8 @@
    "min_dscr_worst": 1.471311,
    "min_dscr_downside": 1.252298,
    "equity_irr_downside": 0.094028,
+   "min_dscr_downside_pt": 1.356616,
+   "equity_irr_downside_pt": 0.112961,
    "h2_rev_share": 0.0
   },
   "asm20": {
@@ -15823,6 +16635,8 @@
    "min_dscr_worst": 1.394492,
    "min_dscr_downside": 1.176695,
    "equity_irr_downside": 0.089953,
+   "min_dscr_downside_pt": 1.266925,
+   "equity_irr_downside_pt": 0.106746,
    "h2_rev_share": 0.053678,
    "concessional_vs": "dsl",
    "concessional_rate": 0.072153
@@ -15858,6 +16672,8 @@
    "min_dscr_worst": 1.44976,
    "min_dscr_downside": 1.229391,
    "equity_irr_downside": 0.092553,
+   "min_dscr_downside_pt": 1.331318,
+   "equity_irr_downside_pt": 0.111207,
    "h2_rev_share": 0.015228,
    "concessional_vs": "dsl",
    "concessional_rate": 0.075,
@@ -15894,6 +16710,8 @@
    "min_dscr_worst": 1.397834,
    "min_dscr_downside": 1.252977,
    "equity_irr_downside": 0.104629,
+   "min_dscr_downside_pt": 1.270311,
+   "equity_irr_downside_pt": 0.107723,
    "h2_rev_share": 0.060479,
    "concessional_vs": "dsl",
    "concessional_rate": 0.060434
@@ -15929,6 +16747,8 @@
    "min_dscr_worst": 1.407412,
    "min_dscr_downside": 1.281543,
    "equity_irr_downside": 0.108854,
+   "min_dscr_downside_pt": 1.281543,
+   "equity_irr_downside_pt": 0.108854,
    "h2_rev_share": 0.058609,
    "concessional_vs": "dsl",
    "concessional_rate": 0.046717
@@ -15964,6 +16784,8 @@
    "min_dscr_worst": 1.416135,
    "min_dscr_downside": 1.291775,
    "equity_irr_downside": 0.110533,
+   "min_dscr_downside_pt": 1.291775,
+   "equity_irr_downside_pt": 0.110533,
    "h2_rev_share": 0.050164,
    "concessional_vs": "dsl",
    "concessional_rate": null
@@ -15999,6 +16821,8 @@
    "min_dscr_worst": 1.462761,
    "min_dscr_downside": 1.209764,
    "equity_irr_downside": 0.086284,
+   "min_dscr_downside_pt": 1.346614,
+   "equity_irr_downside_pt": 0.111604,
    "h2_rev_share": 0.0
   },
   "bba20": {
@@ -16032,6 +16856,8 @@
    "min_dscr_worst": 1.358475,
    "min_dscr_downside": 1.103836,
    "equity_irr_downside": 0.078234,
+   "min_dscr_downside_pt": 1.234182,
+   "equity_irr_downside_pt": 0.103077,
    "h2_rev_share": 0.064083,
    "concessional_vs": "bbd",
    "concessional_rate": 0.073882
@@ -16067,6 +16893,8 @@
    "min_dscr_worst": 1.396481,
    "min_dscr_downside": 1.252289,
    "equity_irr_downside": 0.1047,
+   "min_dscr_downside_pt": 1.268733,
+   "equity_irr_downside_pt": 0.107626,
    "h2_rev_share": 0.061018,
    "concessional_vs": "bbd",
    "concessional_rate": 0.057258
@@ -16102,6 +16930,8 @@
    "min_dscr_worst": 1.335499,
    "min_dscr_downside": 1.213295,
    "equity_irr_downside": 0.104134,
+   "min_dscr_downside_pt": 1.213295,
+   "equity_irr_downside_pt": 0.104134,
    "h2_rev_share": 0.098799,
    "concessional_vs": "bbd",
    "concessional_rate": 0.04683
@@ -16137,6 +16967,8 @@
    "min_dscr_worst": 1.484954,
    "min_dscr_downside": 1.225472,
    "equity_irr_downside": 0.089137,
+   "min_dscr_downside_pt": 1.372672,
+   "equity_irr_downside_pt": 0.115995,
    "h2_rev_share": 0.0
   },
   "rga20": {
@@ -16170,6 +17002,8 @@
    "min_dscr_worst": 1.399058,
    "min_dscr_downside": 1.13838,
    "equity_irr_downside": 0.083863,
+   "min_dscr_downside_pt": 1.271837,
+   "equity_irr_downside_pt": 0.108804,
    "h2_rev_share": 0.057721,
    "concessional_vs": "rgd",
    "concessional_rate": 0.074059
@@ -16205,6 +17039,8 @@
    "min_dscr_worst": 1.367431,
    "min_dscr_downside": 1.241034,
    "equity_irr_downside": 0.107734,
+   "min_dscr_downside_pt": 1.242393,
+   "equity_irr_downside_pt": 0.107975,
    "h2_rev_share": 0.084755,
    "concessional_vs": "rgd",
    "concessional_rate": 0.05558
@@ -16240,6 +17076,8 @@
    "min_dscr_worst": 1.344927,
    "min_dscr_downside": 1.22205,
    "equity_irr_downside": 0.106628,
+   "min_dscr_downside_pt": 1.22205,
+   "equity_irr_downside_pt": 0.106628,
    "h2_rev_share": 0.094335,
    "concessional_vs": "rgd",
    "concessional_rate": 0.044297
@@ -16275,6 +17113,8 @@
    "min_dscr_worst": 1.459406,
    "min_dscr_downside": 1.160971,
    "equity_irr_downside": 0.076446,
+   "min_dscr_downside_pt": 1.342701,
+   "equity_irr_downside_pt": 0.110806,
    "h2_rev_share": 0.0
   },
   "spa20": {
@@ -16308,6 +17148,8 @@
    "min_dscr_worst": 1.377224,
    "min_dscr_downside": 1.116549,
    "equity_irr_downside": 0.078704,
+   "min_dscr_downside_pt": 1.251226,
+   "equity_irr_downside_pt": 0.10441,
    "h2_rev_share": 0.05455,
    "concessional_vs": "spd",
    "concessional_rate": 0.071015
@@ -16343,6 +17185,8 @@
    "min_dscr_worst": 1.399415,
    "min_dscr_downside": 1.272158,
    "equity_irr_downside": 0.1082,
+   "min_dscr_downside_pt": 1.272158,
+   "equity_irr_downside_pt": 0.1082,
    "h2_rev_share": 0.064242,
    "concessional_vs": "spd",
    "concessional_rate": 0.044482
@@ -16378,6 +17222,8 @@
    "min_dscr_worst": 1.496737,
    "min_dscr_downside": 1.386398,
    "equity_irr_downside": 0.116652,
+   "min_dscr_downside_pt": 1.386398,
+   "equity_irr_downside_pt": 0.116652,
    "h2_rev_share": 0.0
   }
  },
@@ -16740,6 +17586,14 @@
      "high": 83.578721
     },
     {
+     "label": "Wind resource",
+     "low_label": "as modelled",
+     "high_label": "0.70 of MERRA-2",
+     "low": 81.327876,
+     "high": 84.282305,
+     "short": 5
+    },
+    {
      "label": "Electrolyser capex, USD/kW",
      "low_label": "1,000",
      "high_label": "2,000",
@@ -16832,6 +17686,14 @@
      "short": 5
     },
     {
+     "label": "Wind resource",
+     "low_label": "as modelled",
+     "high_label": "0.70 of MERRA-2",
+     "low": 86.980006,
+     "high": 87.343538,
+     "short": 3
+    },
+    {
      "label": "Diesel bought, USD/L",
      "low_label": "0.50",
      "high_label": "1.00",
@@ -16906,6 +17768,14 @@
      "high_label": "1,300",
      "low": 88.775811,
      "high": 92.855427
+    },
+    {
+     "label": "Wind resource",
+     "low_label": "as modelled",
+     "high_label": "0.70 of MERRA-2",
+     "low": 91.042265,
+     "high": 92.40348,
+     "short": 6
     },
     {
      "label": "Electrolyser use, kWh/kg",
@@ -16999,6 +17869,14 @@
      "low": 97.859493,
      "high": 98.415872,
      "short": 6
+    },
+    {
+     "label": "Wind resource",
+     "low_label": "as modelled",
+     "high_label": "7% slower",
+     "low": 97.859493,
+     "high": 98.406595,
+     "short": 4
     }
    ]
   },
@@ -17091,6 +17969,14 @@
      "high_label": "15",
      "low": 92.457536,
      "high": 92.636916
+    },
+    {
+     "label": "Wind resource",
+     "low_label": "as modelled",
+     "high_label": "7% slower, 6% line loss",
+     "low": 92.498931,
+     "high": 92.583817,
+     "short": 2
     }
    ]
   }
@@ -17572,6 +18458,27 @@
    "new_plant_m": 88.66185,
    "tariff_step": 9.067911,
    "lcoe_step": 7.324392
+  },
+  "bba20__bbhyb": {
+   "add": {
+    "bess_mw": 79.870362,
+    "bess_mwh": 365.127592,
+    "ely_mw": -2.284682,
+    "fuel_tank_t": -95.738335,
+    "gt_mw_iso": 0.0,
+    "h2_store_t": 65.949399,
+    "pv_mwac": 107.737387,
+    "wind_mw": -49.379772
+   },
+   "stranded": {
+    "ely_mw": 2.284682,
+    "fuel_tank_t": 95.738335,
+    "wind_mw": 49.379772
+   },
+   "capex_add_m": 67.967318,
+   "new_plant_m": 128.292957,
+   "tariff_step": 5.65213,
+   "lcoe_step": 4.429841
   }
  },
  "store_cost": {
@@ -20676,15 +21583,15 @@
   {
    "old": "Dual-fuel plant, hydrogen held in the diesel tank",
    "old_value": "LCOE 73.3",
-   "new": "As-made electrolyser on the diesel-backed plant; hydrogen-first hybrid",
-   "new_value": 73.096159,
+   "new": "20 MW as-made electrolyser on the diesel-backed plant (phase 1) / hydrogen-first hybrid, rock cavern (phase 2)",
+   "new_value": "73.1 / 76.2",
    "why": "The proxy kept hydrogen in a 5 USD/kg diesel tank, which cannot be built"
   },
   {
    "old": "Peak sales paid the plant's own tariff",
    "old_value": "LCOE over all MWh 70.7 (diesel) / 77.5 (cavern)",
-   "new": "Peak sales at a fixed 120 USD/MWh",
-   "new_value": 68.367931,
+   "new": "Peak sales at a fixed 120 USD/MWh (LCOE over the firm 876 GWh, net of the sales)",
+   "new_value": "68.4 (diesel) / 74.3 (cavern)",
    "why": "Paying exports the plant's own tariff is circular and cannot be contracted"
   },
   {
@@ -21767,6 +22674,194 @@
     "min_dscr": 3.350032
    }
   ],
+  "bba20": [
+   {
+    "tariff": 50.0,
+    "equity_irr": 0.00512,
+    "project_irr": 0.042762,
+    "min_dscr": 0.830149
+   },
+   {
+    "tariff": 55.0,
+    "equity_irr": 0.03033,
+    "project_irr": 0.053212,
+    "min_dscr": 0.939331
+   },
+   {
+    "tariff": 60.0,
+    "equity_irr": 0.053925,
+    "project_irr": 0.062916,
+    "min_dscr": 1.048513
+   },
+   {
+    "tariff": 65.0,
+    "equity_irr": 0.076165,
+    "project_irr": 0.072032,
+    "min_dscr": 1.157695
+   },
+   {
+    "tariff": 70.0,
+    "equity_irr": 0.097416,
+    "project_irr": 0.080669,
+    "min_dscr": 1.266877
+   },
+   {
+    "tariff": 75.0,
+    "equity_irr": 0.116798,
+    "project_irr": 0.088908,
+    "min_dscr": 1.376059
+   },
+   {
+    "tariff": 80.0,
+    "equity_irr": 0.135195,
+    "project_irr": 0.096811,
+    "min_dscr": 1.465165
+   },
+   {
+    "tariff": 85.0,
+    "equity_irr": 0.153153,
+    "project_irr": 0.104427,
+    "min_dscr": 1.549718
+   },
+   {
+    "tariff": 90.0,
+    "equity_irr": 0.170784,
+    "project_irr": 0.111796,
+    "min_dscr": 1.634271
+   },
+   {
+    "tariff": 95.0,
+    "equity_irr": 0.18814,
+    "project_irr": 0.118949,
+    "min_dscr": 1.718823
+   },
+   {
+    "tariff": 100.0,
+    "equity_irr": 0.205257,
+    "project_irr": 0.12591,
+    "min_dscr": 1.803376
+   },
+   {
+    "tariff": 105.0,
+    "equity_irr": 0.222157,
+    "project_irr": 0.132701,
+    "min_dscr": 1.887929
+   },
+   {
+    "tariff": 110.0,
+    "equity_irr": 0.238866,
+    "project_irr": 0.139343,
+    "min_dscr": 1.972481
+   },
+   {
+    "tariff": 115.0,
+    "equity_irr": 0.255397,
+    "project_irr": 0.145849,
+    "min_dscr": 2.057034
+   },
+   {
+    "tariff": 120.0,
+    "equity_irr": 0.271761,
+    "project_irr": 0.152235,
+    "min_dscr": 2.139756
+   },
+   {
+    "tariff": 125.0,
+    "equity_irr": 0.287964,
+    "project_irr": 0.15851,
+    "min_dscr": 2.222408
+   },
+   {
+    "tariff": 130.0,
+    "equity_irr": 0.304014,
+    "project_irr": 0.164685,
+    "min_dscr": 2.30506
+   },
+   {
+    "tariff": 135.0,
+    "equity_irr": 0.319914,
+    "project_irr": 0.170768,
+    "min_dscr": 2.387711
+   },
+   {
+    "tariff": 140.0,
+    "equity_irr": 0.33567,
+    "project_irr": 0.176767,
+    "min_dscr": 2.470363
+   },
+   {
+    "tariff": 145.0,
+    "equity_irr": 0.351283,
+    "project_irr": 0.182688,
+    "min_dscr": 2.553014
+   },
+   {
+    "tariff": 150.0,
+    "equity_irr": 0.366759,
+    "project_irr": 0.188537,
+    "min_dscr": 2.635666
+   },
+   {
+    "tariff": 155.0,
+    "equity_irr": 0.3821,
+    "project_irr": 0.194319,
+    "min_dscr": 2.718318
+   },
+   {
+    "tariff": 160.0,
+    "equity_irr": 0.397308,
+    "project_irr": 0.200039,
+    "min_dscr": 2.800969
+   },
+   {
+    "tariff": 165.0,
+    "equity_irr": 0.412386,
+    "project_irr": 0.2057,
+    "min_dscr": 2.883621
+   },
+   {
+    "tariff": 170.0,
+    "equity_irr": 0.427338,
+    "project_irr": 0.211307,
+    "min_dscr": 2.966273
+   },
+   {
+    "tariff": 175.0,
+    "equity_irr": 0.442165,
+    "project_irr": 0.216863,
+    "min_dscr": 3.048924
+   },
+   {
+    "tariff": 180.0,
+    "equity_irr": 0.456871,
+    "project_irr": 0.22237,
+    "min_dscr": 3.131576
+   },
+   {
+    "tariff": 185.0,
+    "equity_irr": 0.471458,
+    "project_irr": 0.227832,
+    "min_dscr": 3.214228
+   },
+   {
+    "tariff": 190.0,
+    "equity_irr": 0.485927,
+    "project_irr": 0.23325,
+    "min_dscr": 3.296879
+   },
+   {
+    "tariff": 195.0,
+    "equity_irr": 0.500283,
+    "project_irr": 0.238627,
+    "min_dscr": 3.379531
+   },
+   {
+    "tariff": 200.0,
+    "equity_irr": 0.514526,
+    "project_irr": 0.243965,
+    "min_dscr": 3.462183
+   }
+  ],
   "hyb": [
    {
     "tariff": 50.0,
@@ -21955,6 +23050,194 @@
     "min_dscr": 3.136004
    }
   ],
+  "bbhyb": [
+   {
+    "tariff": 50.0,
+    "equity_irr": -0.003056,
+    "project_irr": 0.039297,
+    "min_dscr": 0.757088
+   },
+   {
+    "tariff": 55.0,
+    "equity_irr": 0.019795,
+    "project_irr": 0.048871,
+    "min_dscr": 0.883793
+   },
+   {
+    "tariff": 60.0,
+    "equity_irr": 0.041591,
+    "project_irr": 0.057795,
+    "min_dscr": 0.995633
+   },
+   {
+    "tariff": 65.0,
+    "equity_irr": 0.061988,
+    "project_irr": 0.06619,
+    "min_dscr": 1.09208
+   },
+   {
+    "tariff": 70.0,
+    "equity_irr": 0.081507,
+    "project_irr": 0.074149,
+    "min_dscr": 1.188527
+   },
+   {
+    "tariff": 75.0,
+    "equity_irr": 0.100139,
+    "project_irr": 0.081746,
+    "min_dscr": 1.284974
+   },
+   {
+    "tariff": 80.0,
+    "equity_irr": 0.117263,
+    "project_irr": 0.089035,
+    "min_dscr": 1.38142
+   },
+   {
+    "tariff": 85.0,
+    "equity_irr": 0.133624,
+    "project_irr": 0.096059,
+    "min_dscr": 1.45952
+   },
+   {
+    "tariff": 90.0,
+    "equity_irr": 0.149633,
+    "project_irr": 0.102852,
+    "min_dscr": 1.53421
+   },
+   {
+    "tariff": 95.0,
+    "equity_irr": 0.165363,
+    "project_irr": 0.109444,
+    "min_dscr": 1.608901
+   },
+   {
+    "tariff": 100.0,
+    "equity_irr": 0.180856,
+    "project_irr": 0.115857,
+    "min_dscr": 1.683591
+   },
+   {
+    "tariff": 105.0,
+    "equity_irr": 0.196142,
+    "project_irr": 0.122111,
+    "min_dscr": 1.758281
+   },
+   {
+    "tariff": 110.0,
+    "equity_irr": 0.211242,
+    "project_irr": 0.128222,
+    "min_dscr": 1.832972
+   },
+   {
+    "tariff": 115.0,
+    "equity_irr": 0.226175,
+    "project_irr": 0.134206,
+    "min_dscr": 1.907662
+   },
+   {
+    "tariff": 120.0,
+    "equity_irr": 0.240954,
+    "project_irr": 0.140073,
+    "min_dscr": 1.982352
+   },
+   {
+    "tariff": 125.0,
+    "equity_irr": 0.255586,
+    "project_irr": 0.145832,
+    "min_dscr": 2.057043
+   },
+   {
+    "tariff": 130.0,
+    "equity_irr": 0.27008,
+    "project_irr": 0.151496,
+    "min_dscr": 2.131733
+   },
+   {
+    "tariff": 135.0,
+    "equity_irr": 0.284445,
+    "project_irr": 0.157071,
+    "min_dscr": 2.206423
+   },
+   {
+    "tariff": 140.0,
+    "equity_irr": 0.298686,
+    "project_irr": 0.162565,
+    "min_dscr": 2.281113
+   },
+   {
+    "tariff": 145.0,
+    "equity_irr": 0.312805,
+    "project_irr": 0.167985,
+    "min_dscr": 2.355484
+   },
+   {
+    "tariff": 150.0,
+    "equity_irr": 0.326807,
+    "project_irr": 0.173335,
+    "min_dscr": 2.428495
+   },
+   {
+    "tariff": 155.0,
+    "equity_irr": 0.340695,
+    "project_irr": 0.178621,
+    "min_dscr": 2.501506
+   },
+   {
+    "tariff": 160.0,
+    "equity_irr": 0.354471,
+    "project_irr": 0.183847,
+    "min_dscr": 2.574517
+   },
+   {
+    "tariff": 165.0,
+    "equity_irr": 0.368138,
+    "project_irr": 0.189016,
+    "min_dscr": 2.647528
+   },
+   {
+    "tariff": 170.0,
+    "equity_irr": 0.381698,
+    "project_irr": 0.194134,
+    "min_dscr": 2.720539
+   },
+   {
+    "tariff": 175.0,
+    "equity_irr": 0.395154,
+    "project_irr": 0.199202,
+    "min_dscr": 2.79355
+   },
+   {
+    "tariff": 180.0,
+    "equity_irr": 0.408507,
+    "project_irr": 0.204223,
+    "min_dscr": 2.866561
+   },
+   {
+    "tariff": 185.0,
+    "equity_irr": 0.42176,
+    "project_irr": 0.209201,
+    "min_dscr": 2.939572
+   },
+   {
+    "tariff": 190.0,
+    "equity_irr": 0.434914,
+    "project_irr": 0.214137,
+    "min_dscr": 3.012583
+   },
+   {
+    "tariff": 195.0,
+    "equity_irr": 0.447971,
+    "project_irr": 0.219034,
+    "min_dscr": 3.085594
+   },
+   {
+    "tariff": 200.0,
+    "equity_irr": 0.460934,
+    "project_irr": 0.223893,
+    "min_dscr": 3.158605
+   }
+  ],
   "cav": [
    {
     "tariff": 50.0,
@@ -22141,6 +23424,194 @@
     "equity_irr": 0.427602,
     "project_irr": 0.211428,
     "min_dscr": 2.971667
+   }
+  ],
+  "bbd": [
+   {
+    "tariff": 50.0,
+    "equity_irr": -0.00492,
+    "project_irr": 0.038578,
+    "min_dscr": 0.760399
+   },
+   {
+    "tariff": 55.0,
+    "equity_irr": 0.022678,
+    "project_irr": 0.050083,
+    "min_dscr": 0.912956
+   },
+   {
+    "tariff": 60.0,
+    "equity_irr": 0.048519,
+    "project_irr": 0.060671,
+    "min_dscr": 1.02986
+   },
+   {
+    "tariff": 65.0,
+    "equity_irr": 0.072691,
+    "project_irr": 0.070537,
+    "min_dscr": 1.145985
+   },
+   {
+    "tariff": 70.0,
+    "equity_irr": 0.095655,
+    "project_irr": 0.079831,
+    "min_dscr": 1.26211
+   },
+   {
+    "tariff": 75.0,
+    "equity_irr": 0.116498,
+    "project_irr": 0.08866,
+    "min_dscr": 1.378235
+   },
+   {
+    "tariff": 80.0,
+    "equity_irr": 0.1362,
+    "project_irr": 0.097101,
+    "min_dscr": 1.472237
+   },
+   {
+    "tariff": 85.0,
+    "equity_irr": 0.155403,
+    "project_irr": 0.105215,
+    "min_dscr": 1.562167
+   },
+   {
+    "tariff": 90.0,
+    "equity_irr": 0.174222,
+    "project_irr": 0.113048,
+    "min_dscr": 1.652096
+   },
+   {
+    "tariff": 95.0,
+    "equity_irr": 0.192718,
+    "project_irr": 0.120639,
+    "min_dscr": 1.742026
+   },
+   {
+    "tariff": 100.0,
+    "equity_irr": 0.210937,
+    "project_irr": 0.128018,
+    "min_dscr": 1.831956
+   },
+   {
+    "tariff": 105.0,
+    "equity_irr": 0.22891,
+    "project_irr": 0.13521,
+    "min_dscr": 1.921885
+   },
+   {
+    "tariff": 110.0,
+    "equity_irr": 0.24666,
+    "project_irr": 0.142236,
+    "min_dscr": 2.011815
+   },
+   {
+    "tariff": 115.0,
+    "equity_irr": 0.264201,
+    "project_irr": 0.149112,
+    "min_dscr": 2.101744
+   },
+   {
+    "tariff": 120.0,
+    "equity_irr": 0.281549,
+    "project_irr": 0.155856,
+    "min_dscr": 2.191674
+   },
+   {
+    "tariff": 125.0,
+    "equity_irr": 0.298714,
+    "project_irr": 0.16248,
+    "min_dscr": 2.281603
+   },
+   {
+    "tariff": 130.0,
+    "equity_irr": 0.315703,
+    "project_irr": 0.168995,
+    "min_dscr": 2.370871
+   },
+   {
+    "tariff": 135.0,
+    "equity_irr": 0.332522,
+    "project_irr": 0.175412,
+    "min_dscr": 2.458779
+   },
+   {
+    "tariff": 140.0,
+    "equity_irr": 0.349177,
+    "project_irr": 0.181737,
+    "min_dscr": 2.546686
+   },
+   {
+    "tariff": 145.0,
+    "equity_irr": 0.365672,
+    "project_irr": 0.18798,
+    "min_dscr": 2.634594
+   },
+   {
+    "tariff": 150.0,
+    "equity_irr": 0.382011,
+    "project_irr": 0.194145,
+    "min_dscr": 2.722502
+   },
+   {
+    "tariff": 155.0,
+    "equity_irr": 0.398199,
+    "project_irr": 0.200238,
+    "min_dscr": 2.810409
+   },
+   {
+    "tariff": 160.0,
+    "equity_irr": 0.414238,
+    "project_irr": 0.206265,
+    "min_dscr": 2.898317
+   },
+   {
+    "tariff": 165.0,
+    "equity_irr": 0.430133,
+    "project_irr": 0.212231,
+    "min_dscr": 2.986225
+   },
+   {
+    "tariff": 170.0,
+    "equity_irr": 0.445886,
+    "project_irr": 0.218137,
+    "min_dscr": 3.074132
+   },
+   {
+    "tariff": 175.0,
+    "equity_irr": 0.461501,
+    "project_irr": 0.22399,
+    "min_dscr": 3.16204
+   },
+   {
+    "tariff": 180.0,
+    "equity_irr": 0.476982,
+    "project_irr": 0.229791,
+    "min_dscr": 3.249948
+   },
+   {
+    "tariff": 185.0,
+    "equity_irr": 0.49233,
+    "project_irr": 0.235543,
+    "min_dscr": 3.337855
+   },
+   {
+    "tariff": 190.0,
+    "equity_irr": 0.50755,
+    "project_irr": 0.241249,
+    "min_dscr": 3.425763
+   },
+   {
+    "tariff": 195.0,
+    "equity_irr": 0.522643,
+    "project_irr": 0.246912,
+    "min_dscr": 3.513671
+   },
+   {
+    "tariff": 200.0,
+    "equity_irr": 0.537614,
+    "project_irr": 0.252533,
+    "min_dscr": 3.601578
    }
   ],
   "bbc": [

@@ -604,11 +604,13 @@ F["table_grid"] = table(["Grid sales", "Sold to grid<br>GWh/yr", "Firm LCOE", "T
 FU = S.get("full_use", [])
 FU_KIND = dict(base="As sized: surplus left unused", h2="Every MWh used: bigger storage, hydrogen sold at 2.17/kg",
                grid="Every MWh used: grid at 80 USD/MWh or hydrogen, whichever pays more",
-               best="Grid or hydrogen, some surplus left if it does not pay")
+               best="Grid or hydrogen, curtailment allowed (battery free to cycle)")
 FU_SHORT = dict(base="as sized", h2="all used, hydrogen only", grid="all used, grid or hydrogen", best="best use")
 FUROWS = []
 for g_ in FU:
-    FUROWS.append(dict(group=esc(LABEL.get(g_["base"], g_["base"]))))
+    _gb = g_["base"]
+    FUROWS.append(dict(group=esc(full_label(_gb) if _gb in LABEL else _gb) + (
+        " (phase 1)" if _gb == PH1 else " (phase 1 if the wind mast confirms)" if _gb == PH1W else "")))
     for r in g_["rows"]:
         FUROWS.append(dict(cls="rec" if r["kind"] == "grid" else "", cells=[
             FU_KIND[r["kind"]], f'{n0(r["unused_gwh"])} ({pct(r["unused_share"])})',
@@ -639,7 +641,7 @@ if "dsl" in MU:
 F["table_fulluse"] = table(["Variant", "Unused PV + wind<br>GWh/yr (share)", "Battery<br>MW / GWh", "Electrolyser<br>MW",
                             "Grid link<br>MW", "Sold to grid<br>GWh/yr", "H2 sold<br>kt/yr", "LCOE", "LCOE vs<br>as sized",
                             "Tariff", "Tariff if grid<br>sales go unpaid", "LCOE at late-2026<br>prices",
-                            "Firm cost saved per<br>MWh recovered"], FUROWS)
+                            "Firm cost saved per<br>MWh sold to the grid<br>(hydrogen only: per MWh recovered)"], FUROWS)
 D["fulluse"] = [dict(label=SHORT.get(g_["base"], g_["base"]) + ": " + FU_SHORT[r["kind"]], value=r["lcoe"],
                      kind=r["kind"], note=(f'{n0(r["unused_gwh"])} GWh/yr unused' if r["unused_gwh"] > 0.5 else "nothing unused"))
                 for g_ in FU for r in g_["rows"]]
@@ -667,6 +669,7 @@ F.update(
     fu_hyb_gx_dl=fu("u_hyb_gx", "d_lcoe", signed), fu_hyb_h2_lcoe=fu("u_hyb_h2", "lcoe"), fu_hyb_h2_dl=fu("u_hyb_h2", "d_lcoe", signed),
     fu_rgd_gx_lcoe=fu("u_rgd_gx", "lcoe"), fu_rgd_gx_dl=fu("u_rgd_gx", "d_lcoe", signed),
     fu_dsl_h2_flh=n0(P["u_dsl_h2"]["ely_flh"]) if has("u_dsl_h2") else "n/a",
+    fu_hyb_gx_spot=fu("u_hyb_gx", "spot_lcoe"), fu_bbc_gx_spot=fu("u_bbc_gx", "spot_lcoe"),
 )
 for _k, _t, _b in (("u_ph1_gx", "fu_ph1", PH1), ("u_bba20_gx", "fu_bba20", "bba20")):
     _r = _fu.get(_k)
@@ -675,6 +678,20 @@ for _k, _t, _b in (("u_ph1_gx", "fu_ph1", PH1), ("u_bba20_gx", "fu_bba20", "bba2
               f"{_t}_unpaid": fu(_k, "tariff_unpaid"), f"{_t}_sold": fu(_k, "h2_sold_t", kt),
               f"{_t}_unpaid_dt": signed(_r["tariff_unpaid"] - P[_b]["tariff"]) if _r and _b in P else "n/a",
               f"{_t}_bank_dt": signed(_r["bank_tariff"] - P[_b]["tariff"]) if _r and _b in P else "n/a"})
+
+
+def _fu_d(a, b, f="lcoe"):
+    """Full-use row a minus row b on field f, or None."""
+    return _fu[a][f] - _fu[b][f] if a in _fu and b in _fu and _fu[a].get(f) is not None and _fu[b].get(f) is not None else None
+
+
+# phase 1 with the grid outlet against the diesel-backed plant with the same outlet (mostly the idle electrolyser)
+F["fu_ph1_vs_dsl"] = signed(_fu_d("u_ph1_gx", "u_dsl_gx"))
+# phase 1's full-use design back on selling hydrogen, with grid sales unpaid: its own operation re-priced on that design
+_fb = _fu.get("u_ph1_gx", {}).get("tariff_fallback")
+F["fu_ph1_fallback_dt"] = signed(_fb - P[PH1]["tariff"]) if _fb is not None else "n/a"
+# the diesel-backed plant with curtailment allowed against every MWh used: the battery rule, not the last MWh
+F["fu_best_gap"] = num(_fu_d("u_dsl_gx", "u_dsl_best"))
 _gx = [r["bank_gearing"] for r in P.values() if r.get("export_mwh", 0.0) > 0 and r.get("bank_constrained")]
 F["gx_gear_lo"], F["gx_gear_hi"] = (pct(min(_gx))[:-1], pct(max(_gx))) if _gx else ("n/a", "n/a")
 
@@ -728,8 +745,16 @@ F["table_nobess"] = table(
 ) if TB["nobess"] else '<p class="meta">The no-battery runs had not finished when this page was built.</p>'
 _tr = {t["key"]: t for t in TB["train"]}
 _nb = {n["key"]: n for n in TB["nobess"]}
+def _tdiff(t, a, b, d=2):
+    """signed(t[a] - t[b]) for a train row, 'n/a' if either is missing."""
+    return signed(t[a] - t[b], d) if t and t.get(a) is not None and t.get(b) is not None else "n/a"
+
+
 for k in ("tbc1", "tbc2", "tcav1", "tbh1"):
     t = _tr.get(k)
+    # the LCOE break-even split, from the printed (rounded) totals so that the printed parts add up
+    _be_r = round(t["breakeven_lcoe"], 2) if t else None
+    _lost_r = round((t["base_sold_t"] - t["sold_t"]) * t["h2_price"] / t["train_t"], 2) if t else None
     F.update({f"{k}_dl": signed(t["d_lcoe"], 2) if t else "n/a", f"{k}_dt": signed(t["d_tariff"], 2) if t else "n/a",
               f"{k}_be": num(t["breakeven_lcoe"], 2) if t else "n/a", f"{k}_work": num(t["lcoe_work"]) if t else "n/a",
               f"{k}_work_dl": signed(t["lcoe_work"] - t["base_lcoe"], 2) if t else "n/a",
@@ -743,9 +768,13 @@ for k in ("tbc1", "tbc2", "tcav1", "tbh1"):
               f"{k}_unburned_t": n0(t["base_to_gt_t"] - t["to_gt_t"]) if t else "n/a",
               f"{k}_train_t": n0(t["train_t"]) if t else "n/a",
               # the LCOE break-even split: sales given up (at the sale price) and extra plant and operation
-              f"{k}_be_lost": num((t["base_sold_t"] - t["sold_t"]) * t["h2_price"] / t["train_t"], 2) if t else "n/a",
-              f"{k}_be_cost": num(t["breakeven_lcoe"] - (t["base_sold_t"] - t["sold_t"]) * t["h2_price"] / t["train_t"], 2) if t else "n/a",
-              f"{k}_prem": num(t["breakeven_lcoe"] - t["h2_price"], 2) if t else "n/a",
+              f"{k}_be_lost": num(_lost_r, 2) if t else "n/a",
+              f"{k}_be_cost": num(_be_r - _lost_r, 2) if t else "n/a",
+              f"{k}_prem": num(_be_r - round(t["h2_price"], 2), 2) if t else "n/a",
+              # a train paying work parity at late-2026 prices, against the same plant with no train at those prices
+              f"{k}_spotwork_dl": _tdiff(t, "lcoe_work_spot", "base_spot_lcoe_q"),
+              f"{k}_spotwork_dt": _tdiff(t, "tariff_work_spot", "base_spot_tariff"),
+              f"{k}_be_spot": num(t.get("breakeven_spot"), 2) if t else "n/a",
               f"{k}_work_dt": signed(t["tariff_work"] - t["base_tariff"], 2) if t else "n/a",
               f"{k}_be_t": num(t["breakeven_tariff"], 2) if t and t.get("breakeven_tariff") is not None else "n/a",
               f"{k}_dcapex": n0(t["capex_m"] - t["base_capex_m"]) if t else "n/a"})
@@ -773,6 +802,7 @@ for k in ("bbc", "cav"):
     F[f"{k}_bess_capex"] = n0(r["capex_parts"].get("Battery", 0) / 1e6)
 F["h2_round_trip"] = pct(33.33 / (B["ely_kwh_per_kg"] / 0.995 + B["h2_comp_kwh_per_kg"]) * B.get("gt_eff_lhv", 0.375))
 F["train_work_price"] = num(TB["work_price"], 2)
+F["train_work_price_spot"] = num(TB.get("work_price_spot"), 2)     # work parity at late-2026 diesel prices
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -793,17 +823,33 @@ def conc_cell(v):
 F["table_lender"] = table(
     ["Plant", "Tariff", "Debt on power alone, DSCR 1.30:<br>tariff (gearing)", "DSCR 1.40:<br>tariff (gearing)",
      "Min DSCR on power,<br>mean year", "Min DSCR,<br>worst weather year", "Min DSCR,<br>combined downside",
-     "Equity IRR,<br>combined downside", "Hydrogen share<br>of revenue", "Debt rate that brings it<br>to the same-site<br>diesel plant's tariff"],
+     "Equity IRR,<br>combined downside", "Min DSCR, downside,<br>diesel passed through", "Equity IRR,<br>same",
+     "Hydrogen share<br>of revenue", "Debt rate that brings it<br>to the same-site<br>diesel plant's tariff"],
     by_site(LD.keys(), lambda k: [esc(LABEL[k]), num(LD[k]["tariff"]), f'{num(LD[k]["bank_tariff_130"])} ({pct(LD[k]["gearing_130"])})',
       f'{num(LD[k]["bank_tariff_140"])} ({pct(LD[k]["gearing_140"])})', num(LD[k]["min_dscr_power"], 2), num(LD[k]["min_dscr_worst"], 2),
-      num(LD[k]["min_dscr_downside"], 2), pct(LD[k]["equity_irr_downside"], 1), pct(LD[k]["h2_rev_share"]),
+      num(LD[k]["min_dscr_downside"], 2), pct(LD[k]["equity_irr_downside"], 1),
+      num(LD[k].get("min_dscr_downside_pt"), 2), pct(LD[k].get("equity_irr_downside_pt"), 1), pct(LD[k]["h2_rev_share"]),
       conc_cell(LD[k])]))
-D["dscr"] = [dict(name=SHORT[k], color=COL.get(k, 5), points=[dict(x=i + 1, y=y) for i, y in enumerate(v["dscr_profile"]) if y is not None])
-             for k, v in LD.items() if k in ("dsl", PH1, PH2, "cav")]
+# combined downside with diesel bought at 1.40 USD/L, and with diesel passed through (bought at its base price)
+for k, v in LD.items():
+    F[f"{k}_dscr_dn"] = num(v.get("min_dscr_downside"), 2)
+    F[f"{k}_dscr_dn_pt"] = num(v.get("min_dscr_downside_pt"), 2)
+# cover on power alone and the concessional debt rate for the plants with Benban wind
+_ldb, _ldh = LD.get("bbc", {}), LD.get("bbhyb", {})
+F["bbc_dscr"] = num(_ldb.get("min_dscr_power"), 2)
+F["bbc_h2share"] = pct(_ldb.get("h2_rev_share"))
+F["bbc_conc"] = conc_cell(_ldb) if _ldb else "n/a"
+F["bbhyb_conc"] = conc_cell(_ldh) if _ldh else "n/a"
+# the finance charts: the phases, on solar alone and with Benban wind, and the all-hydrogen plants
+FIN_KEYS = tuple(dict.fromkeys(("dsl", PH1, "bba20", PH2, "bbhyb", "cav", "bbc")))
+FIN_COL = dict(COL, bba20=7, bbhyb=8)          # distinct colours for the seven lines
+D["dscr"] = [dict(name=SHORT[k], color=FIN_COL.get(k, 5), points=[dict(x=i + 1, y=y) for i, y in enumerate(LD[k]["dscr_profile"])
+                                                                   if y is not None])
+             for k in FIN_KEYS if k in LD and LD[k].get("dscr_profile")]
 D["irr"] = dict(hurdle=100.0 * B["equity_hurdle"], benchmarks=[dict(value=CCGT, short="CCGT " + n0(CCGT)), dict(value=FLEET, short="Fleet " + n0(FLEET))],
-                series=[dict(name=SHORT[k], color=COL.get(k, 5), pts=[dict(x=c["tariff"], y=100.0 * c["equity_irr"]) for c in v
-                                                                      if c["equity_irr"] is not None])
-                        for k, v in S["irr_curves"].items() if k in ("dsl", PH1, PH2, "cav")])
+                series=[dict(name=SHORT[k], color=FIN_COL.get(k, 5), pts=[dict(x=c["tariff"], y=100.0 * c["equity_irr"])
+                                                                          for c in S["irr_curves"][k] if c["equity_irr"] is not None])
+                        for k in FIN_KEYS if k in S["irr_curves"]])
 
 # ---------------------------------------------------------------------------------------------------------------------
 # sensitivities and regret
