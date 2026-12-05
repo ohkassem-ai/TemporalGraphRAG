@@ -118,6 +118,16 @@
     });
   }
 
+  /* 8b. every MWh used */
+  if (D.fulluse && D.fulluse.length) {
+    const KC = { base: S(5), h2: S(3), grid: S(1), best: S(4) };
+    R.register('fig-fulluse', (fig) => R.hbars(fig, D.fulluse.map((m) => ({ label: m.label, value: m.value, color: KC[m.kind], note: m.note })), {
+      unit: 'USD/MWh', digits: 1, cols: ['Plant and variant', 'LCOE, USD/MWh', ''],
+      legend: [{ name: 'As sized, surplus unused', color: S(5) }, { name: 'All used: hydrogen only', color: S(3) },
+        { name: 'All used: grid or hydrogen', color: S(1) }, { name: 'Best use, curtailment allowed', color: S(4) }],
+    }));
+  }
+
   /* 9. wind and PV profiles */
   let prof = 'hour';
   document.querySelectorAll('button[data-prof]').forEach((b) => b.addEventListener('click', () => {

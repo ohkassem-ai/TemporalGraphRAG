@@ -397,6 +397,54 @@ F["table_grid"] = table(["Grid sales", "Sold to grid<br>GWh/yr", "Firm LCOE", "T
                          "Electrolyser<br>MW", "H2 sold<br>kt/yr", "Firm cost saved<br>per MWh sold", "LCOE if paid<br>20 / 30 / 40"], GROWS)
 
 # ---------------------------------------------------------------------------------------------------------------------
+# every MWh used: no PV or wind curtailed
+# ---------------------------------------------------------------------------------------------------------------------
+FU = S.get("full_use", [])
+FU_KIND = dict(base="As sized: surplus left unused", h2="Every MWh used: bigger storage, hydrogen sold at 2.17/kg",
+               grid="Every MWh used: grid at 80 USD/MWh or hydrogen, whichever pays more",
+               best="Grid or hydrogen, some surplus left if it does not pay")
+FU_SHORT = dict(base="as sized", h2="all used, hydrogen only", grid="all used, grid or hydrogen", best="best use")
+FUROWS = []
+for g_ in FU:
+    FUROWS.append(dict(group=esc(LABEL.get(g_["base"], g_["base"]))))
+    for r in g_["rows"]:
+        FUROWS.append(dict(cls="rec" if r["kind"] == "grid" else "", cells=[
+            FU_KIND[r["kind"]], f'{n0(r["unused_gwh"])} ({pct(r["unused_share"])})',
+            f'{n0(r["bess_mw"])} / {num(r["bess_mwh"] / 1000.0, 2)}', n0(r["ely_mw"]) if r["ely_mw"] > 0.5 else "–",
+            n0(r["grid_mw"]) if r["grid_mw"] > 0.5 else "–", n0(r["export_gwh"]) if r["export_gwh"] > 0.5 else "–",
+            kt(r["h2_sold_t"]) if r["h2_sold_t"] > 50 else "–", num(r["lcoe"]),
+            signed(r["d_lcoe"]) if "d_lcoe" in r else "–", num(r["tariff"]), num(r["bank_tariff"]), num(r["spot_lcoe"]),
+            n0(r["worth_per_mwh"]) if r.get("worth_per_mwh") is not None else "–"]))
+F["table_fulluse"] = table(["Variant", "Unused PV + wind<br>GWh/yr (share)", "Battery<br>MW / GWh", "Electrolyser<br>MW",
+                            "Grid link<br>MW", "Sold to grid<br>GWh/yr", "H2 sold<br>kt/yr", "LCOE", "LCOE vs<br>as sized",
+                            "Tariff", "Tariff if lenders<br>count no grid sales", "LCOE at late-2026<br>prices",
+                            "Firm cost saved per<br>MWh recovered"], FUROWS)
+D["fulluse"] = [dict(label=SHORT.get(g_["base"], g_["base"]) + ": " + FU_SHORT[r["kind"]], value=r["lcoe"],
+                     kind=r["kind"], note=(f'{n0(r["unused_gwh"])} GWh/yr unused' if r["unused_gwh"] > 0.5 else "nothing unused"))
+                for g_ in FU for r in g_["rows"]]
+_fu = {r["key"]: r for g_ in FU for r in g_["rows"]}
+
+
+def fu(k, f, fmt=num):
+    return fmt(_fu[k][f]) if k in _fu and _fu[k].get(f) is not None else "n/a"
+
+
+F.update(
+    fu_dsl_unused=fu("dsl", "unused_gwh", n0), fu_dsl_share=fu("dsl", "unused_share", pct),
+    fu_dsl_gx_lcoe=fu("u_dsl_gx", "lcoe"), fu_dsl_gx_dl=fu("u_dsl_gx", "d_lcoe", signed), fu_dsl_gx_export=fu("u_dsl_gx", "export_gwh", n0),
+    fu_dsl_gx_grid=fu("u_dsl_gx", "grid_mw", n0), fu_dsl_gx_ely=fu("u_dsl_gx", "ely_mw", n0), fu_dsl_gx_bank=fu("u_dsl_gx", "bank_tariff"),
+    fu_dsl_gx_tariff=fu("u_dsl_gx", "tariff"), fu_dsl_gx_spot=fu("u_dsl_gx", "spot_lcoe"), fu_dsl_gx_worth=fu("u_dsl_gx", "worth_per_mwh", n0),
+    fu_dsl_h2_lcoe=fu("u_dsl_h2", "lcoe"), fu_dsl_h2_dl=fu("u_dsl_h2", "d_lcoe", signed), fu_dsl_h2_ely=fu("u_dsl_h2", "ely_mw", n0),
+    fu_dsl_h2_bess=fu("u_dsl_h2", "bess_mwh", lambda x: num(x / 1000.0, 2)), fu_dsl_h2_sold=fu("u_dsl_h2", "h2_sold_t", kt),
+    fu_dsl_best_lcoe=fu("u_dsl_best", "lcoe"), fu_dsl_best_unused=fu("u_dsl_best", "unused_gwh", n0),
+    fu_bbd_gx_lcoe=fu("u_bbd_gx", "lcoe"), fu_bbd_gx_dl=fu("u_bbd_gx", "d_lcoe", signed), fu_bbd_h2_lcoe=fu("u_bbd_h2", "lcoe"),
+    fu_bbd_h2_dl=fu("u_bbd_h2", "d_lcoe", signed), fu_bbc_gx_lcoe=fu("u_bbc_gx", "lcoe"), fu_bbc_gx_dl=fu("u_bbc_gx", "d_lcoe", signed),
+    fu_bbc_h2_lcoe=fu("u_bbc_h2", "lcoe"), fu_bbc_h2_dl=fu("u_bbc_h2", "d_lcoe", signed), fu_hyb_gx_lcoe=fu("u_hyb_gx", "lcoe"),
+    fu_hyb_gx_dl=fu("u_hyb_gx", "d_lcoe", signed), fu_hyb_h2_lcoe=fu("u_hyb_h2", "lcoe"), fu_hyb_h2_dl=fu("u_hyb_h2", "d_lcoe", signed),
+    fu_rgd_gx_lcoe=fu("u_rgd_gx", "lcoe"), fu_rgd_gx_dl=fu("u_rgd_gx", "d_lcoe", signed),
+)
+
+# ---------------------------------------------------------------------------------------------------------------------
 # financing
 # ---------------------------------------------------------------------------------------------------------------------
 LD = S["lender"]

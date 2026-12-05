@@ -12,6 +12,7 @@
     <li><a href="#product">Hydrogen for sale: volumes and prices</a></li>
     <li><a href="#wind">Solar and wind together</a></li>
     <li><a href="#grid">Selling surplus to the grid</a></li>
+    <li><a href="#fulluse">Using every MWh</a></li>
     <li><a href="#finance">Financing and bankability</a></li>
     <li><a href="#sensitivity">What moves the answer</a></li>
     <li><a href="#reliability">Reliability checks</a></li>
@@ -290,6 +291,34 @@
   </div>
   <div class="tablecard"><h3>Grid sales options</h3><div class="tablewrap">{{table_grid}}</div>
     <p class="meta">Firm LCOE over the 876 GWh, with grid sales credited at the stated fixed price. Firm cost saved per MWh sold: the LCOE reduction times 876 GWh, divided by the energy sold. The any-hour designs at 25 are also re-priced at 20, 30 and 40.</p></div>
+</section>
+
+<section id="fulluse">
+  <h2>Using every MWh: no solar or wind left unused</h2>
+  <div class="prose">
+    <p>A firm plant sizes its PV for short December days, so in summer it makes far more than it can use. The diesel-backed plant leaves {{fu_dsl_unused}} GWh a year unused, {{fu_dsl_share}} of what its PV could make, almost all of it at summer middays. Here each base plant keeps its PV and wind, and the optimiser must put every MWh to work. It may enlarge the battery, the electrolyser and the hydrogen store, and build a grid link, choosing whichever outlet pays most:</p>
+    <ul>
+      <li><strong>Hydrogen</strong> sold at diesel parity, 2.17 USD/kg at the long-run import price.</li>
+      <li><strong>The grid</strong>, in any hour, at 80 USD/MWh: the gas a combined cycle saves at the long-run LNG import price of 12.5 USD/MMBtu. That is the unsubsidised value of energy that is not firm. At late-2026 LNG (29 USD/MMBtu) the same energy is worth about 186.</li>
+    </ul>
+    <p>Each plant is run three ways: hydrogen as the only outlet, grid or hydrogen, and grid or hydrogen with curtailment allowed (to show whether using the last MWh pays). The LCOE credits hydrogen and grid sales; lenders count neither.</p>
+  </div>
+  <div class="tablecard"><h3>Every MWh used</h3><div class="tablewrap">{{table_fulluse}}</div>
+    <p class="meta">USD/MWh, 2026 prices. PV and wind are held at each base plant's sizes; every plant stays firm in all 19 weather years. "Every MWh used": no curtailment in the sizing years; re-run on the other years, a fixed design may leave only what no outlet can physically take (the "unused" column, 19-year mean). The battery may only charge in hours of surplus and only discharge in hours of deficit, so it cannot "use" surplus by burning it in round-trip losses. Grid link: export connection above the firm 100 MW at USD 60/kW. Late-2026 prices: diesel 1.00 USD/L, hydrogen 3.34 USD/kg, grid sales 186 USD/MWh, design held fixed. Firm cost saved per MWh recovered: the LCOE change times 876 GWh, divided by the energy no longer left unused.</p></div>
+  <figure class="chart" id="fig-fulluse">
+    <figcaption><h3>LCOE with every MWh used</h3><p class="sub">USD/MWh, long-run prices, each base plant as sized and with its surplus used.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="prose">
+    <h3>What it shows</h3>
+    <ul>
+      <li><strong>The grid is the best outlet.</strong> On the diesel-backed plant the optimiser builds a {{fu_dsl_gx_grid}} MW grid link and sells {{fu_dsl_gx_export}} GWh a year, and the LCOE falls to {{fu_dsl_gx_lcoe}} ({{fu_dsl_gx_dl}}). Each recovered MWh saves the firm plant about {{fu_dsl_gx_worth}} USD. At 80 USD/MWh a MWh sold to the grid earns about twice what it earns as hydrogen at 2.17/kg, so the optimiser builds {{fu_dsl_gx_ely}} MW of electrolyser for sale.</li>
+      <li><strong>Hydrogen alone can use it, at a cost.</strong> With no grid outlet, using every MWh takes a {{fu_dsl_h2_ely}} MW electrolyser and a {{fu_dsl_h2_bess}} GWh battery that run only on summer middays: LCOE {{fu_dsl_h2_lcoe}} ({{fu_dsl_h2_dl}}). Hydrogen at diesel parity does not pay for the last MWh of surplus; the 20 MW unit of phase 1 is close to the size that does.</li>
+      <li><strong>With solar and wind together</strong> (Benban, 0.78): grid or hydrogen gives {{fu_bbd_gx_lcoe}} ({{fu_bbd_gx_dl}}) on the diesel-backed plant and {{fu_bbc_gx_lcoe}} ({{fu_bbc_gx_dl}}) on the all-hydrogen plant; hydrogen only, {{fu_bbd_h2_lcoe}} ({{fu_bbd_h2_dl}}) and {{fu_bbc_h2_lcoe}} ({{fu_bbc_h2_dl}}). Ras Ghareb, grid or hydrogen: {{fu_rgd_gx_lcoe}} ({{fu_rgd_gx_dl}}). The hybrid: {{fu_hyb_gx_lcoe}} ({{fu_hyb_gx_dl}}) with the grid, {{fu_hyb_h2_lcoe}} ({{fu_hyb_h2_dl}}) on hydrogen alone.</li>
+      <li><strong>It is not bankable as it stands.</strong> The grid gain needs EETC to take energy whenever the plant has it, at a price tied to LNG, through a link of about {{fu_dsl_gx_grid}} MW in a region already crowded with the Benban park. Lenders give it no credit: the diesel-backed plant's tariff on power alone is {{fu_dsl_gx_bank}}, against {{fu_dsl_gx_tariff}} with the sales counted. It belongs in the PPA negotiation as an as-available energy clause.</li>
+    </ul>
+  </div>
 </section>
 
 <section id="finance">

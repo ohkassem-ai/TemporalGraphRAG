@@ -257,6 +257,10 @@ FLEET_MMBTU_PER_MWH = 8.4               # the thermal fleet's heat rate behind "
 LONG, SPOT = BASE.diesel_price_per_l, BASE.spot_diesel_per_l       # 0.65 and 1.00 USD/L
 GENSET = BASE.benchmark_tariffs["Diesel genset, import-parity diesel"]      # what a shortfall costs to cover, USD/MWh
 
+# grid sales of surplus at the fuel a combined cycle saves: 6.4 MMBtu/MWh at the long-run LNG price of 12.5 USD/MMBtu
+CCGT_MMBTU_PER_MWH = 6.4
+LNG_EXPORT = CCGT_MMBTU_PER_MWH * 12.5            # 80 USD/MWh
+
 # every plant the report names, by short key
 P = dict(
     dsl="L_diesel_turbine_robust", asm="L_diesel_h2asmade_robust", asm20="L_diesel_h2asmade_e20_robust",
@@ -282,7 +286,15 @@ P = dict(
     cav_s200="L_lean_cavern_s200_robust", cav_band5="L_lean_cavern_band5_robust",
     dsl_x25="G_diesel_x25_robust", cav_x25="G_cavern_x25_robust", dsl_x80="G_diesel_x80_robust", cav_x80="G_cavern_x80_robust",
     dsl_p120="P_diesel_p120_robust", cav_p120="P_cavern_p120_robust", spc_p120="P_split_cavern_p120_robust",
+    # every MWh used (no curtailment), PV and wind held at the base plant's
+    u_dsl_h2="U_diesel_h2_robust", u_dsl_gx="U_diesel_gx_robust", u_dsl_best="U_diesel_best_robust",
+    u_hyb_h2="U_hybrid_h2_robust", u_hyb_gx="U_hybrid_gx_robust", u_bbd_h2="U_bb_diesel_h2_robust",
+    u_bbd_gx="U_bb_diesel_gx_robust", u_bbc_h2="U_bb_cavern_h2_robust", u_bbc_gx="U_bb_cavern_gx_robust",
+    u_rgd_gx="U_rg_diesel_gx_robust",
 )
+# each base plant and its full-use variants
+FULL_USE = (("dsl", ("u_dsl_h2", "u_dsl_gx", "u_dsl_best")), ("hyb", ("u_hyb_h2", "u_hyb_gx")),
+            ("bbd", ("u_bbd_h2", "u_bbd_gx")), ("bbc", ("u_bbc_h2", "u_bbc_gx")), ("rgd", ("u_rgd_gx",)))
 KEY = {v: k for k, v in P.items()}
 # the decision table: plants a buyer could sign for (each must be robust); the rest support them
 MAIN = ("dsl", "asm", "asm20", "hyb", "hyb130", "hybp", "cav", "pipe", "bbd", "bba", "bba20", "bbc", "spd", "spc", "spa", "rgd", "rgs",
@@ -403,6 +415,8 @@ def plant(cases: dict, name: str, full: bool = True) -> dict:
         diesel_displaced_ml=float(sold.mean()) * 1000.0 * L_PER_KG / 1e6,
         gt_hours=mo.get("gt_hours", 0.0), gt_mwh=mo.get("gt_mwh", 0.0), gt_starts=mo.get("gt_starts", 0.0),
         pv_curtail_share=mo.get("pv_curtailed_mwh", 0.0) / mo["pv_avail_mwh"] if mo.get("pv_avail_mwh") else 0.0,
+        pv_curtail_mwh=mo.get("pv_curtailed_mwh", 0.0), wind_curtail_mwh=mo.get("wind_curtailed_mwh", 0.0),
+        gen_avail_mwh=mo.get("pv_avail_mwh", 0.0) + mo.get("wind_avail_mwh", 0.0),
         bess_cycles=mo.get("bess_cycles", 0.0), ely_flh=mo.get("ely_hours_fl", 0.0),
         wind_share=wu / (wu + pu) if wu + pu > 0 else 0.0, wind_used_mwh=wu, pv_used_mwh=pu,
         export_mwh=mo.get("export_mwh", 0.0) if d.get("grid_x_mw", 0.0) > 0 else 0.0,
@@ -418,6 +432,9 @@ def plant(cases: dict, name: str, full: bool = True) -> dict:
                  h2_price=A.h2_price_per_kg)
         # late 2026, column A: the same design and operation re-priced at 1.00 USD/L (hydrogen 3.34 USD/kg)
         As = at_diesel(A, SPOT)
+        if A.export_price_per_mwh is not None and abs(A.export_price_per_mwh - LNG_EXPORT) < 1e-6:
+            # energy sold to the grid at the fuel a combined cycle saves: re-priced at late-2026 LNG as well
+            As = As.with_(export_price_per_mwh=CCGT_MMBTU_PER_MWH * A.spot_lng_per_mmbtu)
         fs_ = M.financials(As, Design(**d), mo, tariffs=BASE.benchmark_tariffs_spot)
         r["spot"] = dict(lcoe=fs_["lcoe"], tariff=fs_["tariff_for_equity_hurdle"],
                          irr={k: v["equity_irr"] for k, v in fs_["at_tariff"].items()})
@@ -801,6 +818,43 @@ def grid_options(cases: dict, R: dict) -> dict:
     return out
 
 
+def full_use(cases: dict, R: dict) -> dict:
+    """Every MWh used: each base plant against the same PV and wind with no curtailment, the surplus going to a larger
+    battery or store, hydrogen sold at diesel parity, or the grid at 80 USD/MWh in any hour; and the same outlets
+    with curtailment allowed. LCOE credits hydrogen and grid sales; lenders count neither."""
+    out = []
+    for base, keys in FULL_USE:
+        if base not in R:
+            continue
+        b = R[base]
+
+        def row(k, r, kind):
+            d = r["design"]
+            A = assumptions(P[k]) if k != base else None
+            unused = r["pv_curtail_mwh"] + r.get("wind_curtail_mwh", 0.0)
+            return dict(key=k, kind=kind, lcoe=r["lcoe"], tariff=r["tariff"], bank_tariff=r["bank_tariff"],
+                        spot_lcoe=r["spot"]["lcoe"], spot_tariff=r["spot"]["tariff"], capex_m=r["capex_m"],
+                        unused_gwh=unused / 1000.0, unused_share=unused / max(r["gen_avail_mwh"], 1.0),
+                        export_gwh=r["export_mwh"] / 1000.0, h2_sold_t=r["h2_sold_t"], diesel_ml=r["diesel_ml"],
+                        pv_mwac=d.get("pv_mwac", 0.0), wind_mw=d.get("wind_mw", 0.0), bess_mw=d.get("bess_mw", 0.0),
+                        bess_mwh=d.get("bess_mwh", 0.0), ely_mw=d.get("ely_mw", 0.0), store_t=d.get("h2_store_t", 0.0),
+                        grid_mw=d.get("grid_x_mw", 0.0), export_price=(A.export_price_per_mwh if A else None),
+                        min_dscr_power=r["min_dscr_power"], years_short=r["years_short"])
+        rows = [row(base, b, "base")]
+        for k in keys:
+            if k in R:
+                rr = row(k, R[k], "best" if k.endswith("_best") else ("grid" if k.endswith("_gx") else "h2"))
+                rec = rows[0]["unused_gwh"] - rr["unused_gwh"]
+                rr["recovered_gwh"] = rec
+                rr["d_lcoe"] = rr["lcoe"] - rows[0]["lcoe"]
+                rr["d_tariff"] = rr["tariff"] - rows[0]["tariff"]
+                # what each recovered MWh is worth to the firm plant: the LCOE saving over 876 GWh per MWh recovered
+                rr["worth_per_mwh"] = -rr["d_lcoe"] * 876.0 / rec if rec > 1.0 else None
+                rows.append(rr)
+        out.append(dict(base=base, rows=rows))
+    return out
+
+
 def imports_co2(R: dict, keys) -> dict:
     """What each plant means for Egypt's fuel imports and CO2: diesel burned and tanker loads, diesel displaced by
     the hydrogen sold, net CO2, abatement cost against the diesel-backed plant, and the state's saving against
@@ -968,6 +1022,7 @@ def main():
                       if a in R and b in R}
     S["wind"] = wind_pairs(cases, R, ST)
     S["grid"] = grid_options(cases, R)
+    S["full_use"] = full_use(cases, R)
     S["regret"] = regret(cases, R, ST)
     fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbc", "spd", "spc", "rgs", "pvb") if k in R]
     S["lender"] = lender(cases, R, fin_keys)
