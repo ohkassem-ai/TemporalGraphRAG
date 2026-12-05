@@ -126,13 +126,14 @@ class Design:
     h2_store_t: float = 0.0
     gt_mw_iso: float = 0.0
     wind_mw: float = 0.0
+    h2_sale_tpd: float = 0.0     # hydrogen sale contract: tonnes delivered every day (0 = no daily contract)
 
     def as_dict(self):
         return dict(self.__dict__)
 
 
 CAP_KEYS = ["pv_mwac", "csp_field_mwt", "tes_mwht", "pb_mwt", "heater_mw", "bess_mw", "bess_mwh", "ely_mw",
-            "h2_store_t", "gt_mw_iso", "wind_mw"]
+            "h2_store_t", "gt_mw_iso", "wind_mw", "h2_sale_tpd"]
 
 
 @dataclass
@@ -173,14 +174,19 @@ class Costs:
 
 def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None = None,
                  upper: dict | None = None, lower: dict | None = None, max_unserved_frac: float = 0.0,
-                 h2_sale_cap_t: float | None = None, h2_sale_flat: bool = False,
-                 objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1200.0,
+                 h2_sale_cap_t: float | None = None, h2_sale_flat: bool = False, h2_sale_daily: bool = False,
+                 h2_sale_band: float = 0.0, h2_short_penalty: float | None = None, objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1200.0,
                  solver_opts: dict | None = None, tie_break: float | None = None, chain: bool = False):
     """Solve the joint sizing + dispatch LP.
 
     fixed / upper / lower: dicts keyed by CAP_KEYS to pin or bound capacities.
     max_unserved_frac: share of annual firm energy allowed to go unserved (0 = hard firm).
     h2_sale_flat: hydrogen offtake must be a constant rate all year (pipeline-style offtake).
+    h2_sale_daily: hydrogen is sold under a daily contract: the same tonnage every day of every weather year in the
+               horizon, h2_sale_tpd, sized with the plant (it has no capital cost). Within a day the hourly flow is
+               free. h2_sale_band lets a day's sales range within +/- that share of the contract. A day the plant
+               cannot meet is a shortfall, costed at h2_short_penalty per tonne (default ten times the sale price),
+               so firm power comes first and the contract next.
     objective: "cost" (min net annual cost) or "reliability" (min unserved energy, then tiny cost weight) for
                re-dispatching a fixed design on another weather year.
     weights: per-hour probability weights for operating costs and hydrogen revenue. The horizon may hold several
@@ -209,6 +215,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         if key in fixed:
             lo = hi = float(fixed[key])
         if key == "wind_mw" and not has_wind:
+            lo = hi = 0.0
+        if key == "h2_sale_tpd" and not h2_sale_daily:
             lo = hi = 0.0
         cost = costs.cap.get(key, 0.0) if objective == "cost" else 0.0
         cap[key] = lp.var(key, 1, lo, hi, cost)[0]
@@ -288,6 +296,18 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
             lp.row_sum([(hx[a:a + 8760], 1.0)], 0.0, float(h2_sale_cap_t))
     if h2_sale_flat:
         lp.rows([(hx, 1.0), (hx[nxt], -1.0)], 0.0, 0.0, T)
+    hsh = None
+    if h2_sale_daily:
+        if T % 24:
+            raise ValueError("a daily sale contract needs whole days in the horizon")
+        nd = T // 24
+        pen = 10.0 * costs.h2_price_per_t if h2_short_penalty is None else h2_short_penalty
+        hsh = lp.var("hsh", nd, cost=w[::24] * pen)
+        day = [(hx[k::24], 1.0) for k in range(24)]
+        b = max(0.0, float(h2_sale_band))
+        # (1 - b) x contract <= sales + shortfall,  sales <= (1 + b) x contract
+        lp.rows(day + [(hsh, 1.0), (cap["h2_sale_tpd"], -(1.0 - b))], 0.0, np.inf, nd)
+        lp.rows(day + [(cap["h2_sale_tpd"], -(1.0 + b))], -np.inf, 0.0, nd)
 
     so = dict(solver_opts or {})
     if rel:
@@ -309,7 +329,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
                   wind=g(wd) if has_wind else zero, wind_avail=design.wind_mw * prof.wind_cf if has_wind else zero,
                   qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
-                  el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load)
+                  el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load,
+                  h2_short=np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
                 for a in range(0, T, 8760)]
     return dict(status=status, objective=obj, design=design, hourly=hourly, annual=per_year[-1], per_year=per_year)
@@ -339,6 +360,8 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         gt_flh=s(h["gt"]) / design.gt_mw_iso if design.gt_mw_iso > 1e-6 else 0.0,
         ely_hours_fl=s(h["el"]) / design.ely_mw if design.ely_mw > 1e-6 else 0.0,
         bess_cycles=s(h["bd"]) / design.bess_mwh if design.bess_mwh > 1e-6 else 0.0,
+        h2_short_t=s(h["h2_short"]) if "h2_short" in h else 0.0,
+        h2_short_days=float(np.sum(h["h2_short"][::24] * 24.0 > 0.01)) * scale if "h2_short" in h else 0.0,
     )
     out["pv_curtailed_mwh"] = out["pv_avail_mwh"] - out["pv_used_mwh"]
     out["wind_curtailed_mwh"] = out["wind_avail_mwh"] - out["wind_used_mwh"]

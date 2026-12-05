@@ -123,6 +123,8 @@ class Assumptions:
     # about 0.26 USD/MWh to the diesel-backed plant). Late-2026 spot is about 1.00 USD/L, see spot_diesel_per_l.
     diesel_price_per_l: float = 0.65     # USD/L, see scenarios
     h2_sale_cap_t: float | None = None   # annual offtake cap; None = unlimited
+    h2_sale_daily: bool = False          # sell under a daily contract: the same tonnage every day (sized by the optimiser)
+    h2_sale_band: float = 0.0            # a day's sales may range within +/- this share of the contract
     h2_sale_flat: bool = False
     ely_pv_only: bool = False            # electrolyser fed by concurrent PV surplus only: no forecast needed to operate
     # "existing LCOE" ladder for firm power in Egypt, USD/MWh (see README.md; estimates, not quoted tariffs)

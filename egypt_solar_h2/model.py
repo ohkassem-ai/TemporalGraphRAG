@@ -173,6 +173,12 @@ def lp_inputs(A: Assumptions):
 # ----------------------------------------------------------------------------------------------------------
 # optimise / simulate
 # ----------------------------------------------------------------------------------------------------------
+def sale_kw(A: Assumptions) -> dict:
+    """How hydrogen may be sold: annual cap, constant hourly rate, or a daily contract."""
+    return dict(h2_sale_cap_t=A.h2_sale_cap_t, h2_sale_flat=A.h2_sale_flat, h2_sale_daily=A.h2_sale_daily,
+                h2_sale_band=A.h2_sale_band)
+
+
 def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict | None = None,
              lower: dict | None = None, upper: dict | None = None, round_gt: bool = True, probs=None,
              polish: bool = True) -> dict:
@@ -190,8 +196,8 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
         fx["wind_mw"] = 0.0
     fx.update(fixed or {})
     up = {"pv_mwac": A.pv_max_mwac, "wind_mw": A.wind_max_mw, **(upper or {})}
-    kw = dict(upper=up, lower=lower or {}, max_unserved_frac=A.max_unserved_frac, h2_sale_cap_t=A.h2_sale_cap_t,
-              h2_sale_flat=A.h2_sale_flat, weights=scenario_weights(year, probs))
+    kw = dict(upper=up, lower=lower or {}, max_unserved_frac=A.max_unserved_frac, weights=scenario_weights(year, probs),
+              **sale_kw(A))
     if A.gt_units is not None and "gt_mw_iso" not in fx:
         fx["gt_mw_iso"] = A.gt_units * A.gt_unit_mw_iso
     res = O.solve_design(prof, tech, costs, fixed=fx, **kw)
@@ -219,8 +225,7 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
         # battery cycling and PV curtailment are what a plant would actually do. Cost and capacities do not move.
         d = res["design"].as_dict()
         pol = O.solve_design(prof, tech, costs, lower=d, upper={k: v * (1.0 + 1e-6) + 1e-9 for k, v in d.items()},
-                             max_unserved_frac=A.max_unserved_frac, h2_sale_cap_t=A.h2_sale_cap_t,
-                             h2_sale_flat=A.h2_sale_flat, weights=kw["weights"], tie_break=0.01,
+                             max_unserved_frac=A.max_unserved_frac, **sale_kw(A), weights=kw["weights"], tie_break=0.01,
                              solver_opts=dict(obj_scale=1e-4))
         res["polished"] = "hourly" in pol and abs(pol["objective"] - res["objective"]) <= 5e-4 * abs(res["objective"])
         if res["polished"]:
@@ -239,8 +244,7 @@ def simulate(A: Assumptions, design: O.Design, year: int, source: str = "pvgis",
     tech, costs = lp_inputs(A)
     if not keep_reserve:
         tech = replace(tech, h2_reserve_hours=0.0)
-    r = O.solve_design(prof, tech, costs, fixed=design.as_dict(), objective="reliability",
-                       h2_sale_cap_t=A.h2_sale_cap_t, h2_sale_flat=A.h2_sale_flat)
+    r = O.solve_design(prof, tech, costs, fixed=design.as_dict(), objective="reliability", **sale_kw(A))
     if "annual" not in r:
         return dict(status=r["status"], year=year, source=source)
     out = dict(r["annual"], year=year, source=source, status=r["status"])
@@ -258,7 +262,7 @@ def simulate_chain(A: Assumptions, design: O.Design, years, source: str = "pvgis
     if not keep_reserve:
         tech = replace(tech, h2_reserve_hours=0.0)
     r = O.solve_design(prof, tech, costs, fixed=design.as_dict(), objective="reliability", chain=True,
-                       h2_sale_cap_t=A.h2_sale_cap_t, h2_sale_flat=A.h2_sale_flat, time_limit=time_limit)
+                       **sale_kw(A), time_limit=time_limit)
     if "per_year" not in r:
         return dict(status=r["status"], years=list(years), source=source)
     hs = r["hourly"]["hs"]

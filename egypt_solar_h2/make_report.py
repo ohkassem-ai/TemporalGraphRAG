@@ -440,7 +440,11 @@ KEYS.update({"W_rg_salt_robust": "rgs", "W_rg_salt_no_sales_robust": "rgs_ns", "
              "W_rg_salt_60_robust": "rgs60", "W_rg_salt_100_robust": "rgs_c100", "W_rg_salt_big_robust": "rgbig",
              "W_bb_cavern_robust": "bbw", "W_bb_cavern_no_sales_robust": "bbw_ns", "W_bb_diesel_robust": "bbwd",
              "W_bb_steel_robust": "bbws", "W_bb_pv_battery_robust": "bbwpb", "W_bb_cavern_w078_robust": "bbw078",
-             "W_bb_cavern_w100_robust": "bbw100"})
+             "W_bb_cavern_w100_robust": "bbw100",
+             # hydrogen sold under a daily contract
+             "W_rg_salt_daily_robust": "rgdc", "W_rg_salt_daily_band10_robust": "rgdc10",
+             "W_rg_salt_daily_d100_robust": "rgdc100", "W_bb_cavern_daily_robust": "bbwdc",
+             "L_lean_cavern_daily_robust": "cavdc", "L_steel_daily_robust": "steeldc"})
 for nme, key in KEYS.items():
     if nme not in C:
         continue
@@ -488,6 +492,8 @@ for nme, key in KEYS.items():
     F[f"{key}_gt_starts"] = n0(o.get("gt_starts", 0))
     F[f"{key}_solar_share"] = pct(1 - o["gt_mwh"] / o["load_mwh"], 1)
     F[f"{key}_wind"] = n0(d.get("wind_mw", 0.0))
+    F[f"{key}_tpd"] = f"{d.get('h2_sale_tpd', 0.0):.1f}"
+    F[f"{key}_burn_kt"] = f"{o.get('h2_to_gt_t', 0.0) / 1000:.1f}"
     F[f"{key}_h2_made_kt"] = f"{o.get('h2_prod_t', 0.0) / 1000:.1f}"
     if d.get("wind_mw", 0.0) > 0.5:
         F[f"{key}_wind_gwh"] = n0(o.get("wind_used_mwh", 0.0) / 1e3)
@@ -1385,12 +1391,24 @@ if WS:
         D["wind"][key + "_range"] = [5 * math.floor(min(ys) / 5) - 5, 5 * math.ceil(max(ys) / 5) + 5] if ys else [60, 140]
 
     # the cavern through the year: monthly hydrogen made, burned and sold, and the level at month end
-    for cav_case in (RGBIG, RGS):
+    CAV_VIEWS = [("rg_daily", "W_rg_salt_daily_robust", "Ras Ghareb, daily contract"),
+                 ("rg_free", RGS, "Ras Ghareb, sold as made"),
+                 ("bb_daily", "W_bb_cavern_daily_robust", "Benban with wind, daily contract"),
+                 ("bb_free", BBW, "Benban with wind, sold as made"),
+                 ("rg_big", RGBIG, "Ras Ghareb, full-size cavern")]
+    views = {}
+    for key, cav_case, lab in CAV_VIEWS:
         sea = WS["season"].get(cav_case)
-        if sea:
-            D["wind"]["cavern"] = dict(case=cav_case, year=sea["year"], made=sea["h2_made_t"], burned=sea["h2_burned_t"],
-                                       sold=sea["h2_sold_t"], level=sea["store_end_t"], cap=sea["store_cap_t"])
-            break
+        if sea and cav_case in C:
+            views[key] = dict(case=cav_case, label=lab, year=sea["year"], made=sea["h2_made_t"], burned=sea["h2_burned_t"],
+                              sold=sea["h2_sold_t"], level=sea["store_end_t"], cap=sea["store_cap_t"])
+    if views:
+        D["wind"]["cavern"] = dict(views=views, order=[k for k, _, _ in CAV_VIEWS if k in views], first=next(iter(views)))
+        F["cavern_buttons"] = "".join(
+            f'<button class="seg" type="button" data-cavern="{k}" aria-pressed="{str(i == 0).lower()}">{esc(views[k]["label"])}</button>'
+            for i, k in enumerate(D["wind"]["cavern"]["order"]))
+    else:
+        F["cavern_buttons"] = ""
 
     # ---- comparisons the text makes ----
     def _have(*ns):
@@ -1442,6 +1460,36 @@ if WS:
                                                     ("W_rg_pv_battery_robust", "Wind + PV + battery only"),
                                                     ("W_rg_free_robust", "Optimiser free to drop turbine, store and sales")]),
     ])
+    # ---- hydrogen sold under a daily contract ----
+    CONTRACT = [("W_rg_salt_daily_robust", RGS, "Ras Ghareb, wind + PV, salt cavern (30 USD/kg)"),
+                ("W_rg_salt_daily_band10_robust", RGS, "Same, each day within 10% of the contract"),
+                ("W_rg_salt_daily_d100_robust", "W_rg_salt_d100_robust", "Same as the first, hydrogen at USD 3.34/kg"),
+                ("W_bb_cavern_daily_robust", BBW, "Benban, wind + PV, rock cavern (100 USD/kg)"),
+                ("L_lean_cavern_daily_robust", CAV, "Benban, PV only, rock cavern (100 USD/kg)"),
+                ("L_steel_daily_robust", REF, "Benban, PV only, steel tubes (830 USD/kg)")]
+    _rows = ""
+    for n, ref, lab in CONTRACT:
+        if n not in C:
+            continue
+        f, o, d = fin(n), ops(n), C[n]["design"]
+        lab2 = lab + (" (short in some years)" if n in NOT_FIRM else "")
+        dd = f"{tar(n) - tar(ref):+.1f}" if ref in C else ""
+        _rows += (f"<tr><th scope=\"row\">{esc(lab2)}</th><td class=\"num\">{d.get('wind_mw', 0.0):,.0f}</td>"
+                  f"<td class=\"num\">{d['pv_mwac']:,.0f}</td><td class=\"num\">{d['bess_mwh']:,.0f}</td>"
+                  f"<td class=\"num\">{d['ely_mw']:,.0f}</td><td class=\"num\">{d['h2_store_t']:,.0f}</td>"
+                  f"<td class=\"num key\">{d.get('h2_sale_tpd', 0.0):,.1f}</td>"
+                  f"<td class=\"num\">{o.get('h2_prod_t', 0.0) / 1000:,.1f}</td><td class=\"num\">{o['h2_sold_t'] / 1000:,.1f}</td>"
+                  f"<td class=\"num\">{o.get('h2_to_gt_t', 0.0) / 1000:,.2f}</td><td class=\"num\">{o['gt_hours']:,.0f}</td>"
+                  f"<td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td><td class=\"num key\">{kwh(f['tariff'])}</td>"
+                  f"<td class=\"num\">{dd}</td></tr>")
+    T["design_contract"] = (
+        "<table class=\"wide\"><thead><tr><th>Plant</th><th class=\"num\">Wind<br>MW</th><th class=\"num\">PV<br>MWac</th>"
+        "<th class=\"num\">Battery<br>MWh</th><th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">Hydrogen<br>store, t</th>"
+        "<th class=\"num\">Contract<br>t/day</th><th class=\"num\">H2 made<br>kt/yr</th><th class=\"num\">H2 sold<br>kt/yr</th>"
+        "<th class=\"num\">H2 burned<br>kt/yr</th><th class=\"num\">Turbine<br>h/yr</th><th class=\"num\">Capex<br>USD m</th>"
+        "<th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th><th class=\"num\">Against selling<br>as made, USD/MWh</th></tr></thead>"
+        "<tbody>" + _rows + "</tbody></table>") if _rows else "<p>The daily-contract cases had not been run when this page was built.</p>"
+
     T["design_wind_sens"] = wind_table([
         ("Wind resource", [("W_bb_cavern_w078_robust", "Benban, wind 22% below the reanalysis (ERA5 level)"),
                            ("W_bb_cavern_w100_robust", "Benban, wind as the reanalysis gives it"),
@@ -1549,13 +1597,10 @@ else:
 
 _cv = D.get("wind", {}).get("cavern")
 if _cv:
-    _lab = "the plant with a full-size cavern" if _cv["case"] == RGBIG else "the Ras Ghareb hydrogen plant"
-    _wmon = max(range(12), key=lambda i: _cv["burned"][i])
-    F["cavern_flow_title"] = "Hydrogen is made all year and burned in winter"
-    F["cavern_flow_sub"] = (f"Tonnes of hydrogen a month, {_lab}, weather year {_cv['year']}, the year it was sized on: made by "
-                            f"the electrolyser, burned in the LM6000, and sold at the gate.")
-    F["cavern_level_title"] = "The cavern fills from spring to autumn and empties in winter"
-    F["cavern_burn_month"] = MON_NAME[_wmon]
+    F["cavern_flow_title"] = "Hydrogen made, burned and sold through the year"
+    F["cavern_flow_sub"] = ("Tonnes of hydrogen a month in the weather year each plant was sized on: made by the electrolyser, "
+                            "burned in the LM6000, and sold at the gate. Use the buttons to change plant.")
+    F["cavern_level_title"] = "What the store holds through the year"
 for k in ("cavern_flow_title", "cavern_flow_sub", "cavern_level_title"):
     F.setdefault(k, "")
 if RGBIG in C and RGS in C:

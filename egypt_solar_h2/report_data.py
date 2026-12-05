@@ -131,7 +131,7 @@ def wind_summary(cases: dict) -> dict:
         )
     for name in sorted(cases):
         hp = os.path.join(CASES, name + "_hourly.npz")
-        if not name.startswith("W_") or not os.path.exists(hp):
+        if not (name.startswith("W_") or "daily" in name) or not os.path.exists(hp):
             continue
         h = {k: v.astype(float) for k, v in np.load(hp).items()}
         A = assumptions(name)
@@ -164,7 +164,8 @@ def main():
                                 # robustly sized plants: True only if all 19 re-dispatch years solved and none is short
                                 robust_ok=(None if not j.get("robust_validation") else bool(
                                     len(j["robust_validation"]) == len(RS.YEARS) and
-                                    all(v.get("unserved_mwh", float("inf")) <= 1.0 for v in j["robust_validation"]))),
+                                    all(v.get("unserved_mwh", float("inf")) <= 1.0 and v.get("h2_short_t", 0.0) <= 0.1
+                                        for v in j["robust_validation"]))),
                                 gt_units=j.get("gt_units"), lp_obj_per_mwh=j["lp_objective"] / j["ops"]["load_mwh"],
                                 fin=fin_summary(A, j["design"], j["ops"]))
 

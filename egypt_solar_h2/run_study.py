@@ -181,6 +181,18 @@ def cases() -> dict:
     # what the plant does with seasonal storage once it has it.
     c["W_rg_salt_100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0}, **R)
     c["W_rg_salt_big_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT}, lower=dict(h2_store_t=2500.0), hourly=True, **R)
+    # ---- hydrogen sold under a daily contract: the same tonnage every day of every weather year -----------------
+    # The optimiser sizes the contract with the plant; the store carries hydrogen from the months it is made to the
+    # months it is short, and what the store cannot hold is either not made or burned in the LM6000 in place of
+    # battery output. A day the plant cannot deliver counts as a failure in the robust sizing, like a short hour.
+    DAILY = {"h2_sale_daily": True}
+    c["W_rg_salt_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY}, hourly=True, **R)
+    c["W_rg_salt_daily_band10_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY, "h2_sale_band": 0.10}, **R)
+    c["W_rg_salt_daily_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **DAILY, "diesel_price_per_l": 1.00},
+                                            hourly=True, **R)
+    c["W_bb_cavern_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, **DAILY}, hourly=True, **R)
+    c["L_lean_cavern_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, **DAILY}, hourly=True, **R)
+    c["L_steel_daily_robust"] = dict(arch=ARCH_PBH, over={**REC, **DAILY}, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
     # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.
@@ -217,7 +229,9 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> di
             return best
         d = Design(**r["design"].as_dict())
         val = [M.simulate(A, d, y, keep_reserve=True) for y in YEARS]
-        short = {v["year"]: v.get("unserved_mwh", float("inf")) for v in val}
+        # power short counts first; a missed day of a hydrogen sale contract counts at the turbine's fuel rate
+        short = {v["year"]: v.get("unserved_mwh", float("inf")) + v.get("h2_short_t", 0.0) * 1000.0 / A.gt_kg_h2_per_mwh
+                 for v in val}
         worst = max(short, key=short.get)
         trail.append(dict(years=list(years), objective=r["objective"], worst_year=worst, worst_unserved_mwh=short[worst]))
         r["robust_trail"], r["robust_years"], r["robust_validation"] = trail, list(years), val

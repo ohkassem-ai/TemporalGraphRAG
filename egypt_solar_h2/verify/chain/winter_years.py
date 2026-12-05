@@ -36,8 +36,7 @@ def one(job):
     prof = O.Profiles(**{f: getattr(two, f)[START:START + 8760] for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")},
                       wind_cf=None if two.wind_cf is None else two.wind_cf[START:START + 8760])
     tech, costs = M.lp_inputs(A)
-    r = O.solve_design(prof, tech, costs, fixed=d, objective="reliability", h2_sale_cap_t=A.h2_sale_cap_t,
-                       h2_sale_flat=A.h2_sale_flat)
+    r = O.solve_design(prof, tech, costs, fixed=d, objective="reliability", **M.sale_kw(A))
     a = r.get("annual", {})
     return dict(case=name, start_year=year, status=r.get("status"), unserved_mwh=a.get("unserved_mwh"),
                 hours_short=a.get("hours_short"), served_frac=a.get("served_frac"), gt_hours=a.get("gt_hours"),

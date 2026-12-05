@@ -164,18 +164,24 @@
     sweepChart('fig-store-sweep', 'store', 'tariff', { xName: 'Cavern, t', xLabel: 'Usable hydrogen in the salt cavern fixed at, tonnes (everything else re-optimised)', yUnit: 'USD/MWh',
       xMin: 0, yMin: (WD.store_range || [60, 140])[0], yMax: (WD.store_range || [60, 140])[1], xTitle: (x) => fmt(x) + ' t usable', forceLegend: true });
     if (WD.cavern) {
-      const cv = WD.cavern;
-      R.register('fig-cavern-flow', (fig) => R.lines(fig, [
+      let cvk = WD.cavern.first;
+      const MI = MON.map((_, i) => i), MT = MON.map((m, i) => ({ value: i, label: m.slice(0, 1) }));
+      R.register('fig-cavern-flow', (fig) => { const cv = WD.cavern.views[cvk]; R.lines(fig, [
         { name: 'Hydrogen made', color: S(3), points: cv.made.map((y, i) => ({ x: i, y: y })) },
         { name: 'Burned in the LM6000', color: S(5), points: cv.burned.map((y, i) => ({ x: i, y: y })) },
         { name: 'Sold', color: S(4), points: cv.sold.map((y, i) => ({ x: i, y: y })) },
-      ], { height: 280, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m.slice(0, 1) })),
-        xName: 'Month', yUnit: 't', yMin: 0, yDigits: 0, xTitle: (x) => MON[x] + ' ' + cv.year }));
-      R.register('fig-cavern-level', (fig) => R.lines(fig, [
-        { name: 'Usable hydrogen in the cavern at month end', color: S(3), wash: true, points: cv.level.map((y, i) => ({ x: i, y: y })) },
-      ], { height: 280, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((m, i) => ({ value: i, label: m.slice(0, 1) })),
-        xName: 'Month', yUnit: 't', yMin: 0, yMax: cv.cap * 1.05, yDigits: 0, xTitle: (x) => 'End of ' + MON[x] + ' ' + cv.year,
-        hrefs: [{ value: cv.cap, label: 'Usable capacity ' + fmt(cv.cap) + ' t', short: fmt(cv.cap) + ' t' }] }));
+      ], { height: 280, markers: true, xs: MI, xMin: -0.3, xMax: 11.3, xTicks: MT, xName: 'Month', yUnit: 't', yMin: 0, yDigits: 0,
+        xTitle: (x) => MON[x] + ' ' + cv.year + ', ' + cv.label }); });
+      R.register('fig-cavern-level', (fig) => { const cv = WD.cavern.views[cvk]; R.lines(fig, [
+        { name: 'Usable hydrogen in store at month end', color: S(3), wash: true, points: cv.level.map((y, i) => ({ x: i, y: y })) },
+      ], { height: 280, markers: true, xs: MI, xMin: -0.3, xMax: 11.3, xTicks: MT, xName: 'Month', yUnit: 't', yMin: 0, yMax: cv.cap * 1.05,
+        yDigits: 0, xTitle: (x) => 'End of ' + MON[x] + ' ' + cv.year + ', ' + cv.label,
+        hrefs: [{ value: cv.cap, label: 'Usable capacity ' + fmt(cv.cap) + ' t', short: fmt(cv.cap) + ' t' }] }); });
+      document.querySelectorAll('button[data-cavern]').forEach((b) => b.addEventListener('click', () => {
+        cvk = b.getAttribute('data-cavern');
+        document.querySelectorAll('button[data-cavern]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        R.start();
+      }));
     }
   }
 
