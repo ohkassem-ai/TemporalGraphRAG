@@ -82,8 +82,39 @@ PV (cases `W_*`, run with `python run_study.py wind --workers 4`).
 - **Sweeps** (`sweep.py CASE VARIABLE V1,V2,...`): the case re-sized with one capacity fixed at each value, on the
   weather years its robust sizing ended with: the battery-size and wind-size curves in the report.
 
+- **Wind and PV at different sites** (`wind_site`, `wind_grid_charge_per_mwh`, `wind_grid_loss`): the wind farm on
+  the Gulf of Suez near Ras Ghareb, everything else at Benban, the two joined through the national grid. The
+  wind output is cut by the loss (3 %) and each MWh of wind used pays the grid charge (5 USD/MWh, assumed, indexed
+  with inflation) in both the LP and the cash flows. Cases `W_split_cavern_robust` and `P_split_cavern_own_robust`.
+- **Cheaper wind**: `*_wc850_robust` re-size the Benban, Ras Ghareb and split plants at 850 USD/kW, near
+  Shadwan's 802.
+
+Every wind case chooses wind, PV, battery, electrolyser and store together for the lowest cost, so the mix it
+returns is the best one for its site; the wind-size sweeps show how flat the cost is around it.
+
 `build_wind.py RAW_DIR` rebuilds `data/*_wind_nasa_2005_2023.csv.gz` and the Ras Ghareb solar files from raw
 NASA POWER and PVGIS downloads.
+
+## Peak sales to the grid, and the cost over the plant's life
+
+- **Peak sales** (`export_mw_max`, cases `P_*`): the plant may sell up to 50 MW (100 MW in `*_x100`) above the
+  firm 100 MW from 18:00 to 22:00 local time (19:00 to 23:00 under summer time), through a grid connection costing
+  60 USD/kW with 1 % a year O&M, sized by the optimiser. `export_price_per_mwh = None` pays the exports the plant's
+  own tariff: `run_study.run_case` solves the tariff and the design together by fixed-point (Dinkelbach)
+  iteration, crediting exports at `export_lp_price` and re-pricing from the 19-year mean until the change is below
+  0.5 USD/MWh; `case_assumptions(name)` reloads the price a stored design was sized at. A number fixes the price
+  (cases at 120, 200 and 260 USD/MWh) and the exports become a separate revenue stream. The LP exports only when
+  the price beats the marginal cost of the source, so on own-tariff terms the energy comes from PV and battery
+  headroom, not from turbine fuel (about 174 USD/MWh of diesel or hydrogen at diesel parity).
+- **LCOE**: the year-1 price, indexed at 2.3 % a year, that sets the after-tax NPV at the WACC (8.27 %) to zero, over
+  25 years of operation after a 2-year build. The report's LCOE counts every kWh sold, firm and peak. The tariff
+  for a 14 % equity return is higher because the 70 % debt is repaid over 18 years.
+- **Equipment lives inside the 25 years**: PV inverters replaced in year 14 and modules topped up each year for
+  0.5 %/yr degradation; battery cells topped up each year (1.2 USD/kWh-yr), DC blocks replaced in year 20
+  (55 USD/kWh) and inverters in year 15; electrolyser stacks every 80,000 h (16 % of capex, charged per MWh);
+  LM6000 overhauls in its 9 USD/MWh running cost plus 20 USD/kW-yr. Parts that outlast 25 years (modules, caverns,
+  turbine casing, grid connection) get no residual value, and 2 % of capex is spent on decommissioning.
+  `fin_life = 30` re-prices a plant over 30 years with a second set of inverters and fresh battery augmentation.
 
 ## Fuel prices: long run and late 2026
 
