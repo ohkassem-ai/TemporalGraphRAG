@@ -1,1 +1,2 @@
 W_bb_h2asmade_e20_w078_robust    Optimal   1125s  PV    291  BESS   1058 MWh  ELY    20  GT   50  obj/MWh   79.6
+W_split_cavern_no_sales_robust   Optimal   1489s  PV    426  BESS   1529 MWh  ELY     3  GT   50  obj/MWh   91.7
