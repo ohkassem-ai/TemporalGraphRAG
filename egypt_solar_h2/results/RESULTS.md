@@ -31,5 +31,10 @@ Same basis. Benban as above; Ras Ghareb is the Gulf of Suez coast. Salt cavern a
 
 | Plant | Wind MW | PV MWac | Battery MW / MWh | Electrolyser MW | Fuel store | LM6000 units | Turbine h/yr | H2 made kt/yr | H2 sold kt/yr | Capex USD m | LCOE USD/kWh | Tariff USD/kWh | Tariff, flat |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Benban: wind + PV + battery + one LM6000 on diesel | 77 | 253 | 121 / 907 | 0 | 920 m3 | 1 | 530 | 0.0 | 0.0 | 448 | 0.068 | 0.076 | 0.089 |
 | Benban: hydrogen plant with wind, rock cavern | 91 | 315 | 154 / 1,039 | 36 | 279 t | 1 | 164 | 5.0 | 4.4 | 605 | 0.074 | 0.086 | 0.100 |
+| Benban: same, no hydrogen sold | 53 | 366 | 203 / 1,301 | 6 | 299 t | 1 | 65 | 0.2 | 0.0 | 586 | 0.081 | 0.093 | 0.108 |
+| Benban: wind + PV + battery only (short in some years) | 140 | 340 | 183 / 2,196 | 0 | 0 | 0 | 0 | 0.0 | 0.0 | 661 | 0.094 | 0.107 | 0.124 |
 | Ras Ghareb: hydrogen plant with wind, salt cavern | 44 | 399 | 211 / 1,353 | 24 | 696 t | 1 | 221 | 3.1 | 2.4 | 624 | 0.081 | 0.094 | 0.109 |
+| Ras Ghareb: same, no hydrogen sold | 32 | 399 | 214 / 1,377 | 10 | 1,032 t | 1 | 254 | 0.9 | 0.0 | 603 | 0.084 | 0.096 | 0.111 |
+| Ras Ghareb: same, PV only, no wind | 0 | 445 | 244 / 1,525 | 19 | 1,016 t | 1 | 206 | 2.4 | 1.6 | 631 | 0.083 | 0.096 | 0.111 |

@@ -671,8 +671,12 @@ for k, r in FR.items():
 # ------------------------------------------------------------------------------------------------------------
 # paragraphs whose wording depends on which way the numbers fell
 # ------------------------------------------------------------------------------------------------------------
+_UNFILLED = set()
+
+
 class _Safe(dict):
     def __missing__(self, k):
+        _UNFILLED.add(k)
         return "??"
 
 
@@ -931,14 +935,21 @@ if CAPT:
                             f"<td>{n0(round(r['h2_t'], -1))}</td><td>{r['usd_per_kg']:.2f}</td></tr>" for r in CAPT["rows"]) +
                     "</tbody></table>")
 F["ely_annual_k"] = n0(S["base"]["lp_annual_cost"]["ely_mw"] / 1e3)
-_kwhkg = S["base"]["ely_kwh_per_kg"] / 0.995 + 1.4
-F["ely_breakeven_h"] = n0(round(S["base"]["lp_annual_cost"]["ely_mw"] / (S["base"]["h2_price_per_kg"] * 1000.0 / _kwhkg), -2))
+# Bases: the electrolyser's input (its capacity, its capital and its stack-and-water cost are all per MWh of input) makes
+# 1000 / _kwh_el kg; the compressor draws _comp kWh per kg on top, from the same surplus.
+_kwh_el = S["base"]["ely_kwh_per_kg"] / (1.0 - S["base"].get("h2_loss_frac", 0.005))
+_comp = S["base"].get("h2_comp_kwh_per_kg", 1.4)
+_kwhkg = _kwh_el + _comp                                   # all electricity per kg, compression included
+_vom_mwh = S["base"].get("ely_vom_per_mwh", 3.408)
+# full-load hours at which a MW of electrolyser earns back its yearly capital, net of stack wear and water
+F["ely_breakeven_h"] = n0(round(S["base"]["lp_annual_cost"]["ely_mw"]
+                                / (S["base"]["h2_price_per_kg"] * 1000.0 / _kwh_el - _vom_mwh), -2))
 F["store_annual_cavern"] = n0(S["base"]["lp_annual_cost"]["h2_store_t"] / 1000.0 * 100.0 / S["base"]["h2_store_per_kg"])
 # stack replacement and water, which the model charges per MWh of electrolyser input, per kg of hydrogen
-_vom_kg = S["base"].get("ely_vom_per_mwh", 3.408) * (S["base"]["ely_kwh_per_kg"] / 0.995) / 1000.0
+_vom_kg = _vom_mwh * _kwh_el / 1000.0
 F["ely_vom_kg"] = f"{_vom_kg:.2f}"
 if HYB in C and ops(HYB).get("ely_hours_fl", 0) > 0:
-    _hc = S['base']['lp_annual_cost']['ely_mw'] / (ops(HYB)['ely_hours_fl'] * 1000.0 / _kwhkg)
+    _hc = S['base']['lp_annual_cost']['ely_mw'] / (ops(HYB)['ely_hours_fl'] * 1000.0 / _kwh_el)
     F["hyb_h2_cost"] = f"{_hc:.1f}"
     F["hyb_h2_cost_full"] = f"{_hc + _vom_kg:.1f}"
 F["sur_hours"] = n0(round(M_["surplus_hours"], -2)) if M_.get("surplus_hours") else "3,300"
@@ -1320,7 +1331,7 @@ WIND_ROWS = [
     ("W_bb_cavern_no_sales_robust", "Benban: same, no hydrogen sold"),
     ("W_bb_steel_robust", "Benban: hydrogen plant with wind, steel tubes"),
     ("W_bb_pv_battery_robust", "Benban: wind + PV + battery only"),
-    ("W_bb_cavern_w078_robust", "Benban: hydrogen plant with wind, wind 22% lower (ERA5 level)"),
+    ("W_bb_cavern_w078_robust", "Benban: hydrogen plant with wind, wind 22% below the reanalysis (ERA5 level)"),
     ("W_bb_cavern_w100_robust", "Benban: hydrogen plant with wind, wind at the MERRA-2 level"),
     ("W_rg_diesel_robust", "Ras Ghareb: wind + PV + battery + one LM6000 on diesel"),
     ("W_rg_salt_robust", "Ras Ghareb: hydrogen plant with wind, salt cavern"),
@@ -1367,14 +1378,15 @@ if WS:
     F["wind_k_per_mw"] = n0(_lpc["wind_mw"] / 1e3)
     for site, k in (("benban", "bb"), ("ras_ghareb", "rg")):
         F[f"{k}_wind_mwh_cost"] = n0(_lpc["wind_mw"] / (sites[site]["wind_cf"] * 8760.0))
+    # all per MWh of electricity drawn, compression included: one MWh feeds 1/(1 + _comp/_kwh_el) MWh to the electrolyser
     _kg_per_mwh = 1000.0 / _kwhkg
-    _vom = S["base"].get("ely_vom_per_mwh", 3.408)
+    _el_share = _kwh_el / _kwhkg
     _ely_fl = 8000.0
-    for price, k in ((S["base"]["h2_price_per_kg"], "lr"), (3.343, "spot")):
-        _gross = price * _kg_per_mwh - _vom
-        F[f"h2_pays_{k}"] = n0(_gross - _lpc["ely_mw"] / _ely_fl)      # per MWh of electrolyser input, at 8,000 full-load hours
+    for price, k in ((S["base"]["h2_price_per_kg"], "lr"), (S["base"].get("h2_per_l_diesel", 3.343), "spot")):
+        _gross = price * _kg_per_mwh - _vom_mwh * _el_share
+        F[f"h2_pays_{k}"] = n0(_gross - _lpc["ely_mw"] / _ely_fl * _el_share)    # at 8,000 full-load hours
         F[f"h2_gross_{k}"] = n0(_gross)
-    F["ely_cap_mwh"] = n0(_lpc["ely_mw"] / _ely_fl)
+    F["ely_cap_mwh"] = n0(_lpc["ely_mw"] / _ely_fl * _el_share)
     F["h2_kg_per_mwh"] = f"{_kg_per_mwh:.1f}"
 
     # sweeps: tariff and hydrogen made against a fixed battery size or wind size, each point re-optimised
@@ -1451,6 +1463,9 @@ if WS:
         if n in C:
             o = ops(n)
             F[f"{k}_pv_curt_pct"] = pct(o["pv_curtailed_mwh"] / max(o["pv_avail_mwh"], 1.0), 0)
+            # PV and wind both cost nothing to run, so which of the two the optimiser spills is arbitrary: quote the total
+            F[f"{k}_re_curt_pct"] = pct((o["pv_curtailed_mwh"] + o.get("wind_curtailed_mwh", 0.0))
+                                        / max(o["pv_avail_mwh"] + o.get("wind_avail_mwh", 0.0), 1.0), 0)
             F[f"{k}_store_days"] = f"{C[n]['design']['h2_store_t'] * 1000 / KG_MWH / 50 / 24:.1f}"
             F[f"{k}_h2_burn_t"] = n0(round(o.get("h2_to_gt_t", 0.0), -1))
             F[f"{k}_cav_km3"] = n0(round(C[n]["design"]["h2_store_t"] * 1000 / 6.0 / 1000, -1))     # 6 kg usable per m3
@@ -1576,8 +1591,17 @@ for case, lab in ((BBW, "At Benban"), (RGS, "At Ras Ghareb")):
     _wt.append(t)
 F["wsweep_text"] = (". ".join(_wt) + ".") if _wt else ""
 _w1, _w2 = _sw("wsweep", BBW), _sw("wsweep", RGS)
-F["wsweep_title"] = ("More wind pays at Benban up to a point; at Ras Ghareb it barely moves the tariff" if _w1 and _w2
-                     else "Tariff against the size of the wind farm")
+F["wsweep_title"] = "Tariff against the size of the wind farm"
+if _w1 and _w2:
+    # the heading states the comparison only when the curves bear it out
+    _g1 = (_at(_w1, 0) or {"tariff": float("nan")})["tariff"] - _opt(_w1)["tariff"]
+    _g2 = (_at(_w2, 0) or {"tariff": float("nan")})["tariff"] - _opt(_w2)["tariff"]
+    _interior = _opt(_w1)["x"] < max(p["x"] for p in _w1)
+    if _g1 >= 2.0 and _g2 < 1.5 and _interior:
+        F["wsweep_title"] = "More wind pays at Benban up to a point; at Ras Ghareb it barely moves the tariff"
+    elif _g1 == _g1 and _g2 == _g2:
+        F["wsweep_title"] = (f"Without wind the tariff is USD {_g1:.1f} per MWh higher at Benban and {_g2:.1f} higher at "
+                             f"Ras Ghareb")
 
 _et = []
 for case, lab in ((BBW, "Benban with wind"), (RGS, "Ras Ghareb")):
@@ -1600,11 +1624,14 @@ if _st:
     o = _opt(_st)
     big = max(_st, key=lambda p: p["x"])
     best, lo, hi = _near(_st)
-    F["store_title"] = "A bigger cavern costs little at Ras Ghareb, but the plant has little use for it"
+    _dbig = big["tariff"] - o["tariff"]
+    F["store_title"] = ("A bigger cavern costs little at Ras Ghareb, but the plant has little use for it" if _dbig < 1.5
+                        else "At Ras Ghareb a bigger cavern than the optimiser chose raises the tariff")
     F["store_sweep_text"] = (f"With the cavern's size fixed and everything else re-sized, the tariff stays within USD 1 per MWh "
                              f"of the best from {lo:,.0f} to {hi:,.0f} t; at {big['x']:,.0f} t it is USD "
-                             f"{big['tariff'] - o['tariff']:.1f} higher. A bigger cavern lets the turbine carry more of the "
-                             f"winter, but the battery and PV it saves are worth little more than the cavern costs.")
+                             f"{_dbig:.1f} higher. A bigger cavern lets the turbine carry more of the winter, but the "
+                             f"battery and PV it saves are worth {'little more than' if _dbig < 1.5 else 'less than'} "
+                             f"the cavern costs.")
 else:
     F["store_title"] = "Tariff against the size of the salt cavern"
     F["store_sweep_text"] = ""
@@ -1620,15 +1647,19 @@ for k in ("cavern_flow_title", "cavern_flow_sub", "cavern_level_title"):
 if RGBIG in C and RGS in C:
     _db, _ds = C[RGBIG]["design"], C[RGS]["design"]
     _ob, _os = ops(RGBIG), ops(RGS)
+    _dd = tar(RGBIG) - tar(RGS)
+    _keeps_bess = _db["bess_mwh"] >= 0.75 * _ds["bess_mwh"]
     F["bigcav_text"] = (
-        f"A full-size cavern changes less than one might expect. Held at {_db['h2_store_t']:,.0f} t or more, the size of the "
+        (f"A full-size cavern changes less than one might expect. " if abs(_dd) < 2.0 else "") +
+        f"Held at {_db['h2_store_t']:,.0f} t or more, the size of the "
         f"Clemens Dome cavern in Texas, at USD 30 per kg, the plant needs USD {kwh(tar(RGBIG))} per kWh, "
         f"{tar(RGBIG) - tar(RGS):+.1f} per MWh against the plant that chose {_ds['h2_store_t']:,.0f} t. With the store paid "
         f"for, the optimiser uses it: the battery goes from {_ds['bess_mwh']:,.0f} to {_db['bess_mwh']:,.0f} MWh, the "
         f"electrolyser from {_ds['ely_mw']:,.0f} to {_db['ely_mw']:,.0f} MW and the turbine from {_os['gt_hours']:,.0f} to "
         f"{_ob['gt_hours']:,.0f} hours a year, and the plant makes {_ob['h2_prod_t'] / 1000:.1f} kt of hydrogen against "
-        f"{_os['h2_prod_t'] / 1000:.1f}. Hydrogen from summer surplus burned in winter returns about a quarter of the energy, "
-        f"so the battery stays the cheaper way to carry the nights.")
+        f"{_os['h2_prod_t'] / 1000:.1f}. Hydrogen from summer surplus burned in winter returns about a quarter of the energy"
+        + (", so the battery stays the cheaper way to carry the nights." if _keeps_bess else
+           ", but with the store already paid for it displaces part of the battery."))
 else:
     F["bigcav_text"] = ""
 
@@ -1727,7 +1758,8 @@ if WS and BBW in C and RGS in C:
     P("wind_paragraph_3",
       "Wind is not cheap energy for an electrolyser. A MW of wind costs USD {wind_k_per_mw},000 a year in capital and "
       "running cost at the 14% equity return, so its output costs about USD {rg_wind_mwh_cost} per MWh at Ras Ghareb "
-      "and {bb_wind_mwh_cost} at Benban, twice the USD {pv_mwh_cost} of PV. One MWh into the electrolyser makes "
+      "and {bb_wind_mwh_cost} at Benban, twice the USD {pv_mwh_cost} of PV. One MWh into the electrolyser and its "
+      "compressor makes "
       "{h2_kg_per_mwh} kg of hydrogen, worth USD {h2_gross_lr} at USD {h2_price}/kg after stack wear and water; the "
       "electrolyser's own capital takes USD {ely_cap_mwh} of that even at 8,000 full-load hours a year, which leaves "
       "about USD {h2_pays_lr} for the electricity. At the late-2026 diesel price it is USD {h2_pays_spot}. So no wind "
@@ -1736,10 +1768,13 @@ if WS and BBW in C and RGS in C:
     P("wind_paragraph_4",
       "That is the point about surplus: power that would otherwise be thrown away is worth turning into hydrogen even at "
       "25% round trip, because the alternative is nothing. The optimiser does this, but it still pays for each MW of "
-      "electrolyser, and an electrolyser that runs only on surplus runs few hours. At Benban the night wind fills "
-      "those hours: the electrolyser grows to {bbw_ely_x} MW and runs {bbw_ely_hours} full-load hours a year, and "
-      "{bbw_pv_curt_pct} of the PV output is still unused. At Ras Ghareb the wind's surplus comes in summer, on top of "
-      "the solar surplus, and the electrolyser stays at {rgs_ely_x} MW; {rgs_pv_curt_pct} of the PV output is unused.")
+      "electrolyser, so it sizes the electrolyser to run most of the year on the surplus there is: {cav_ely_hours} "
+      "full-load hours at Benban without wind. Wind adds surplus at night, so the electrolyser grows from {cav_ely_x} to "
+      "{bbw_ely_x} MW and the hydrogen made from {cav_h2_made_kt} to {bbw_h2_made_kt} kt a year, running much the same "
+      "hours, {bbw_ely_hours} a year; {bbw_re_curt_pct} of the PV and wind output is still unused, against {cav_pv_curt_pct} of "
+      "the PV output without wind. At Ras Ghareb the wind's surplus comes in summer, on top of the solar surplus: the "
+      "electrolyser is {rgs_ely_x} MW, the plant makes {rgs_h2_made_kt} kt a year and {rgs_re_curt_pct} of the PV and "
+      "wind output is unused.")
     P("bess_paragraph",
       "The battery's best size falls when wind is added, but not to zero. Each curve below re-sizes the whole plant with "
       "the battery fixed. Without a battery the plant has to carry every night on hydrogen at 25% round trip, and the "
@@ -1753,8 +1788,9 @@ if WS and BBW in C and RGS in C:
       "plant at Ras Ghareb wants only {rgs_store} t of usable storage, {rgs_store_days} days of the turbine at full "
       "load, because the battery carries the nights and the turbine runs only {rgs_gt_hours} hours a year. That is "
       "one small cavern, and a small cavern does not get the large one's price: its wells, leaching plant and brine "
-      "line cost much the same whatever its size, which puts it at USD 80 to 200 per kg. Priced at USD 100, like the "
-      "rock cavern at Benban, the plant needs USD {rgs_c100_tariff_kwh} per kWh, {rgs_100_cost} per MWh more.")
+      "line cost much the same whatever its size, which puts it at USD 80 to 200 per kg." +
+      (" Priced at USD 100, like the rock cavern at Benban, the plant needs USD {rgs_c100_tariff_kwh} per kWh, "
+       "{rgs_100_cost} per MWh more." if RGS100 in C else ""))
     P("salt_paragraph_2", "{bigcav_text}")
     P("salt_paragraph_3", "{store_sweep_text}")
     P("lede_3",
@@ -1767,8 +1803,9 @@ if WS and BBW in C and RGS in C:
       "<strong>Wind and a salt cavern.</strong> Allowed to add wind, the optimiser builds {bbw_wind} MW at Benban, "
       "where the reanalysis shows a night-time wind: the battery shrinks by {bbw_bess_cut}, the plant makes "
       "{bbw_h2_made_kt} kt of hydrogen a year instead of {cav_h2_made_kt}, and the rock-cavern plant's tariff falls "
-      "from USD {cav_tariff_kwh} to {bbw_tariff_kwh} per kWh. The diesel-backed plant with wind needs USD "
-      "{bbwd_tariff_kwh}. These need the Benban wind measured first. On the Gulf of Suez near Ras Ghareb it builds "
+      "from USD {cav_tariff_kwh} to {bbw_tariff_kwh} per kWh." +
+      (" The diesel-backed plant with wind needs USD {bbwd_tariff_kwh}." if BBWD in C else "") +
+      " These need the Benban wind measured first. On the Gulf of Suez near Ras Ghareb it builds "
       "only {rgs_wind} MW, and the plant with a salt cavern needs USD {rgs_tariff_kwh}.")
     P("wind_measure_paragraph",
       "Wind at Benban needs a year of measurement before it can be counted on: a met mast or a ground lidar measuring "
@@ -1800,6 +1837,8 @@ def fill(text: str) -> str:
     out = re.sub(r"\{\{(\w+)\}\}", sub, text)
     if missing:
         print("MISSING FACTS:", sorted(set(missing)))
+    if _UNFILLED:
+        print("UNFILLED {fields} in paragraphs:", sorted(_UNFILLED))
     return out
 
 

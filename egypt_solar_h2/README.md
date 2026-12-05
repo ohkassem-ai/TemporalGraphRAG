@@ -69,8 +69,8 @@ PV (cases `W_*`, run with `python run_study.py wind --workers 4`).
   the reanalyses disagree there (ERA5 is 22 % below MERRA-2 at 10 m), so 0.78 and 1.0 are run as cases. The
   Benban night-time wind that makes wind useful there needs a measurement campaign before it can be relied on.
 - **Wind cost**: 1,100 USD/kW installed plus the 3 % integration allowance, 32 USD/kW-yr O&M plus 0.4 %
-  insurance. EBRD project summaries for six Gulf of Suez farms approved 2023-26 give 933-1,366 USD/kW of total
-  project cost (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283; Alcazar
+  insurance. EBRD project summaries for the Gulf of Suez farms approved 2023-26 give 1,041-1,289 USD/kW of
+  total project cost, including financing costs (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283; Alcazar
   2 x 250 MW 1,284-1,289); Shadwan 900 MW at 802 is not yet approved.
 - **Salt cavern** (Ras Ghareb): 30 USD per usable kg installed, 2 % a year O&M and 0.4 kg of cushion gas per
   usable kg bought once at the hydrogen price. 30 USD/kg is a large cavern (3,000 t and more); one small cavern
@@ -163,7 +163,7 @@ directly from FRED, the US Treasury, PwC tax summaries, Damodaran's country-risk
 | Common facilities | 3 % added to the capital cost of every component | Allowance for shared buildings, plant controller, internal HV network and spares (`integration_adder`); capital costs in the report include it | allowance, not sourced |
 | Hydrogen and diesel price | 0.65 USD/L diesel, hydrogen 2.17 USD/kg at the gate | Owner's premise of diesel parity at a long-run price; scenarios at 0.37, 0.80 and 1.00 USD/L; spot 0.99 USD/L on 1 Dec 2026 | premise; spot checked |
 | Benchmarks | 50 / 93 / 120 / 138 / 212 USD/MWh long run; 199 / 259 / 304 at late-2026 prices | Regulated gas 4 USD/MMBtu, LNG 12.5 (long run) and 29 (Oct 2026) USD/MMBtu, diesel gensets at 0.37, 0.65 and 1.00 USD/L | spot prices checked; heat rates and regulated prices recalled |
-| Wind | 1,100 USD/kW, 32 USD/kW-yr; Ras Ghareb net capacity factor 45 %, Benban 42 % | EBRD project summaries for Gulf of Suez farms 2023-26 (933-1,366 USD/kW); developers' expected output 45-52 % near Ras Ghareb; Benban unvalidated | fetched from EBRD in December 2026 |
+| Wind | 1,100 USD/kW, 32 USD/kW-yr; Ras Ghareb net capacity factor 45 %, Benban 42 % | EBRD project summaries for Gulf of Suez farms approved 2023-26 (1,041-1,289 USD/kW; Shadwan, not yet approved, 802); developers' expected output 45-52 % near Ras Ghareb; Benban unvalidated | fetched from EBRD in December 2026 |
 | Salt cavern | 30 USD per usable kg, 2 %/yr O&M, cushion gas 0.4 kg/kg | Large caverns 20-60 USD/kg; one cavern under 1,000 t 80-200; Gulf of Suez Miocene halite confirmed regionally, not at a plot | geology fetched (Wikipedia); costs recalled |
 | Finance | 70 % debt at 7.5 % / 18 yr, 14 % equity hurdle, 22.5 % tax, 2.3 % inflation | 7.5 % is 2.4 points over the 10-year US Treasury (5.08 % on 3 Dec 2026): development-bank terms. Tax rate and health levy confirmed (PwC, Aug 2026) | tax and base rates checked; loan terms recalled |
 

@@ -36,9 +36,9 @@ class Assumptions:
     # ---- site and wind ---------------------------------------------------------------------------------
     site: str = "benban"                 # "benban" (Kom Ombo, Aswan) or "ras_ghareb" (Gulf of Suez coast: wind, rock salt)
     allow_wind: bool = False             # wind farm offered to the optimiser
-    wind_capex_per_kw: float = 1100.0    # overnight, before financing costs: EBRD total project costs of six Gulf of Suez
-                                         # wind farms approved 2023-2026 (3.35 GW) average 1,060 USD/kW including financing
-                                         # costs, range 800-1,290 (see README)
+    wind_capex_per_kw: float = 1100.0    # overnight, before financing costs: EBRD total project costs, financing included, of
+                                         # the Gulf of Suez wind farms approved 2023-2026 (2.45 GW) run 1,041-1,289 USD/kW;
+                                         # the 900 MW Shadwan farm, not yet approved, 802 (see README)
     wind_fom_per_kw: float = 32.0        # USD/kW-yr full-service O&M (recalled: 25-45); insurance is added on top
     wind_speed_scale: float | None = None    # multiplies hub-height wind speed; None = the site's calibrated value
     wind_specific_power: float | None = None # W per m2 of rotor; None = the site's turbine class
