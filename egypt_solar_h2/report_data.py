@@ -160,7 +160,7 @@ LIFE_CASES = ("L_diesel_turbine_robust", "P_diesel_own_robust", "L_lean_cavern_r
               "F_recommended", "W_bb_diesel_robust", "W_bb_cavern_robust", "W_rg_salt_robust", "W_split_cavern_robust")
 EVENT = {"pv_mwac": "PV inverters replaced", "bess_mw": "Battery inverters (PCS) replaced", "bess_mwh": "Battery DC blocks replaced",
          "wind_mw": "Wind farm repowered", "ely_mw": "Electrolyser balance of plant refurbished",
-         "gt_mw_iso": "LM6000 life-extension package", "h2_store_t": "Hydrogen store refurbished",
+         "gt_mw_iso": "LM6000 life-extension package", "h2_store_t": "Fuel store refurbished",
          "grid_x_mw": "Export connection refurbished", "csp_field_mwt": "CSP refurbishment", "tes_mwht": "CSP refurbishment",
          "pb_mwt": "CSP refurbishment", "heater_mw": "CSP refurbishment"}
 
@@ -237,6 +237,7 @@ def life_summary(cases: dict, S: dict) -> dict:
         for key, f in structures(fin50).items():
             cf = F.cashflows(s50, f, rows[-1][key]["tariff"])
             debt[key] = [float(x) for x in cf["debt_balance"]]
+            debt[key + "_tranches"] = {k: [max(float(x), 0.0) for x in v] for k, v in cf["tranches"].items()}
         out["cases"][name] = dict(lcoe25=lc25, rows=rows, schedule50=refurb_schedule(A50, cases[name]["design"]),
                                   capex=s0.capex, debt50=debt)
     # re-optimised designs for a long life, where they were run

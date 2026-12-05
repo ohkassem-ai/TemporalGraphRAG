@@ -2398,9 +2398,10 @@ if LFC:
     _ly = [p["y"] for s_ in D["life"]["lcoe"] for p in s_["pts"]]
     D["life"]["range"] = [5 * math.floor(min(_ly) / 5) - 5, 5 * math.ceil(max(_ly) / 5) + 5]
     if CAV in LFC:
-        D["life"]["debt"] = [dict(name=nm, slot=sl, pts=[dict(x=i + 1, y=v / 1e6) for i, v in enumerate(LFC[CAV]["debt50"][k])])
-                             for k, nm, sl in (("S1", "Refurbishment paid by equity", 1), ("S2", "Refurbishment 70% debt", 2),
-                                               ("S3", "Also re-levered in year 19", 3))]
+        _tr = LFC[CAV]["debt50"]["S3_tranches"]
+        D["life"]["debt"] = [dict(name=nm, slot=sl, pts=[dict(x=i + 1, y=v / 1e6) for i, v in enumerate(_tr[k])])
+                             for k, nm, sl in (("first", "First loan, 18 years", 1), ("relever", "Re-levering loan, year 19", 3),
+                                               ("refurb", "Refurbishment loans", 2))]
 
     # facts
     for n, k in ((DIESEL, "dsl"), (CAV, "cav"), (PD, "pd"), (PC, "pc"), ("W_bb_cavern_robust", "bbw"), ("W_rg_salt_robust", "rgs")):

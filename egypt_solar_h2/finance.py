@@ -185,6 +185,7 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
 
     # senior debt (level annuity) from COD
     interest, principal = _annuity(debt0, rd, min(fin.debt_tenor, N), 0, N)
+    p_first = principal.copy()
     # refurbishment loans: a share of each capitalised refurbishment, drawn when it is spent
     draw = np.zeros(N)
     fee = np.zeros(N)
@@ -200,6 +201,7 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
             interest += a
             principal += b
     ds = interest + principal
+    draw_ref, p_ref = draw.copy(), principal - p_first
     lc_fee = fin.dsra_lc_fee * fin.dsra_months / 12.0 * ds
     fin_cost = wc_int + lc_fee + fee                         # financing costs other than senior interest
     tax_lev = tax_series(dep_base_lev, interest + fin_cost)
@@ -239,10 +241,12 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
     pr_cf = np.concatenate([-spend, op_unl])
     dscr = np.where(ds > 0, cfads / np.where(ds > 0, ds, 1.0), np.nan)
     bal = debt0 + np.cumsum(draw - principal)
+    tranches = dict(first=debt0 - np.cumsum(p_first), refurb=np.cumsum(draw_ref - p_ref),
+                    relever=np.cumsum((draw - draw_ref) - r_pri))
     return dict(equity_cf=eq_cf, project_cf=pr_cf, ebitda=ebitda, revenue=rev, rev_elec=rev_e, rev_h2=rev_h,
                 opex=opex, sustaining=sust, capital=cap, tax=tax_lev, debt_service=ds, debt0=debt0, idc=idc,
                 equity_invested=float(eq_draw.sum()), dscr=dscr, cfads=cfads, debt_draw=draw, debt_balance=bal,
-                relever=relever, interest=interest, principal=principal)
+                relever=relever, interest=interest, principal=principal, tranches=tranches)
 
 
 def npv(cf: np.ndarray, rate: float, first_period: int = 0) -> float:
