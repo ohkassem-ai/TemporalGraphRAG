@@ -33,11 +33,13 @@ STATES = {
     "w070": dict(wind_speed_scale=0.70),
     "era5": dict(wind_source="era5", wind_speed_scale=1.0),
     "rg93": dict(wind_speed_scale=0.93, wind_grid_loss=0.06),
+    "rgw93": dict(wind_speed_scale=0.93),                  # co-located at Ras Ghareb: wind 7% slower, no grid loss
 }
 # (case, state): finalists and wind designs
 FIN = ["L_diesel_turbine_robust", "L_diesel_h2asmade_e20_robust", "L_diesel_h2asmade_robust", "L_hybrid_cap320_robust",
        "L_lean_cavern_robust", "W_split_diesel_robust", "W_split_cavern_robust", "W_bb_diesel_w078_robust",
-       "W_bb_cavern_w078_robust", "W_bb_h2asmade_e20_w078_robust"]
+       "W_bb_cavern_w078_robust", "W_bb_h2asmade_e20_w078_robust", "W_rg_h2asmade_e20_robust", "W_rg_diesel_robust",
+       "W_rg_salt_100_robust", "W_bb_hybrid_cap320_w078_robust", "W_rg_hybrid_cap320_robust"]
 JOBS = [(c, "pv95") for c in FIN]
 JOBS += [(c, "e535") for c in ("L_diesel_h2asmade_e20_robust", "L_hybrid_cap320_robust", "L_lean_cavern_robust",
                                "W_split_cavern_robust", "W_bb_cavern_w078_robust")]
@@ -45,7 +47,10 @@ JOBS += [("W_bb_cavern_robust", "w078"), ("W_bb_diesel_robust", "w078"), ("W_bb_
          ("W_bb_diesel_robust", "w070"), ("W_bb_cavern_w078_robust", "w070"), ("W_bb_diesel_w078_robust", "w070"),
          ("W_bb_cavern_w078_robust", "era5"), ("W_bb_diesel_w078_robust", "era5"),
          ("W_bb_h2asmade_e20_w078_robust", "w070"), ("W_bb_h2asmade_e20_w078_robust", "era5"),
-         ("W_split_cavern_robust", "rg93"), ("W_split_diesel_robust", "rg93")]
+         ("W_bb_hybrid_cap320_w078_robust", "w070"),
+         ("W_split_cavern_robust", "rg93"), ("W_split_diesel_robust", "rg93"),
+         ("W_rg_diesel_robust", "rgw93"), ("W_rg_h2asmade_e20_robust", "rgw93"), ("W_rg_salt_100_robust", "rgw93"),
+         ("W_rg_hybrid_cap320_robust", "rgw93"), ("W_rg_h2asmade_e20_robust", "era5"), ("W_rg_diesel_robust", "era5")]
 
 
 def run(case: str, state: str) -> dict:

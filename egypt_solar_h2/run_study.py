@@ -294,6 +294,13 @@ def cases() -> dict:
     c["W_bb_h2asmade_w078_robust"] = dict(arch=ARCH_PBH, over={**ASM, **BB78}, **M6, **R)
     c["W_bb_h2asmade_e20_w078_robust"] = dict(arch=ARCH_PBH, over={**ASM, **BB78}, fixed=dict(ely_mw=20.0), hourly=True,
                                               **M6, **R)
+    # co-located solar + wind (PV and wind farm on one site): the Benban and Ras Ghareb rows of the plant matrix,
+    # matching the Benban PV-only plants (diesel-backed, + 20 MW as-made electrolyser, hybrid, all-hydrogen)
+    RGSALT = {"h2_store_fom_pct": 0.02, "h2_cushion_kg_per_kg": 0.4}       # salt cavern O&M and cushion gas (SALT)
+    c["W_rg_h2asmade_e20_robust"] = dict(arch=ARCH_PBH, over={**ASM, **RG}, fixed=dict(ely_mw=20.0), hourly=True, **M6, **R)
+    c["W_rg_h2asmade_robust"] = dict(arch=ARCH_PBH, over={**ASM, **RG}, **M6, **R)
+    c["W_bb_hybrid_cap320_w078_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **BB78}, hourly=True, **M6, **R)
+    c["W_rg_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **RG, **RGSALT}, hourly=True, **M6, **R)
     # priority 4, if cores are free
     c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
     c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)
