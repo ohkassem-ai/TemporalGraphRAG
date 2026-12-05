@@ -9,6 +9,7 @@ import numpy as np
 import finance as F
 import optimize as O
 import solar_resource as R
+import wind_resource as W
 from params import Assumptions, BASE, H2_LHV_KWH_PER_KG, DIESEL_LHV_KWH_PER_L
 
 ARCHITECTURES = {
@@ -36,11 +37,18 @@ def load_profile(A: Assumptions, n: int = 8760) -> np.ndarray:
 _PROFILE_CACHE: dict = {}
 
 
-def _series(source: str, dc_ac: float):
-    key = (source, round(dc_ac, 4))
+def _series(source: str, dc_ac: float, site: str = "benban"):
+    key = (source, round(dc_ac, 4), site)
     if key not in _PROFILE_CACHE:
-        w = R.load_weather(source)
+        w = R.load_weather(source, True, site)
         _PROFILE_CACHE[key] = (w, R.pv_profile(w, dc_ac_ratio=dc_ac), R.csp_profile(w))
+    return _PROFILE_CACHE[key]
+
+
+def _wind(A: Assumptions):
+    key = ("wind", A.site, A.wind_speed_scale, A.wind_specific_power)
+    if key not in _PROFILE_CACHE:
+        _PROFILE_CACHE[key] = W.wind_profile(A.site, A.wind_speed_scale, A.wind_specific_power)
     return _PROFILE_CACHE[key]
 
 
@@ -49,15 +57,19 @@ def profiles(A: Assumptions, year, source: str = "pvgis") -> O.Profiles:
     if isinstance(year, (list, tuple)):
         parts = [profiles(A, y, source) for y in year]
         cat = lambda f: np.concatenate([getattr(p, f) for p in parts])
-        return O.Profiles(**{f: cat(f) for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")})
-    w, pv, cs = _series(source, A.pv_dc_ac)
+        p = O.Profiles(**{f: cat(f) for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")})
+        if A.allow_wind:
+            p.wind_cf = cat("wind_cf")
+        return p
+    w, pv, cs = _series(source, A.pv_dc_ac, A.site)
     ta = R.year_slice(w["t2m"], year)
     tt, ee = zip(*A.csp_pb_eff_curve)
     pb_eff = np.interp(ta, tt, ee) * A.csp_net_to_gross
     return O.Profiles(pv_cf=R.year_slice(pv, year) * A.pv_yield_factor, csp_q=R.year_slice(cs, year) * A.csp_yield_factor, t_amb=ta,
                       load=load_profile(A), pb_eff=pb_eff,
                       gt_avail=R.gt_derate(np.minimum(ta, 0.45 * ta + 3.3) if A.gt_evap_cooling else ta,
-                                           slope_per_c=A.gt_derate_per_c, inlet_cooling_to=A.gt_inlet_chill_to))
+                                           slope_per_c=A.gt_derate_per_c, inlet_cooling_to=A.gt_inlet_chill_to),
+                      wind_cf=R.year_slice(_wind(A), year) if A.allow_wind else None)
 
 
 def scenario_weights(years, probs=None) -> np.ndarray | None:
@@ -83,6 +95,8 @@ def component_costs(A: Assumptions) -> dict:
         # insured=True: the O&M figure already contains insurance (PV and battery), so it is not added again
         capex *= adder
         c[key] = dict(capex=capex, fom=fom + (0.0 if insured else A.insurance_pct * capex), sustaining=sustaining or {})
+
+    add("wind_mw", A.wind_capex_per_kw * 1000.0, A.wind_fom_per_kw * 1000.0)
 
     pv_capex = A.pv_capex_per_kwdc * A.pv_dc_ac * 1000.0
     pv_sus = {y: A.pv_degradation * A.pv_augment_cost_frac * pv_capex for y in range(2, N + 1)}
@@ -114,6 +128,8 @@ def component_costs(A: Assumptions) -> dict:
     st = A.h2_store_per_kg * 1000.0
     # a tank for bought diesel is filled once at the start; that first fill is part of the capital cost
     fill = 0.0 if A.gt_fuel_buy_diesel_per_l is None else variable_costs(A)["fuel_buy_per_t"]
+    # a salt cavern keeps cushion gas that never comes out: bought once at the hydrogen sale price
+    fill += A.h2_cushion_kg_per_kg * A.h2_price_per_kg * 1000.0
     add("h2_store_t", st + fill, A.h2_store_fom_pct * st)
     gt = A.gt_capex_per_kw * 1000.0
     add("gt_mw_iso", gt, A.gt_fom_per_kw * 1000.0)
@@ -170,8 +186,10 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
         fx.pop("heater_mw", None)            # electric salt heater only where there is a salt store to heat
     else:
         fx["heater_mw"] = 0.0
+    if not A.allow_wind:
+        fx["wind_mw"] = 0.0
     fx.update(fixed or {})
-    up = {"pv_mwac": A.pv_max_mwac, **(upper or {})}
+    up = {"pv_mwac": A.pv_max_mwac, "wind_mw": A.wind_max_mw, **(upper or {})}
     kw = dict(upper=up, lower=lower or {}, max_unserved_frac=A.max_unserved_frac, h2_sale_cap_t=A.h2_sale_cap_t,
               h2_sale_flat=A.h2_sale_flat, weights=scenario_weights(year, probs))
     if A.gt_units is not None and "gt_mw_iso" not in fx:
@@ -256,8 +274,10 @@ def capex_breakdown(A: Assumptions, d: O.Design) -> dict:
     cc = component_costs(A)
     dd = d.as_dict()
     g = lambda *keys: sum(cc[k]["capex"] * dd[k] for k in keys)
+    wind = {"Wind": g("wind_mw")} if dd.get("wind_mw", 0.0) > 0.0 else {}
     return {
         "PV": g("pv_mwac"),
+        **wind,
         "CSP field + receiver": g("csp_field_mwt"),
         "Thermal storage": g("tes_mwht", "heater_mw"),
         "Steam power block": g("pb_mwt"),

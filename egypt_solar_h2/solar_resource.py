@@ -21,6 +21,15 @@ import pvlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAT, LON, ALT = 24.45, 32.72, 141.0
 UTC_OFFSET_H = 2  # Egypt standard time; daylight-saving shifts are ignored
+# Sites. Benban is the base case. Ras Ghareb (west coast of the Gulf of Suez) is the wind and salt-cavern site: its
+# PVGIS series is calibrated with Benban's correction factors (no ground data there), and its reanalysis temperature
+# is used as it is.
+SITES = {
+    "benban": dict(lat=LAT, lon=LON, alt=ALT, temp_bias=1.0,
+                   files={"pvgis": "benban_hourly_2005_2023.csv.gz", "nasa": "benban_nasa_hourly_2005_2023.csv.gz"}),
+    "ras_ghareb": dict(lat=28.30, lon=32.90, alt=258.0, temp_bias=0.0,
+                       files={"pvgis": "rasghareb_hourly_2005_2023.csv.gz", "nasa": "rasghareb_nasa_hourly_2005_2023.csv.gz"}),
+}
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -37,8 +46,8 @@ DNI_TARGET = 2500.0
 TEMP_BIAS_C = 1.0      # reanalysis is about 1 degC cooler than the Aswan airport normals
 
 
-@functools.lru_cache(maxsize=4)
-def load_weather(source: str = "pvgis", calibrate: bool = True) -> pd.DataFrame:
+@functools.lru_cache(maxsize=8)
+def load_weather(source: str = "pvgis", calibrate: bool = True, site: str = "benban") -> pd.DataFrame:
     """Hourly weather 2005-2023 with satellite data gaps repaired and (optionally) calibrated.
 
     source = "pvgis": PVGIS-SARAH3 (5 km satellite retrieval, instantaneous values at hh:08 UTC).
@@ -50,10 +59,11 @@ def load_weather(source: str = "pvgis", calibrate: bool = True) -> pd.DataFrame:
     when possible, otherwise the same clock hour of the neighbouring day), so that they neither create fake
     blackouts nor fake perfect days.
     """
-    fname = {"pvgis": "benban_hourly_2005_2023.csv.gz", "nasa": "benban_nasa_hourly_2005_2023.csv.gz"}[source]
+    S = SITES[site]
+    fname = S["files"][source]
     df = pd.read_csv(os.path.join(HERE, "data", fname), parse_dates=["time_utc"])
     df = df.set_index("time_utc")
-    loc = pvlib.location.Location(LAT, LON, tz="UTC", altitude=ALT)
+    loc = pvlib.location.Location(S["lat"], S["lon"], tz="UTC", altitude=S["alt"])
     sp = loc.get_solarposition(df.index)
     df["zenith"] = sp["apparent_zenith"].values
     df["azimuth"] = sp["azimuth"].values
@@ -85,14 +95,18 @@ def load_weather(source: str = "pvgis", calibrate: bool = True) -> pd.DataFrame:
 
     if calibrate and source == "pvgis":
         years = df.index.year.nunique()
-        k_dni = DNI_TARGET / (df["dni"].sum() / 1000.0 / years)
-        bhi = (df["dni"] * cz).sum() / 1000.0 / years * k_dni
-        k_dhi = (GHI_TARGET - bhi) / (df["dhi"].sum() / 1000.0 / years)
+        if site == "benban":
+            k_dni = DNI_TARGET / (df["dni"].sum() / 1000.0 / years)
+            bhi = (df["dni"] * cz).sum() / 1000.0 / years * k_dni
+            k_dhi = (GHI_TARGET - bhi) / (df["dhi"].sum() / 1000.0 / years)
+        else:                     # no ground data: the satellite's dust bias is taken to be the same as at Benban
+            ref = load_weather("pvgis", True, "benban").attrs
+            k_dni, k_dhi = ref["k_dni"], ref["k_dhi"]
         df["dni"] *= k_dni
         df["dhi"] *= k_dhi
         df["ghi"] = df["dhi"] + df["dni"] * cz
         df.attrs["k_dni"], df.attrs["k_dhi"] = float(k_dni), float(k_dhi)
-    df["t2m"] = df["t2m"] + TEMP_BIAS_C
+    df["t2m"] = df["t2m"] + (TEMP_BIAS_C if site == "benban" else S["temp_bias"])
     df["cs_dni"] = cs["dni"].values
     df["local_hour"] = (df.index + pd.Timedelta(hours=UTC_OFFSET_H)).hour
     df["year"] = df.index.year

@@ -33,6 +33,17 @@ class Assumptions:
     pv_inverter_repl_year: int = 14
     pv_max_mwac: float = 3000.0          # land / grid cap that keeps the LP bounded
 
+    # ---- site and wind ---------------------------------------------------------------------------------
+    site: str = "benban"                 # "benban" (Kom Ombo, Aswan) or "ras_ghareb" (Gulf of Suez coast: wind, rock salt)
+    allow_wind: bool = False             # wind farm offered to the optimiser
+    wind_capex_per_kw: float = 1100.0    # overnight, before financing costs: EBRD total project costs of six Gulf of Suez
+                                         # wind farms approved 2023-2026 (3.35 GW) average 1,060 USD/kW including financing
+                                         # costs, range 800-1,290 (see README)
+    wind_fom_per_kw: float = 32.0        # USD/kW-yr full-service O&M (recalled: 25-45); insurance is added on top
+    wind_speed_scale: float | None = None    # multiplies hub-height wind speed; None = the site's calibrated value
+    wind_specific_power: float | None = None # W per m2 of rotor; None = the site's turbine class
+    wind_max_mw: float = 3000.0
+
     # ---- CSP molten-salt tower (NREL SAM default cost set; non-Chinese projects have cost this or more) ----
     csp_heliostat_per_m2: float = 127.0  # installed heliostat field
     csp_site_per_m2: float = 16.0        # site improvement
@@ -81,6 +92,8 @@ class Assumptions:
     h2_loss_frac: float = 0.005          # compression / handling losses
     h2_store_per_kg: float = 830.0       # per USABLE kg: steel tubes at ~$600/kg gross, 72 % usable between 250 and 50 bar
     h2_store_fom_pct: float = 0.01
+    h2_cushion_kg_per_kg: float = 0.0    # cushion gas bought once per usable kg of a cavern (salt: about 0.4), at the
+                                         # hydrogen sale price; it stays in the cavern for the plant's life
     h2_reserve_hours: float = 0.0        # H2 inventory always held back = this many hours of full GT output
 
     # ---- LM6000 on 100 % hydrogen (SAC combustor, water injection, SPRINT, evaporative inlet cooling) ----------

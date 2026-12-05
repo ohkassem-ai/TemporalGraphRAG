@@ -32256,6 +32256,10 @@
   "ely_kwh_per_kg": 49.0,
   "h2_per_l_diesel": 3.343029,
   "unit_costs": {
+   "wind_mw": {
+    "capex": 1287500.0,
+    "fom": 37150.0
+   },
    "pv_mwac": {
     "capex": 579375.0,
     "fom": 8000.0
@@ -32298,6 +32302,7 @@
    }
   },
   "lp_annual_cost": {
+   "wind_mw": 182480.859339,
    "pv_mwac": 75573.529735,
    "csp_field_mwt": 73882.012537,
    "tes_mwht": 3686.689478,

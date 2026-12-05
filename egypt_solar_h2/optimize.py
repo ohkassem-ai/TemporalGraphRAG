@@ -4,7 +4,7 @@ One LP over a full year of hourly data chooses the size of every component and i
 that the firm load is met at the lowest net annual cost (annualised capex + O&M - hydrogen sales).
 
 Energy carriers and components
-    PV (MWac)  ---------------------------------+
+    PV (MWac), wind (MW) -----------------------+
     Tower receiver (MWt) -> TES (MWh_t) -> PB --+--> AC bus --> firm load
     BESS (MW / MWh)  <--------------------------+     |
     LM6000 on H2 (MW) --------------------------+     +--> electrolyser (MW) -> H2 store (t) -> LM6000 / sale
@@ -109,6 +109,7 @@ class Profiles:
     load: np.ndarray           # MW firm demand each hour
     gt_avail: np.ndarray       # LM6000 output available per MW ISO rating (ambient derate)
     pb_eff: np.ndarray         # net electricity per MWt into the power block, each hour
+    wind_cf: np.ndarray | None = None   # per MW of wind capacity; None = no wind at this site
 
 
 @dataclass
@@ -124,13 +125,14 @@ class Design:
     ely_mw: float = 0.0
     h2_store_t: float = 0.0
     gt_mw_iso: float = 0.0
+    wind_mw: float = 0.0
 
     def as_dict(self):
         return dict(self.__dict__)
 
 
 CAP_KEYS = ["pv_mwac", "csp_field_mwt", "tes_mwht", "pb_mwt", "heater_mw", "bess_mw", "bess_mwh", "ely_mw",
-            "h2_store_t", "gt_mw_iso"]
+            "h2_store_t", "gt_mw_iso", "wind_mw"]
 
 
 @dataclass
@@ -199,10 +201,15 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     comp = tech.h2_comp_kwh_per_kg / tech.ely_kwh_per_kg  # compression MW per MW of electrolyser input
 
     cap = {}
+    has_wind = prof.wind_cf is not None and not ("wind_mw" in fixed and float(fixed["wind_mw"]) == 0.0)
+    if prof.wind_cf is None and (float(fixed.get("wind_mw", 0.0)) > 0.0 or float(lower.get("wind_mw", 0.0)) > 0.0):
+        raise ValueError("a design with wind needs a wind profile (Profiles.wind_cf)")
     for key in CAP_KEYS:
         lo = lower.get(key, 0.0); hi = upper.get(key, np.inf)
         if key in fixed:
             lo = hi = float(fixed[key])
+        if key == "wind_mw" and not has_wind:
+            lo = hi = 0.0
         cost = costs.cap.get(key, 0.0) if objective == "cost" else 0.0
         cap[key] = lp.var(key, 1, lo, hi, cost)[0]
 
@@ -210,6 +217,7 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     w = np.ones(T) if weights is None else np.asarray(weights, float)
     sc = w                            # in reliability mode unserved energy costs 10,000 USD/MWh: load is served first
     pv = lp.var("pv", T)
+    wd = lp.var("wd", T) if has_wind else None
     qf = lp.var("qf", T)
     qpb = lp.var("qpb", T, cost=sc * costs.pb_vom * prof.pb_eff)
     tes = lp.var("tes", T)
@@ -238,7 +246,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     # --- electricity balance -------------------------------------------------------------------------
     aux = tech.site_aux_mw_per_mw_load * prof.load
     lp.rows([(pv, 1.0), (qpb, prof.pb_eff), (bd, 1.0), (gt, 1.0), (ue, 1.0),
-             (bc, -1.0), (el, -(1.0 + comp)), (qh, -1.0)], prof.load + aux, prof.load + aux, T)
+             (bc, -1.0), (el, -(1.0 + comp)), (qh, -1.0)] + ([(wd, 1.0)] if has_wind else []),
+            prof.load + aux, prof.load + aux, T)
     # --- stores (cyclic over the year) -----------------------------------------------------------------
     lp.rows([(tes[nxt], 1.0), (tes, -(1.0 - tech.tes_loss_per_h)), (qf, -1.0), (qh, -tech.heater_eff), (qpb, 1.0)],
             0.0, 0.0, T)
@@ -250,6 +259,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
             0.0, 0.0, T)
     # --- capacity limits ---------------------------------------------------------------------------
     lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], -np.inf, 0.0, T)
+    if has_wind:
+        lp.rows([(wd, 1.0), (cap["wind_mw"], -prof.wind_cf)], -np.inf, 0.0, T)
     lp.rows([(qf, 1.0), (cap["csp_field_mwt"], -prof.csp_q)], -np.inf, 0.0, T)
     lp.rows([(qpb, 1.0), (cap["pb_mwt"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(tes, 1.0), (cap["tes_mwht"], -1.0)], -np.inf, 0.0, T)
@@ -262,7 +273,7 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     lp.rows([(hs, 1.0), (cap["h2_store_t"], -1.0)], -np.inf, 0.0, T)
     lp.rows([(gt, 1.0), (cap["gt_mw_iso"], -prof.gt_avail)], -np.inf, 0.0, T)
     if tech.ely_pv_only:              # an operating rule that needs no weather forecast
-        lp.rows([(el, 1.0 + comp), (bc, 1.0), (pv, -1.0)], -np.inf, 0.0, T)
+        lp.rows([(el, 1.0 + comp), (bc, 1.0), (pv, -1.0)] + ([(wd, -1.0)] if has_wind else []), -np.inf, 0.0, T)
     if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand
         lp.rows([(hs, 1.0), (cap["gt_mw_iso"], -tech.h2_reserve_hours * tech.gt_kg_h2_per_mwh / 1000.0)], 0.0, np.inf, T)
     # battery duration window
@@ -293,7 +304,10 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         return dict(status=status)
     g = lambda idx: np.maximum(x[idx], 0.0)
     design = Design(**{k: float(max(x[cap[k]], 0.0)) for k in CAP_KEYS})
-    hourly = dict(pv=g(pv), pv_avail=design.pv_mwac * prof.pv_cf, qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
+    zero = np.zeros(T)
+    hourly = dict(pv=g(pv), pv_avail=design.pv_mwac * prof.pv_cf,
+                  wind=g(wd) if has_wind else zero, wind_avail=design.wind_mw * prof.wind_cf if has_wind else zero,
+                  qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
                   el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
@@ -310,6 +324,7 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
     out = dict(
         load_mwh=s(h["load"]), unserved_mwh=s(h["ue"]),
         pv_avail_mwh=s(h["pv_avail"]), pv_used_mwh=s(h["pv"]),
+        wind_avail_mwh=s(h["wind_avail"]) if "wind_avail" in h else 0.0, wind_used_mwh=s(h["wind"]) if "wind" in h else 0.0,
         csp_heat_avail_mwht=s(h["qf_avail"]), csp_heat_used_mwht=s(h["qf"]), csp_e_mwh=s(h["csp_e"]),
         heater_mwh=s(h["qh"]),
         bess_charge_mwh=s(h["bc"]), bess_discharge_mwh=s(h["bd"]),
@@ -326,6 +341,7 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         bess_cycles=s(h["bd"]) / design.bess_mwh if design.bess_mwh > 1e-6 else 0.0,
     )
     out["pv_curtailed_mwh"] = out["pv_avail_mwh"] - out["pv_used_mwh"]
+    out["wind_curtailed_mwh"] = out["wind_avail_mwh"] - out["wind_used_mwh"]
     out["served_frac"] = 1.0 - out["unserved_mwh"] / out["load_mwh"]
     out["hours_short"] = float(np.sum(h["ue"] > 0.05)) * scale
     return out

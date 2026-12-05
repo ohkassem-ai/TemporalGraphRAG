@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import html
+import math
 import json
 import os
 import re
@@ -145,7 +146,10 @@ def week(w: dict, label: str) -> dict:
     cap = S["dispatch"]["design"]["bess_mwh"] / S["base"].get("bess_eta_d", 1.0)   # cells hold nameplate / discharge efficiency
     return dict(label=label, start_hour=w["start_hour"], n=n,
                 pv_grid=pv_grid, bat_grid=bat_grid, gt=gt_grid, pv_bat=pv_bat, pv_ely=pv_ely, curt=curt,
-                gt_to_bat_mwh=sum(g - a for g, a in zip(gt, gt_grid)), gt_to_bat_h=sum(1 for g, a in zip(gt, gt_grid) if g - a > 0.5),
+                # turbine output that goes into the battery: what is left after the load, capped at the battery's charge
+                # (the rest of any excess is the plant's own 1 MW consumption)
+                gt_to_bat_mwh=sum(min(g - a, c) for g, a, c in zip(gt, gt_grid, bc)),
+                gt_to_bat_h=sum(1 for g, a, c in zip(gt, gt_grid, bc) if min(g - a, c) > 0.5),
                 soc=[min(100.0, 100.0 * s / cap) for s in w["soc"]], ely=ely, h2_store=w["h2_store"])
 
 
@@ -704,6 +708,9 @@ P("lede_2", "The plant can also run with no diesel, the same turbine burning hyd
   + (" and saves about USD {hyb100_gain} per MWh at late-2026 prices. " if _hyb100_gain > 0.5 else ". ") +
   "A solar tower costs {csp_ratio} times as much as PV with batteries at this site.")
 F["dsl2_premium"] = n0(tar(DIESEL2) - tar(DIESEL)) if DIESEL2 in C and DIESEL in C else "??"
+if DIESEL2 in C:     # output above one unit's 50 MW needs the second: a lower bound on hours with both units running
+    _o2 = ops(DIESEL2)
+    F["dsl2_both_h"] = n0(math.floor(max(0.0, (_o2["gt_mwh"] - 50.0 * _o2["gt_hours"]) / 50.0) / 10.0) * 10)
 _sp = S.get("diesel_fixed", {}).get(DIESEL, {}).get("spare_unit")
 if _sp:        # a second LM6000 held purely as a spare on the one-turbine plant
     F["dsl_spare_tariff"] = f"{_sp['tariff']:.1f}"
@@ -743,7 +750,7 @@ P("result_3", "<strong>Hydrogen is worth selling but costly to keep.</strong> An
 _spot_ccgt = S["spot"]["benchmarks"]["CCGT on imported LNG"] if S.get("spot") else float("nan")
 _with_bess = [n for n, _ in main_rows if n in C and C[n]["design"]["bess_mwh"] > 1]
 _bess_all_below_spot = bool(_with_bess) and max(tar(n) for n in _with_bess) < _spot_ccgt and min(tar(CSP), tar(LIT)) > _spot_ccgt
-F["ladder_title"] = ("With diesel backup, firm solar undercuts LNG power at long-run gas prices; at late-2026 prices every PV-and-battery plant does"
+F["ladder_title"] = ("With diesel backup, firm solar undercuts the full cost of LNG power at long-run gas prices; at late-2026 prices every PV-and-battery plant does"
                      if tar(DIESEL) < BM["CCGT on imported LNG"] and _bess_all_below_spot
                      else "Where each plant option sits against the cost of existing firm power")
 _bp = []
@@ -842,8 +849,9 @@ if all(n in C for n in (PUMPF, FREE, HIF)):
     _h.append("At the Egyptian pump price " + (
         "no electrolyser is built." if _pf_d["ely_mw"] < 0.05 else
         "hydrogen is not worth making for sale: the optimiser builds only a {pumpf_ely_x} MW electrolyser, with one LM6000 "
-        "and a {pumpf_store} t store that it fills, and the tariff is USD {pumpf_tariff} per MWh, about the same as PV "
-        "with a battery alone." if _pf_d["gt_mw_iso"] > 1 and _pf_d["ely_mw"] < 5 else
+        "and a {pumpf_store} t store that it fills, but no 8-hour fuel reserve, and the tariff is USD {pumpf_tariff} per "
+        "MWh, about the same as PV with a battery alone. With the reserve, as in the table below, the store is "
+        "{pump_store} t and the tariff USD {pump_tariff}." if _pf_d["gt_mw_iso"] > 1 and _pf_d["ely_mw"] < 5 else
         "the electrolyser shrinks to {pumpf_ely} MW and the tariff is USD {pumpf_tariff}."))
     _h.append("At USD 0.80 per litre the electrolyser grows to {hif_ely} MW, hydrogen sales to {hif_h2_t} t a year "
               "and the tariff falls to USD {hif_tariff} per MWh.")
@@ -1012,7 +1020,8 @@ P("dual_paragraph", "Diesel is the cheapest fuel to hold: a tank costs about USD
   "USD {dsl_d100_delta}. A second LM6000 held as a spare on the same PV and battery raises the tariff to USD "
   "{dsl_spare_tariff} per MWh and the capital to USD {dsl_spare_capex_m} million. Re-optimised around two units, as in "
   "the table below, the plant needs USD {dsl2_tariff}: it has {dsl2_pv} MW of PV and a {dsl2_bess_mwh} MWh battery, runs "
-  "both units together on its hardest nights and burns {dsl2_litres_m} million litres a year.")
+  "both units together in at least {dsl2_both_h} of its {dsl2_gt_hours} turbine hours a year and burns {dsl2_litres_m} "
+  "million litres a year.")
 F["storage_title"] = "Cheap bulk storage is what makes a hydrogen turbine pay"
 if M_ and "surplus_mwh" in M_:
     # estimate with the design held fixed: revenue at 17 USD/MWh (indexed) after levies, less a 130 MW connection at 60 USD/kW
@@ -1170,8 +1179,8 @@ P("turbine_paragraph", "The single turbine is the weak point. The sizing assumes
   "usually with the battery nearly empty: about {dsl_starts} times a year in the optimiser's schedule and about "
   "{dsl_starts_fc} when the plant is run on a forecast. If 2% of starts fail and a failed unit is out for "
   "24 hours, the one-turbine plant is short in about {ff_one_h} hours a year, {ff_one_pct} of the energy. With 5% of "
-  "starts failing and 48-hour repairs it is short in {ff_one_hi_h} hours. In the two-LM6000 plant, which is sized to use "
-  "both units on its hardest nights, the same failure rates cost {ff_two_h} and {ff_two_hi_h} hours a year. A buyer who "
+  "starts failing and 48-hour repairs it is short in {ff_one_hi_h} hours. In the two-LM6000 plant, which routinely runs "
+  "both units together, the same failure rates cost {ff_two_h} and {ff_two_hi_h} hours a year. A buyer who "
   "needs every hour should specify the second unit.")
 P("turbine_text", "With 2% of starts failing the one-turbine plant is short in about {ff_one_h} hours a year; with two "
   "units, {ff_two_h}.")
@@ -1193,7 +1202,7 @@ if DF and all(k in DF for k in ("S_bess_low", "S_bess_high", "S_pv_low", "S_pv_h
     F["dsl_eq_pt_pct"] = pct((DF["S_equity_17"] - DF["S_equity_11"]) / 6.0 / DF["base"], 0)
     F["dsl_pt_usd"] = f"{((DF['S_debt_9'] - DF['S_debt_6']) / 3.0 + (DF['S_equity_17'] - DF['S_equity_11']) / 6.0) / 2.0:.0f}"
     _dsx = (f" In the diesel-backed plant PV and the battery are each {pct(_cx(DIESEL, 'PV'), 0)} of the capital, against "
-            f"{pct(_cx(REF, 'PV'), 0)} and {pct(_cx(REF, 'Battery'), 0)} in the hydrogen plant. That plant was not "
+            f"{pct(_cx(REF, 'PV'), 0)} and {pct(_cx(REF, 'Battery'), 0)} in the hydrogen plant. The diesel-backed plant was not "
             f"re-optimised for each input. With its design held fixed, the same ranges move its USD {{dsl_tariff}} per MWh to "
             f"USD {DF['S_bess_low']:.0f} or {DF['S_bess_high']:.0f} for battery cost, {DF['S_pv_low']:.0f} or {DF['S_pv_high']:.0f} "
             f"for PV cost, {DF['S_equity_11']:.0f} or {DF['S_equity_17']:.0f} for an equity return of 11% or 17%, and "

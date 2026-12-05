@@ -33,7 +33,8 @@ def one(job):
     A = BASE.with_(**RS.cases()[name].get("over", {}))
     d = json.load(open(os.path.join(ROOT, "results", "cases", name + ".json")))["design"]
     two = M.profiles(A, [year, year + 1])
-    prof = O.Profiles(**{f: getattr(two, f)[START:START + 8760] for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")})
+    prof = O.Profiles(**{f: getattr(two, f)[START:START + 8760] for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")},
+                      wind_cf=None if two.wind_cf is None else two.wind_cf[START:START + 8760])
     tech, costs = M.lp_inputs(A)
     r = O.solve_design(prof, tech, costs, fixed=d, objective="reliability", h2_sale_cap_t=A.h2_sale_cap_t,
                        h2_sale_flat=A.h2_sale_flat)

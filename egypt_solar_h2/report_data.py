@@ -96,6 +96,64 @@ def dispatch_window(h: dict, start: int, hours: int, tech_comp: float) -> dict:
     )
 
 
+MONTH_END = np.cumsum([0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24
+
+
+def wind_summary(cases: dict) -> dict:
+    """Resource profiles (19-year means, local time), monthly balances of the wind plants' design year from their
+    hourly files, and the battery-size and wind-size sweeps."""
+    import solar_resource as R
+    import wind_resource as W
+    import pandas as pd
+    out = dict(sites={}, season={}, sweeps={})
+    for site in ("benban", "ras_ghareb"):
+        A = BASE.with_(site=site, allow_wind=True)
+        wcf = W.wind_profile(site)
+        w = R.load_weather("pvgis", True, site)
+        pv = R.pv_profile(w)
+        loc_w = wcf.index + pd.Timedelta(hours=R.UTC_OFFSET_H)
+        loc_p = pv.index + pd.Timedelta(hours=R.UTC_OFFSET_H)
+        keep_w, keep_p = loc_w.year <= 2023, loc_p.year <= 2023
+        out["sites"][site] = dict(
+            speed_scale=W.SITE_WIND[site]["speed_scale"], hub_m=W.SITE_WIND[site]["hub_m"],
+            specific_power=W.SITE_WIND[site]["specific_power"],
+            hub_speed=float(W.hub_speed(site)[keep_w].mean()), wind_cf=float(wcf[keep_w].mean()),
+            wind_cf_scale_1=float(W.wind_profile(site, speed_scale=1.0)[keep_w].mean()),
+            wind_cf_by_month=wcf[keep_w].groupby(loc_w[keep_w].month).mean().tolist(),
+            wind_cf_by_hour=wcf[keep_w].groupby(loc_w[keep_w].hour).mean().tolist(),
+            wind_cf_by_year=wcf[keep_w].groupby(loc_w[keep_w].year).mean().tolist(),
+            pv_cf=float(pv[keep_p].mean()),
+            pv_cf_by_month=pv[keep_p].groupby(loc_p[keep_p].month).mean().tolist(),
+            pv_cf_by_hour=pv[keep_p].groupby(loc_p[keep_p].hour).mean().tolist(),
+            pv_kwh_per_kwp=float(pv[keep_p].sum() / A.pv_dc_ac / 19.0),
+            winter_wind_cf=float(wcf[keep_w][np.isin(loc_w[keep_w].month, [11, 12, 1, 2])].mean()),
+            night_wind_cf=float(wcf[keep_w][(loc_w[keep_w].hour >= 19) | (loc_w[keep_w].hour < 6)].mean()),
+        )
+    for name in sorted(cases):
+        hp = os.path.join(CASES, name + "_hourly.npz")
+        if not name.startswith("W_") or not os.path.exists(hp):
+            continue
+        h = {k: v.astype(float) for k, v in np.load(hp).items()}
+        A = assumptions(name)
+        k_h2 = 1.0 / (A.ely_kwh_per_kg / (1.0 - A.h2_loss_frac))       # t per MWh of electrolyser input
+        m = lambda a: [float(a[MONTH_END[i]:MONTH_END[i + 1]].sum()) for i in range(12)]
+        out["season"][name] = dict(
+            year=cases[name].get("robust_years", [RS.DESIGN_YEAR])[-1],
+            wind_avail_mwh=m(h["wind_avail"]), wind_used_mwh=m(h["wind"]), pv_avail_mwh=m(h["pv_avail"]),
+            pv_used_mwh=m(h["pv"]), ely_mwh=m(h["el"]), h2_made_t=[x * k_h2 for x in m(h["el"])],
+            h2_burned_t=[x * A.gt_kg_h2_per_mwh / 1000.0 for x in m(h["gt"])], h2_sold_t=m(h["hx"]), gt_mwh=m(h["gt"]),
+            store_end_t=[float(h["hs"][MONTH_END[i + 1] - 1]) for i in range(12)],
+            store_min_t=[float(h["hs"][MONTH_END[i]:MONTH_END[i + 1]].min()) for i in range(12)],
+            store_max_t=[float(h["hs"][MONTH_END[i]:MONTH_END[i + 1]].max()) for i in range(12)],
+            store_cap_t=float(cases[name]["design"]["h2_store_t"]),
+        )
+    for f in sorted(glob.glob(os.path.join(HERE, "results", "sweeps", "*.json"))):
+        j = json.load(open(f))
+        if j["case"] in cases and j.get("design_sig") == RS.design_sig(j["case"]):
+            out["sweeps"][f"{j['case']}__{j['variable']}"] = j
+    return out
+
+
 def main():
     cases = load_cases()
     S = dict(cases={}, meta=dict(design_year=RS.DESIGN_YEAR, years=RS.YEARS))
@@ -142,7 +200,8 @@ def main():
     S["irr_curves"] = {}
     for name in ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "F_no_h2_sales", "L_dual_fuel_robust",
                  "L_lean_cavern_robust", "L_lean_500_robust", "L_diesel_turbine_robust", "S_diesel_0.80",
-                 "S_diesel_0.80_free", "S_diesel_0.37", "X_surplus_export_20"):
+                 "S_diesel_0.80_free", "S_diesel_0.37", "X_surplus_export_20", "W_bb_cavern_robust", "W_bb_diesel_robust",
+                 "W_rg_salt_robust", "W_bb_pv_battery_robust"):
         if name not in cases:
             continue
         ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
@@ -154,7 +213,8 @@ def main():
     for name in ("L_diesel_turbine_robust", "L_diesel_turbine_d100_robust", "L_diesel_two_turbines_robust", "B_pv_battery",
                  "F_recommended", "S_diesel_1.00", "C_pv_battery_h2_free", "S_diesel_1.00_free", "L_lean_cavern_robust",
                  "L_lean_cavern_d100_robust", "L_dual_fuel_robust", "L_dual_fuel_d100_robust", "L_diesel_h2_free_robust",
-                 "L_diesel_h2_free_d100_robust"):
+                 "L_diesel_h2_free_d100_robust", "W_bb_cavern_robust", "W_bb_diesel_robust", "W_rg_salt_robust",
+                 "W_rg_salt_d100_robust", "W_bb_pv_battery_robust"):
         if name in cases:
             ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
             cur = irr_curve(assumptions(name), cases[name]["design"], ops, list(spot_bm.values()))
@@ -254,6 +314,9 @@ def main():
             S["turbine_months"]["capture"] = dict(basis=basis, ely_annual_per_mw=ely_cost, kwh_per_kg=kwh_kg, rows=[
                 dict(mw=X, share=cap[X] / tot, flh=cap[X] / X,
                      h2_t=cap[X] / kwh_kg, usd_per_kg=ely_cost * X / (cap[X] * 1000.0 / kwh_kg)) for X in sizes])
+
+    # ---- wind: the resource at both sites, the cavern plants month by month, and the capacity sweeps ----------
+    S["wind"] = wind_summary(cases)
 
     # ---- assumptions snapshot ---------------------------------------------------------------------------
     a = BASE

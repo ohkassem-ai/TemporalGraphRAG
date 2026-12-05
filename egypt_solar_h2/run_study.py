@@ -32,7 +32,8 @@ REC = dict(gt_units=1, h2_reserve_hours=8.0)
 VALIDATE = ("B_pv_battery_2009", "C_pv_battery_h2_free_2009", "F_recommended_2009")
 # independent weather series (NASA POWER: deeper dust days); the reserve may be used here
 VALIDATE_NASA = ("F_recommended", "B_pv_battery", "C_pv_battery_h2_free", "L_dual_fuel_robust", "L_lean_cavern_robust",
-                 "L_diesel_turbine_robust")
+                 "L_diesel_turbine_robust", "W_bb_cavern_robust", "W_bb_diesel_robust", "W_bb_pv_battery_robust",
+                 "W_rg_salt_robust", "W_rg_salt_no_sales_robust")
 
 
 def cases() -> dict:
@@ -144,6 +145,36 @@ def cases() -> dict:
     c["L_diesel_h2_free_robust"] = dict(arch=ARCH_PBH, over={**REC, **HYB, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
     c["L_diesel_h2_free_d100_robust"] = dict(arch=ARCH_PBH, over={
         **REC, **HYB, "gt_fuel_buy_diesel_per_l": 1.00, "diesel_price_per_l": 1.00}, **R)
+    # ---- wind, and a salt cavern for the hydrogen ---------------------------------------------------------------
+    # Ras Ghareb, on the Gulf of Suez coast: the wind farms of the Gulf of Suez are there, and the Miocene rock salt of
+    # the Gulf of Suez rift is the nearest geology in which a hydrogen cavern can be leached. Salt cavern: 30 USD per
+    # usable kg installed (leaching, wells, brine line, surface plant; 15-60 by size), 2 % a year O&M, and 0.4 kg of
+    # cushion gas per usable kg bought once at the hydrogen price.
+    RG = {"site": "ras_ghareb", "allow_wind": True}
+    SALT = {"h2_store_per_kg": 30.0, "h2_store_fom_pct": 0.02, "h2_cushion_kg_per_kg": 0.4}
+    c["W_rg_salt_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT}, hourly=True, **R)
+    c["W_rg_salt_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_sale_cap_t": 0.0}, hourly=True, **R)
+    c["W_rg_salt_no_wind_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "allow_wind": False}, **R)
+    c["W_rg_salt_wind_only_robust"] = dict(arch=ARCH_PBH, fixed=dict(pv_mwac=0.0), over={**REC, **RG, **SALT}, **R)
+    c["W_rg_salt_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "diesel_price_per_l": 1.00}, **R)
+    c["W_rg_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, **RG, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
+    c["W_rg_pv_battery_robust"] = dict(arch=ARCH_PB, over=dict(RG), **R)
+    c["W_rg_free_robust"] = dict(arch=ARCH_PBH, over={**RG, **SALT}, **R)          # turbine, store and sales all optional
+    # Benban with wind: the reanalysis shows a night-time wind that complements PV; no salt there, so a lined rock
+    # cavern (100 USD/kg) or diesel holds the turbine's fuel.
+    BB = {"site": "benban", "allow_wind": True}
+    c["W_bb_cavern_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0}, hourly=True, **R)
+    c["W_bb_cavern_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "h2_sale_cap_t": 0.0}, **R)
+    c["W_bb_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, **BB, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
+    c["W_bb_steel_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB}, **R)          # steel tubes, as the base hydrogen plant
+    c["W_bb_pv_battery_robust"] = dict(arch=ARCH_PB, over=dict(BB), **R)
+    # the wind resource at Benban: ERA5 level and MERRA-2 level; at Ras Ghareb a 9.5 m/s site; a small salt cavern
+    c["W_bb_cavern_w078_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 0.78}, **R)
+    c["W_bb_cavern_w100_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 1.00}, **R)
+    c["W_rg_salt_w115_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "wind_speed_scale": 1.15}, **R)
+    c["W_rg_salt_60_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 60.0}, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
     # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.
@@ -238,7 +269,8 @@ def main():
     core = [k for k in allc if k[0] in "ABCDEFX"]
     sens = [k for k in allc if k[0] in "SR"]
     lean = [k for k in allc if k[0] == "L"]
-    todo = {"core": core, "sens": sens, "lean": lean, "all": core + sens + lean}.get(what, [])
+    wind = [k for k in allc if k[0] == "W"]
+    todo = {"core": core, "sens": sens, "lean": lean, "wind": wind, "all": core + sens + lean + wind}.get(what, [])
     if what == "only":                       # python run_study.py only NAME1,NAME2 [--force]
         todo = [k for k in sys.argv[2].split(",") if k in allc]
     todo = [k for k in todo if not os.path.exists(os.path.join(OUT, k + ".json")) or "--force" in sys.argv]
