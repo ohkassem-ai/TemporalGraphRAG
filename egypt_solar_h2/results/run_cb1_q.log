@@ -17,3 +17,4 @@ N_cavern_nobess_robust           Optimal     81s  PV    969  BESS      0 MWh  EL
 W_bb_diesel_w070_robust          Optimal    361s  PV    350  BESS   1341 MWh  ELY     0  GT   50  obj/MWh   80.7
 T_bb_cavern_train2_robust        Optimal   1560s  PV    376  BESS   1300 MWh  ELY    34  GT   50  obj/MWh   89.4
 W_rg_h2asmade_e20_robust         Optimal (gap 4e-05)   6326s  PV    346  BESS   1248 MWh  ELY    20  GT   50  obj/MWh   83.9
+L_diesel_h2asmade_e20_e535_robust Optimal    104s  PV    366  BESS   1427 MWh  ELY    20  GT   50  obj/MWh   81.9
