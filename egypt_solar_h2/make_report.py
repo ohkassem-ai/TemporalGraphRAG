@@ -2000,12 +2000,14 @@ RANK = [  # (case, label, note); life30 rows are marked with a trailing "+30"
     (DIESEL, "PV + battery + one LM6000 on diesel", "firm, 19 years"),
     (PD, "Same, selling up to 50 MW more at the evening peak", "firm, 19 years"),
     (PD100, "Same, selling up to 100 MW more at the peak", "firm, 19 years"),
-    (DIESEL + "+30", "PV + battery + one LM6000 on diesel, 30-year life", "firm, 19 years; 30-year life"),
-    (PD + "+30", "Same with peak sales, 30-year life", "firm, 19 years; 30-year life"),
+    (DIESEL + "+35", "PV + battery + one LM6000 on diesel, 35-year life", "firm, 19 years; 35-year life"),
+    (PD + "+35", "Same with peak sales, 35-year life", "firm, 19 years; 35-year life"),
+    (DIESEL + "+50", "PV + battery + one LM6000 on diesel, 50-year life, repowered in year 30", "firm, 19 years; 50-year life"),
     (CAV, "Hydrogen plant, rock cavern, hydrogen sold", "firm, 19 years"),
     (PC, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
-    (CAV + "+30", "Hydrogen plant, rock cavern, 30-year life", "firm, 19 years; 30-year life"),
-    (PC + "+30", "Same with peak sales, 30-year life", "firm, 19 years; 30-year life"),
+    (CAV + "+35", "Hydrogen plant, rock cavern, 35-year life", "firm, 19 years; 35-year life"),
+    (PC + "+35", "Same with peak sales, 35-year life", "firm, 19 years; 35-year life"),
+    (CAV + "+50", "Hydrogen plant, rock cavern, 50-year life, repowered in year 30", "firm, 19 years; 50-year life"),
     (CAV_NS, "Hydrogen plant, rock cavern, nothing sold but power", "firm, 19 years"),
     (PCNS, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
     (REF, "Hydrogen plant, steel-tube store", "firm, 19 years"),
@@ -2027,11 +2029,12 @@ RANK = [  # (case, label, note); life30 rows are marked with a trailing "+30"
 
 
 def _rank_vals(key):
-    if key.endswith("+30"):
-        n = key[:-3]
-        if n not in L30 or n not in C:
+    if "+" in key:          # a longer life: same design re-priced, tariff with refurbishment 70% debt-financed
+        n, life = key.split("+")
+        r = next((x for x in S.get("life", {}).get("cases", {}).get(n, {}).get("rows", []) if x["life"] == int(life)), None)
+        if r is None or n not in C:
             return None
-        return dict(n=n, lcoe=L30[n]["lcoe"], tariff=L30[n]["tariff"])
+        return dict(n=n, lcoe=r["lcoe"], tariff=r["S2"]["tariff"])
     if key not in C:
         return None
     mean = not key.startswith("R_")
@@ -2094,7 +2097,7 @@ T["lcoe_rank"] = ("<table class=\"wide\">" + RANK_HEAD + "<tbody>"
                   + "</tbody></table>") if _firm else ""
 
 # the best firm scheme on measured resources and the standard 25-year life
-_ok = [r for r in _firm if "not measured" not in r[2] and "30-year" not in r[2] and "sensitivity" not in r[2]]
+_ok = [r for r in _firm if "not measured" not in r[2] and "-year life" not in r[2] and "sensitivity" not in r[2]]
 if _ok:
     b = _ok[0]
     F["best_label"] = _full_label(b[0]["n"], b[1])
@@ -2121,7 +2124,7 @@ P("lcoe_paragraph_1",
   "or USD {best_tariff_kwh} as a tariff that gives the 14% equity return. The cheapest without diesel is "
   "{best_h2_label}, at USD {best_h2_lcoe_kwh} per kWh (tariff {best_h2_tariff_kwh}). Four things lower the "
   "LCOE further: selling extra power into the evening peak, wind at Benban if its night wind is confirmed, a "
-  "30-year life, and letting the grid cover a small share of the energy, which gives up firm power.")
+  "longer life with refurbishment, and letting the grid cover a small share of the energy, which gives up firm power.")
 P("lcoe_paragraph_2",
   "How the cost is spread. Every plant is costed over 25 years of operation after two years of construction, and "
   "every piece of equipment is paid off within those 25 years. Parts that wear out sooner are replaced inside the "
@@ -2131,10 +2134,8 @@ P("lcoe_paragraph_2",
   "cost of USD 9 per MWh. Parts that last longer than 25 years, the PV modules, the caverns, the turbine's casing and "
   "the grid connection, are given no value at the end, and 2% of the capital cost is spent on decommissioning in "
   "year 25. The LCOE discounts at the {wacc} after-tax cost of capital. The tariff for a 14% equity return is higher "
-  "because the 70% debt is repaid in 18 years, so equity carries the last seven years alone. Over 30 years, with a "
-  "second set of PV inverters and fresh battery augmentation, the diesel-backed plant's LCOE falls by USD "
-  "{life30_gain} per MWh and the hydrogen plant's by {life30_gain_cav}; Egyptian power purchase agreements usually "
-  "run 25 years, so the extra five need a longer contract or a sale at market prices.")
+  "because the 70% debt is repaid in 18 years, so equity carries the last seven years alone. Egyptian power purchase "
+  "agreements usually run 25 years; running longer needs a second contract, below.")
 
 # ---- the mix of wind and solar for the hydrogen plant ----
 def wshare(n):
@@ -2312,6 +2313,195 @@ F["mix_title"] = ("Night wind cuts the battery and the LCOE; Gulf of Suez wind a
                   if "mx_split_gain" in F and "mx_bbw_gain" in F and float(F["mx_bbw_gain"]) > 2 * max(float(F["mx_split_gain"]), 0.0)
                   else "The best mix of wind and solar for the hydrogen plant")
 
+
+# ---- 25 to 50 years: refurbishment, refinancing and what the extension costs ----
+LIFE_BASIS = ("Set with a review panel from recalled sources; web search was not available. Module repowering is new modules "
+              "(about USD 0.10 to 0.12 per W) plus removal, recycling, installation, tracker drives and DC cabling. Wind "
+              "repowering reuses roads, cables and substation. LM6000 and electrolyser packages cover controls, generator, "
+              "rectifiers and auxiliaries; their running-hour overhauls and stacks are costed elsewhere")
+LF = S.get("life", {})
+LFC = LF.get("cases", {})
+LIFE_LAB = {DIESEL: "PV + battery + LM6000 on diesel", PD: "Same, selling up to 50 MW more at the peak",
+            CAV: "Hydrogen plant, rock cavern", PC: "Same, selling up to 50 MW more at the peak",
+            REF: "Hydrogen plant, steel tubes", BBWD_: "Benban wind + PV + LM6000 on diesel (wind not measured)",
+            "W_bb_cavern_robust": "Benban hydrogen plant with wind (not measured)",
+            "W_rg_salt_robust": "Ras Ghareb hydrogen plant, wind + salt cavern",
+            "W_split_cavern_robust": "Benban hydrogen plant with Gulf of Suez wind over the grid"}
+
+
+def _lrow(n, life):
+    return next((r for r in LFC[n]["rows"] if r["life"] == life), None) if n in LFC else None
+
+
+def life_row(n, label):
+    rs = {r["life"]: r for r in LFC[n]["rows"]}
+    r25, r50 = rs[25], rs[max(rs)]
+    cells = "".join(f"<td class=\"num{' key' if L in (35, 50) else ''}\">{kwh(rs[L]['lcoe'])}</td>" for L in LF["lives"])
+    return (f"<tr><th scope=\"row\">{esc(label)}</th>{cells}<td class=\"num\">{kwh(r25['S2']['tariff'])}</td>"
+            f"<td class=\"num\">{kwh(r50['S3']['tariff'])}</td><td class=\"num\">{kwh(r50['ext_price'])}</td></tr>")
+
+
+if LFC:
+    _lh = "".join(f"<th class=\"num\">{L}<br>years</th>" for L in LF["lives"])
+    LIFE_HEAD = ("<thead><tr><th rowspan=\"2\">Plant</th><th class=\"num\" colspan=\"6\">LCOE, USD/kWh, over a life of</th>"
+                 "<th class=\"num\" colspan=\"2\">Tariff for 14% equity IRR</th><th class=\"num\" rowspan=\"2\">Price years 26 to 50<br>"
+                 "need, USD/kWh</th></tr><tr>" + _lh + "<th class=\"num\">25 years</th><th class=\"num\">50 years,<br>refinanced</th></tr></thead>")
+    _rows = "".join(life_row(n, lab) for n, lab in LIFE_LAB.items() if n in LFC)
+    T["life"] = "<table class=\"wide\">" + LIFE_HEAD + "<tbody>" + _rows + "</tbody></table>"
+
+    # financing structures, for the two main plants
+    FIN_HEAD = ("<thead><tr><th>Life, years</th><th class=\"num\">LCOE</th><th class=\"num\">Tariff: refurbishment<br>paid by equity</th>"
+                "<th class=\"num\">Tariff: refurbishment<br>70% debt</th><th class=\"num\">Tariff: also re-levered<br>in year 19</th>"
+                "<th class=\"num\">Refurbishment and late<br>replacements, USD m</th><th class=\"num\">New debt for<br>refurbishment, USD m</th>"
+                "<th class=\"num\">Re-levering<br>loan, USD m</th><th class=\"num\">Lowest cover,<br>re-levered</th>"
+                "<th class=\"num\">Price the years after<br>25 need, USD/kWh</th></tr></thead>")
+
+    def fin_rows(n):
+        out = ""
+        for r in LFC[n]["rows"]:
+            out += (f"<tr><th scope=\"row\">{r['life']}</th><td class=\"num key\">{kwh(r['lcoe'])}</td>"
+                    f"<td class=\"num\">{kwh(r['S1']['tariff'])}</td><td class=\"num\">{kwh(r['S2']['tariff'])}</td>"
+                    f"<td class=\"num\">{kwh(r['S3']['tariff'])}</td><td class=\"num\">{r['refurb_usd'] / 1e6:,.0f}</td>"
+                    f"<td class=\"num\">{r['S2']['refi_debt'] / 1e6:,.0f}</td><td class=\"num\">{r['S3']['relever'] / 1e6:,.0f}</td>"
+                    f"<td class=\"num\">{r['S3']['min_dscr']:.2f}</td>"
+                    f"<td class=\"num\">{kwh(r['ext_price']) if r['ext_price'] is not None else '&ndash;'}</td></tr>")
+        return out
+    _fb = ""
+    for n, g in ((CAV, "Hydrogen plant, rock cavern"), (DIESEL, "PV + battery + one LM6000 on diesel")):
+        if n in LFC:
+            _fb += f"<tr class=\"group\"><th colspan=\"10\" scope=\"rowgroup\">{esc(g)}</th></tr>" + fin_rows(n)
+    T["life_fin"] = "<table class=\"wide\">" + FIN_HEAD + "<tbody>" + _fb + "</tbody></table>" if _fb else ""
+
+    # what a 50-year life takes, event by event, for the two main plants
+    _ev = {}
+    for n in (CAV, DIESEL):
+        for e in LFC.get(n, {}).get("schedule50", []):
+            k = (e["year"], e["event"])
+            _ev.setdefault(k, {})[n] = e["usd"]
+    _er = ""
+    for (yr, ev), v in sorted(_ev.items()):
+        _er += (f"<tr><td class=\"num\">{yr}</td><th scope=\"row\">{esc(ev)}</th>"
+                + "".join(f"<td class=\"num\">{v[n] / 1e6:,.1f}</td>" if n in v else "<td class=\"num\">&ndash;</td>" for n in (CAV, DIESEL))
+                + "</tr>")
+    _tot = {n: sum(e["usd"] for e in LFC[n]["schedule50"] if not e.get("base")) for n in (CAV, DIESEL) if n in LFC}
+    T["life_refurb"] = ("<table><thead><tr><th class=\"num\">Year</th><th>What is replaced or refurbished</th>"
+                        "<th class=\"num\">Hydrogen plant,<br>USD m</th><th class=\"num\">Diesel-backed plant,<br>USD m</th></tr></thead><tbody>"
+                        + _er + "<tr class=\"total\"><td></td><th scope=\"row\">After year 25, in all</th>"
+                        + "".join(f"<td class=\"num\">{_tot.get(n, 0) / 1e6:,.0f}</td>" for n in (CAV, DIESEL))
+                        + "</tr></tbody></table>")
+
+    # chart data: LCOE against life, and the hydrogen plant's debt through a 50-year life
+    _ls = [(DIESEL, "PV + battery + LM6000 on diesel", 1), (PD, "Same, with peak sales", 2), (CAV, "Hydrogen plant, rock cavern", 3),
+           ("W_bb_cavern_robust", "Benban hydrogen plant with wind (not measured)", 4), ("W_rg_salt_robust", "Ras Ghareb, wind + salt cavern", 5)]
+    D["life"] = dict(lcoe=[dict(name=lab, slot=sl, pts=[dict(x=r["life"], y=r["lcoe"]) for r in LFC[n]["rows"]])
+                           for n, lab, sl in _ls if n in LFC])
+    _ly = [p["y"] for s_ in D["life"]["lcoe"] for p in s_["pts"]]
+    D["life"]["range"] = [5 * math.floor(min(_ly) / 5) - 5, 5 * math.ceil(max(_ly) / 5) + 5]
+    if CAV in LFC:
+        D["life"]["debt"] = [dict(name=nm, slot=sl, pts=[dict(x=i + 1, y=v / 1e6) for i, v in enumerate(LFC[CAV]["debt50"][k])])
+                             for k, nm, sl in (("S1", "Refurbishment paid by equity", 1), ("S2", "Refurbishment 70% debt", 2),
+                                               ("S3", "Also re-levered in year 19", 3))]
+
+    # facts
+    for n, k in ((DIESEL, "dsl"), (CAV, "cav"), (PD, "pd"), (PC, "pc"), ("W_bb_cavern_robust", "bbw"), ("W_rg_salt_robust", "rgs")):
+        if n not in LFC:
+            continue
+        for L in LF["lives"]:
+            r = _lrow(n, L)
+            F[f"lf_{k}_{L}"] = kwh(r["lcoe"])
+            F[f"lf_{k}_{L}_t1"], F[f"lf_{k}_{L}_t2"], F[f"lf_{k}_{L}_t3"] = (kwh(r[x]["tariff"]) for x in ("S1", "S2", "S3"))
+            if r["ext_price"] is not None:
+                F[f"lf_{k}_{L}_xp"] = kwh(r["ext_price"])
+                F[f"lf_{k}_{L}_xp_mwh"] = n0(r["ext_price"])
+        r25, r35, r50 = _lrow(n, 25), _lrow(n, 35), _lrow(n, 50)
+        F[f"lf_{k}_gain35"] = f"{r25['lcoe'] - r35['lcoe']:.1f}"
+        F[f"lf_{k}_gain50"] = f"{r25['lcoe'] - r50['lcoe']:.1f}"
+        F[f"lf_{k}_gain35_50"] = f"{r35['lcoe'] - r50['lcoe']:.1f}"
+        F[f"lf_{k}_refurb50"] = n0(r50["refurb_usd"] / 1e6)
+        F[f"lf_{k}_refurb50_pct"] = pct(r50["refurb_usd"] / LFC[n]["capex"], 0)
+        F[f"lf_{k}_relever"] = n0(r50["S3"]["relever"] / 1e6)
+        F[f"lf_{k}_refi"] = n0(r50["S2"]["refi_debt"] / 1e6)
+        F[f"lf_{k}_dscr"] = f"{r50['S3']['min_dscr']:.2f}"
+        F[f"lf_{k}_t_cut"] = f"{r25['S2']['tariff'] - r50['S3']['tariff']:.1f}"
+        F[f"lf_{k}_relever_cut"] = f"{r50['S2']['tariff'] - r50['S3']['tariff']:.1f}"
+        F[f"lf_{k}_refi_cut"] = f"{r50['S1']['tariff'] - r50['S2']['tariff']:.1f}"
+        _r40, _r30 = _lrow(n, 40), _lrow(n, 30)
+        F[f"lf_{k}_40_vs_35"] = f"{abs(_r40['lcoe'] - r35['lcoe']):.1f}"
+        F[f"lf_{k}_40_word"] = ("hardly cheaper than" if -0.5 < _r40["lcoe"] - r35["lcoe"] <= 0 else
+                                "dearer than" if _r40["lcoe"] > r35["lcoe"] else "cheaper than")
+        F[f"lf_{k}_gain30_35"] = f"{_r30['lcoe'] - r35['lcoe']:.1f}"
+        F[f"lf_{k}_gain25_30"] = f"{r25['lcoe'] - _r30['lcoe']:.1f}"
+        F[f"lf_{k}_late_small"] = (r35["lcoe"] - r50["lcoe"]) < (_r30["lcoe"] - r35["lcoe"])
+    _wacc = S["base"].get("wacc", 0.0827) if isinstance(S.get("base"), dict) else 0.0827
+    F["lf_df35"] = n0(100.0 / (1.0 + _wacc) ** 36)        # cents today of a dollar earned in operating year 35
+    F["lf_df50"] = n0(100.0 / (1.0 + _wacc) ** 51)
+    if CAV in LFC:
+        _s = {e["event"]: e["usd"] for e in LFC[CAV]["schedule50"] if e["year"] == 30}
+        F["lf_cav_pv_repower"] = n0(sum(e["usd"] for e in LFC[CAV]["schedule50"] if e["event"].startswith("PV repowered")) / 1e6)
+        F["lf_cav_batt40"] = n0(sum(e["usd"] for e in LFC[CAV]["schedule50"] if e["event"].startswith("Battery DC") and e["year"] > 25) / 1e6)
+        F["lf_cav_gt30"] = n0(sum(e["usd"] for e in LFC[CAV]["schedule50"] if e["event"].startswith("LM6000")) / 1e6)
+    from params import BASE as _PB
+    F["fom_age_pct"] = pct(_PB.fom_age_uplift, 0)
+    F["pv_repower_kwdc"] = n0(_PB.pv_repower_per_kwdc)
+    F["wind_repower_pct"] = pct(_PB.wind_repower_frac, 0)
+    F["gt_ext_pct"] = pct(_PB.gt_life_ext_frac, 0)
+    F["ely_bop_pct"] = pct(_PB.ely_bop_refurb_frac, 0)
+    F["store_ref_pct"] = pct(_PB.h2_store_refurb_frac, 0)
+    F["bop_ref_pct"] = pct(_PB.bop_refurb_frac, 1)
+    F["life_basis"] = LIFE_BASIS
+    F["life_title"] = ("Most of the gain from a longer life comes by 35 years"
+                       if F.get("lf_cav_late_small") else "LCOE against the plant's life")
+    P("life_paragraph_1",
+      "Every plant above is costed over 25 years, and every part of it is paid off within them. A plant built today "
+      "can run much longer. Up to about 35 years it needs little beyond what it already gets: the PV modules, "
+      "trackers, cavern and turbine casing run on, the battery's cells are topped up, and fixed O&M is taken "
+      "{fom_age_pct} higher from year 26 for an older plant. Past 35 years it needs a second round of investment "
+      "around year 30: the PV repowered with new modules, tracker drives and DC cabling (USD {lf_cav_pv_repower} m for "
+      "the hydrogen plant), a life-extension package for the LM6000 (USD {lf_cav_gt30} m), the electrolyser's "
+      "balance of plant and the common facilities refurbished, and later a second set of battery cells in year 40 "
+      "(USD {lf_cav_batt40} m) and more inverters. For a 50-year life that is USD {lf_cav_refurb50} m after year 25 "
+      "for the hydrogen plant, {lf_cav_refurb50_pct} of its first cost, and USD {lf_dsl_refurb50} m for the "
+      "diesel-backed plant, in 2026 dollars.")
+    P("life_paragraph_2",
+      "The LCOE falls with life, but most of the gain comes by 35 years. The diesel-backed plant goes from USD "
+      "{lf_dsl_25} per kWh at 25 years to {lf_dsl_30} at 30, {lf_dsl_35} at 35 and {lf_dsl_50} at 50; the hydrogen "
+      "plant from {lf_cav_25} to {lf_cav_30}, {lf_cav_35} and {lf_cav_50}. "
+      + ("For the hydrogen plant the 15 years from 35 to 50 take off USD {lf_cav_gain35_50} per MWh, less than the "
+         "five from 30 to 35 ({lf_cav_gain30_35}), "
+         if F.get("lf_cav_late_small") else "For the hydrogen plant the 15 years from 35 to 50 take off USD "
+         "{lf_cav_gain35_50} per MWh, ")
+      + "because at the {wacc} cost of capital a dollar earned in year 35 is worth {lf_df35} cents today and one "
+      "earned in year 50 only {lf_df50}, while the refurbishment around year 30 is paid in full. A 40-year life is "
+      "{lf_cav_40_word} 35 (by USD {lf_cav_40_vs_35} per MWh for the hydrogen plant): the refurbishment at year 30 "
+      "then serves only ten years. The sensible choices are 30 to 35 years with light maintenance, or about 50 "
+      "years with a full repowering around year 30.")
+    P("life_paragraph_3",
+      "Seen from year 25 the extension is cheap power. If the first 25 years are paid the plant's 25-year LCOE, the "
+      "years after need only USD {lf_cav_30_xp_mwh} per MWh for a 30-year life, {lf_cav_35_xp_mwh} for 35 and "
+      "{lf_cav_50_xp_mwh} for 50 (hydrogen plant; {lf_dsl_30_xp_mwh}, {lf_dsl_35_xp_mwh} and {lf_dsl_50_xp_mwh} for the "
+      "diesel-backed plant), in 2026 money rising with inflation. That is what a second contract must pay. It covers "
+      "O&M, fuel, the "
+      "refurbishments and their tax, with the first plant already paid off, and it is well below what any new plant "
+      "or the LNG fleet costs, so a second contract at almost any price Egypt pays for power would keep the plant "
+      "running.")
+    P("life_paragraph_4",
+      "Refinancing changes the tariff, not the LCOE: the LCOE discounts every plant at the same {wacc} cost of "
+      "capital. The tariff for a 14% equity return is set by when equity gets its money back. With the refurbishments "
+      "paid by equity, a 50-year hydrogen plant needs USD {lf_cav_50_t1} per kWh; borrowing 70% of each refurbishment "
+      "over 15 years (USD {lf_cav_refi} m of new loans in 2026 dollars) takes it to {lf_cav_50_t2}; re-levering in year "
+      "19, when the first loan is repaid, with a loan sculpted to a cover of 1.35 over 15 years (USD {lf_cav_relever} m, paid out to "
+      "equity) takes it to {lf_cav_50_t3}, USD {lf_cav_t_cut} per MWh below the 25-year plant's USD {lf_cav_25_t2}. The "
+      "lowest cover in any year stays {lf_cav_dscr}. What this needs is a contract beyond year 25: lenders lend only "
+      "against contracted revenue, so the re-levering needs a second PPA or an extension signed by year 19, and the "
+      "refurbishment loans need it by year 25. The NREA land usufruct, the EgyptERA generation licence and the grid "
+      "connection agreement must be renewed with it.")
+for k in ("life_paragraph_1", "life_paragraph_2", "life_paragraph_3", "life_paragraph_4", "life_paragraph_5", "life_title",
+          "fom_age_pct", "pv_repower_kwdc", "wind_repower_pct", "gt_ext_pct", "ely_bop_pct", "store_ref_pct", "bop_ref_pct",
+          "life_basis"):
+    F.setdefault(k, "")
+for k in ("life", "life_fin", "life_refurb"):
+    T.setdefault(k, "")
+
 # ---- the opening paragraph and the first tiles: lowest LCOE first ----
 _lev = []
 if DIESEL in C and PD in C and lc_all(DIESEL) - lc_all(PD) >= 0.5:
@@ -2320,7 +2510,10 @@ if DIESEL in C and PD in C and lc_all(DIESEL) - lc_all(PD) >= 0.5:
 if "mx_bbw_gain" in F and float(F["mx_bbw_gain"]) >= 0.5:
     _lev.append(f"adding wind that blows at night, USD {F['mx_bbw_gain']} off the hydrogen plant at Benban if its wind "
                 f"is confirmed" + (f", and USD {_lc(CAV) - _lc(BB850):.1f} if wind costs USD 850 per kW" if BB850 in C else ""))
-if "life30_gain" in F:
+if "lf_dsl_gain35" in F:
+    _lev.append(f"a longer life, USD {F['lf_dsl_gain35']} off the diesel-backed plant at 35 years and "
+                f"{F['lf_dsl_gain50']} at 50 with a repowering in year 30")
+elif "life30_gain" in F:
     _lev.append(f"a 30-year life, USD {F['life30_gain']} off")
 if "best_label" in F and F["best_label"]:
     F["best_h2_label_cap"] = F.get("best_h2_label", "")[:1].upper() + F.get("best_h2_label", "")[1:]

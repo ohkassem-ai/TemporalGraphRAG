@@ -59,6 +59,32 @@ class Assumptions:
                                              # (assumed; year-1 USD, indexed with inflation)
     wind_grid_loss: float = 0.0          # transmission loss on wind from the other site, share of its output
 
+    # ---- running past 25 years: replacements and life-extension refurbishments (year-1 USD) -------------
+    # A periodic replacement is made only if repl_min_left operating years follow it; a life-extension refurbishment
+    # only if ext_min_left do. Otherwise the part runs to the end, repaired out of O&M. Refurbishments are
+    # capitalised and refinanced (Fin.refi_*); periodic replacements stay expensed. None of this changes a 25-year
+    # plant. Values set with a review panel, from recalled sources (web search was not available).
+    repl_min_left: int = 5
+    ext_min_left: int = 10
+    capital_after_year: int = 25         # replacements after this year exist only because of the longer life:
+                                         # capitalised and refinanced like the refurbishments
+    pv_repower_year: int = 30            # modules, tracker drives and DC cabling replaced
+    pv_repower_per_kwdc: float = 180.0
+    wind_repower_year: int = 30          # new turbines and towers on reinforced foundations; roads, cables reused
+    wind_repower_frac: float = 0.75      # of the wind farm's capital cost
+    ely_bop_refurb_year: int = 25        # rectifiers, transformers, separators, pumps, controls, compressors
+    ely_bop_refurb_frac: float = 0.30    # of electrolyser + compressor capital cost
+    gt_life_ext_year: int = 30           # controls, generator rewind, enclosure and auxiliaries, fuel system
+    gt_life_ext_frac: float = 0.30
+    h2_store_refurb_year: int = 30       # valves, wellheads, re-certification, cavern well workover
+    h2_store_refurb_frac: float = 0.15
+    bop_refurb_year: int = 30            # substation transformers, switchgear, SCADA, buildings
+    bop_refurb_frac: float = 0.015       # of every component's capital cost (half the 3% common-facilities allowance)
+    grid_x_refurb_frac: float = 0.25     # export connection at bop_refurb_year
+    csp_refurb_frac: float = 0.15        # CSP field drives, receiver, power-block overhaul at bop_refurb_year
+    fom_age_year: int = 26               # fixed O&M rises by fom_age_uplift from this year on
+    fom_age_uplift: float = 0.10
+
     # ---- CSP molten-salt tower (NREL SAM default cost set; non-Chinese projects have cost this or more) ----
     csp_heliostat_per_m2: float = 127.0  # installed heliostat field
     csp_site_per_m2: float = 16.0        # site improvement

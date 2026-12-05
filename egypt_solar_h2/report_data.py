@@ -155,6 +155,104 @@ def wind_summary(cases: dict) -> dict:
     return out
 
 
+LIVES = (25, 30, 35, 40, 45, 50)
+LIFE_CASES = ("L_diesel_turbine_robust", "P_diesel_own_robust", "L_lean_cavern_robust", "P_cavern_own_robust",
+              "F_recommended", "W_bb_diesel_robust", "W_bb_cavern_robust", "W_rg_salt_robust", "W_split_cavern_robust")
+EVENT = {"pv_mwac": "PV inverters replaced", "bess_mw": "Battery inverters (PCS) replaced", "bess_mwh": "Battery DC blocks replaced",
+         "wind_mw": "Wind farm repowered", "ely_mw": "Electrolyser balance of plant refurbished",
+         "gt_mw_iso": "LM6000 life-extension package", "h2_store_t": "Hydrogen store refurbished",
+         "grid_x_mw": "Export connection refurbished", "csp_field_mwt": "CSP refurbishment", "tes_mwht": "CSP refurbishment",
+         "pb_mwt": "CSP refurbishment", "heater_mw": "CSP refurbishment"}
+
+
+def structures(fin):
+    """The financing structures compared for a long life."""
+    return {"S1": replace(fin, refi_capex_share=0.0),                 # refurbishment paid by equity
+            "S2": fin,                                                # refurbishment 70% debt-financed
+            "S3": replace(fin, relever_year=fin.debt_tenor + 1)}      # S2 + re-levered when the first loan is repaid
+
+
+def refurb_schedule(A, design: dict) -> list:
+    """Capitalised events of a life, by component and year, in year-1 USD."""
+    cc = M.component_costs(A)
+    rows, bop = [], {}
+    for k, v in cc.items():
+        q = design.get(k, 0.0)
+        if q <= 0:
+            continue
+        for yr, amt in v["capital"].items():
+            b = A.bop_refurb_frac * v["capex"] if yr == A.bop_refurb_year and A.fin.life - yr >= A.ext_min_left else 0.0
+            if b:
+                bop[yr] = bop.get(yr, 0.0) + b * q
+            own = (amt - b) * q
+            if own > 1.0:
+                lab = EVENT.get(k, k)
+                if k == "pv_mwac" and yr == A.pv_repower_year:
+                    lab = "PV repowered: modules, tracker drives, DC cabling"
+                rows.append(dict(component=k, event=lab, year=yr, usd=own))
+    for yr, v in bop.items():
+        rows.append(dict(component="bop", event="Common facilities: substation, switchgear, SCADA, buildings", year=yr, usd=v))
+    # replacements inside the first 25 years, in every plant (expensed in the cash flows, as in the 25-year model)
+    N, own = A.fin.life, 1.0 + A.bess_owner_adder
+    base = [("pv_mwac", "PV inverters replaced", A.pv_inverter_repl_year, A.pv_inverter_repl_per_kwac * 1000.0),
+            ("bess_mw", "Battery inverters (PCS) replaced", A.bess_pcs_repl_year, A.bess_pcs_repl_per_kw * 1000.0),
+            ("bess_mwh", "Battery DC blocks replaced", A.bess_repl_year, A.bess_repl_per_kwh * 1000.0)]
+    for k, lab, yr, unit in base:
+        if design.get(k, 0.0) > 0 and yr <= min(A.capital_after_year, N - A.repl_min_left):
+            rows.append(dict(component=k, event=lab, year=yr, usd=unit * design[k], base=True))
+    return sorted(rows, key=lambda r: (r["year"], -r["usd"]))
+
+
+def life_summary(cases: dict, S: dict) -> dict:
+    out = dict(lives=list(LIVES), cases={})
+    for name in LIFE_CASES:
+        if name not in cases:
+            continue
+        ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+        A0, d = assumptions(name), Design(**cases[name]["design"])
+        fin0 = replace(A0.fin, elec_revenue_levy=A0.land_levy)
+        s0 = M.streams(A0, d, ops)
+        lc25 = F.lcoe(replace(s0, energy_mwh=s0.energy_mwh + s0.export_mwh, export_mwh=0.0), fin0)
+        rows = []
+        for life in LIVES:
+            A = A0.with_(fin_life=life)
+            fin = replace(A.fin, elec_revenue_levy=A.land_levy)
+            s = M.streams(A, d, ops)
+            s_all = replace(s, energy_mwh=s.energy_mwh + s.export_mwh, export_mwh=0.0)
+            r = dict(life=life, lcoe=F.lcoe(s_all, fin), refurb_usd=sum(s.capital.values()),
+                     replace_usd=sum(v for y, v in s.sustaining.items()))
+            for key, f in structures(fin).items():
+                t = F.tariff_for_equity_irr(s, f)
+                e = F.evaluate(s, f, t)
+                # loan amounts in year-1 (2026) dollars, like the refurbishment costs
+                r[key] = dict(tariff=t, min_dscr=e["min_dscr"], refi_debt=e["refi_debt_real"] - e["relever_real"],
+                              relever=e["relever_real"], equity=e["equity"])
+            r["ext_price"] = F.extension_price(s_all, fin, lc25, 25) if life > 25 else None
+            rows.append(r)
+        # the 50-year plant's refurbishment, and its debt through life under each structure
+        A50 = A0.with_(fin_life=max(LIVES))
+        fin50 = replace(A50.fin, elec_revenue_levy=A50.land_levy)
+        s50 = M.streams(A50, d, ops)
+        debt = {}
+        for key, f in structures(fin50).items():
+            cf = F.cashflows(s50, f, rows[-1][key]["tariff"])
+            debt[key] = [float(x) for x in cf["debt_balance"]]
+        out["cases"][name] = dict(lcoe25=lc25, rows=rows, schedule50=refurb_schedule(A50, cases[name]["design"]),
+                                  capex=s0.capex, debt50=debt)
+    # re-optimised designs for a long life, where they were run
+    out["reopt"] = {}
+    for name, j in cases.items():
+        if "_life" in name:
+            ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or j["ops"]
+            A = assumptions(name)
+            fin = replace(A.fin, elec_revenue_levy=A.land_levy)
+            s = M.streams(A, Design(**j["design"]), ops)
+            st = structures(fin)
+            out["reopt"][name] = dict(life=A.fin.life, design=j["design"], lcoe=F.lcoe(s, fin),
+                                      tariff={k: F.tariff_for_equity_irr(s, f) for k, f in st.items()})
+    return out
+
+
 def main():
     cases = load_cases()
     S = dict(cases={}, meta=dict(design_year=RS.DESIGN_YEAR, years=RS.YEARS))
@@ -329,6 +427,9 @@ def main():
             ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
             f = fin_summary(assumptions(name).with_(fin_life=30), cases[name]["design"], ops)
             S["life30"][name] = dict(lcoe=f["lcoe"], tariff=f["tariff"], tariff_flat=f["tariff_flat"])
+
+    # ---- 25 to 50 years: refurbishment, refinancing, the price the extension years need ------------------------
+    S["life"] = life_summary(cases, S)
 
     # ---- peak sales paid the plant's own tariff: the firm 100 MW's LCOE with the sales credited at that tariff ------
     S["export_firm"] = {}

@@ -203,6 +203,28 @@
     }
   }
 
+  /* 12. life extension */
+  const LF = D.life;
+  if (LF && LF.lcoe && LF.lcoe.length) {
+    R.register('fig-life', (fig) => {
+      R.lines(fig, LF.lcoe.map((s) => ({ name: s.name, color: S(s.slot), points: s.pts })),
+        { height: 300, markers: true, table: false, yDigits: 1, xMin: 24, xMax: 51, xTicks: [25, 30, 35, 40, 45, 50].map((v) => ({ value: v, label: String(v) })),
+          yMin: LF.range[0], yMax: LF.range[1], xName: 'Life, years', xLabel: 'Life of the plant, years', yUnit: 'USD/MWh',
+          xTitle: (x) => fmt(x) + '-year life' });
+      R.table(fig, ['Plant'].concat(LF.lcoe[0].pts.map((p) => fmt(p.x) + ' years, USD/MWh')),
+        LF.lcoe.map((s) => [s.name].concat(s.pts.map((p) => fmt(p.y, 1)))));
+    });
+  }
+  if (LF && LF.debt) {
+    R.register('fig-life-debt', (fig) => {
+      R.lines(fig, LF.debt.map((s) => ({ name: s.name, color: S(s.slot), points: s.pts })),
+        { height: 300, markers: false, table: false, yDigits: 0, xMin: 0, xMax: 51, xTicks: [1, 10, 19, 25, 30, 40, 50].map((v) => ({ value: v, label: String(v) })),
+          yMin: 0, xName: 'Operating year', xLabel: 'Operating year', yUnit: 'USD m', xTitle: (x) => 'End of year ' + fmt(x) });
+      R.table(fig, ['Year'].concat(LF.debt.map((s) => s.name + ', USD m')),
+        LF.debt[0].pts.map((p, i) => [fmt(p.x)].concat(LF.debt.map((s) => fmt(s.pts[i].y)))));
+    });
+  }
+
   /* 9. sensitivities */
   R.register('fig-tornado', (fig) => R.ranges(fig, D.tornado.rows, { base: D.tornado.base, unit: 'USD/MWh', color: S(1) }));
 

@@ -37,6 +37,14 @@ class Fin:
     dsra_lc_fee: float = 0.0175            # per year on the reserve amount
     decommissioning_frac: float = 0.0      # of overnight capex, spent in the last year (year-1 dollars, escalates)
     linear_tax: bool = False               # True: tax = rate x taxable income even when negative (for LP coefficients)
+    # ---- refinancing for a life past the first loan and PPA -------------------------------------------
+    refi_capex_share: float = 0.70         # share of each capitalised refurbishment funded by a new amortising loan
+    refi_tenor: int = 15                   # years, level annuity from the year after the refurbishment
+    refi_tail: int = 2                     # a loan drawn after COD ends at least this many years before the end of life
+    relever_year: int | None = None        # operation year in which the plant is re-levered (proceeds paid to equity)
+    relever_dscr: float = 1.35             # the re-levering loan is sculpted to this cover on cash flow after other debt
+    relever_tenor: int = 15
+    ppa_years: int | None = None           # with cashflows(..., tariff2=...): the first tariff runs to this year
 
     def revenue_shares(self) -> tuple:
         """Share of gross (electricity, hydrogen) revenue that never reaches equity, as a pre-tax equivalent."""
@@ -63,6 +71,8 @@ class Streams:
     other_revenue: float = 0.0              # USD/yr flat nominal (e.g. capacity payment)
     export_mwh: float = 0.0                 # electricity sold above the firm energy at its own price
     export_price: float = 0.0               # USD/MWh in year-1 terms, indexed like the tariff
+    capital: dict = field(default_factory=dict)      # {operation_year: USD in year-1 dollars} life-extension
+                                                     # refurbishment: capitalised, depreciated, refinanceable
 
 
 def irr(cf: np.ndarray, lo=-0.99, hi=1.0) -> float:
@@ -85,8 +95,26 @@ def irr(cf: np.ndarray, lo=-0.99, hi=1.0) -> float:
     return 0.5 * (lo + hi)
 
 
-def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
-    """Build annual cash flows for a given electricity tariff (USD/MWh in year-1 terms)."""
+def _annuity(amount: float, rate: float, n: int, start: int, N: int):
+    """Interest and principal of a level-annuity loan drawn at the end of operation year `start` (0 = COD)."""
+    interest, principal = np.zeros(N), np.zeros(N)
+    if amount <= 0.0 or n < 1:
+        return interest, principal
+    pay = amount * rate / (1.0 - (1.0 + rate) ** (-n)) if rate > 0 else amount / n
+    b = amount
+    for i in range(start, min(start + n, N)):
+        interest[i] = rate * b
+        principal[i] = pay - interest[i]
+        b -= principal[i]
+    return interest, principal
+
+
+def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None) -> dict:
+    """Build annual cash flows for a given electricity tariff (USD/MWh in year-1 terms).
+
+    tariff2, with fin.ppa_years, replaces the tariff after that year (same indexation from year 1): the price a
+    second contract must pay for the extension years.
+    """
     C, N = len(fin.constr_split), fin.life
     g, rd = fin.gearing, fin.debt_rate
     h2_esc = fin.inflation if fin.h2_escalation is None else fin.h2_escalation
@@ -112,7 +140,10 @@ def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
     # ---- operation -----------------------------------------------------------------------------------
     y = np.arange(1, N + 1)
     infl = (1.0 + fin.inflation) ** (y - 1)
-    gross_e = (tariff * s.energy_mwh + s.export_price * s.export_mwh) * (1.0 + fin.tariff_escalation) ** (y - 1)
+    price = np.full(N, float(tariff))
+    if tariff2 is not None and fin.ppa_years is not None:
+        price[y > fin.ppa_years] = tariff2
+    gross_e = (price * s.energy_mwh + s.export_price * s.export_mwh) * (1.0 + fin.tariff_escalation) ** (y - 1)
     rev_e = gross_e * (1.0 - fin.elec_revenue_levy)
     rev_h = s.h2_t * s.h2_price * (1.0 + h2_esc) ** (y - 1)
     rev = rev_e + rev_h + s.other_revenue
@@ -123,13 +154,21 @@ def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
         if 1 <= yr <= N:
             sust[yr - 1] += amt * (1.0 + fin.inflation) ** (yr - 1)
     sust[N - 1] += fin.decommissioning_frac * s.capex * (1.0 + fin.inflation) ** (N - 1)
+    # life-extension refurbishment: cash out in its year, depreciated straight line over min(dep_years, years left)
+    cap, dep_cap = np.zeros(N), np.zeros(N)
+    for yr, amt in s.capital.items():
+        if 1 <= yr <= N and amt:
+            v = amt * (1.0 + fin.inflation) ** (yr - 1)
+            cap[yr - 1] += v
+            k = min(fin.dep_years, N - yr + 1)
+            dep_cap[yr - 1: yr - 1 + k] += v / k
     levy_nd = fin.revenue_levy_nondeductible * gross        # paid in cash, modelled as not deductible
     ebitda = rev - opex - sust
     wc_bal = fin.receivable_days / 365.0 * gross            # receivables, drawn on a revolver
     wc_int = rd * wc_bal
 
     def tax_series(dep_base, interest):
-        dep = np.where(y <= fin.dep_years, dep_base / fin.dep_years, 0.0)
+        dep = np.where(y <= fin.dep_years, dep_base / fin.dep_years, 0.0) + dep_cap
         taxable = ebitda - dep - interest
         if fin.linear_tax:
             return fin.tax * taxable
@@ -144,34 +183,66 @@ def cashflows(s: Streams, fin: Fin, tariff: float) -> dict:
                 tax[i] = fin.tax * (ti - use)
         return tax
 
-    # debt service (level annuity)
-    n = min(fin.debt_tenor, N)
-    if debt0 > 0:
-        ds_level = debt0 * rd / (1.0 - (1.0 + rd) ** (-n))
-    else:
-        ds_level = 0.0
-    interest, principal, b = np.zeros(N), np.zeros(N), debt0
-    for i in range(N):
-        if i < n and b > 1e-9:
-            interest[i] = rd * b
-            principal[i] = ds_level - interest[i]
-            b -= principal[i]
+    # senior debt (level annuity) from COD
+    interest, principal = _annuity(debt0, rd, min(fin.debt_tenor, N), 0, N)
+    # refurbishment loans: a share of each capitalised refurbishment, drawn when it is spent
+    draw = np.zeros(N)
+    fee = np.zeros(N)
+    if fin.refi_capex_share > 0:
+        for i in np.nonzero(cap > 0)[0]:
+            n = min(fin.refi_tenor, N - (i + 1) - fin.refi_tail)
+            if n < 1:
+                continue
+            amt = fin.refi_capex_share * cap[i]
+            draw[i] += amt
+            fee[i] += fin.upfront_fee * amt
+            a, b = _annuity(amt, rd, n, i + 1, N)
+            interest += a
+            principal += b
     ds = interest + principal
     lc_fee = fin.dsra_lc_fee * fin.dsra_months / 12.0 * ds
-    fin_cost = wc_int + lc_fee                               # financing costs other than senior interest
+    fin_cost = wc_int + lc_fee + fee                         # financing costs other than senior interest
     tax_lev = tax_series(dep_base_lev, interest + fin_cost)
-    tax_unl = tax_series(s.capex, np.zeros(N))
     cfads = ebitda - levy_nd - tax_lev - fin_cost
-    eq_cf = np.concatenate([-eq_draw, cfads - ds])
+    # re-levering: a loan sculpted so that cash flow after the equity-funded refurbishment covers all debt service
+    # relever_dscr times, sized before its own interest lowers tax (so the cover achieved is a little higher)
+    relever, r_int, r_pri = 0.0, np.zeros(N), np.zeros(N)
+    R = fin.relever_year
+    if R is not None and 1 <= R < N:
+        n = min(fin.relever_tenor, N - R - fin.refi_tail)
+        if n >= 1:
+            avail = cfads - (cap - draw)
+            sl = slice(R, R + n)
+            dsr = np.maximum(avail[sl] / fin.relever_dscr - ds[sl], 0.0)
+            relever = float(np.sum(dsr / (1.0 + rd) ** np.arange(1, n + 1)))
+            if relever > 0:
+                b = relever
+                for j, i in enumerate(range(R, R + n)):
+                    r_int[i] = rd * b
+                    r_pri[i] = dsr[j] - r_int[i]
+                    b -= r_pri[i]
+                fee[R - 1] += fin.upfront_fee * relever
+                interest = interest + r_int
+                principal = principal + r_pri
+                ds = interest + principal
+                lc_fee = fin.dsra_lc_fee * fin.dsra_months / 12.0 * ds
+                fin_cost = wc_int + lc_fee + fee
+                tax_lev = tax_series(dep_base_lev, interest + fin_cost)
+                cfads = ebitda - levy_nd - tax_lev - fin_cost
+                draw[R - 1] += relever
+    tax_unl = tax_series(s.capex, np.zeros(N))
+    eq_cf = np.concatenate([-eq_draw, cfads - ds - cap + draw])
     # unlevered view: receivables are an investment that comes back at the end
     dwc = np.diff(np.concatenate([[0.0], wc_bal]))
-    op_unl = ebitda - levy_nd - tax_unl - dwc
+    op_unl = ebitda - levy_nd - tax_unl - dwc - cap
     op_unl[N - 1] += wc_bal[N - 1]
     pr_cf = np.concatenate([-spend, op_unl])
     dscr = np.where(ds > 0, cfads / np.where(ds > 0, ds, 1.0), np.nan)
+    bal = debt0 + np.cumsum(draw - principal)
     return dict(equity_cf=eq_cf, project_cf=pr_cf, ebitda=ebitda, revenue=rev, rev_elec=rev_e, rev_h2=rev_h,
-                opex=opex, sustaining=sust, tax=tax_lev, debt_service=ds, debt0=debt0, idc=idc,
-                equity_invested=float(eq_draw.sum()), dscr=dscr, cfads=cfads)
+                opex=opex, sustaining=sust, capital=cap, tax=tax_lev, debt_service=ds, debt0=debt0, idc=idc,
+                equity_invested=float(eq_draw.sum()), dscr=dscr, cfads=cfads, debt_draw=draw, debt_balance=bal,
+                relever=relever, interest=interest, principal=principal)
 
 
 def npv(cf: np.ndarray, rate: float, first_period: int = 0) -> float:
@@ -227,6 +298,13 @@ def lcoe(s: Streams, fin: Fin) -> float:
     return tariff_for_project_irr(s, fin, fin.wacc)
 
 
+def extension_price(s: Streams, fin: Fin, first_tariff: float, ppa_years: int = 25) -> float:
+    """Year-1-indexed price the years after `ppa_years` must earn for zero project NPV at WACC, the first contract
+    paying `first_tariff`: the levelised cost of the life extension, refurbishment included."""
+    f = replace(fin, ppa_years=ppa_years)
+    return _solve_tariff(s, f, lambda p: npv(cashflows(s, f, first_tariff, tariff2=p)["project_cf"], fin.wacc))
+
+
 def lender_case(s: Streams, fin: Fin, tariff: float) -> dict:
     """Debt cover when lenders give hydrogen sales no credit: same plant, same debt, electricity revenue only."""
     cf = cashflows(replace(s, h2_t=0.0), fin, tariff)
@@ -270,7 +348,7 @@ def bank_case(s: Streams, fin: Fin, cover: float = 1.30) -> dict:
 def evaluate(s: Streams, fin: Fin, tariff: float) -> dict:
     cf = cashflows(s, fin, tariff)
     C = len(fin.constr_split)
-    d = cf["dscr"][: min(fin.debt_tenor, fin.life)]
+    d = cf["dscr"][cf["debt_service"] > 0]
     lc = lender_case(s, fin, tariff)
     return dict(tariff=tariff, equity_irr=irr(cf["equity_cf"]), project_irr=irr(cf["project_cf"]),
                 npv_project_at_wacc=npv(cf["project_cf"], fin.wacc, -(C - 1)),
@@ -279,7 +357,11 @@ def evaluate(s: Streams, fin: Fin, tariff: float) -> dict:
                 min_dscr_elec_only=lc["min_dscr"], avg_dscr_elec_only=lc["avg_dscr"],
                 revenue_y1=float(cf["revenue"][0]), rev_elec_y1=float(cf["rev_elec"][0]), rev_h2_y1=float(cf["rev_h2"][0]),
                 ebitda_y1=float(cf["ebitda"][0]), debt=cf["debt0"], idc=cf["idc"], equity=cf["equity_invested"],
-                payback_years=_payback(cf["project_cf"], C))
+                payback_years=_payback(cf["project_cf"], C), refi_debt=float(cf["debt_draw"].sum()),
+                relever=cf["relever"],
+                # the same in year-1 dollars, deflated from the year each loan is drawn
+                refi_debt_real=float(np.sum(cf["debt_draw"] / (1.0 + fin.inflation) ** np.arange(fin.life))),
+                relever_real=float(cf["relever"] / (1.0 + fin.inflation) ** (fin.relever_year - 1)) if cf["relever"] else 0.0)
 
 
 def _payback(cf: np.ndarray, C: int) -> float:
@@ -288,15 +370,17 @@ def _payback(cf: np.ndarray, C: int) -> float:
     return float(pos[0] - (C - 1)) if len(pos) else float("nan")
 
 
-def unit_annual_cost(capex: float, fixed_opex: float, sustaining: dict, fin: Fin) -> float:
+def unit_annual_cost(capex: float, fixed_opex: float, sustaining: dict, fin: Fin, capital: dict | None = None) -> float:
     """Year-1 annual revenue net of revenue-proportional charges (USD/yr, escalating like the tariff) that one
     unit of a component must earn to hit the target equity IRR.
 
     Linear-tax version of the model, so that the plant-level requirement is the sum over components. Used as
     the capacity cost coefficient in the optimisation.
     """
-    lin = replace(fin, linear_tax=True, elec_revenue_levy=0.0, revenue_levy_nondeductible=0.0, receivable_days=0.0)
-    s = Streams(capex=capex, fixed_opex=fixed_opex, sustaining=sustaining, energy_mwh=1.0)
+    # re-levering is sized on the whole plant's cash flow, so it is left out here: the coefficients stay linear
+    lin = replace(fin, linear_tax=True, elec_revenue_levy=0.0, revenue_levy_nondeductible=0.0, receivable_days=0.0,
+                  relever_year=None)
+    s = Streams(capex=capex, fixed_opex=fixed_opex, sustaining=sustaining, capital=capital or {}, energy_mwh=1.0)
     return tariff_for_equity_irr(s, lin)
 
 

@@ -9594,6 +9594,146 @@
     }
    }
   },
+  "W_bb_cavern_daily10_robust": {
+   "arch": "PV + battery + H2 turbine",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "site": "benban",
+    "allow_wind": true,
+    "h2_store_per_kg": 100.0,
+    "h2_sale_daily": true
+   },
+   "design": {
+    "pv_mwac": 372.012693,
+    "csp_field_mwt": 0.0,
+    "tes_mwht": 0.0,
+    "pb_mwt": 0.0,
+    "heater_mw": 0.0,
+    "bess_mw": 202.453021,
+    "bess_mwh": 1333.411611,
+    "ely_mw": 26.76614,
+    "h2_store_t": 230.138086,
+    "gt_mw_iso": 50.0,
+    "wind_mw": 63.139833,
+    "h2_sale_tpd": 10.0
+   },
+   "ops": {
+    "load_mwh": 876000.0,
+    "unserved_mwh": 0.0,
+    "pv_avail_mwh": 1202792.81962,
+    "pv_used_mwh": 936054.607792,
+    "wind_avail_mwh": 222883.39422,
+    "wind_used_mwh": 205416.974902,
+    "csp_heat_avail_mwht": 2e-06,
+    "csp_heat_used_mwht": 0.0,
+    "csp_e_mwh": 2e-06,
+    "heater_mwh": 4e-06,
+    "bess_charge_mwh": 460609.406968,
+    "bess_discharge_mwh": 396011.672562,
+    "ely_mwh": 189114.671596,
+    "comp_mwh": 5376.25995,
+    "h2_prod_t": 3840.185678,
+    "h2_to_gt_t": 190.185679,
+    "h2_sold_t": 3649.999999,
+    "gt_mwh": 2377.08326,
+    "fuel_bought_t": 0.0,
+    "gt_hours": 59.0,
+    "gt_starts": 15.0,
+    "gt_flh": 47.541665,
+    "ely_hours_fl": 7065.444312,
+    "bess_cycles": 296.991316,
+    "h2_short_t": 2e-06,
+    "h2_short_days": 0.0,
+    "pv_curtailed_mwh": 266738.211828,
+    "wind_curtailed_mwh": 17466.419318,
+    "served_frac": 1.0,
+    "hours_short": 0.0
+   },
+   "sizing_years": [
+    2005,
+    2009
+   ],
+   "robust_ok": false,
+   "gt_units": 1.0,
+   "lp_obj_per_mwh": 93.490669,
+   "fin": {
+    "tariff_flat": 106.545404,
+    "lcoe_flat": 96.481469,
+    "bank_tariff": 91.790459,
+    "bank_gearing": 0.7,
+    "bank_constrained": false,
+    "min_dscr_elec_only": 1.346984,
+    "avg_dscr_elec_only": 1.49009,
+    "h2_share_y1": 0.091447,
+    "capex_total": 632396820.863995,
+    "capex": {
+     "PV": 215534853.97346,
+     "Wind": 71537430.303676,
+     "CSP field + receiver": 0.0,
+     "Thermal storage": 0.0,
+     "Steam power block": 0.0,
+     "Battery": 200589980.000258,
+     "Electrolyser + compression": 43007833.713705,
+     "H2 storage": 23704222.872896,
+     "LM6000 turbines": 78022500.0
+    },
+    "fixed_opex_y1": 10263876.427573,
+    "var_opex_y1": 665927.426011,
+    "energy_mwh": 876000.0,
+    "h2_sold_t": 3649.999999,
+    "h2_price_per_kg": 2.172969,
+    "h2_revenue_y1": 7931336.507247,
+    "lcoe": 79.285821,
+    "lcoe_no_h2": 88.527533,
+    "export_mwh": 0.0,
+    "export_revenue_y1": 0.0,
+    "lcoe_all_mwh": 79.285821,
+    "tariff": 91.790459,
+    "tariff_no_h2": 101.031652,
+    "project_irr_at_hurdle": 0.09894,
+    "min_dscr": 1.48535,
+    "avg_dscr": 1.641993,
+    "debt": 473841726.205736,
+    "idc": 44519930.858484,
+    "equity": 203075025.516744,
+    "payback": 10.0,
+    "wacc": 0.082688,
+    "equity_hurdle": 0.14,
+    "at_tariff": {
+     "Grid cost of supply (subsidised gas)": {
+      "tariff": 50.0,
+      "equity_irr": 0.00075,
+      "project_irr": 0.036925,
+      "min_dscr": 0.756273
+     },
+     "CCGT on imported LNG": {
+      "tariff": 93.0,
+      "equity_irr": 0.143538,
+      "project_irr": 0.100446,
+      "min_dscr": 1.501999
+     },
+     "Thermal fleet at LNG parity": {
+      "tariff": 120.0,
+      "equity_irr": 0.219645,
+      "project_irr": 0.131813,
+      "min_dscr": 1.873633
+     },
+     "Diesel genset, Egyptian pump price": {
+      "tariff": 138.0,
+      "equity_irr": 0.268141,
+      "project_irr": 0.150955,
+      "min_dscr": 2.120586
+     },
+     "Diesel genset, import-parity diesel": {
+      "tariff": 212.0,
+      "equity_irr": 0.454208,
+      "project_irr": 0.221527,
+      "min_dscr": 3.11624
+     }
+    }
+   }
+  },
   "W_bb_cavern_daily_robust": {
    "arch": "PV + battery + H2 turbine",
    "over": {
@@ -25417,6 +25557,368 @@
     }
    }
   },
+  "W_bb_cavern_daily10_robust|pvgis": {
+   "case": "W_bb_cavern_daily10_robust",
+   "source": "pvgis",
+   "n_years": 19,
+   "years": [
+    {
+     "year": 2005,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3300.166485,
+     "gt_mwh": 3399.32533,
+     "gt_hours": 80.0,
+     "pv_avail_mwh": 1201584.190178,
+     "pv_curtailed_mwh": 304757.57727,
+     "ely_hours_fl": 6572.274448,
+     "bess_cycles": 289.817364
+    },
+    {
+     "year": 2006,
+     "served_frac": 1.0,
+     "unserved_mwh": 1e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 896.764081,
+     "gt_hours": 24.0,
+     "pv_avail_mwh": 1207278.219125,
+     "pv_curtailed_mwh": 300136.057351,
+     "ely_hours_fl": 6847.534882,
+     "bess_cycles": 289.49147
+    },
+    {
+     "year": 2007,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 69.953848,
+     "gt_hours": 5.0,
+     "pv_avail_mwh": 1230684.049729,
+     "pv_curtailed_mwh": 333499.915882,
+     "ely_hours_fl": 6725.824811,
+     "bess_cycles": 281.410827
+    },
+    {
+     "year": 2008,
+     "served_frac": 1.0,
+     "unserved_mwh": 1e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3491.79328,
+     "gt_mwh": 2438.919464,
+     "gt_hours": 53.0,
+     "pv_avail_mwh": 1211351.478619,
+     "pv_curtailed_mwh": 317564.553809,
+     "ely_hours_fl": 6783.467002,
+     "bess_cycles": 282.855272
+    },
+    {
+     "year": 2009,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 2377.069869,
+     "gt_hours": 59.0,
+     "pv_avail_mwh": 1202792.795834,
+     "pv_curtailed_mwh": 284212.712085,
+     "ely_hours_fl": 7065.442348,
+     "bess_cycles": 296.954407
+    },
+    {
+     "year": 2010,
+     "served_frac": 1.0,
+     "unserved_mwh": 2e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3595.617955,
+     "gt_mwh": 1142.420288,
+     "gt_hours": 37.0,
+     "pv_avail_mwh": 1215079.901402,
+     "pv_curtailed_mwh": 292851.413338,
+     "ely_hours_fl": 6783.640627,
+     "bess_cycles": 297.741278
+    },
+    {
+     "year": 2011,
+     "served_frac": 1.0,
+     "unserved_mwh": 5e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 593.840249,
+     "gt_hours": 18.0,
+     "pv_avail_mwh": 1228717.521903,
+     "pv_curtailed_mwh": 338004.713143,
+     "ely_hours_fl": 6802.943173,
+     "bess_cycles": 279.683117
+    },
+    {
+     "year": 2012,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 586.053661,
+     "gt_hours": 17.0,
+     "pv_avail_mwh": 1208119.350193,
+     "pv_curtailed_mwh": 309412.989787,
+     "ely_hours_fl": 6801.796954,
+     "bess_cycles": 284.510347
+    },
+    {
+     "year": 2013,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3519.975037,
+     "gt_mwh": 2424.892147,
+     "gt_hours": 60.0,
+     "pv_avail_mwh": 1217615.606875,
+     "pv_curtailed_mwh": 325095.57788,
+     "ely_hours_fl": 6833.252903,
+     "bess_cycles": 284.979621
+    },
+    {
+     "year": 2014,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 1457.610694,
+     "gt_hours": 39.0,
+     "pv_avail_mwh": 1208628.258275,
+     "pv_curtailed_mwh": 307509.066669,
+     "ely_hours_fl": 6930.093949,
+     "bess_cycles": 289.317915
+    },
+    {
+     "year": 2015,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 603.420655,
+     "gt_hours": 19.0,
+     "pv_avail_mwh": 1205650.913308,
+     "pv_curtailed_mwh": 315266.380683,
+     "ely_hours_fl": 6804.353451,
+     "bess_cycles": 284.57308
+    },
+    {
+     "year": 2016,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 1683.608953,
+     "gt_hours": 38.0,
+     "pv_avail_mwh": 1207423.311242,
+     "pv_curtailed_mwh": 306337.320146,
+     "ely_hours_fl": 6963.361878,
+     "bess_cycles": 289.734863
+    },
+    {
+     "year": 2017,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3593.207141,
+     "gt_mwh": 1427.445591,
+     "gt_hours": 34.0,
+     "pv_avail_mwh": 1211339.112898,
+     "pv_curtailed_mwh": 316936.553345,
+     "ely_hours_fl": 6821.16201,
+     "bess_cycles": 285.902528
+    },
+    {
+     "year": 2018,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3612.575101,
+     "gt_mwh": 2574.980685,
+     "gt_hours": 59.0,
+     "pv_avail_mwh": 1202513.274745,
+     "pv_curtailed_mwh": 287082.751281,
+     "ely_hours_fl": 7025.718716,
+     "bess_cycles": 295.906767
+    },
+    {
+     "year": 2019,
+     "served_frac": 1.0,
+     "unserved_mwh": 0.0,
+     "hours_short": 0.0,
+     "h2_sold_t": 3441.069239,
+     "gt_mwh": 3583.088909,
+     "gt_hours": 81.0,
+     "pv_avail_mwh": 1194520.577066,
+     "pv_curtailed_mwh": 278486.295082,
+     "ely_hours_fl": 6858.568066,
+     "bess_cycles": 294.749276
+    },
+    {
+     "year": 2020,
+     "served_frac": 1.0,
+     "unserved_mwh": 3e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 733.731109,
+     "gt_hours": 23.0,
+     "pv_avail_mwh": 1212835.843353,
+     "pv_curtailed_mwh": 301231.581261,
+     "ely_hours_fl": 6823.535718,
+     "bess_cycles": 291.503008
+    },
+    {
+     "year": 2021,
+     "served_frac": 1.0,
+     "unserved_mwh": 3e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 386.807677,
+     "gt_hours": 12.0,
+     "pv_avail_mwh": 1215234.551495,
+     "pv_curtailed_mwh": 330638.012366,
+     "ely_hours_fl": 6772.467076,
+     "bess_cycles": 280.983573
+    },
+    {
+     "year": 2022,
+     "served_frac": 1.0,
+     "unserved_mwh": 2e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3584.373282,
+     "gt_mwh": 2031.029256,
+     "gt_hours": 44.0,
+     "pv_avail_mwh": 1212834.942489,
+     "pv_curtailed_mwh": 337198.792881,
+     "ely_hours_fl": 6893.758999,
+     "bess_cycles": 277.513639
+    },
+    {
+     "year": 2023,
+     "served_frac": 1.0,
+     "unserved_mwh": 1e-06,
+     "hours_short": 0.0,
+     "h2_sold_t": 3650.0,
+     "gt_mwh": 830.079575,
+     "gt_hours": 24.0,
+     "pv_avail_mwh": 1201316.802807,
+     "pv_curtailed_mwh": 303166.84241,
+     "ely_hours_fl": 6837.718632,
+     "bess_cycles": 287.254583
+    }
+   ],
+   "mean_ops": {
+    "load_mwh": 876000.0,
+    "unserved_mwh": 1e-06,
+    "pv_avail_mwh": 1210290.563239,
+    "pv_used_mwh": 900322.715519,
+    "wind_avail_mwh": 233727.477263,
+    "wind_used_mwh": 233726.996674,
+    "csp_heat_avail_mwht": 0.0,
+    "csp_heat_used_mwht": 0.0,
+    "csp_e_mwh": 0.0,
+    "heater_mwh": 0.0,
+    "bess_charge_mwh": 446085.631016,
+    "bess_discharge_mwh": 383523.071678,
+    "ely_mwh": 183061.964923,
+    "comp_mwh": 5204.190146,
+    "h2_prod_t": 3717.278675,
+    "h2_to_gt_t": 123.13249,
+    "h2_sold_t": 3594.146185,
+    "gt_mwh": 1539.002213,
+    "fuel_bought_t": 0.0,
+    "gt_hours": 38.210526,
+    "gt_starts": 11.052632,
+    "gt_flh": 30.780044,
+    "ely_hours_fl": 6839.31135,
+    "bess_cycles": 287.625418,
+    "h2_short_t": 55.853815,
+    "h2_short_days": 33.315789,
+    "pv_curtailed_mwh": 309967.847719,
+    "wind_curtailed_mwh": 0.48059,
+    "served_frac": 1.0,
+    "hours_short": 0.0
+   },
+   "fin_mean": {
+    "tariff_flat": 106.670967,
+    "lcoe_flat": 96.613005,
+    "bank_tariff": 91.898635,
+    "bank_gearing": 0.7,
+    "bank_constrained": false,
+    "min_dscr_elec_only": 1.349497,
+    "avg_dscr_elec_only": 1.492415,
+    "h2_share_y1": 0.090077,
+    "capex_total": 632396820.863995,
+    "capex": {
+     "PV": 215534853.97346,
+     "Wind": 71537430.303676,
+     "CSP field + receiver": 0.0,
+     "Thermal storage": 0.0,
+     "Steam power block": 0.0,
+     "Battery": 200589980.000258,
+     "Electrolyser + compression": 43007833.713705,
+     "H2 storage": 23704222.872896,
+     "LM6000 turbines": 78022500.0
+    },
+    "fixed_opex_y1": 10263876.427573,
+    "var_opex_y1": 637756.08404,
+    "energy_mwh": 875999.999999,
+    "h2_sold_t": 3594.146185,
+    "h2_price_per_kg": 2.172969,
+    "h2_revenue_y1": 7809967.906663,
+    "lcoe": 79.393914,
+    "lcoe_no_h2": 88.494202,
+    "export_mwh": 0.0,
+    "export_revenue_y1": 0.0,
+    "lcoe_all_mwh": 79.393914,
+    "tariff": 91.898635,
+    "tariff_no_h2": 100.998417,
+    "project_irr_at_hurdle": 0.09894,
+    "min_dscr": 1.48535,
+    "avg_dscr": 1.641993,
+    "debt": 473841726.205736,
+    "idc": 44519930.858484,
+    "equity": 203075025.516744,
+    "payback": 10.0,
+    "wacc": 0.082688,
+    "equity_hurdle": 0.14,
+    "at_tariff": {
+     "Grid cost of supply (subsidised gas)": {
+      "tariff": 50.0,
+      "equity_irr": 0.000374,
+      "project_irr": 0.036724,
+      "min_dscr": 0.753746
+     },
+     "CCGT on imported LNG": {
+      "tariff": 93.0,
+      "equity_irr": 0.143222,
+      "project_irr": 0.100312,
+      "min_dscr": 1.50051
+     },
+     "Thermal fleet at LNG parity": {
+      "tariff": 120.0,
+      "equity_irr": 0.219349,
+      "project_irr": 0.131695,
+      "min_dscr": 1.872144
+     },
+     "Diesel genset, Egyptian pump price": {
+      "tariff": 138.0,
+      "equity_irr": 0.267854,
+      "project_irr": 0.150843,
+      "min_dscr": 2.119131
+     },
+     "Diesel genset, import-parity diesel": {
+      "tariff": 212.0,
+      "equity_irr": 0.45395,
+      "project_irr": 0.22143,
+      "min_dscr": 3.114784
+     }
+    }
+   }
+  },
   "W_bb_cavern_daily_robust|pvgis": {
    "case": "W_bb_cavern_daily_robust",
    "source": "pvgis",
@@ -39940,6 +40442,178 @@
    }
   },
   "season": {
+   "W_bb_cavern_daily10_robust": {
+    "year": 2009,
+    "wind_avail_mwh": [
+     15455.088181,
+     16026.856246,
+     20815.473283,
+     16560.275126,
+     20996.703935,
+     21430.047226,
+     20363.020542,
+     21933.649719,
+     20162.325054,
+     13909.039852,
+     18722.459099,
+     16508.455765
+    ],
+    "wind_used_mwh": [
+     15039.882328,
+     14834.590086,
+     18414.733159,
+     15197.551108,
+     19168.10221,
+     19078.671638,
+     18408.437925,
+     19721.636371,
+     18319.496536,
+     13223.78244,
+     17866.977806,
+     16143.113262
+    ],
+    "pv_avail_mwh": [
+     79742.793913,
+     86355.408322,
+     109436.984474,
+     104604.891313,
+     105017.187863,
+     118705.265262,
+     120179.981449,
+     115558.86316,
+     106974.897221,
+     96082.805367,
+     81352.410321,
+     78781.336929
+    ],
+    "pv_used_mwh": [
+     78430.877778,
+     74258.423861,
+     80637.824052,
+     80866.211595,
+     75131.720154,
+     75476.883902,
+     78271.893465,
+     77049.598055,
+     76454.071934,
+     83465.199477,
+     77852.372497,
+     78159.530838
+    ],
+    "ely_mwh": [
+     12029.505254,
+     15212.229526,
+     17801.573656,
+     17088.180872,
+     15824.699466,
+     17011.329653,
+     16587.255253,
+     16463.026642,
+     16541.363692,
+     15172.611396,
+     16499.643711,
+     12883.250508
+    ],
+    "h2_made_t": [
+     244.272607,
+     308.901395,
+     361.480934,
+     346.994693,
+     321.338285,
+     345.434143,
+     336.822836,
+     334.300235,
+     335.890957,
+     308.096905,
+     335.043786,
+     261.608862
+    ],
+    "h2_burned_t": [
+     12.922656,
+     2.353986,
+     0.167999,
+     7e-05,
+     159.221234,
+     0.000105,
+     0.000109,
+     0.000109,
+     0.000105,
+     13.71799,
+     7.1e-05,
+     1.801243
+    ],
+    "h2_sold_t": [
+     310.0,
+     280.0,
+     310.0,
+     300.0,
+     310.0,
+     300.0,
+     309.999999,
+     310.0,
+     300.0,
+     310.0,
+     300.0,
+     310.0
+    ],
+    "gt_mwh": [
+     161.517051,
+     29.421886,
+     2.09978,
+     0.000881,
+     1990.066401,
+     0.001317,
+     0.001361,
+     0.001361,
+     0.001317,
+     171.457731,
+     0.000885,
+     22.513282
+    ],
+    "store_end_t": [
+     97.946281,
+     124.477135,
+     175.766388,
+     222.628632,
+     75.0196,
+     120.468559,
+     147.310806,
+     171.555099,
+     207.350159,
+     192.085663,
+     226.598785,
+     176.555573
+    ],
+    "store_min_t": [
+     96.165405,
+     98.033318,
+     121.615273,
+     175.893677,
+     32.003201,
+     75.005356,
+     120.383583,
+     146.975662,
+     171.46312,
+     190.461426,
+     185.088181,
+     169.553818
+    ],
+    "store_max_t": [
+     184.206573,
+     124.477135,
+     175.766388,
+     222.628632,
+     230.138092,
+     120.578972,
+     147.537292,
+     171.555099,
+     207.350159,
+     230.138077,
+     228.85498,
+     229.419586
+    ],
+    "store_cap_t": 230.138086
+   },
    "W_bb_cavern_daily_robust": {
     "year": 2009,
     "wind_avail_mwh": [
@@ -40805,40 +41479,2964 @@
  },
  "life30": {
   "L_diesel_turbine_robust": {
-   "lcoe": 68.732575,
-   "tariff": 80.638823,
-   "tariff_flat": 94.619289
+   "lcoe": 68.630835,
+   "tariff": 80.599102,
+   "tariff_flat": 94.572714
   },
   "L_lean_cavern_robust": {
-   "lcoe": 75.250569,
-   "tariff": 90.16051,
-   "tariff_flat": 105.78393
+   "lcoe": 75.138089,
+   "tariff": 90.116629,
+   "tariff_flat": 105.732444
   },
   "F_recommended": {
-   "lcoe": 100.699821,
-   "tariff": 123.501581,
-   "tariff_flat": 144.902498
+   "lcoe": 100.534257,
+   "tariff": 123.437005,
+   "tariff_flat": 144.826728
   },
   "W_bb_diesel_robust": {
-   "lcoe": 63.895527,
-   "tariff": 74.727604,
-   "tariff_flat": 87.676743
+   "lcoe": 63.84761,
+   "tariff": 74.709013,
+   "tariff_flat": 87.654933
   },
   "W_bb_cavern_robust": {
-   "lcoe": 69.046065,
-   "tariff": 83.831808,
-   "tariff_flat": 98.358563
+   "lcoe": 68.993661,
+   "tariff": 83.811536,
+   "tariff_flat": 98.334774
   },
   "W_rg_salt_robust": {
-   "lcoe": 76.099822,
-   "tariff": 91.136816,
-   "tariff_flat": 106.929418
+   "lcoe": 76.006946,
+   "tariff": 91.100654,
+   "tariff_flat": 106.886986
   },
   "P_diesel_own_robust": {
-   "lcoe": 66.611937,
-   "tariff": 78.274783,
-   "tariff_flat": 91.845843
+   "lcoe": 66.51459,
+   "tariff": 78.236786,
+   "tariff_flat": 91.801289
   }
+ },
+ "life": {
+  "lives": [
+   25,
+   30,
+   35,
+   40,
+   45,
+   50
+  ],
+  "cases": {
+   "L_diesel_turbine_robust": {
+    "lcoe25": 72.916797,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 72.916797,
+      "refurb_usd": 0,
+      "replace_usd": 138873180.833982,
+      "S1": {
+       "tariff": 82.602689,
+       "min_dscr": 1.49103,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 82.602689,
+       "min_dscr": 1.49103,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 82.215652,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 93534000.860819,
+       "equity": 161818452.799126
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 68.630835,
+      "refurb_usd": 0,
+      "replace_usd": 153664922.97305,
+      "S1": {
+       "tariff": 80.599102,
+       "min_dscr": 1.456421,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 80.599102,
+       "min_dscr": 1.456421,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 79.215297,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 203047656.12808,
+       "equity": 161818452.799126
+      },
+      "ext_price": 15.025762
+     },
+     {
+      "life": 35,
+      "lcoe": 66.050938,
+      "refurb_usd": 15432373.819535,
+      "replace_usd": 168456665.112119,
+      "S1": {
+       "tariff": 79.588833,
+       "min_dscr": 1.438971,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 79.576078,
+       "min_dscr": 1.43875,
+       "refi_debt": 10802661.673674,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 77.20395,
+       "min_dscr": 1.358045,
+       "refi_debt": 10802661.673674,
+       "relever": 273425285.367584,
+       "equity": 161818452.799126
+      },
+      "ext_price": 16.768526
+     },
+     {
+      "life": 40,
+      "lcoe": 65.870884,
+      "refurb_usd": 131087346.630562,
+      "replace_usd": 183248407.251187,
+      "S1": {
+       "tariff": 79.65236,
+       "min_dscr": 1.440068,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 79.496095,
+       "min_dscr": 1.437369,
+       "refi_debt": 91761142.641393,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 77.390191,
+       "min_dscr": 1.355083,
+       "refi_debt": 91761142.641393,
+       "relever": 254547007.083357,
+       "equity": 161818452.799126
+      },
+      "ext_price": 27.536795
+     },
+     {
+      "life": 45,
+      "lcoe": 65.063319,
+      "refurb_usd": 209120554.058499,
+      "replace_usd": 187824893.145144,
+      "S1": {
+       "tariff": 79.44611,
+       "min_dscr": 1.436505,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 79.218289,
+       "min_dscr": 1.43257,
+       "refi_debt": 146384387.840949,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 77.033141,
+       "min_dscr": 1.356093,
+       "refi_debt": 146384387.840949,
+       "relever": 260119451.779561,
+       "equity": 161818452.799126
+      },
+      "ext_price": 29.21912
+     },
+     {
+      "life": 50,
+      "lcoe": 64.187315,
+      "refurb_usd": 224552927.878033,
+      "replace_usd": 202616635.284212,
+      "S1": {
+       "tariff": 79.276368,
+       "min_dscr": 1.433573,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S2": {
+       "tariff": 79.013291,
+       "min_dscr": 1.429029,
+       "refi_debt": 157187049.514623,
+       "relever": 0.0,
+       "equity": 161818452.799126
+      },
+      "S3": {
+       "tariff": 76.829532,
+       "min_dscr": 1.356279,
+       "refi_debt": 157187049.514623,
+       "relever": 260204062.23093,
+       "equity": 161818452.799126
+      },
+      "ext_price": 28.190451
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 9112241.266157,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 6320132.553377,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 78033207.427937,
+      "base": true
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 9112241.266157
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 84470476.537279
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 7558793.222867
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 6320132.553377
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 218953.050881
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 78033207.427937
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 9112241.266157
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 6320132.553377
+     }
+    ],
+    "capex": 503919548.191121,
+    "debt50": {
+     "S1": [
+      366993317.151165,
+      355616513.984192,
+      343386450.579697,
+      330239132.419864,
+      316105765.398044,
+      300912395.849587,
+      284579523.584996,
+      267021685.900561,
+      248147010.389793,
+      227856734.215718,
+      206044687.328586,
+      182596736.92492,
+      157390190.240979,
+      130293152.555743,
+      101163837.044114,
+      69849822.869112,
+      36187257.630986,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "S2": [
+      366993317.151165,
+      355616513.984192,
+      343386450.579697,
+      330239132.419864,
+      316105765.398044,
+      300912395.849587,
+      284579523.584996,
+      267021685.900561,
+      248147010.389793,
+      227856734.215718,
+      206044687.328586,
+      182596736.92492,
+      157390190.240979,
+      130293152.555743,
+      101163837.044114,
+      69849822.869112,
+      36187257.630986,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      11785970.78802,
+      11334718.539974,
+      175955532.526093,
+      169112605.157963,
+      161756458.237223,
+      153848600.297428,
+      145347653.012147,
+      136209134.680471,
+      126385227.473919,
+      115824527.226876,
+      104471774.461304,
+      92267565.238315,
+      211743060.287956,
+      184946644.449637,
+      172344571.963846,
+      139141074.203615,
+      104782514.168514,
+      79879457.955027,
+      55153760.000289,
+      28573634.698944,
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "S3": [
+      366993317.151165,
+      355616513.984192,
+      343386450.579697,
+      330239132.419864,
+      316105765.398044,
+      300912395.849587,
+      284579523.584996,
+      267021685.900561,
+      248147010.389793,
+      227856734.215718,
+      206044687.328586,
+      182596736.92492,
+      157390190.240979,
+      130293152.555743,
+      101163837.044114,
+      69849822.869112,
+      36187257.630986,
+      -0.0,
+      391809966.677501,
+      421195714.178314,
+      392782633.515752,
+      371492105.314292,
+      347437555.306274,
+      320384835.515803,
+      290081619.402963,
+      258631122.118702,
+      223598085.307113,
+      200208232.247593,
+      157979961.061582,
+      328730660.775493,
+      289567430.946202,
+      246181387.470849,
+      198230699.086365,
+      145347653.012148,
+      136209134.680472,
+      126385227.47392,
+      115824527.226876,
+      104471774.461305,
+      92267565.238315,
+      211743060.287956,
+      184946644.449637,
+      172344571.963847,
+      139141074.203615,
+      104782514.168514,
+      79879457.955028,
+      55153760.000289,
+      28573634.698945,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "P_diesel_own_robust": {
+    "lcoe25": 70.716545,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 70.716545,
+      "refurb_usd": 0,
+      "replace_usd": 143145373.534482,
+      "S1": {
+       "tariff": 80.200669,
+       "min_dscr": 1.49119,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 80.200669,
+       "min_dscr": 1.49119,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 79.820761,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 95885348.570096,
+       "equity": 165540053.455837
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 66.51459,
+      "refurb_usd": 0,
+      "replace_usd": 158336047.010043,
+      "S1": {
+       "tariff": 78.236786,
+       "min_dscr": 1.456576,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 78.236786,
+       "min_dscr": 1.456576,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 76.880255,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 207954902.449543,
+       "equity": 165540053.455837
+      },
+      "ext_price": 13.96062
+     },
+     {
+      "life": 35,
+      "lcoe": 63.982829,
+      "refurb_usd": 15613780.248877,
+      "replace_usd": 173526720.485605,
+      "S1": {
+       "tariff": 77.24534,
+       "min_dscr": 1.439101,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 77.233002,
+       "min_dscr": 1.438883,
+       "refi_debt": 10929646.174214,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 74.906674,
+       "min_dscr": 1.358054,
+       "refi_debt": 10929646.174214,
+       "relever": 280043224.58546,
+       "equity": 165540053.455837
+      },
+      "ext_price": 15.646204
+     },
+     {
+      "life": 40,
+      "lcoe": 63.788447,
+      "refurb_usd": 132753928.091379,
+      "replace_usd": 188717393.961166,
+      "S1": {
+       "tariff": 77.300742,
+       "min_dscr": 1.440077,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 77.149162,
+       "min_dscr": 1.437406,
+       "refi_debt": 92927749.663965,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 75.07945,
+       "min_dscr": 1.355118,
+       "refi_debt": 92927749.663965,
+       "relever": 261033201.263592,
+       "equity": 165540053.455837
+      },
+      "ext_price": 26.092374
+     },
+     {
+      "life": 45,
+      "lcoe": 63.003954,
+      "refurb_usd": 213656005.892771,
+      "replace_usd": 193317249.97909,
+      "S1": {
+       "tariff": 77.100155,
+       "min_dscr": 1.436542,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 76.878831,
+       "min_dscr": 1.432641,
+       "refi_debt": 149559204.124939,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 74.73242,
+       "min_dscr": 1.35612,
+       "refi_debt": 149559204.124939,
+       "relever": 266673386.243608,
+       "equity": 165540053.455837
+      },
+      "ext_price": 27.808728
+     },
+     {
+      "life": 50,
+      "lcoe": 62.144122,
+      "refurb_usd": 229269786.141648,
+      "replace_usd": 208507923.454652,
+      "S1": {
+       "tariff": 76.9335,
+       "min_dscr": 1.433604,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S2": {
+       "tariff": 76.677606,
+       "min_dscr": 1.429094,
+       "refi_debt": 160488850.299153,
+       "relever": 0.0,
+       "equity": 165540053.455837
+      },
+      "S3": {
+       "tariff": 74.53272,
+       "min_dscr": 1.356304,
+       "refi_debt": 160488850.299153,
+       "relever": 266749730.321669,
+       "equity": 165540053.455837
+      },
+      "ext_price": 26.795755
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 9171026.611915,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 6442753.636961,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 80902077.801392,
+      "base": true
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 9171026.611915
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 85015416.692457
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 7732635.014922
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 6442753.636961
+     },
+     {
+      "component": "grid_x_mw",
+      "event": "Export connection refurbished",
+      "year": 30,
+      "usd": 772499.999983
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 212846.13514
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 80902077.801392
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 9171026.611915
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 6442753.636961
+     }
+    ],
+    "capex": 515509000.994785,
+    "debt50": {
+     "S1": [
+      375433655.978367,
+      363795202.070054,
+      351283864.118617,
+      337834175.820823,
+      323375760.900694,
+      307832964.861555,
+      291124459.119481,
+      273162815.446751,
+      253854048.498567,
+      233097124.029269,
+      210783430.224773,
+      186796209.384941,
+      161009946.98212,
+      133289714.899089,
+      103490465.40983,
+      71456272.208876,
+      37019514.517851,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "S2": [
+      375433655.978367,
+      363795202.070054,
+      351283864.118617,
+      337834175.820823,
+      323375760.900694,
+      307832964.861555,
+      291124459.119481,
+      273162815.446751,
+      253854048.498567,
+      233097124.029269,
+      210783430.224773,
+      186796209.384941,
+      161009946.98212,
+      133289714.899089,
+      103490465.40983,
+      71456272.208876,
+      37019514.517851,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      11862005.031148,
+      11407841.642072,
+      178201844.344741,
+      171272227.580433,
+      163822889.558801,
+      155814851.185546,
+      147206209.934298,
+      137951920.589206,
+      128003559.543232,
+      117309071.41881,
+      105812496.685056,
+      93453678.846271,
+      217637790.713081,
+      190196053.182496,
+      177004796.412134,
+      143041118.036728,
+      107873977.54958,
+      82335145.842182,
+      56849320.083333,
+      29452057.39257,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S3": [
+      375433655.978367,
+      363795202.070054,
+      351283864.118617,
+      337834175.820823,
+      323375760.900694,
+      307832964.861555,
+      291124459.119481,
+      273162815.446751,
+      253854048.498567,
+      233097124.029269,
+      210783430.224773,
+      186796209.384941,
+      161009946.98212,
+      133289714.899089,
+      103490465.40983,
+      71456272.208876,
+      37019514.517851,
+      -0.0,
+      401666300.104911,
+      431791272.612779,
+      402501922.074982,
+      380752338.458668,
+      356176979.832375,
+      328536438.276864,
+      297572718.358702,
+      265459774.381533,
+      229686448.955432,
+      205572119.486308,
+      162433615.313284,
+      335041996.23958,
+      294926807.345123,
+      250486942.430619,
+      201372286.197843,
+      147206209.934298,
+      137951920.589206,
+      128003559.543232,
+      117309071.41881,
+      105812496.685056,
+      93453678.846271,
+      217637790.713081,
+      190196053.182496,
+      177004796.412134,
+      143041118.036729,
+      107873977.54958,
+      82335145.842183,
+      56849320.083333,
+      29452057.39257,
+      -0.0,
+      -0.0,
+      -0.0
+     ]
+    }
+   },
+   "L_lean_cavern_robust": {
+    "lcoe25": 80.420551,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 80.420551,
+      "refurb_usd": 0,
+      "replace_usd": 152373113.390906,
+      "S1": {
+       "tariff": 92.592558,
+       "min_dscr": 1.488415,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 92.592558,
+       "min_dscr": 1.488415,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 92.120668,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 113468141.861186,
+       "equity": 200439080.899566
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 75.138089,
+      "refurb_usd": 0,
+      "replace_usd": 169160172.580421,
+      "S1": {
+       "tariff": 90.116629,
+       "min_dscr": 1.453888,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 90.116629,
+       "min_dscr": 1.453888,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 88.408503,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 248571031.423608,
+       "equity": 200439080.899566
+      },
+      "ext_price": 9.076576
+     },
+     {
+      "life": 35,
+      "lcoe": 72.133943,
+      "refurb_usd": 27109265.467416,
+      "replace_usd": 185947231.769937,
+      "S1": {
+       "tariff": 88.95596,
+       "min_dscr": 1.437702,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 88.922665,
+       "min_dscr": 1.437237,
+       "refi_debt": 18976485.827191,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 86.040792,
+       "min_dscr": 1.357888,
+       "refi_debt": 18976485.827191,
+       "relever": 331167233.404662,
+       "equity": 200439080.899566
+      },
+      "ext_price": 12.5959
+     },
+     {
+      "life": 40,
+      "lcoe": 71.815893,
+      "refurb_usd": 163514025.015971,
+      "replace_usd": 202734290.959452,
+      "S1": {
+       "tariff": 88.997254,
+       "min_dscr": 1.438278,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 88.788059,
+       "min_dscr": 1.43536,
+       "refi_debt": 114459817.51118,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 86.200336,
+       "min_dscr": 1.355121,
+       "refi_debt": 114459817.51118,
+       "relever": 310355907.406923,
+       "equity": 200439080.899566
+      },
+      "ext_price": 24.98847
+     },
+     {
+      "life": 45,
+      "lcoe": 70.731553,
+      "refurb_usd": 247797131.880796,
+      "replace_usd": 208487925.2503,
+      "S1": {
+       "tariff": 88.721219,
+       "min_dscr": 1.434428,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 88.427123,
+       "min_dscr": 1.430327,
+       "refi_debt": 173457992.316557,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 85.7474,
+       "min_dscr": 1.356094,
+       "refi_debt": 173457992.316557,
+       "relever": 316979887.501328,
+       "equity": 200439080.899566
+      },
+      "ext_price": 26.417767
+     },
+     {
+      "life": 50,
+      "lcoe": 69.638124,
+      "refurb_usd": 265677002.213892,
+      "replace_usd": 225274984.439815,
+      "S1": {
+       "tariff": 88.507834,
+       "min_dscr": 1.431453,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S2": {
+       "tariff": 88.173911,
+       "min_dscr": 1.426796,
+       "refi_debt": 185973901.549725,
+       "relever": 0.0,
+       "equity": 200439080.899566
+      },
+      "S3": {
+       "tariff": 85.498306,
+       "min_dscr": 1.35627,
+       "refi_debt": 185973901.549725,
+       "relever": 317039469.662524,
+       "equity": 200439080.899566
+      },
+      "ext_price": 25.161443
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 10561642.899371,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 7318227.433726,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 84283106.864824,
+      "base": true
+     },
+     {
+      "component": "ely_mw",
+      "event": "Electrolyser balance of plant refurbished",
+      "year": 25,
+      "usd": 9229395.134319
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 10561642.899371
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 97906429.677171
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 9362823.213877
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 7318227.433726
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 5728756.657508
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 84283106.864824
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 10561642.899371
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 7318227.433726
+     }
+    ],
+    "capex": 624188214.258456,
+    "debt50": {
+     "S1": [
+      454582292.152899,
+      440490228.294187,
+      425341259.646071,
+      409056118.349347,
+      391549591.455369,
+      372730075.044342,
+      352499094.902488,
+      330750791.249996,
+      307371364.823566,
+      282238481.415154,
+      255220631.751111,
+      226176443.362265,
+      194953940.844255,
+      161389750.637395,
+      125308246.16502,
+      86520628.857217,
+      44823940.251329,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S2": [
+      454582292.152899,
+      440490228.294187,
+      425341259.646071,
+      409056118.349347,
+      391549591.455369,
+      372730075.044342,
+      352499094.902488,
+      330750791.249996,
+      307371364.823566,
+      282238481.415154,
+      255220631.751111,
+      226176443.362265,
+      194953940.844255,
+      161389750.637395,
+      125308246.16502,
+      86520628.857217,
+      44823940.251329,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      11150298.369226,
+      10723384.261258,
+      10264451.595193,
+      23431757.32322,
+      22378374.407592,
+      215789903.145953,
+      207124038.664393,
+      197808234.346716,
+      187793744.705213,
+      177028168.340597,
+      165455173.748635,
+      153014204.562276,
+      139640162.68694,
+      125263067.670954,
+      109807690.528769,
+      236408088.792909,
+      206101116.264263,
+      192302630.614648,
+      154686444.006569,
+      115796621.632094,
+      87922651.567306,
+      60707282.538927,
+      31450760.83342,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S3": [
+      454582292.152899,
+      440490228.294187,
+      425341259.646071,
+      409056118.349347,
+      391549591.455369,
+      372730075.044342,
+      352499094.902488,
+      330750791.249996,
+      307371364.823566,
+      282238481.415154,
+      255220631.751111,
+      226176443.362265,
+      194953940.844255,
+      161389750.637395,
+      125308246.16502,
+      86520628.857217,
+      44823940.251329,
+      -1e-06,
+      477391563.294206,
+      513195930.541271,
+      480782892.744237,
+      454332681.917991,
+      424460999.940789,
+      390878169.253513,
+      367957381.86027,
+      329507616.003089,
+      286666495.864237,
+      257061865.053802,
+      205342494.747217,
+      404359108.967865,
+      355800464.544747,
+      302013106.868726,
+      242574018.514564,
+      177028168.340598,
+      165455173.748636,
+      153014204.562277,
+      139640162.686941,
+      125263067.670954,
+      109807690.528769,
+      236408088.792909,
+      206101116.264263,
+      192302630.614649,
+      154686444.00657,
+      115796621.632094,
+      87922651.567306,
+      60707282.538927,
+      31450760.83342,
+      -0.0,
+      -0.0,
+      -0.0
+     ]
+    }
+   },
+   "F_recommended": {
+    "lcoe25": 108.529589,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 108.529589,
+      "refurb_usd": 0,
+      "replace_usd": 210339354.578577,
+      "S1": {
+       "tariff": 127.191621,
+       "min_dscr": 1.486916,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 127.191621,
+       "min_dscr": 1.486916,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 126.484209,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 169353862.062445,
+       "equity": 304409484.019843
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 100.534257,
+      "refurb_usd": 0,
+      "replace_usd": 234175198.984696,
+      "S1": {
+       "tariff": 123.437005,
+       "min_dscr": 1.45244,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 123.437005,
+       "min_dscr": 1.45244,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 120.855099,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 373964156.47754,
+       "equity": 304409484.019843
+      },
+      "ext_price": 0.549321
+     },
+     {
+      "life": 35,
+      "lcoe": 96.302882,
+      "refurb_usd": 56365417.368356,
+      "replace_usd": 258011043.390815,
+      "S1": {
+       "tariff": 121.828896,
+       "min_dscr": 1.437674,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 121.749777,
+       "min_dscr": 1.436948,
+       "refi_debt": 39455792.157849,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 117.474434,
+       "min_dscr": 1.357627,
+       "refi_debt": 39455792.157849,
+       "relever": 491241167.132224,
+       "equity": 304409484.019843
+      },
+      "ext_price": 8.443381
+     },
+     {
+      "life": 40,
+      "lcoe": 95.677504,
+      "refurb_usd": 253621125.766918,
+      "replace_usd": 281846887.796934,
+      "S1": {
+       "tariff": 121.837443,
+       "min_dscr": 1.437753,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 121.491534,
+       "min_dscr": 1.434576,
+       "refi_debt": 177534788.036843,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 117.603335,
+       "min_dscr": 1.355113,
+       "refi_debt": 177534788.036843,
+       "relever": 463856924.98979,
+       "equity": 304409484.019843
+      },
+      "ext_price": 25.722492
+     },
+     {
+      "life": 45,
+      "lcoe": 93.921676,
+      "refurb_usd": 365797313.438932,
+      "replace_usd": 290997849.453263,
+      "S1": {
+       "tariff": 121.392113,
+       "min_dscr": 1.433663,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 120.920783,
+       "min_dscr": 1.429336,
+       "refi_debt": 256058119.407252,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 116.89944,
+       "min_dscr": 1.35606,
+       "refi_debt": 256058119.407253,
+       "relever": 473693769.456082,
+       "equity": 304409484.019843
+      },
+      "ext_price": 26.966993
+     },
+     {
+      "life": 50,
+      "lcoe": 92.266884,
+      "refurb_usd": 394207644.626249,
+      "replace_usd": 314833693.859382,
+      "S1": {
+       "tariff": 121.067411,
+       "min_dscr": 1.430682,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S2": {
+       "tariff": 120.539981,
+       "min_dscr": 1.425839,
+       "refi_debt": 275945351.238374,
+       "relever": 0.0,
+       "equity": 304409484.019843
+      },
+      "S3": {
+       "tariff": 116.525558,
+       "min_dscr": 1.356229,
+       "refi_debt": 275945351.238374,
+       "relever": 473733746.841372,
+       "equity": 304409484.019843
+      },
+      "ext_price": 25.177432
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 15863078.685107,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 12547252.50221,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 112176187.672014,
+      "base": true
+     },
+     {
+      "component": "ely_mw",
+      "event": "Electrolyser balance of plant refurbished",
+      "year": 25,
+      "usd": 27955086.181039
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 15863078.685107
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 147050739.410942
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 14219443.487338
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 12578775.500282
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 12547252.50221
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 112176187.672014
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 15863078.685107
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 12547252.50221
+     }
+    ],
+    "capex": 947962899.155836,
+    "debt50": {
+     "S1": [
+      690380141.326626,
+      668978337.502976,
+      645971398.392553,
+      621238938.848847,
+      594651544.839364,
+      566070096.279169,
+      535345039.07696,
+      502315602.584585,
+      466808958.355282,
+      428639315.808782,
+      387606950.071293,
+      343497156.903494,
+      296079129.248109,
+      245104749.51857,
+      190307291.309316,
+      131400023.734368,
+      68074711.091298,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S2": [
+      690380141.326626,
+      668978337.502976,
+      645971398.392553,
+      621238938.848847,
+      594651544.839364,
+      566070096.279169,
+      535345039.07696,
+      502315602.584585,
+      466808958.355282,
+      428639315.808782,
+      387606950.071293,
+      343497156.903494,
+      296079129.248109,
+      245104749.51857,
+      190307291.309316,
+      131400023.734368,
+      68074711.091298,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      33773345.633121,
+      32480257.569771,
+      31090187.90167,
+      50113513.554559,
+      47721550.16052,
+      329140178.360723,
+      315502773.866608,
+      300842564.035435,
+      285082838.466924,
+      268141133.480775,
+      249928800.620664,
+      230350542.796045,
+      209303915.63458,
+      186678791.436005,
+      162356782.922536,
+      326821830.642092,
+      284294155.113341,
+      266785826.614769,
+      213745683.917321,
+      159051918.44236,
+      124143832.932792,
+      85716645.3351,
+      44407418.667581,
+      -2e-06,
+      -2e-06,
+      -2e-06
+     ],
+     "S3": [
+      690380141.326626,
+      668978337.502976,
+      645971398.392553,
+      621238938.848847,
+      594651544.839364,
+      566070096.279169,
+      535345039.07696,
+      502315602.584585,
+      466808958.355282,
+      428639315.808782,
+      387606950.071293,
+      343497156.903494,
+      296079129.248109,
+      245104749.51857,
+      190307291.309316,
+      131400023.734368,
+      68074711.091298,
+      -1e-06,
+      713338608.06214,
+      766839003.6668,
+      720988530.842256,
+      680492353.578769,
+      634783845.727757,
+      583422054.797422,
+      570412553.28551,
+      512559516.641787,
+      448087599.616637,
+      403471294.610324,
+      325612987.576249,
+      613512373.921207,
+      539727217.235415,
+      458006098.723321,
+      367707437.834151,
+      268141133.480775,
+      249928800.620665,
+      230350542.796046,
+      209303915.63458,
+      186678791.436005,
+      162356782.922537,
+      326821830.642093,
+      284294155.113341,
+      266785826.61477,
+      213745683.917321,
+      159051918.442361,
+      124143832.932793,
+      85716645.335101,
+      44407418.667582,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ]
+    }
+   },
+   "W_bb_diesel_robust": {
+    "lcoe25": 67.599121,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 67.599121,
+      "refurb_usd": 0,
+      "replace_usd": 89705062.298831,
+      "S1": {
+       "tariff": 76.474968,
+       "min_dscr": 1.484363,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 76.474968,
+       "min_dscr": 1.484363,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 76.141295,
+       "min_dscr": 1.34125,
+       "refi_debt": 0.0,
+       "relever": 80878311.436155,
+       "equity": 143809477.421559
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 63.84761,
+      "refurb_usd": 0,
+      "replace_usd": 100817886.308504,
+      "S1": {
+       "tariff": 74.709013,
+       "min_dscr": 1.450038,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 74.709013,
+       "min_dscr": 1.450038,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 73.495153,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 175590338.957098,
+       "equity": 143809477.421559
+      },
+      "ext_price": 16.932157
+     },
+     {
+      "life": 35,
+      "lcoe": 61.531189,
+      "refurb_usd": 9951599.599935,
+      "replace_usd": 111930710.318176,
+      "S1": {
+       "tariff": 73.794892,
+       "min_dscr": 1.432271,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 73.786458,
+       "min_dscr": 1.432107,
+       "refi_debt": 6966119.719954,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 71.679154,
+       "min_dscr": 1.358291,
+       "refi_debt": 6966119.719954,
+       "relever": 239234971.467404,
+       "equity": 143809477.421559
+      },
+      "ext_price": 17.958879
+     },
+     {
+      "life": 40,
+      "lcoe": 62.190613,
+      "refurb_usd": 164597055.402898,
+      "replace_usd": 123043534.327848,
+      "S1": {
+       "tariff": 74.165115,
+       "min_dscr": 1.439467,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 73.971567,
+       "min_dscr": 1.435705,
+       "refi_debt": 115217938.782028,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 72.261378,
+       "min_dscr": 1.353626,
+       "refi_debt": 115217938.782028,
+       "relever": 211745058.52077,
+       "equity": 143809477.421559
+      },
+      "ext_price": 32.779388
+     },
+     {
+      "life": 45,
+      "lcoe": 61.34949,
+      "refurb_usd": 214505890.140757,
+      "replace_usd": 127622838.153655,
+      "S1": {
+       "tariff": 73.957768,
+       "min_dscr": 1.435437,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 73.683372,
+       "min_dscr": 1.430103,
+       "refi_debt": 150154123.09853,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 71.862343,
+       "min_dscr": 1.355006,
+       "refi_debt": 150154123.09853,
+       "relever": 219422222.142224,
+       "equity": 143809477.421559
+      },
+      "ext_price": 32.661854
+     },
+     {
+      "life": 50,
+      "lcoe": 60.553774,
+      "refurb_usd": 224457489.740692,
+      "replace_usd": 138735662.163328,
+      "S1": {
+       "tariff": 73.805967,
+       "min_dscr": 1.432486,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S2": {
+       "tariff": 73.498175,
+       "min_dscr": 1.426504,
+       "refi_debt": 157120242.818484,
+       "relever": 0.0,
+       "equity": 143809477.421559
+      },
+      "S3": {
+       "tariff": 71.670279,
+       "min_dscr": 1.355262,
+       "refi_debt": 157120242.818484,
+       "relever": 220118926.909631,
+       "equity": 143809477.421559
+      },
+      "ext_price": 31.470634
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 6323498.40089,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 3628101.199045,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 49908834.737859,
+      "base": true
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 6323498.40089
+     },
+     {
+      "component": "wind_mw",
+      "event": "Wind farm repowered",
+      "year": 30,
+      "usd": 65689472.43066
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 58618830.176247
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 6717565.793732
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 3628101.199045
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 212837.402324
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 49908834.737859
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 6323498.40089
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 3628101.199045
+     }
+    ],
+    "capex": 447837719.582154,
+    "debt50": {
+     "S1": [
+      326150177.830636,
+      316039513.132827,
+      305170548.582681,
+      293486411.691275,
+      280925964.533014,
+      267423483.837883,
+      252908317.090617,
+      237304512.837306,
+      220530423.264997,
+      202498276.974765,
+      183113719.712765,
+      162275320.656115,
+      139874041.670217,
+      115792666.760376,
+      89905188.732297,
+      62076149.852112,
+      32159933.055913,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "S2": [
+      326150177.830636,
+      316039513.132827,
+      305170548.582681,
+      293486411.691275,
+      280925964.533014,
+      267423483.837883,
+      252908317.090617,
+      237304512.837306,
+      220530423.264997,
+      202498276.974765,
+      183113719.712765,
+      162275320.656115,
+      139874041.670217,
+      115792666.760376,
+      89905188.732297,
+      62076149.852112,
+      32159933.055913,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      8178950.18954,
+      7865800.791322,
+      221768780.754568,
+      213204254.705057,
+      203997389.201833,
+      194100008.785867,
+      183460324.838703,
+      172022664.595503,
+      159727179.834062,
+      146509533.715513,
+      132300564.138073,
+      117025921.842325,
+      185411409.045855,
+      159641450.680825,
+      143183667.12686,
+      111850955.000136,
+      79094860.126342,
+      50789310.373996,
+      35068107.704544,
+      18167814.834884,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S3": [
+      326150177.830636,
+      316039513.132827,
+      305170548.582681,
+      293486411.691275,
+      280925964.533014,
+      267423483.837883,
+      252908317.090617,
+      237304512.837306,
+      220530423.264997,
+      202498276.974765,
+      183113719.712765,
+      162275320.656115,
+      139874041.670217,
+      115792666.760376,
+      89905188.732297,
+      62076149.852112,
+      32159933.055913,
+      -0.0,
+      331450587.965872,
+      356309382.063312,
+      334985184.065681,
+      315413717.03259,
+      293346396.787743,
+      268572390.49702,
+      240864509.055347,
+      211798085.633496,
+      179467661.438184,
+      154375484.29772,
+      115300005.180058,
+      337260550.472459,
+      304455229.351897,
+      268082016.64222,
+      227853415.088558,
+      183460324.838704,
+      172022664.595503,
+      159727179.834062,
+      146509533.715513,
+      132300564.138073,
+      117025921.842325,
+      185411409.045855,
+      159641450.680825,
+      143183667.12686,
+      111850955.000136,
+      79094860.126342,
+      50789310.373996,
+      35068107.704545,
+      18167814.834884,
+      -0.0,
+      -0.0,
+      -0.0
+     ]
+    }
+   },
+   "W_bb_cavern_robust": {
+    "lcoe25": 74.043497,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 74.043497,
+      "refurb_usd": 0,
+      "replace_usd": 104870681.668959,
+      "S1": {
+       "tariff": 86.193988,
+       "min_dscr": 1.482154,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 86.193988,
+       "min_dscr": 1.482154,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 85.741231,
+       "min_dscr": 1.34125,
+       "refi_debt": 0.0,
+       "relever": 114339956.478474,
+       "equity": 194399633.112194
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 68.993661,
+      "refurb_usd": 0,
+      "replace_usd": 118582374.869503,
+      "S1": {
+       "tariff": 83.811536,
+       "min_dscr": 1.447897,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 83.811536,
+       "min_dscr": 1.447897,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 82.17285,
+       "min_dscr": 1.34125,
+       "refi_debt": 0.0,
+       "relever": 241907538.936662,
+       "equity": 194399633.112194
+      },
+      "ext_price": 5.849672
+     },
+     {
+      "life": 35,
+      "lcoe": 66.224739,
+      "refurb_usd": 29756327.714828,
+      "replace_usd": 132294068.070047,
+      "S1": {
+       "tariff": 82.750908,
+       "min_dscr": 1.432647,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 82.705727,
+       "min_dscr": 1.431998,
+       "refi_debt": 20829429.400379,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 79.959968,
+       "min_dscr": 1.34125,
+       "refi_debt": 20829429.400379,
+       "relever": 317698039.699143,
+       "equity": 194399633.112194
+      },
+      "ext_price": 10.037635
+     },
+     {
+      "life": 40,
+      "lcoe": 66.783974,
+      "refurb_usd": 216704470.423264,
+      "replace_usd": 146005761.27059,
+      "S1": {
+       "tariff": 83.124289,
+       "min_dscr": 1.438016,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 82.842228,
+       "min_dscr": 1.43396,
+       "refi_debt": 151693129.296285,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 80.554995,
+       "min_dscr": 1.34125,
+       "refi_debt": 151693129.296285,
+       "relever": 286427954.104609,
+       "equity": 194399633.112194
+      },
+      "ext_price": 27.277005
+     },
+     {
+      "life": 45,
+      "lcoe": 65.575579,
+      "refurb_usd": 273876193.801943,
+      "replace_usd": 152233156.137925,
+      "S1": {
+       "tariff": 82.825616,
+       "min_dscr": 1.433721,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 82.44231,
+       "min_dscr": 1.42821,
+       "refi_debt": 191713335.66136,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 80.021188,
+       "min_dscr": 1.34125,
+       "refi_debt": 191713335.66136,
+       "relever": 295548571.241048,
+       "equity": 194399633.112194
+      },
+      "ext_price": 26.62067
+     },
+     {
+      "life": 50,
+      "lcoe": 64.490685,
+      "refurb_usd": 286370063.11129,
+      "replace_usd": 165944849.338469,
+      "S1": {
+       "tariff": 82.616118,
+       "min_dscr": 1.430709,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S2": {
+       "tariff": 82.193133,
+       "min_dscr": 1.424627,
+       "refi_debt": 200459044.177903,
+       "relever": 0.0,
+       "equity": 194399633.112194
+      },
+      "S3": {
+       "tariff": 79.765448,
+       "min_dscr": 1.34125,
+       "refi_debt": 200459044.177903,
+       "relever": 296141707.330507,
+       "equity": 194399633.112194
+      },
+      "ext_price": 25.05426
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 7871724.679819,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 4622144.629528,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 57171723.378679,
+      "base": true
+     },
+     {
+      "component": "ely_mw",
+      "event": "Electrolyser balance of plant refurbished",
+      "year": 25,
+      "usd": 17262458.405481
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 7871724.679819
+     },
+     {
+      "component": "wind_mw",
+      "event": "Wind farm repowered",
+      "year": 30,
+      "usd": 77177131.907621
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 72970887.781922
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 9080711.154248
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 4622144.629528
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 4312661.864644
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 57171723.378679
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 7871724.679819
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 4622144.629528
+     }
+    ],
+    "capex": 605380743.616562,
+    "debt50": {
+     "S1": [
+      440885232.64634,
+      427217778.018069,
+      412525264.292677,
+      396730812.037881,
+      379751775.863975,
+      361499311.977027,
+      341877913.298557,
+      320784909.719202,
+      298109930.871395,
+      273734328.610003,
+      247530556.179006,
+      219361500.815685,
+      189079766.300114,
+      156526901.695876,
+      121532572.24632,
+      83913668.088047,
+      43473346.117903,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S2": [
+      440885232.64634,
+      427217778.018069,
+      412525264.292677,
+      396730812.037881,
+      379751775.863975,
+      361499311.977027,
+      341877913.298557,
+      320784909.719202,
+      298109930.871395,
+      273734328.610003,
+      247530556.179006,
+      219361500.815685,
+      189079766.300114,
+      156526901.695876,
+      121532572.24632,
+      83913668.088047,
+      43473346.117903,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      20855273.721213,
+      20056782.929103,
+      19198405.327585,
+      28457109.094938,
+      27075326.526659,
+      284900091.262679,
+      273374998.619265,
+      260985524.027595,
+      247666838.841551,
+      233349252.266553,
+      217957846.69843,
+      201412085.712698,
+      183625392.653036,
+      164504697.613899,
+      143949950.446827,
+      219000517.799004,
+      188309988.905354,
+      169315764.748419,
+      131916656.876596,
+      92866045.343585,
+      59686370.114139,
+      41211192.675056,
+      21350376.92804,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S3": [
+      440885232.64634,
+      427217778.018069,
+      412525264.292677,
+      396730812.037881,
+      379751775.863975,
+      361499311.977027,
+      341877913.298557,
+      320784909.719202,
+      298109930.871395,
+      273734328.610003,
+      247530556.179006,
+      219361500.815685,
+      189079766.300114,
+      156526901.695876,
+      121532572.24632,
+      83913668.088047,
+      43473346.117903,
+      -1e-06,
+      445924139.25501,
+      470385540.201207,
+      443546586.981975,
+      416670340.927677,
+      386395104.897514,
+      352434139.398294,
+      341945635.632587,
+      303466323.12733,
+      260647596.212692,
+      226540447.611133,
+      174703215.722533,
+      443600072.148243,
+      398727745.432709,
+      348994392.598046,
+      294008529.158383,
+      233349252.266553,
+      217957846.69843,
+      201412085.712698,
+      183625392.653036,
+      164504697.613899,
+      143949950.446827,
+      219000517.799004,
+      188309988.905355,
+      169315764.748419,
+      131916656.876596,
+      92866045.343585,
+      59686370.11414,
+      41211192.675056,
+      21350376.928041,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ]
+    }
+   },
+   "W_rg_salt_robust": {
+    "lcoe25": 81.25951,
+    "rows": [
+     {
+      "life": 25,
+      "lcoe": 81.25951,
+      "refurb_usd": 0,
+      "replace_usd": 136116811.176683,
+      "S1": {
+       "tariff": 93.56887,
+       "min_dscr": 1.486094,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 93.56887,
+       "min_dscr": 1.486094,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 93.102923,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 111576089.75154,
+       "equity": 200507860.572276
+      },
+      "ext_price": null
+     },
+     {
+      "life": 30,
+      "lcoe": 76.006946,
+      "refurb_usd": 0,
+      "replace_usd": 152176304.771445,
+      "S1": {
+       "tariff": 91.100654,
+       "min_dscr": 1.451686,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 91.100654,
+       "min_dscr": 1.451686,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 89.401844,
+       "min_dscr": 1.358916,
+       "refi_debt": 0.0,
+       "relever": 246168940.192842,
+       "equity": 200507860.572276
+      },
+      "ext_price": 10.32262
+     },
+     {
+      "life": 35,
+      "lcoe": 73.049018,
+      "refurb_usd": 27992263.649735,
+      "replace_usd": 168235798.366208,
+      "S1": {
+       "tariff": 89.959726,
+       "min_dscr": 1.435781,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 89.922664,
+       "min_dscr": 1.435264,
+       "refi_debt": 19594584.554814,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 87.057939,
+       "min_dscr": 1.357906,
+       "refi_debt": 19594584.554814,
+       "relever": 327848079.60773,
+       "equity": 200507860.572276
+      },
+      "ext_price": 14.054744
+     },
+     {
+      "life": 40,
+      "lcoe": 73.191926,
+      "refurb_usd": 193678097.801371,
+      "replace_usd": 184295291.960971,
+      "S1": {
+       "tariff": 90.178642,
+       "min_dscr": 1.438833,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 89.93099,
+       "min_dscr": 1.43538,
+       "refi_debt": 135574668.460959,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 87.471303,
+       "min_dscr": 1.354478,
+       "refi_debt": 135574668.460959,
+       "relever": 299450464.089235,
+       "equity": 200507860.572276
+      },
+      "ext_price": 29.288911
+     },
+     {
+      "life": 45,
+      "lcoe": 72.044906,
+      "refurb_usd": 268095795.088341,
+      "replace_usd": 190612832.456348,
+      "S1": {
+       "tariff": 89.891246,
+       "min_dscr": 1.434826,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 89.547935,
+       "min_dscr": 1.43004,
+       "refi_debt": 187667056.561839,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 86.969498,
+       "min_dscr": 1.355608,
+       "refi_debt": 187667056.561839,
+       "relever": 307892921.866015,
+       "equity": 200507860.572276
+      },
+      "ext_price": 29.799307
+     },
+     {
+      "life": 50,
+      "lcoe": 70.944467,
+      "refurb_usd": 284411224.258838,
+      "replace_usd": 206672326.051111,
+      "S1": {
+       "tariff": 89.678124,
+       "min_dscr": 1.431855,
+       "refi_debt": 0.0,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S2": {
+       "tariff": 89.293483,
+       "min_dscr": 1.426493,
+       "refi_debt": 199087856.981186,
+       "relever": 0.0,
+       "equity": 200507860.572276
+      },
+      "S3": {
+       "tariff": 86.712018,
+       "min_dscr": 1.355814,
+       "refi_debt": 199087856.981186,
+       "relever": 308439006.553237,
+       "equity": 200507860.572276
+      },
+      "ext_price": 28.380565
+     }
+    ],
+    "schedule50": [
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 14,
+      "usd": 9973966.309296,
+      "base": true
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 15,
+      "usd": 6341462.8612,
+      "base": true
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 20,
+      "usd": 74417697.286971,
+      "base": true
+     },
+     {
+      "component": "ely_mw",
+      "event": "Electrolyser balance of plant refurbished",
+      "year": 25,
+      "usd": 11676834.479238
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 28,
+      "usd": 9973966.309296
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV repowered: modules, tracker drives, DC cabling",
+      "year": 30,
+      "usd": 92458667.687177
+     },
+     {
+      "component": "wind_mw",
+      "event": "Wind farm repowered",
+      "year": 30,
+      "usd": 37230562.084743
+     },
+     {
+      "component": "gt_mw_iso",
+      "event": "LM6000 life-extension package",
+      "year": 30,
+      "usd": 23406750.0
+     },
+     {
+      "component": "bop",
+      "event": "Common facilities: substation, switchgear, SCADA, buildings",
+      "year": 30,
+      "usd": 9366036.020049
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 30,
+      "usd": 6341462.8612
+     },
+     {
+      "component": "h2_store_t",
+      "event": "Hydrogen store refurbished",
+      "year": 30,
+      "usd": 3223818.359667
+     },
+     {
+      "component": "bess_mwh",
+      "event": "Battery DC blocks replaced",
+      "year": 40,
+      "usd": 74417697.286971
+     },
+     {
+      "component": "pv_mwac",
+      "event": "PV inverters replaced",
+      "year": 42,
+      "usd": 9973966.309296
+     },
+     {
+      "component": "bess_mw",
+      "event": "Battery inverters (PCS) replaced",
+      "year": 45,
+      "usd": 6341462.8612
+     }
+    ],
+    "capex": 624402401.336611,
+    "debt50": {
+     "S1": [
+      454738279.803279,
+      440641380.323012,
+      425487213.381726,
+      409196483.919842,
+      391683949.748318,
+      372857975.513929,
+      352620053.211961,
+      330864286.737345,
+      307476837.777134,
+      282335330.144906,
+      255308209.440261,
+      226254054.682768,
+      195020838.318463,
+      161445130.726835,
+      125351245.065835,
+      86550317.98026,
+      44839321.363267,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S2": [
+      454738279.803279,
+      440641380.323012,
+      425487213.381726,
+      409196483.919842,
+      391683949.748318,
+      372857975.513929,
+      352620053.211961,
+      330864286.737345,
+      307476837.777134,
+      282335330.144906,
+      255308209.440261,
+      226254054.682768,
+      195020838.318463,
+      161445130.726835,
+      125351245.065835,
+      86550317.98026,
+      44839321.363267,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      -1e-06,
+      14107120.407861,
+      13566997.755939,
+      12986365.905123,
+      25262731.342539,
+      24097812.458082,
+      255702248.654953,
+      245440598.864027,
+      234409325.338781,
+      222550706.299142,
+      209802690.83153,
+      196098574.203847,
+      181366648.829088,
+      165529829.051221,
+      148505247.790015,
+      130203822.934219,
+      236981290.296594,
+      205325037.291249,
+      189031024.30216,
+      149999839.37092,
+      109502782.622472,
+      78041451.512377,
+      53884685.712453,
+      27916162.477535,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ],
+     "S3": [
+      454738279.803279,
+      440641380.323012,
+      425487213.381726,
+      409196483.919842,
+      391683949.748318,
+      372857975.513929,
+      352620053.211961,
+      330864286.737345,
+      307476837.777134,
+      282335330.144906,
+      255308209.440261,
+      226254054.682768,
+      195020838.318463,
+      161445130.726835,
+      125351245.065835,
+      86550317.98026,
+      44839321.363267,
+      -1e-06,
+      464441161.462008,
+      499274248.571658,
+      468433619.453333,
+      441178022.381364,
+      410443328.802785,
+      375935603.164897,
+      355917705.735407,
+      316519516.792639,
+      272660832.646384,
+      240963332.85997,
+      188015581.922348,
+      431913850.829039,
+      384491748.422797,
+      331946765.756236,
+      273865333.762859,
+      209802690.83153,
+      196098574.203847,
+      181366648.829088,
+      165529829.051222,
+      148505247.790016,
+      130203822.934219,
+      236981290.296595,
+      205325037.291249,
+      189031024.302161,
+      149999839.37092,
+      109502782.622473,
+      78041451.512377,
+      53884685.712453,
+      27916162.477536,
+      -1e-06,
+      -1e-06,
+      -1e-06
+     ]
+    }
+   }
+  },
+  "reopt": {}
  },
  "export_firm": {
   "P_diesel_own_robust": {

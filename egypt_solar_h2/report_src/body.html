@@ -47,9 +47,37 @@
     <p>{{lcoe_paragraph_1}}</p>
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_lcoe_rank}}</div>
-    <p class="meta">LCOE at an {{wacc}} after-tax WACC, per kWh of all electricity sold, net of hydrogen sales; where a plant sells at the evening peak it is paid its own tariff for that energy, so the cost is spread over every kWh. Firm plants hold 100 MW in every hour of 2005 to 2023 and are costed on 19-year average operation. The 30-year rows re-price the same plant over a longer life; they are not re-optimised. The last two rows are sized and costed on 2009 alone. Electricity sold includes peak sales.</p></div>
+    <p class="meta">LCOE at an {{wacc}} after-tax WACC, per kWh of all electricity sold, net of hydrogen sales; where a plant sells at the evening peak it is paid its own tariff for that energy, so the cost is spread over every kWh. Firm plants hold 100 MW in every hour of 2005 to 2023 and are costed on 19-year average operation. The 35- and 50-year rows re-price the same plant over a longer life with the refurbishment it needs, the tariff with refurbishments 70% debt-financed; they are not re-optimised. The last two rows are sized and costed on 2009 alone. Electricity sold includes peak sales.</p></div>
   <div class="prose">
     <p>{{lcoe_paragraph_2}}</p>
+    <h3 id="life">Running the plant for 30 to 50 years</h3>
+    <p>{{life_paragraph_1}}</p>
+    <p>{{life_paragraph_2}}</p>
+  </div>
+  <div class="tablecard"><h3>LCOE by life, with refurbishment</h3><div class="tablewrap">{{table_life}}</div>
+    <p class="meta">Same designs, re-priced over each life on 19-year average operation; LCOE over every kWh sold, at the {{wacc}} after-tax WACC. Past 25 years fixed O&amp;M is {{fom_age_pct}} higher, replacements are made only if at least 5 years of operation follow them and refurbishments only if 10 do; refurbishments and replacements after year 25 are capitalised and depreciated over the rest of the life. The last column is the price, in 2026 dollars rising with inflation, that years 26 to 50 must earn when years 1 to 25 earn the 25-year LCOE. Benban wind is not measured.</p></div>
+  <div class="grid2">
+    <figure class="chart" id="fig-life">
+      <figcaption><h3>{{life_title}}</h3><p class="sub">LCOE, USD per MWh in 2026 prices, against the plant's life, with the refurbishments each life needs.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-life-debt">
+      <figcaption><h3>Refinancing a 50-year hydrogen plant</h3><p class="sub">Debt outstanding at the end of each operating year, USD million in money of the day, under each financing structure.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <div class="tablecard"><h3>What a 50-year life takes</h3><div class="tablewrap">{{table_life_refurb}}</div>
+    <p class="meta">Year-1 (2026) US dollars before inflation, for the designs in the tables above. The first three rows are in every 25-year plant already. Hydrogen-plant figures are for the rock-cavern design; electrolyser stacks are replaced by running hours and charged per MWh, and LM6000 overhauls are in its running cost, so neither appears here.</p></div>
+  <div class="prose">
+    <p>{{life_paragraph_3}}</p>
+    <p>{{life_paragraph_4}}</p>
+  </div>
+  <div class="tablecard"><h3>Financing a longer life</h3><div class="tablewrap">{{table_life_fin}}</div>
+    <p class="meta">The first loan is always 70% of the construction cost over 18 years at 7.5%. Refurbishment loans are 70% of each capitalised refurbishment over 15 years at 7.5%, ending at least two years before the end of life, with a 2% fee. The re-levering loan is drawn in year 19 and sculpted so that cash flow after the equity's share of any refurbishment covers all debt service 1.35 times, for up to 15 years. The equity hurdle stays 14%. Lowest cover is over every year with debt service.</p></div>
+  <div class="prose">
+    <p>{{life_paragraph_5}}</p>
   </div>
 </section>
 
@@ -422,7 +450,8 @@
       <tr><th scope="row">Hydrogen and diesel price</th><td>Diesel USD 0.65 per litre, so hydrogen USD 2.17/kg at the plant gate, rising with inflation; no sale limit</td><td>Owner's premise of diesel parity. USD 0.65 is a long-run planning price. US Gulf Coast diesel was USD 0.99 per litre on 1 December 2026, which gives USD 3.3/kg before freight. The Egyptian pump price, EGP 20.50 per litre, gives USD 1.24/kg</td><td><span class="pill warn">Premise; spot price checked</span></td></tr>
       <tr><th scope="row">Benchmarks</th><td>USD 50, 93, 120, 138 and 212 per MWh at long-run fuel prices; USD {{spot_ccgt}}, {{spot_fleet}} and {{spot_genset}} at late-2026 prices</td><td>Built from fuel prices, heat rates and a non-fuel adder, not from quoted tariffs. Long run: regulated gas at USD 4 per MMBtu, LNG at USD 12.5, diesel at USD 0.37 and 0.65 per litre. Late 2026: LNG in Asia and gas in Europe at USD 29 per MMBtu (October average) and diesel at USD 1.00 per litre</td><td><span class="pill warn">Spot prices checked; rest recalled</span></td></tr>
       <tr><th scope="row">Peak sales to the grid</th><td>Up to 50 MW above the firm 100 MW (100 MW tested) from 18:00 to 22:00, 19:00 to 23:00 in summer time; grid connection USD 60 per kW, 1% a year O&amp;M; paid the plant's own tariff, or a fixed USD 120, 200 or 260 per MWh</td><td>Egypt's evening peak runs on gas and oil-fired plant; whether EETC would buy extra peak energy from a private plant, and at what price, is not settled. The plant's own tariff is the conservative case</td><td><span class="pill warn">Assumed</span></td></tr>
-      <tr><th scope="row">Equipment lives</th><td>Plant costed over 25 years after a 2-year build. PV inverters replaced in year 14; modules topped up each year; battery cells topped up each year and replaced in year 20, battery inverters in year 15; electrolyser stacks every 80,000 h; LM6000 overhauls in its running cost. No value left at year 25; 2% of capex spent on decommissioning</td><td>Usual lives: PV modules 30 to 35 years, inverters 12 to 15, lithium-iron-phosphate cells 15 to 20 at one cycle a day, PEM or alkaline stacks 60,000 to 90,000 h. A 30-year life is tested separately</td><td><span class="pill warn">Recalled, not checked online</span></td></tr>
+      <tr><th scope="row">Life extension to 50 years</th><td>PV repowered in year 30 at USD {{pv_repower_kwdc}} per kWdc; wind repowered in year 30 at {{wind_repower_pct}} of its cost; LM6000 life extension in year 30 at {{gt_ext_pct}} of its cost; electrolyser balance of plant at {{ely_bop_pct}} in year 25; hydrogen store {{store_ref_pct}} and common facilities {{bop_ref_pct}} of capex in year 30; battery cells again in year 40; fixed O&amp;M {{fom_age_pct}} higher after year 25. Refurbishments only if 10 more years follow</td><td>{{life_basis}}</td><td><span class="pill warn">Recalled, not checked online</span></td></tr>
+      <tr><th scope="row">Equipment lives</th><td>Plant costed over 25 years after a 2-year build. PV inverters replaced in year 14; modules topped up each year; battery cells topped up each year and replaced in year 20, battery inverters in year 15; electrolyser stacks every 80,000 h; LM6000 overhauls in its running cost. No value left at year 25; 2% of capex spent on decommissioning</td><td>Usual lives: PV modules 30 to 35 years, inverters 12 to 15, lithium-iron-phosphate cells 15 to 20 at one cycle a day, PEM or alkaline stacks 60,000 to 90,000 h. Lives of 30 to 50 years are tested separately</td><td><span class="pill warn">Recalled, not checked online</span></td></tr>
       <tr><th scope="row">Finance</th><td>70% debt at 7.5% over 18 years; equity hurdle 14%; tax 22.5%; inflation 2.3%; 25-year life; tariff and hydrogen price indexed to inflation</td><td>The debt rate is 2.4 points over the 10-year US Treasury (5.08% on 3 December 2026), which only development-bank lending gives a B-rated country; commercial debt would cost 8.5% or more. 14% equity is the low end of Damodaran's range for Egypt, 14 to 19%. Tax depreciation is straight line over 20 years, a cautious stand-in for Egypt's 25% declining balance. Includes 2% of electricity revenue for land, 0.25% of revenue for health insurance, upfront and commitment fees, a six-month debt-service reserve held as a letter of credit, 45 days of receivables and 2% of capital cost for decommissioning</td><td><span class="pill warn">Tax checked; loan terms recalled</span></td></tr>
     </tbody>
   </table></div></div>
