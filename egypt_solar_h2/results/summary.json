@@ -1430,6 +1430,28 @@
     }
    }
   },
+  "L_lean_cavern_pv95_robust": {
+   "key": "cav_pv95",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "pv_yield_factor": 0.95
+   },
+   "basis": "CB1",
+   "code_rev": "c078a7d",
+   "assump_sig": "24e39dcaf484",
+   "lp_sig": "976cec708223",
+   "sizing_years": [
+    2013,
+    2005,
+    2009
+   ],
+   "regress": null
+  },
   "L_lean_cavern_robust": {
    "key": "cav",
    "tier": "main",
@@ -9145,6 +9167,104 @@
    },
    "tier": "support"
   },
+  "cav_pv95": {
+   "case": "L_lean_cavern_pv95_robust",
+   "key": "cav_pv95",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "pv_yield_factor": 0.95
+   },
+   "design": {
+    "pv_mwac": 444.336718,
+    "bess_mw": 244.623049,
+    "bess_mwh": 1533.003171,
+    "ely_mw": 19.284821,
+    "h2_store_t": 370.813137,
+    "gt_mw_iso": 50.0
+   },
+   "sizing_years": [
+    2013,
+    2005,
+    2009
+   ],
+   "lcoe": 82.127348,
+   "gross": 87.931457,
+   "tariff": 94.572875,
+   "h2_made_t": 2537.00892,
+   "h2_sold_t": 2292.322206,
+   "h2_sold_p90_t": 2089.856284,
+   "h2_sold_min_t": 1932.100699,
+   "h2_sold_max_t": 2625.381177,
+   "burned_t": 244.686714,
+   "diesel_burned_t": 0.0,
+   "own_h2_burned_t": 244.686714,
+   "h2_fuel_share": 1.0,
+   "diesel_ml": 0.0,
+   "tankers": 0.0,
+   "co2_kt": 0.0,
+   "diesel_displaced_ml": 7.6633,
+   "gt_hours": 70.210526,
+   "gt_mwh": 3058.278069,
+   "gt_starts": 13.473684,
+   "pv_curtail_share": 0.201082,
+   "pv_curtail_mwh": 276146.68473,
+   "wind_curtail_mwh": 0.0,
+   "gen_avail_mwh": 1373307.200018,
+   "bess_cycles": 347.891942,
+   "ely_flh": 6478.573449,
+   "wind_share": 0.0,
+   "wind_used_mwh": 0.0,
+   "pv_used_mwh": 1097160.515287,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "h2_train_t": 0.0,
+   "train_tpd": 0.0,
+   "train_short_years": 0,
+   "bess_out_mwh": 533319.450663,
+   "h2_to_gt_t": 244.686714,
+   "capex_m": 637.272561,
+   "capex_per_kw": 6372.725614,
+   "capex_parts": {
+    "PV": 257437585.91799,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 232631872.298939,
+    "Electrolyser + compression": 30986849.993675,
+    "H2 storage": 38193753.139721,
+    "LM6000 turbines": 78022500.0
+   },
+   "tariff_flat": 109.775081,
+   "bank_tariff": 94.572875,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.488166,
+   "min_dscr_power": 1.408893,
+   "avg_dscr_power": 1.547479,
+   "h2_rev_share": 0.057806,
+   "equity_m": 204.640721,
+   "debt_m": 477.495017,
+   "project_irr": 0.098811,
+   "irr_long": {
+    "CCGT on imported LNG": 0.135381,
+    "Thermal fleet at LNG parity": 0.211855,
+    "Diesel genset, import-parity diesel": 0.44614
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 79.002061,
+    "tariff": 91.447762,
+    "irr": {
+     "CCGT on imported LNG": 0.421503,
+     "Thermal fleet at LNG parity": 0.560835,
+     "Diesel genset, import-parity diesel": 0.659616
+    }
+   },
+   "tier": "support"
+  },
   "dsl_x25": {
    "case": "G_diesel_x25_robust",
    "key": "dsl_x25",
@@ -11575,6 +11695,14 @@
    "tariff_vs_diesel": 1.305717,
    "p_tariff": 2.834074,
    "lcoe_vs_diesel": 0.585192
+  },
+  "cav_pv95": {
+   "sold_t": 2292.322206,
+   "p90_t": 2089.856284,
+   "min_t": 1932.100699,
+   "price": 2.172969,
+   "G": 87.931457,
+   "N": 82.127348
   },
   "cav_x25": {
    "sold_t": 838.132654,

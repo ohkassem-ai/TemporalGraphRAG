@@ -28,3 +28,4 @@ L_lean_cavern_d120_robust        Optimal    361s  PV    429  BESS   1778 MWh  EL
 W_split_h2asmade_e20_robust      Optimal    414s  PV    334  BESS   1296 MWh  ELY    20  GT   50  obj/MWh   81.0
 W_bb_h2asmade_w078_robust        Optimal    482s  PV    312  BESS   1173 MWh  ELY     5  GT   50  obj/MWh   79.5
 L_diesel_turbine_pv95_robust     Optimal    212s  PV    382  BESS   1421 MWh  ELY     0  GT   50  obj/MWh   82.4
+L_lean_cavern_pv95_robust        Optimal    732s  PV    444  BESS   1533 MWh  ELY    19  GT   50  obj/MWh   92.0
