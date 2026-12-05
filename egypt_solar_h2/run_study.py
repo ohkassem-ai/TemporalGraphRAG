@@ -182,7 +182,8 @@ def cases() -> dict:
     # its wells, leaching plant and brine line are a fixed cost: priced at 100, like the lined rock cavern at Benban.
     # And a full-size cavern (2,500 t usable, the size of the Clemens Dome cavern in Texas) at 30 USD/kg, to see
     # what the plant does with seasonal storage once it has it.
-    c["W_rg_salt_100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0}, **R)
+    c["W_rg_salt_100_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0}, max_years=6,
+                                     hourly=True, **R)
     c["W_rg_salt_big_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT}, lower=dict(h2_store_t=2500.0), hourly=True, **R)
     # ---- hydrogen sold under a daily contract: the same tonnage every day of every weather year -----------------
     # The optimiser sizes the contract with the plant; the store carries hydrogen from the months it is made to the
@@ -241,9 +242,59 @@ def cases() -> dict:
     SPLIT = {"site": "benban", "allow_wind": True, "wind_site": "ras_ghareb", "wind_grid_charge_per_mwh": 5.0,
              "wind_grid_loss": 0.03}
     c["W_split_cavern_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT}, hourly=True, **R)
-    c["W_split_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **SPLIT}, **R)
+    c["W_split_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **SPLIT}, max_years=6,
+                                      hourly=True, **R)
     # the diesel twin of the Benban plant at the central wind level
     c["W_bb_diesel_w078_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **BB, "wind_speed_scale": 0.78}, **R)
+    # ================= the clean case matrix (basis CB1) ==================================================
+    # Benban wind at its central level, 0.78 of MERRA-2 (verify/wind/xcheck.py): set explicitly in every case
+    BB78 = {**BB, "wind_speed_scale": 0.78}
+    # ASM: the diesel-backed plant with an electrolyser whose hydrogen is sold in the hour it is made; its tank holds
+    # diesel only. Differs from L_diesel_turbine_robust only by the electrolyser the optimiser may add.
+    ASM = {**REC, "h2_store_per_kg": 5.0, "gt_fuel_delivery_m3_per_day": 100.0, "gt_fuel_buy_diesel_per_l": 0.65,
+           "h2_sell_as_made": True}
+    # HYBRID: hydrogen first: the plant's own hydrogen in a rock cavern does the turbine's routine duty; bought diesel in a
+    # separate tank is capped at a yearly tonnage (hydrogen-equivalent; the diesel plant burns about 1,285 t a year)
+    HYBRID = {**REC, "h2_store_per_kg": 100.0, "fuel_tank_separate": True, "diesel_tank_per_kg": 5.0,
+           "gt_fuel_buy_diesel_per_l": 0.65, "gt_fuel_delivery_m3_per_day": 100.0, "gt_fuel_buy_max_t_per_yr": 320.0}
+    D100 = {"diesel_price_per_l": 1.00}                      # hydrogen sold at late-2026 diesel parity (3.34 USD/kg)
+    D100B = {"diesel_price_per_l": 1.00, "gt_fuel_buy_diesel_per_l": 1.00}   # ... and diesel bought at 1.00
+    M6 = dict(max_years=6)
+    # priority 1
+    c["L_diesel_h2asmade_robust"] = dict(arch=ARCH_PBH, over=ASM, hourly=True, **R)
+    c["L_diesel_h2asmade_e20_robust"] = dict(arch=ARCH_PBH, over=ASM, fixed=dict(ely_mw=20.0), hourly=True, **R)
+    c["L_diesel_h2asmade_d100_robust"] = dict(arch=ARCH_PBH, over={**ASM, **D100B}, hourly=True, **R)
+    c["L_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over=HYBRID, hourly=True, **M6, **R)
+    # priority 2
+    c["W_split_cavern_no_sales_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, "h2_sale_cap_t": 0.0}, **M6, **R)
+    c["W_bb_cavern_w078_no_sales_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB78, "h2_sale_cap_t": 0.0}, **M6, **R)
+    c["W_split_h2asmade_robust"] = dict(arch=ARCH_PBH, over={**ASM, **SPLIT}, hourly=True, **M6, **R)
+    c["L_hybrid_cap130_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, "gt_fuel_buy_max_t_per_yr": 130.0}, **M6, **R)
+    c["L_hybrid_cap320_pipe_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, "h2_store_per_kg": 500.0}, **M6, **R)
+    c["L_hybrid_cap320_d100_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **D100B}, **M6, **R)
+    c["L_lean_cavern_d120_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "diesel_price_per_l": 1.20}, **R)
+    c["W_split_cavern_d100_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, **D100}, **M6, **R)
+    c["L_lean_cavern_e535_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "ely_kwh_per_kg": 53.5}, **R)
+    c["L_diesel_h2asmade_e20_e535_robust"] = dict(arch=ARCH_PBH, over={**ASM, "ely_kwh_per_kg": 53.5},
+                                                  fixed=dict(ely_mw=20.0), **R)
+    c["L_diesel_turbine_pv95_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, "pv_yield_factor": 0.95}, **R)
+    c["L_lean_cavern_pv95_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "pv_yield_factor": 0.95}, **R)
+    XC = {"export_mw_max": 50.0, "export_start_h": 0, "export_end_h": 24, "export_price_per_mwh": 25.0}
+    c["G_diesel_x25_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **XC}, **R)
+    c["G_cavern_x25_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **XC}, **R)
+    # priority 3
+    c["W_bb_diesel_w070_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **BB, "wind_speed_scale": 0.70},
+                                        **M6, **R)
+    c["W_bb_cavern_w078_d100_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB78, **D100}, **M6, **R)
+    c["L_lean_cavern_h400_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "diesel_price_per_l": 1.1965}, **R)  # 4.0 USD/kg
+    c["L_lean_cavern_band5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "h2_sale_daily": True, "h2_sale_band": 0.5},
+                                           fixed=dict(h2_sale_tpd=5.0), **M6, **R)
+    c["L_lean_cavern_s200_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "h2_store_per_kg": 200.0}, **R)
+    # priority 4, if cores are free
+    c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
+    c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)
+    c["P_split_cavern_p120_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, "export_mw_max": 50.0,
+                                                                "export_price_per_mwh": 120.0}, **M6, **R)
     c["P_split_cavern_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, **XP}, export_guess=85.0, **R)
     # cheaper wind: USD 850 per kW, near the 802 of the 900 MW Shadwan farm (not yet approved)
     c["W_bb_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_capex_per_kw": 850.0}, **R)
@@ -298,6 +349,31 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0, start
         years = [worst] + years            # the design year stays last: it is the one reported as res["annual"]
 
 
+CODE_REV = None
+
+
+def stamps(A, spec: dict) -> dict:
+    """Provenance of a run: the code it ran on, its full input book and the LP prices the optimiser saw, so that the
+    report can tell results on the clean basis (CB1) from older ones."""
+    import dataclasses
+    import hashlib
+    import subprocess
+    global CODE_REV
+    if CODE_REV is None:
+        try:
+            CODE_REV = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                                      cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip() or "unknown"
+        except OSError:
+            CODE_REV = "unknown"
+    md5 = lambda o: hashlib.md5(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    tech, costs = M.lp_inputs(A)
+    lp = dict(cap={k: round(v, 3) for k, v in costs.cap.items()},
+              var={k: (round(v, 4) if isinstance(v, float) else v) for k, v in dataclasses.asdict(costs).items() if k != "cap"},
+              tech=dataclasses.asdict(tech))
+    return dict(basis="CB1", code_rev=CODE_REV, assump_sig=md5(dataclasses.asdict(A)), lp_sig=md5(lp),
+                max_years=spec.get("max_years", 4) if spec.get("robust") else None)
+
+
 def run_case(name: str, spec: dict) -> dict:
     t0 = time.time()
     A = BASE.with_(**spec.get("over", {}))
@@ -325,7 +401,7 @@ def run_case(name: str, spec: dict) -> dict:
     else:
         r = M.optimise(A, spec["arch"], spec.get("year", DESIGN_YEAR), lower=spec.get("lower"), fixed=spec.get("fixed"))
     out = dict(name=name, arch=spec["arch"], over=spec.get("over", {}), status=r.get("status"),
-               seconds=round(time.time() - t0, 1))
+               seconds=round(time.time() - t0, 1), stamps=stamps(A, spec))
     for k in ("robust_trail", "robust_years", "robust_validation", "robust_ok"):
         if k in r:
             out[k] = r[k]

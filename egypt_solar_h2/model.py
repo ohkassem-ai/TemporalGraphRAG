@@ -369,8 +369,9 @@ def optimise(A: Assumptions, arch: str, year, source: str = "pvgis", fixed: dict
         fx["wind_mw"] = 0.0
     fx.update(fixed or {})
     up = {"pv_mwac": A.pv_max_mwac, "wind_mw": A.wind_max_mw, "grid_x_mw": A.export_mw_max, **(upper or {})}
+    # a sizing LP over several weather years can take more than an hour when the machine is shared
     kw = dict(upper=up, lower=lower or {}, max_unserved_frac=A.max_unserved_frac, weights=scenario_weights(year, probs),
-              **sale_kw(A))
+              time_limit=5400.0, **sale_kw(A))
     if A.gt_units is not None and "gt_mw_iso" not in fx:
         fx["gt_mw_iso"] = A.gt_units * A.gt_unit_mw_iso
     res = O.solve_design(prof, tech, costs, fixed=fx, **kw)

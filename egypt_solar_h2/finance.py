@@ -500,9 +500,10 @@ def extension_price(s_long: Streams, fin_long: Fin, s_short: Streams, fin_short:
                          lambda p: npv(extension_cf(s_long, fin_long, s_short, fin_short, first_tariff, p), r))
 
 
-def lender_case(s: Streams, fin: Fin, tariff: float) -> dict:
-    """Debt cover when lenders give hydrogen sales no credit: same plant, same debt, electricity revenue only."""
-    cf = cashflows(replace(s, h2_t=0.0), fin, tariff)
+def lender_case(s: Streams, fin: Fin, tariff: float, contracted_exports: bool = False) -> dict:
+    """Debt cover when lenders give hydrogen sales and uncontracted exports no credit: same plant, same debt, revenue
+    from the firm power contract only."""
+    cf = cashflows(replace(s, h2_t=0.0, export_mwh=s.export_mwh if contracted_exports else 0.0), fin, tariff)
     n = min(fin.debt_tenor, fin.life)
     d = cf["dscr"][:n]
     ok = np.isfinite(d).any()
