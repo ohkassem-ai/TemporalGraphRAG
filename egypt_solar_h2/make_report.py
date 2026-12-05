@@ -2035,8 +2035,27 @@ def _rank_vals(key):
 _rk = [(v, lab, note) for key, lab, note in RANK if (v := _rank_vals(key))]
 
 
+TXT_LABEL = {   # how a plant is named in running text
+    DIESEL: "a plant of PV, a battery and one LM6000 on diesel",
+    PD: "a plant of PV, a battery and one LM6000 on diesel that also sells up to 50 MW more at the evening peak",
+    PD100: "a plant of PV, a battery and one LM6000 on diesel that also sells up to 100 MW more at the evening peak",
+    CAV: "the hydrogen plant with a rock-cavern store, selling its spare hydrogen",
+    PC: "the rock-cavern hydrogen plant, also selling up to 50 MW more at the evening peak",
+    CAV_NS: "the rock-cavern hydrogen plant selling nothing but power",
+    PCNS: "the rock-cavern hydrogen plant selling no hydrogen but up to 50 MW more at the evening peak",
+    REF: "the hydrogen plant with a steel-tube store",
+    "W_rg_salt_robust": "the Ras Ghareb hydrogen plant with wind and a salt cavern",
+    PRG: "the Ras Ghareb hydrogen plant with wind and a salt cavern, also selling up to 50 MW more at the peak",
+    "W_split_cavern_robust": "the rock-cavern hydrogen plant at Benban with wind from the Gulf of Suez carried over the grid",
+    "P_split_cavern_own_robust": ("the rock-cavern hydrogen plant at Benban with Gulf of Suez wind carried over the grid, "
+                                  "also selling up to 50 MW more at the peak"),
+}
+
+
 def _full_label(n, lab):
     """A "Same, ..." row's label written out in full from the row it follows in RANK."""
+    if n in TXT_LABEL:
+        return TXT_LABEL[n]
     if not lab.startswith("Same"):
         return lab
     keys = [k for k, _, _ in RANK]
@@ -2082,6 +2101,7 @@ if _ok:
         hb = _h2best[0]
         lab = _full_label(hb[0]["n"], hb[1])
         lab = lab[0].lower() + lab[1:] if lab.split()[0] not in ("PV", "LM6000", "Benban", "Ras") else lab
+        F["best_h2_tile"] = (TXT_LABEL.get(hb[0]["n"], lab)).replace("the ", "", 1)
         F["best_h2_label"], F["best_h2_lcoe_kwh"], F["best_h2_tariff_kwh"] = lab, kwh(hb[0]["lcoe"]), kwh(hb[0]["tariff"])
 if DIESEL in L30 and DIESEL in C:
     F["life30_gain"] = f"{lc_all(DIESEL) - L30[DIESEL]['lcoe']:.1f}"
@@ -2285,6 +2305,26 @@ if _best_mix and _best_meas:
 F["mix_title"] = ("Night wind cuts the battery and the LCOE; Gulf of Suez wind adds little to a firm plant"
                   if "mx_split_gain" in F and "mx_bbw_gain" in F and float(F["mx_bbw_gain"]) > 2 * max(float(F["mx_split_gain"]), 0.0)
                   else "The best mix of wind and solar for the hydrogen plant")
+
+# ---- the opening paragraph and the first tiles: lowest LCOE first ----
+_lev = []
+if DIESEL in C and PD in C and lc_all(DIESEL) - lc_all(PD) >= 0.5:
+    _lev.append(f"selling up to 50 MW more into the evening peak at the plant's own tariff, which takes USD "
+                f"{lc_all(DIESEL) - lc_all(PD):.1f} per MWh off the diesel-backed plant")
+if "mx_bbw_gain" in F and float(F["mx_bbw_gain"]) >= 0.5:
+    _lev.append(f"adding wind that blows at night, USD {F['mx_bbw_gain']} off the hydrogen plant at Benban if its wind "
+                f"is confirmed" + (f", and USD {_lc(CAV) - _lc(BB850):.1f} if wind costs USD 850 per kW" if BB850 in C else ""))
+if "life30_gain" in F:
+    _lev.append(f"a 30-year life, USD {F['life30_gain']} off")
+if "best_label" in F and F["best_label"]:
+    F["best_h2_label_cap"] = F.get("best_h2_label", "")[:1].upper() + F.get("best_h2_label", "")[1:]
+    P("lede_0",
+      "Ranked by levelised cost, the cheapest way to hold a firm 100 MW at Benban is {best_label}: USD {best_lcoe_kwh} "
+      "per kWh at the {wacc} cost of capital, or USD {best_tariff_kwh} as a tariff that gives a 14% equity return. "
+      "Without diesel the cheapest is {best_h2_label}, at USD {best_h2_lcoe_kwh} per kWh. "
+      + ("The operating choices that lower the LCOE most are "
+         + ("; ".join(_lev[:-1]) + "; and " + _lev[-1] if len(_lev) > 1 else _lev[0]) + "." if _lev else ""))
+F.setdefault("lede_0", "")
 for k in ("mix_paragraph_1", "mix_paragraph_2", "mix_paragraph_3", "mix_paragraph_4"):
     F.setdefault(k, "")
 T.setdefault("design_mix", "")

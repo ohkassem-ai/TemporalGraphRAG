@@ -2,6 +2,7 @@
 <header class="prose">
   <p class="kicker">Design study · Benban, Aswan · December 2026</p>
   <h1>100 MW of round-the-clock solar power at Benban</h1>
+  <p class="lede">{{lede_0}}</p>
   <p class="lede">{{lede_1}}</p>
   <p class="lede">{{lede_2}}</p>
   <p class="lede">{{lede_3}}</p>
@@ -9,10 +10,10 @@
 
 <section aria-label="Headline figures">
   <div class="tiles">
-    <div class="tile"><span class="label">Lowest-cost firm plant: PV, battery and one LM6000 on diesel</span><span class="value">${{dsl_tariff_kwh}}/kWh</span><span class="note">tariff for a 14% equity return, 2026 prices rising with inflation; ${{dsl_flat_kwh}} if fixed for 25 years</span></div>
-    <div class="tile"><span class="label">No diesel: PV, battery, electrolyser and one LM6000 on the plant's own hydrogen</span><span class="value">${{rec_tariff_kwh}}/kWh</span><span class="note">same basis, hydrogen kept in steel tubes, the turbine running {{v_rec_gt_h_mean}} hours a year and spare hydrogen sold at USD {{h2_price}}/kg; ${{cav_tariff_kwh}} with a rock-cavern store</span></div>
-    <div class="tile"><span class="label">PV and battery with no turbine</span><span class="value">${{pvb_tariff_kwh}}/kWh</span><span class="note">same basis; ${{free_tariff_kwh}} with an electrolyser selling hydrogen</span></div>
-    <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">${{dsl_lcoe_kwh}} to {{rec_lcoe_kwh}}</span><span class="note">per kWh in 2026 prices at an {{wacc}} weighted average cost of capital (WACC), diesel-backed plant to hydrogen plant</span></div>
+    <div class="tile"><span class="label">Lowest LCOE for a firm 100 MW: {{best_label}}</span><span class="value">${{best_lcoe_kwh}}/kWh</span><span class="note">levelised over 25 years at an {{wacc}} weighted average cost of capital (WACC), 2026 prices, over every kWh sold; ${{best_tariff_kwh}} as a tariff for a 14% equity return</span></div>
+    <div class="tile"><span class="label">Lowest LCOE with no diesel: {{best_h2_tile}}</span><span class="value">${{best_h2_lcoe_kwh}}/kWh</span><span class="note">same basis; ${{best_h2_tariff_kwh}} as a tariff. With the hydrogen in steel tubes, which are proven, the tariff is ${{rec_tariff_kwh}}</span></div>
+    <div class="tile"><span class="label">Firm 100 MW only: PV, battery and one LM6000 on diesel</span><span class="value">${{dsl_tariff_kwh}}/kWh</span><span class="note">tariff for a 14% equity return, 2026 prices rising with inflation; LCOE ${{dsl_lcoe_kwh}}; ${{dsl_flat_kwh}} if the tariff is fixed for 25 years</span></div>
+    <div class="tile"><span class="label">PV and battery with no turbine</span><span class="value">${{pvb_tariff_kwh}}/kWh</span><span class="note">tariff, same basis; ${{free_tariff_kwh}} with an electrolyser selling hydrogen</span></div>
     <div class="tile"><span class="label">Capital cost</span><span class="value">${{dsl_capex_bn}} to {{rec_capex_bn}} bn</span><span class="note">USD {{dsl_capex_per_kw}} to {{rec_capex_per_kw}} per firm kW, diesel-backed plant to hydrogen plant</span></div>
     <div class="tile"><span class="label">Equity IRR if paid the long-run cost of LNG power</span><span class="value">{{dsl_eq_lng}}</span><span class="note">diesel-backed plant at USD {{bm_lng_kwh}}/kWh, against a 14% hurdle; the hydrogen plant earns {{rec_eq_lng}} there, or {{cav_eq_lng}} with a rock cavern. At the late-2026 LNG cost of USD {{spot_ccgt_kwh}} the diesel-backed plant earns {{dsl100_eq_spot}}</span></div>
   </div>
