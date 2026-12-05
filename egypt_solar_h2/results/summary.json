@@ -17154,6 +17154,43 @@
    "concessional_vs": "spd",
    "concessional_rate": 0.071015
   },
+  "sphyb": {
+   "tariff": 87.503901,
+   "bank_tariff_130": 87.503901,
+   "gearing_130": 0.7,
+   "bank_tariff_140": 87.503901,
+   "gearing_140": 0.7,
+   "min_dscr_power": 1.404072,
+   "dscr_profile": [
+    1.426521,
+    1.404072,
+    1.424312,
+    1.44476,
+    1.465402,
+    1.486222,
+    1.5072,
+    1.528318,
+    1.549553,
+    1.57088,
+    1.59227,
+    1.613694,
+    1.635118,
+    1.419922,
+    1.509797,
+    1.699003,
+    1.72002,
+    1.740814
+   ],
+   "worst_year": 2019,
+   "min_dscr_worst": 1.395668,
+   "min_dscr_downside": 1.250757,
+   "equity_irr_downside": 0.104508,
+   "min_dscr_downside_pt": 1.267993,
+   "equity_irr_downside_pt": 0.10758,
+   "h2_rev_share": 0.06164,
+   "concessional_vs": "spd",
+   "concessional_rate": 0.058151
+  },
   "spc": {
    "tariff": 92.498931,
    "bank_tariff_130": 92.498931,
@@ -18336,6 +18373,29 @@
    "abated_t": 21877.884252,
    "abatement_long": 50.040711,
    "abatement_spot": -84.018915
+  },
+  "sphyb": {
+   "diesel_ml": 0.38253,
+   "tankers": 11.591829,
+   "displaced_ml": 7.591689,
+   "net_diesel_ml": -7.209158,
+   "co2_kt": 1.025181,
+   "net_co2_kt": -19.320544,
+   "lng_avoided_mmbtu": 7358400.0,
+   "saving_long": {
+    "CCGT on imported LNG": 4814582.615376,
+    "Thermal fleet at LNG parity": 28466582.615376,
+    "Diesel genset, import-parity diesel": 109058582.615376
+   },
+   "saving_spot": {
+    "CCGT on imported LNG": 99874245.554066,
+    "Thermal fleet at LNG parity": 152434245.554066,
+    "Diesel genset, import-parity diesel": 192160621.270689
+   },
+   "abatement_vs": "spd",
+   "abated_t": 39278.846396,
+   "abatement_long": 128.295863,
+   "abatement_spot": -6.407528
   },
   "spc": {
    "diesel_ml": 0.0,

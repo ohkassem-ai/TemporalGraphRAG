@@ -1219,7 +1219,7 @@ def main():
     S["train_battery"] = train_and_battery(cases, R)
     S["regret"] = regret(cases, R, ST)
     fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb",
-                            "rgs", "spd", "spa20", "spc", "pvb") if k in R]
+                            "rgs", "spd", "spa20", "sphyb", "spc", "pvb") if k in R]
     S["lender"] = lender(cases, R, fin_keys)
     S["tornado"] = {k: tornado(cases, R, ST, k) for k in ("dsl", "asm20", "hyb", "cav", "bba20", "bbhyb", "bbc", "rgs", "spc")
                     if k in R}
