@@ -58,6 +58,8 @@ LABEL = {
     "rghyb": "Ras Ghareb: PV + wind on one site, hydrogen-first hybrid in a salt cavern, diesel capped at 320 t a year",
     "rgs": "Ras Ghareb: PV + wind on one site + battery + LM6000 on hydrogen in a salt cavern (100 USD/kg)",
     "rgs_ns": "Ras Ghareb salt cavern, no hydrogen sales",
+    "u_ph1_gx": "Phase 1 (Benban PV, diesel-backed + 20 MW electrolyser): every MWh used, surplus to the grid or hydrogen",
+    "u_bba20_gx": "Phase 1 with Benban wind: every MWh used, surplus to the grid or hydrogen",
     "u_dsl_gx": "Benban PV only, diesel-backed: every MWh used, surplus to the grid or hydrogen",
     "u_dsl_h2": "Benban PV only, diesel-backed: every MWh used, surplus to hydrogen only",
     "u_dsl_best": "Benban PV only, diesel-backed: grid or hydrogen, surplus left if it does not pay",
@@ -83,6 +85,7 @@ SHORT = {
     "rgs": "Ras Ghareb, salt cavern", "rgs60": "Ras Ghareb, salt 60", "rgs30": "Ras Ghareb, salt 30", "dsl2": "Diesel-backed, two LM6000",
     "bbc89": "Benban wind 0.89, hydrogen", "bbd89": "Benban wind 0.89, diesel", "bbc70": "Benban wind 0.70, hydrogen",
     "bbd70": "Benban wind 0.70, diesel", "u_dsl_gx": "Diesel-backed, every MWh used (grid)",
+    "u_ph1_gx": "Phase 1, every MWh used (grid)", "u_bba20_gx": "Phase 1 + wind, every MWh used (grid)",
     "u_dsl_h2": "Diesel-backed, every MWh used (H2 only)", "u_dsl_best": "Diesel-backed, best use of surplus",
     "u_hyb_gx": "Hybrid, every MWh used (grid)", "u_hyb_h2": "Hybrid, every MWh used (H2 only)",
     "u_bbd_gx": "Benban wind, diesel, every MWh used (grid)", "u_bbd_h2": "Benban wind, diesel, every MWh used (H2 only)",
@@ -207,7 +210,7 @@ DEC_GROUPS = [("Benban, PV only", ("dsl", "asm", "asm20", "hyb", "hyb130", "cav"
               ("Ras Ghareb PV + Ras Ghareb wind on one site, salt cavern", ("rgd", "rga20", "rghyb", "rgs")),
               ("Alternative: Benban PV + Ras Ghareb wind wheeled over the grid", ("spd", "spa20", "spc")),
               ("Every MWh used: surplus sold to the grid at 80 USD/MWh or as hydrogen (not contracted)",
-               ("u_dsl_gx", "u_bbd_gx", "u_hyb_gx", "u_bbc_gx"))]
+               ("u_ph1_gx", "u_bba20_gx", "u_dsl_gx", "u_bbd_gx", "u_hyb_gx", "u_bbc_gx"))]
 DEC = [k for _, ks in DEC_GROUPS for k in ks if k in P]
 PH1W = "bba20" if has("bba20") else None     # phase 1 with co-located wind, if the mast confirms it
 DEC_FIRM = [k for k in DEC if not k.startswith("u_")]   # the plants paid for firm power alone
@@ -558,6 +561,7 @@ _ush = [(P[k]["pv_curtail_mwh"] + P[k].get("wind_curtail_mwh", 0.0)) / P[k]["gen
         for k in ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rgs") if k in P and P[k].get("gen_avail_mwh")]
 F["unused_lo"], F["unused_hi"] = (pct(min(_ush))[:-1], pct(max(_ush))) if _ush else ("n/a", "n/a")
 F["h2_per_mwh"] = n0(H2L * 1000.0 / (B["ely_kwh_per_kg"] + B["h2_comp_kwh_per_kg"]))
+F["h2_grid_parity"] = num(80.0 * (B["ely_kwh_per_kg"] + B["h2_comp_kwh_per_kg"]) / 1000.0, 1)   # USD/kg that earns 80/MWh
 MU = S.get("monthly_unused", {})
 MU_SHOW = (("dsl", "Benban PV only, diesel-backed", 1), ("asm20", "Benban PV only, + 20 MW H2 sales", 3),
            ("hyb", "Benban PV only, hydrogen-first hybrid", 7), ("bba20", "Benban PV + wind, + 20 MW H2 sales", 2))
@@ -603,6 +607,13 @@ F.update(
     fu_rgd_gx_lcoe=fu("u_rgd_gx", "lcoe"), fu_rgd_gx_dl=fu("u_rgd_gx", "d_lcoe", signed),
     fu_dsl_h2_flh=n0(P["u_dsl_h2"]["ely_flh"]) if has("u_dsl_h2") else "n/a",
 )
+for _k, _t, _b in (("u_ph1_gx", "fu_ph1", PH1), ("u_bba20_gx", "fu_bba20", "bba20")):
+    _r = _fu.get(_k)
+    F.update({f"{_t}_lcoe": fu(_k, "lcoe"), f"{_t}_dl": fu(_k, "d_lcoe", signed), f"{_t}_export": fu(_k, "export_gwh", n0),
+              f"{_t}_grid": fu(_k, "grid_mw", n0), f"{_t}_bank": fu(_k, "bank_tariff"), f"{_t}_tariff": fu(_k, "tariff"),
+              f"{_t}_unpaid": fu(_k, "tariff_unpaid"), f"{_t}_sold": fu(_k, "h2_sold_t", kt),
+              f"{_t}_unpaid_dt": signed(_r["tariff_unpaid"] - P[_b]["tariff"]) if _r and _b in P else "n/a",
+              f"{_t}_bank_dt": signed(_r["bank_tariff"] - P[_b]["tariff"]) if _r and _b in P else "n/a"})
 _gx = [r["bank_gearing"] for r in P.values() if r.get("export_mwh", 0.0) > 0 and r.get("bank_constrained")]
 F["gx_gear_lo"], F["gx_gear_hi"] = (pct(min(_gx))[:-1], pct(max(_gx))) if _gx else ("n/a", "n/a")
 

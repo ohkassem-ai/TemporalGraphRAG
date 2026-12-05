@@ -293,10 +293,10 @@ P = dict(
     u_dsl_h2="U_diesel_h2_robust", u_dsl_gx="U_diesel_gx_robust", u_dsl_best="U_diesel_best_robust",
     u_hyb_h2="U_hybrid_h2_robust", u_hyb_gx="U_hybrid_gx_robust", u_bbd_h2="U_bb_diesel_h2_robust",
     u_bbd_gx="U_bb_diesel_gx_robust", u_bbc_h2="U_bb_cavern_h2_robust", u_bbc_gx="U_bb_cavern_gx_robust",
-    u_rgd_gx="U_rg_diesel_gx_robust",
+    u_rgd_gx="U_rg_diesel_gx_robust", u_ph1_gx="U_ph1_gx_robust", u_bba20_gx="U_bb_ph1_gx_robust",
 )
 # each base plant and its full-use variants
-FULL_USE = (("dsl", ("u_dsl_h2", "u_dsl_gx", "u_dsl_best")), ("hyb", ("u_hyb_h2", "u_hyb_gx")),
+FULL_USE = (("asm20", ("u_ph1_gx",)), ("bba20", ("u_bba20_gx",)), ("dsl", ("u_dsl_h2", "u_dsl_gx", "u_dsl_best")), ("hyb", ("u_hyb_h2", "u_hyb_gx")),
             ("bbd", ("u_bbd_h2", "u_bbd_gx")), ("bbc", ("u_bbc_h2", "u_bbc_gx")), ("rgd", ("u_rgd_gx",)))
 KEY = {v: k for k, v in P.items()}
 # the decision table: plants a buyer could sign for (each must be robust); the rest support them
