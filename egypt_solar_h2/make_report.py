@@ -1417,10 +1417,19 @@ if WS:
         D["wind"][key + "_range"] = [5 * math.floor(min(ys) / 5) - 5, 5 * math.ceil(max(ys) / 5) + 5] if ys else [60, 140]
 
     # the cavern through the year: monthly hydrogen made, burned and sold, and the level at month end
-    CAV_VIEWS = [("rg_daily", "W_rg_salt_daily_robust", "Ras Ghareb, daily contract"),
+    def _contract_view(free, forced, site):
+        """The daily-contract plant to chart: the optimiser's own choice if it signed one, else the fixed-size case."""
+        for n in (free, forced):
+            t = C[n]["design"].get("h2_sale_tpd", 0.0) if n in C else 0.0
+            if t >= 0.5:
+                return n, f"{site}, {t:,.0f} t a day contract"
+        return free, f"{site}, daily contract"
+
+    CAV_VIEWS = [("rg_daily",) + _contract_view("W_rg_salt_daily_robust", "W_rg_salt_daily5_robust", "Ras Ghareb"),
                  ("rg_free", RGS, "Ras Ghareb, sold as made"),
-                 ("bb_daily", "W_bb_cavern_daily_robust", "Benban with wind, daily contract"),
+                 ("bb_daily",) + _contract_view("W_bb_cavern_daily_robust", "W_bb_cavern_daily10_robust", "Benban with wind"),
                  ("bb_free", BBW, "Benban with wind, sold as made"),
+                 ("rg_ns", RGS_NS, "Ras Ghareb, no sales: all burned in the LM6000"),
                  ("rg_big", RGBIG, "Ras Ghareb, full-size cavern")]
     views = {}
     for key, cav_case, lab in CAV_VIEWS:

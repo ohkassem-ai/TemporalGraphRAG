@@ -4862,7 +4862,7 @@
  "h2_gross_spot": "63",
  "ely_cap_mwh": "27",
  "h2_kg_per_mwh": "19.7",
- "cavern_buttons": "<button class=\"seg\" type=\"button\" data-cavern=\"rg_free\" aria-pressed=\"true\">Ras Ghareb, sold as made</button><button class=\"seg\" type=\"button\" data-cavern=\"bb_free\" aria-pressed=\"false\">Benban with wind, sold as made</button>",
+ "cavern_buttons": "<button class=\"seg\" type=\"button\" data-cavern=\"rg_free\" aria-pressed=\"true\">Ras Ghareb, sold as made</button><button class=\"seg\" type=\"button\" data-cavern=\"bb_free\" aria-pressed=\"false\">Benban with wind, sold as made</button><button class=\"seg\" type=\"button\" data-cavern=\"rg_ns\" aria-pressed=\"false\">Ras Ghareb, no sales: all burned in the LM6000</button>",
  "bbw_gain": "6.4",
  "bbw_bess_cut": "32%",
  "bbw_h2_ratio": "2.0",
