@@ -473,11 +473,14 @@ F["wf_ely"] = num(wf.get("Electrolyser and compressors", 0.0))
 F["wf_pvb"] = num(wf.get("PV", 0.0) + wf.get("Battery", 0.0))
 F["wf_fuel"] = num(-wf.get("Diesel fuel", 0.0))
 F["wf_credit"] = num(-wf.get("Hydrogen sales credit", 0.0))
-# everything the text does not name (turbine, variable O&M, any 'Other' step, steps too small to draw), so that the
-# named items and this one add up to the LCOE gap
+# everything the text does not name (turbine, variable O&M, any 'Other' step, steps too small to draw), taken from the
+# printed gap less the printed named items so that the items in the text add up to the gap it states ({{cav_dl}})
 _WF_NAMED = ("Hydrogen store", "Electrolyser and compressors", "PV", "Battery", "Diesel fuel", "Hydrogen sales credit")
-F["wf_other"] = (signed((_wf["lcoe_b"] - _wf["lcoe_a"]) - sum(v for n, v in wf.items() if n in _WF_NAMED))
-                 if "lcoe_a" in _wf and "lcoe_b" in _wf else signed(sum(v for n, v in wf.items() if n not in _WF_NAMED)))
+_wf_printed = (round(wf.get("Hydrogen store", 0.0), 1) + round(wf.get("Electrolyser and compressors", 0.0), 1)
+               + round(wf.get("PV", 0.0) + wf.get("Battery", 0.0), 1) + round(wf.get("Diesel fuel", 0.0), 1)
+               + round(wf.get("Hydrogen sales credit", 0.0), 1))
+F["wf_other"] = (signed(round(_wf["lcoe_b"] - _wf["lcoe_a"], 1) - _wf_printed) if "lcoe_a" in _wf and "lcoe_b" in _wf
+                 else signed(sum(v for n, v in wf.items() if n not in _WF_NAMED)))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # diesel-price chart
@@ -859,26 +862,50 @@ D["tornado"] = {k: dict(base=v["base"], label=SHORT[k], rows=[dict(label=r["labe
                 for k, v in S["tornado"].items()}
 D["tornado_order"] = [k for k in ("dsl", PH1, "bba20", PH2, "bbhyb", "cav", "bbc") if k in D["tornado"]]
 RG = S["regret"]
+_RG_STATES = [s_["key"] for s_ in RG.get("states", [])]
+# regret on the tariff (14% equity return), if report_data has built it: the largest per design, and the regret matrix
+_MRT, _RGT, _TT = RG.get("max_regret_tariff", {}), RG.get("regret_tariff", {}), RG.get("tariff", {})
 if RG.get("complete"):
     st_lab = {s["key"]: s["label"] for s in RG["states"]}
     rows = []
     for k in RG["cands"]:
         rows.append(dict(cls="rec" if k == RG.get("choice") else "", cells=[esc(LABEL[k])] + [
             f'{num(RG["lcoe"][k][s])} <span class="flag">({signed(RG["regret"][k][s])})</span>' for s in RG["complete"]] +
-            [num(RG["max_regret"][k])]))
-    F["table_regret"] = table(["Design, held fixed"] + [st_lab[s] for s in RG["complete"]] + ["Largest regret"], rows)
+            [num(RG["max_regret"][k]), num(_MRT.get(k))]))
+    F["table_regret"] = table(["Design, held fixed"] + [st_lab[s] for s in RG["complete"]] +
+                              ["Largest regret", "Largest regret<br>on the tariff"], rows)
     F["regret_choice"] = LABEL.get(RG["choice"], "")
     F["regret_states"] = "; ".join(st_lab[s_] for s_ in RG["complete"])
     _pend = [st_lab[s_["key"]] for s_ in RG["states"] if s_["key"] not in RG["complete"]]
     F["regret_pending"] = ("still running: " + "; ".join(_pend)) if _pend else "every state has been run"
     F["regret_ph1"] = num(RG["max_regret"].get(PH1))
+    F["regret_ph1w"] = num(RG["max_regret"].get(PH1W))
     F["regret_dsl"] = num(RG["max_regret"].get("dsl"))
     F["regret_ph2"] = num(RG["max_regret"].get(PH2))
     F["regret_cav"] = num(RG["max_regret"].get("cav"))
+    # every design's largest regret, and its regret in each state (LCOE)
+    for k in RG["cands"]:
+        F[f"regret_{k}"] = num(RG["max_regret"].get(k))
+        for s_ in dict.fromkeys(_RG_STATES + list(RG["complete"])):
+            F[f"rgt_{k}_{s_}"] = signed(RG["regret"][k][s_]) if s_ in RG["complete"] and RG["regret"].get(k, {}).get(s_) is not None else "n/a"
 else:
     F["table_regret"] = '<p class="meta">The stress re-dispatch behind this table had not finished when this page was built.</p>'
     F["regret_choice"] = F["regret_ph1"] = F["regret_dsl"] = F["regret_ph2"] = F["regret_cav"] = F["regret_states"] = "n/a"
-    F["regret_pending"] = "n/a"
+    F["regret_pending"] = F["regret_ph1w"] = "n/a"
+    for k in RG.get("cands", []):
+        F[f"regret_{k}"] = "n/a"
+        for s_ in _RG_STATES:
+            F[f"rgt_{k}_{s_}"] = "n/a"
+# on the tariff: the all-hydrogen plant with Benban wind at 1.20 USD/L, and the design with the lowest tariff at long-run
+# prices (its label)
+F["rgt_tariff_bbc_d120"] = signed(_RGT.get("bbc", {}).get("d120"))
+_tb = [k for k in _TT if _TT[k].get("base") is not None]
+F["rgt_tariff_best_base"] = LABEL.get(min(_tb, key=lambda k: _TT[k]["base"]), "n/a") if _tb else "n/a"
+# the wind gate: the Benban wind level at which phase 1 with wind, its 0.78 design held fixed, matches phase 1 on solar
+# alone on the LCOE, interpolated between the low-wind (0.70) and central (0.78) runs
+_rl = RG.get("lcoe", {})
+_a, _b, _s = _rl.get("bba20", {}).get("wlo"), _rl.get("bba20", {}).get("base"), _rl.get(PH1, {}).get("base")
+F["wind_gate"] = num(0.70 + 0.08 * (_a - _s) / (_a - _b), 2) if None not in (_a, _b, _s) and _a > _s > _b else "n/a"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # value to Egypt
@@ -888,6 +915,13 @@ _imk = [k for k in IM if k != "pvb"]
 _sl = [IM[k]["saving_long"]["CCGT on imported LNG"] / 1e6 for k in _imk]
 _ss = [IM[k]["saving_spot"]["CCGT on imported LNG"] / 1e6 for k in _imk]
 F.update(save_long_max=n0(max(_sl)), save_spot_lo=n0(min(_ss)), save_spot_hi=n0(max(_ss)))
+
+
+def sv(x):
+    """A state saving in USD m/yr: whole millions, one decimal below 1 so that a small loss does not print as '-0'."""
+    return "0" if abs(x) < 0.05 else num(x, 1) if abs(x) < 1.0 else num(x, 0)
+
+
 F["table_imports"] = table(
     ["Plant", "Diesel burned<br>ML/yr", "Tanker loads<br>a year", "Diesel replaced by<br>hydrogen sold, ML/yr",
      "Net CO2<br>kt/yr", "Abatement cost vs same-site<br>diesel plant, USD/t, long run", "Same, late-2026<br>prices",
@@ -896,7 +930,7 @@ F["table_imports"] = table(
       esc(LABEL[k]), num(IM[k]["diesel_ml"], 2), n0(IM[k]["tankers"]), num(IM[k]["displaced_ml"], 2), num(IM[k]["net_co2_kt"], 1),
       n0(IM[k].get("abatement_long")) if IM[k].get("abatement_long") is not None else "–",
       n0(IM[k].get("abatement_spot")) if IM[k].get("abatement_spot") is not None else "–",
-      num(IM[k]["saving_long"]["CCGT on imported LNG"] / 1e6, 0), num(IM[k]["saving_spot"]["CCGT on imported LNG"] / 1e6, 0)]))
+      sv(IM[k]["saving_long"]["CCGT on imported LNG"] / 1e6), sv(IM[k]["saving_spot"]["CCGT on imported LNG"] / 1e6)]))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # design and capex
@@ -907,12 +941,12 @@ def design_row(k):
     return [esc(LABEL[k]), n0(d.get("pv_mwac", 0)), n0(d.get("wind_mw", 0)) if d.get("wind_mw") else "–",
             f'{n0(d.get("bess_mw", 0))} / {num(d.get("bess_mwh", 0) / 1000, 2)}', n0(d.get("ely_mw", 0)) if d.get("ely_mw") else "–",
             n0(d.get("h2_store_t", 0)) if d.get("h2_store_t") else "–", n0(d.get("fuel_tank_t", 0)) if d.get("fuel_tank_t") else "–",
-            n0(r["gt_hours"]), pct(r["pv_curtail_share"]), n0(r["bess_cycles"]), kt(r["h2_made_t"]) if r["h2_made_t"] > 50 else "–",
+            n0(r["gt_hours"]), pct(unused_share(r)), n0(r["bess_cycles"]), kt(r["h2_made_t"]) if r["h2_made_t"] > 50 else "–",
             pct(r["h2_fuel_share"]) if r["h2_fuel_share"] is not None else "–"]
 
 
 F["table_design"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Battery<br>MW / GWh", "Electrolyser<br>MW", "H2 store<br>t",
-                           "Diesel tank<br>t H2-eq", "Turbine<br>hours/yr", "PV output<br>unused", "Battery<br>cycles/yr",
+                           "Diesel tank<br>t H2-eq", "Turbine<br>hours/yr", "PV + wind<br>output unused", "Battery<br>cycles/yr",
                            "H2 made<br>kt/yr", "Turbine fuel<br>from own H2"], by_site(DEC_FIRM, design_row))
 CAPC = {"PV": 4, "Wind": 6, "Battery": 2, "Electrolyser + compression": 3, "H2 storage": 7, "Diesel tank": 8, "LM6000 turbines": 5}
 D["capex"] = dict(keys=[dict(key=c, name=c, color=v) for c, v in CAPC.items()],
@@ -921,9 +955,14 @@ D["capex"] = dict(keys=[dict(key=c, name=c, color=v) for c, v in CAPC.items()],
 D["tariffs"] = [dict(label=SHORT[k], value=P[k]["tariff"], color=1 if k in (PH1, PH2) else 2 if P[k]["h2_fuel_share"] else 5,
                      note=LABEL[k]) for k in DEC_FIRM]
 D["bm"] = dict(ccgt=CCGT, fleet=FLEET, ccgt_s=CCGT_S, fleet_s=FLEET_S)
-D["monthly"] = {k: S["monthly_h2"][k] for k in dict.fromkeys((PH1, PH2, "asm20", "asm", "hyb", "cav", "spc", "bbc"))
+D["monthly"] = {k: S["monthly_h2"][k] for k in dict.fromkeys((PH1, "bba20", PH2, "bbhyb", "rgs", "asm", "spc"))
                 if k in S["monthly_h2"]}
-D["monthly_labels"] = {k: SHORT[k] for k in D["monthly"]}
+D["monthly_labels"] = {k: SHORT.get(k, k) for k in D["monthly"]}
+# phase 1's hydrogen sales in its last sizing year: December against its best month
+_m = S["monthly_h2"].get(PH1)
+F["mh_ph1_year"] = str(_m["year"]) if _m else "n/a"
+F["mh_ph1_dec"] = n0(_m["sold_t"][11]) if _m else "n/a"
+F["mh_ph1_peak"] = n0(max(_m["sold_t"])) if _m else "n/a"
 
 # dispatch weeks
 D["dispatch"] = {}
@@ -950,9 +989,16 @@ F["table_life"] = table(["Plant", "LCOE over 25 years", "30", "35", "40", "50", 
 # crosswalk and registry
 F["table_crosswalk"] = table(["Earlier result", "Earlier value", "Clean basis", "Clean value", "Why it moved"],
                              [[esc(r["old"]), esc(r["old_value"]), esc(r["new"]),
-                               num(r["new_value"]) if isinstance(r["new_value"], (int, float)) else "–", esc(r["why"])] for r in S["crosswalk"]])
-TIER_LAB = dict(main="Main: the firm-power plants of the decision table",
-                support="Supporting: no-sales twins, re-sized, bracket and every-MWh-used cases (two of these appear in the decision table)",
+                               # a number, or a string that already names its plants ('73.1 / 76.2')
+                               num(r["new_value"]) if isinstance(r.get("new_value"), (int, float)) else
+                               (esc(r["new_value"]) if r.get("new_value") else "–"), esc(r["why"])] for r in S["crosswalk"]])
+# supporting-tier cases that appear in the decision table (the every-MWh-used plants)
+n_dec_sup = sum(1 for k in DEC if REG.get(P[k]["case"], {}).get("tier") == "support")
+F["n_dec_sup"] = str(n_dec_sup)
+TIER_LAB = dict(main="Main: the firm-power plants of the decision table and their variants (free-size electrolyser, "
+                     "pipe-store hybrid, wheeled hybrid)",
+                support=f"Supporting: no-sales twins, re-sized, bracket and every-MWh-used cases ({n_dec_sup} of these, "
+                        "the every-MWh-used plants, appear in the decision table)",
                 appendix="Robust, off the main question", design_year="Sized on 2009 only (appendix)",
                 excluded="Excluded: sized robustly but not firm in every year", retired="Retired: proxies or circular pricing",
                 subsidised="Subsidised prices (reference only)")
@@ -980,14 +1026,32 @@ def stress_cell(k, st):
     return "firm in all 19" if y == 0 else f'{y} {"year" if y == 1 else "years"} short, {n0(v["unserved_mwh"])} MWh in all'
 
 
+_NA = S.get("nasa", {})
+
+
+def nasa_cell(k):
+    """The NASA POWER weather check (reserve drawn), with its energy short like the other columns."""
+    if k not in _NA:
+        return "–"
+    y = _NA[k]["short"]
+    return ("firm in all 19" if y == 0 else
+            f'{y} {"year" if y == 1 else "years"} short, {n0(_NA[k].get("unserved"))} MWh in all')
+
+
 STRESS_KEYS = [k for k in dict.fromkeys(("dsl", PH1, "bbd", "bba20", PH2, "bbhyb", "cav", "bbc")) if k in P]
 F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Electrolyser at 53.5 kWh/kg", "NASA POWER weather",
                            "Benban wind at 0.70", "Benban wind with ERA5's hourly shape"],
                           [[esc(LABEL[k]), stress_cell(k, "pv95"), stress_cell(k, "e535") if P[k]["design"].get("ely_mw") else "no electrolyser",
-                            ("firm in all 19" if S["nasa"][k]["short"] == 0 else f'{S["nasa"][k]["short"]} years short') if k in S.get("nasa", {}) else "–",
+                            nasa_cell(k),
                             stress_cell(k, "w070") if P[k]["design"].get("wind_mw") else "no wind",
                             stress_cell(k, "era5") if P[k]["design"].get("wind_mw") else "no wind"]
                            for k in STRESS_KEYS])
+# the NASA POWER check: years short of 19, MWh short over the 19 years, and its share of the 19 years' firm energy
+for k in ("dsl", "cav"):
+    F[f"nasa_{k}_y"] = str(_NA[k]["short"]) if k in _NA else "n/a"
+    F[f"nasa_{k}_mwh"] = n0(_NA[k].get("unserved")) if k in _NA else "n/a"
+    F[f"nasa_{k}_share"] = (num(100.0 * _NA[k]["unserved"] / (876000.0 * _NA[k].get("n", 19)), 2) + "%"
+                            if k in _NA and _NA[k].get("unserved") is not None else "n/a")
 # per-plant stress slots: st_{k}_{state}_y (years short), st_{k}_{state}_mwh (MWh short over the 19 years)
 for k in STRESS_KEYS:
     for st in ("pv95", "e535", "w070", "era5"):
@@ -1039,6 +1103,19 @@ NAMES = dict(pv_mwac="MWac of PV", bess_mw="MW of battery power", bess_mwh="MWh 
              h2_store_t="t of hydrogen store", fuel_tank_t="t of diesel tank", gt_mw_iso="MW of turbine", wind_mw="MW of wind")
 F["stage_adds"] = ", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sg.get("add", {}).items() if v > 0.5 and k in NAMES) or "nothing"
 F["stage_stranded"] = ", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sg.get("stranded", {}).items() if k in NAMES) or "nothing"
+# the wind path: phase 1 with Benban wind to the hybrid with Benban wind (sized from scratch, so a lower bound)
+sgw = S["staging"].get("bba20__bbhyb", {})
+F["stagew_new"] = n0(sgw.get("new_plant_m"))
+F["stagew_tariff"] = (signed(sgw.get("tariff_step")) if sgw.get("tariff_step") is not None else
+                      signed(P["bbhyb"]["tariff"] - P["bba20"]["tariff"]) if has("bbhyb", "bba20") else "n/a")
+F["stagew_stranded"] = (", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sgw.get("stranded", {}).items() if k in NAMES) or "nothing"
+                        ) if sgw else "n/a"
+# the Ras Ghareb salt cavern at 30 USD/kg against the one built at 100 USD/kg
+if has("rgs30", "rgs"):
+    F["rgs30_store"], F["rgs_store"] = n0(store_t("rgs30")), n0(store_t("rgs"))
+    F["rgs30_store_x"] = num(store_t("rgs30") / store_t("rgs"), 1) if store_t("rgs") > 0 else "n/a"
+else:
+    F["rgs30_store"] = F["rgs_store"] = F["rgs30_store_x"] = "n/a"
 if has("asm"):
     F.update(asm_ely=num(ely("asm"), 1), asm_sold=kt(P["asm"]["h2_sold_t"], 2), asm_dl=signed(P["asm"]["lcoe"] - dsl["lcoe"], 2))
 # per-plant slots for every plant: {k}_lcoe, {k}_tariff, ... ; _dl / _dt against the same plant with no wind (or the
@@ -1070,6 +1147,13 @@ for k, r in P.items():
     sk = S.get("site_diesel", {}).get(k, "dsl")
     F[f"{k}_sl"] = signed(r["lcoe"] - P[sk]["lcoe"]) if sk in P else "n/a"
     F[f"{k}_st"] = signed(r["tariff"] - P[sk]["tariff"]) if sk in P else "n/a"
+    # the same tariff gap re-priced at late-2026 prices, design held fixed
+    _sd = SD.get(k, "dsl")
+    F[f"{k}_spot_st"] = (signed(r["spot"]["tariff"] - P[_sd]["spot"]["tariff"])
+                         if _sd in P and (r.get("spot") or {}).get("tariff") is not None
+                         and (P[_sd].get("spot") or {}).get("tariff") is not None else "n/a")
+    F[f"{k}_tankers"] = n0(r.get("tankers", 0.0))
+    F[f"{k}_displaced"] = num(r.get("diesel_displaced_ml", 0.0), 1)
 F["ph1_co2"], F["ph2_co2"] = F.get(f"{PH1}_co2", "n/a"), F.get(f"{PH2}_co2", "n/a")
 for k, v in WR.items():
     for kk, x in v.items():
@@ -1098,6 +1182,8 @@ FS = [json.load(open(p)) for p in sorted(__import__("glob").glob(os.path.join(
 if FS:
     F["fs_years_short"] = num(sum(x["years_short"] for x in FS) / len(FS), 1)
     F["fs_hours"] = num(sum(x["total_hours_short"] for x in FS) / len(FS) / 19.0, 1)
+for _s in ("out_turbine_hours", "fc_years_short", "fc_hours", "fs_years_short", "fs_hours"):
+    F.setdefault(_s, "n/a")
 
 
 def fill(text: str) -> str:
