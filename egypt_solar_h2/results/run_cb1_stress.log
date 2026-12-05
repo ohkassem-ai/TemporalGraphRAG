@@ -1,3 +1,4 @@
 L_diesel_turbine_robust            pv95  years short  2  unserved     212.1 MWh  hours      5  sold       0 t  58s
 L_diesel_h2asmade_e20_robust       pv95  years short  2  unserved     197.3 MWh  hours      5  sold    1758 t  72s
 L_diesel_h2asmade_robust           pv95  years short  2  unserved     212.5 MWh  hours      5  sold     482 t  68s
+L_lean_cavern_robust               pv95  years short  4  unserved    5651.3 MWh  hours    144  sold    2095 t  60s
