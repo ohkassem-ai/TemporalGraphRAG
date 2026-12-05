@@ -5,3 +5,4 @@ L_lean_cavern_robust               pv95  years short  4  unserved    5651.3 MWh 
 L_hybrid_cap320_robust             pv95  years short  6  unserved    7758.8 MWh  hours    199  sold    2096 t  180s
 W_split_diesel_robust              pv95  years short  4  unserved    5578.2 MWh  hours    169  sold       0 t  74s
 W_split_cavern_robust              pv95  years short  4  unserved    5339.3 MWh  hours    139  sold    2319 t  62s
+W_bb_diesel_w078_robust            pv95  years short  2  unserved    2171.7 MWh  hours     86  sold       0 t  74s
