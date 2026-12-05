@@ -153,7 +153,8 @@ def main():
     S["spot"] = dict(lng=BASE.spot_lng_per_mmbtu, diesel=BASE.spot_diesel_per_l, benchmarks=spot_bm, irr={})
     for name in ("L_diesel_turbine_robust", "L_diesel_turbine_d100_robust", "L_diesel_two_turbines_robust", "B_pv_battery",
                  "F_recommended", "S_diesel_1.00", "C_pv_battery_h2_free", "S_diesel_1.00_free", "L_lean_cavern_robust",
-                 "L_lean_cavern_d100_robust", "L_dual_fuel_robust", "L_dual_fuel_d100_robust"):
+                 "L_lean_cavern_d100_robust", "L_dual_fuel_robust", "L_dual_fuel_d100_robust", "L_diesel_h2_free_robust",
+                 "L_diesel_h2_free_d100_robust"):
         if name in cases:
             ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
             cur = irr_curve(assumptions(name), cases[name]["design"], ops, list(spot_bm.values()))

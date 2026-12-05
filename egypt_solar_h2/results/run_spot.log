@@ -1,1 +1,4 @@
 L_diesel_turbine_d100_robust     Optimal    106s  PV    374  BESS   1435 MWh  ELY     0  GT   50  obj/MWh   82.3
+L_lean_cavern_d100_robust        Optimal    317s  PV    420  BESS   1597 MWh  ELY    31  GT   50  obj/MWh   86.6
+L_dual_fuel_d100_robust          Optimal    270s  PV    391  BESS   1523 MWh  ELY    24  GT   50  obj/MWh   81.0
+SPOT_DONE

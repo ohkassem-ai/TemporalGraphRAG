@@ -8,3 +8,7 @@ S_equity_11                      Optimal    147s  PV    658  BESS   2369 MWh  EL
 S_equity_17                      Optimal    118s  PV    661  BESS   2098 MWh  ELY    57  GT   50  obj/MWh  138.1
 L_lean_cavern_no_sales_robust    Optimal   1235s  PV    426  BESS   1532 MWh  ELY     3  GT   50  obj/MWh   91.7
 S_debt_6                         Optimal    161s  PV    659  BESS   2311 MWh  ELY    79  GT   50  obj/MWh  115.0
+S_debt_9                         Optimal    119s  PV    661  BESS   2097 MWh  ELY    59  GT   50  obj/MWh  131.4
+S_ely_high                       Optimal     64s  PV    523  BESS   1472 MWh  ELY     5  GT   50  obj/MWh  125.9
+S_ely_low                        Optimal    162s  PV    660  BESS   2468 MWh  ELY    99  GT   50  obj/MWh  117.3
+L_lean_300_robust                Optimal (gap 1e-05)    886s  PV    428  BESS   1572 MWh  ELY    22  GT   50  obj/MWh  100.5
