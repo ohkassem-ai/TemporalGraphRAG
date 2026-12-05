@@ -1,0 +1,4 @@
+B_pv_battery                         ok=True max_rel_diff=0.0000
+F_recommended                        ok=True max_rel_diff=0.0000
+G_cavern_x80_robust                  ok=True max_rel_diff=0.0000
+G_diesel_x80_robust                  ok=True max_rel_diff=0.0000

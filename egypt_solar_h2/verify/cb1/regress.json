@@ -1,0 +1,138 @@
+{
+ "B_pv_battery": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 2.2035456166982798e-11,
+    "now": 2.2035456166982798e-11
+   },
+   "gt_mwh": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "fuel_bought_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_prod_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_sold_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_to_gt_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "pv_curtailed_mwh": {
+    "stored": 1127943.174913972,
+    "now": 1127943.174913972
+   }
+  }
+ },
+ "F_recommended": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 2.8124200686200077e-05,
+    "now": 2.8124200686200077e-05
+   },
+   "gt_mwh": {
+    "stored": 868.8555112423605,
+    "now": 868.8555112423605
+   },
+   "fuel_bought_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_prod_t": {
+    "stored": 9080.874286691665,
+    "now": 9080.874286691665
+   },
+   "h2_sold_t": {
+    "stored": 9011.358894274108,
+    "now": 9011.358894274108
+   },
+   "h2_to_gt_t": {
+    "stored": 69.51539243863272,
+    "now": 69.51539243863272
+   },
+   "pv_curtailed_mwh": {
+    "stored": 591956.3522433927,
+    "now": 591956.3522433927
+   }
+  }
+ },
+ "G_cavern_x80_robust": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 1.014935483679859e-05,
+    "now": 1.014935483679859e-05
+   },
+   "gt_mwh": {
+    "stored": 3334.4969006436527,
+    "now": 3334.4969006436527
+   },
+   "fuel_bought_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_prod_t": {
+    "stored": 266.7864808308579,
+    "now": 266.7864808308579
+   },
+   "h2_sold_t": {
+    "stored": 5.013630816154181e-05,
+    "now": 5.013630816154181e-05
+   },
+   "h2_to_gt_t": {
+    "stored": 266.78643069456166,
+    "now": 266.78643069456166
+   },
+   "pv_curtailed_mwh": {
+    "stored": 137834.22537817573,
+    "now": 137834.22537817573
+   }
+  }
+ },
+ "G_diesel_x80_robust": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 6.238617227400289e-06,
+    "now": 6.238617227400289e-06
+   },
+   "gt_mwh": {
+    "stored": 5497.077096628891,
+    "now": 5497.077096628891
+   },
+   "fuel_bought_t": {
+    "stored": 439.81014874518576,
+    "now": 439.81014874518576
+   },
+   "h2_prod_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_sold_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_to_gt_t": {
+    "stored": 439.8101487451858,
+    "now": 439.8101487451858
+   },
+   "pv_curtailed_mwh": {
+    "stored": 103740.66928325128,
+    "now": 103740.66928325128
+   }
+  }
+ }
+}
