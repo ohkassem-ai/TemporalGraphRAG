@@ -39,3 +39,4 @@ L_hybrid_cap320_pipe_robust      Optimal (gap 1e-05)   1034s  PV    429  BESS   
 L_lean_cavern_band5_robust       Optimal (gap 1e-05)    372s  PV    432  BESS   1547 MWh  ELY    21  GT   50  obj/MWh   91.3
 L_lean_cavern_s200_robust        Optimal (gap 1e-05)    752s  PV    425  BESS   1586 MWh  ELY    23  GT   50  obj/MWh   95.5
 W_split_cavern_d100_robust       Optimal   1348s  PV    387  BESS   1461 MWh  ELY    46  GT   50  obj/MWh   84.9
+W_split_hybrid_cap320_robust     Optimal   2782s  PV    412  BESS   1491 MWh  ELY    18  GT   50  obj/MWh   85.3
