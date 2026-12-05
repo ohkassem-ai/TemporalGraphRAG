@@ -438,6 +438,31 @@
    ],
    "regress": null
   },
+  "G_cavern_x25_robust": {
+   "key": "cav_x25",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "export_mw_max": 50.0,
+    "export_start_h": 0,
+    "export_end_h": 24,
+    "export_price_per_mwh": 25.0
+   },
+   "basis": "CB1",
+   "code_rev": "8d05af7",
+   "assump_sig": "545e7712de77",
+   "lp_sig": "de5e085c6023",
+   "sizing_years": [
+    2013,
+    2005,
+    2009
+   ],
+   "regress": null
+  },
   "G_cavern_x80_robust": {
    "key": "cav_x80",
    "tier": "support",
@@ -6713,6 +6738,104 @@
    },
    "tier": "support"
   },
+  "cav_x25": {
+   "case": "G_cavern_x25_robust",
+   "key": "cav_x25",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "export_mw_max": 50.0,
+    "export_start_h": 0,
+    "export_end_h": 24,
+    "export_price_per_mwh": 25.0
+   },
+   "design": {
+    "pv_mwac": 426.869817,
+    "bess_mw": 247.563834,
+    "bess_mwh": 1545.37062,
+    "ely_mw": 6.62397,
+    "h2_store_t": 371.191331,
+    "gt_mw_iso": 50.0,
+    "grid_x_mw": 50.0
+   },
+   "sizing_years": [
+    2013,
+    2005,
+    2009
+   ],
+   "lcoe": 76.171282,
+   "gross": 78.29341,
+   "tariff": 88.071159,
+   "h2_made_t": 1060.038726,
+   "h2_sold_t": 838.132654,
+   "h2_sold_p90_t": 669.098149,
+   "h2_sold_min_t": 493.732675,
+   "h2_sold_max_t": 1092.425916,
+   "burned_t": 221.906072,
+   "diesel_burned_t": 0.0,
+   "own_h2_burned_t": 221.906072,
+   "h2_fuel_share": 1.0,
+   "diesel_ml": 0.0,
+   "tankers": 0.0,
+   "co2_kt": 0.0,
+   "diesel_displaced_ml": 2.801902,
+   "gt_hours": 62.894737,
+   "gt_mwh": 2773.548519,
+   "gt_starts": 10.789474,
+   "pv_curtail_share": 0.114434,
+   "pv_curtail_mwh": 158920.775833,
+   "wind_curtail_mwh": 0.0,
+   "gen_avail_mwh": 1388760.441759,
+   "bess_cycles": 353.063789,
+   "ely_flh": 7880.910594,
+   "wind_share": 0.0,
+   "wind_used_mwh": 0.0,
+   "pv_used_mwh": 1229839.665927,
+   "export_mwh": 205197.379155,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 611.979316,
+   "capex_per_kw": 6119.793158,
+   "capex_parts": {
+    "PV": 247317700.484875,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 234673013.868719,
+    "Electrolyser + compression": 10643394.341259,
+    "H2 storage": 38232707.082436,
+    "LM6000 turbines": 78022500.0,
+    "Grid export connection": 3089999.999995
+   },
+   "tariff_flat": 103.170094,
+   "bank_tariff": 88.071159,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.489045,
+   "min_dscr_power": 1.369446,
+   "avg_dscr_power": 1.507282,
+   "h2_rev_share": 0.022087,
+   "equity_m": 196.518564,
+   "debt_m": 458.543316,
+   "project_irr": 0.098766,
+   "irr_long": {
+    "CCGT on imported LNG": 0.154937,
+    "Thermal fleet at LNG parity": 0.233285,
+    "Diesel genset, import-parity diesel": 0.47383
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 75.028595,
+    "tariff": 86.928537,
+    "irr": {
+     "CCGT on imported LNG": 0.443644,
+     "Thermal fleet at LNG parity": 0.586853,
+     "Diesel genset, import-parity diesel": 0.68827
+    }
+   },
+   "tier": "support"
+  },
   "dsl_x80": {
    "case": "G_diesel_x80_robust",
    "key": "dsl_x80",
@@ -7557,6 +7680,14 @@
    "tariff_vs_diesel": -2.343827,
    "p_tariff": 2.474312,
    "lcoe_vs_diesel": -3.362232
+  },
+  "cav_x25": {
+   "sold_t": 838.132654,
+   "p90_t": 669.098149,
+   "min_t": 493.732675,
+   "price": 2.172969,
+   "G": 78.29341,
+   "N": 76.171282
   },
   "cav_x80": {
    "sold_t": 138.641595,
@@ -8496,6 +8627,22 @@
     "export_gwh": 0.0,
     "h2_sold_t": 2277.438077,
     "ely_mw": 19.146534
+   },
+   {
+    "key": "cav_x25",
+    "scheme": "any hour",
+    "price": 25.0,
+    "lcoe": 76.171282,
+    "tariff": 88.071159,
+    "bank_tariff": 88.071159,
+    "export_gwh": 205.197379,
+    "h2_sold_t": 838.132654,
+    "ely_mw": 6.62397,
+    "grid_mw": 50.0,
+    "worth": 18.140385,
+    "at_20": 77.342501,
+    "at_30": 75.000063,
+    "at_40": 72.65763
    },
    {
     "key": "cav_x80",

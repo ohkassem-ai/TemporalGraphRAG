@@ -173,7 +173,7 @@ def h2_cost_cell(k):
     h = H.get(k, {})
     if "p_marginal" in h:
         return num(h["p_marginal"], 2) + "<sup>m</sup>"
-    if k.startswith(("asm", "spa", "bba")) and "p_full" in h:
+    if k.startswith(("asm", "spa", "bba", "rga")) and "p_full" in h:
         return num(h["p_full"], 2) + "<sup>s</sup>"
     if "p_full" in h:
         return num(h["p_full"], 2) + "<sup>f</sup>"
@@ -211,6 +211,33 @@ DEC_GROUPS = [("Benban, PV only", ("dsl", "asm", "asm20", "hyb", "hyb130", "cav"
 DEC = [k for _, ks in DEC_GROUPS for k in ks if k in P]
 PH1W = "bba20" if has("bba20") else None     # phase 1 with co-located wind, if the mast confirms it
 DEC_FIRM = [k for k in DEC if not k.startswith("u_")]   # the plants paid for firm power alone
+
+
+def site_group(k):
+    """Index of the decision-table group a plant belongs to: listed there, else by its key's site prefix."""
+    for i, (_, ks) in enumerate(DEC_GROUPS):
+        if k in ks:
+            return i
+    return 4 if k.startswith("u_") else 1 if k.startswith("bb") else 2 if k.startswith("rg") else 3 if k.startswith("sp") else 0
+
+
+def by_site(keys, rowfn):
+    """Rows for the given plant keys under the decision table's site headers: groups in its order, plants listed there
+    in its order, other plants of the site after them in the order given."""
+    keys = list(keys)
+    out = []
+    for i, (lab, ks) in enumerate(DEC_GROUPS):
+        sel = [k for k in ks if k in keys] + [k for k in keys if k not in ks and site_group(k) == i]
+        if sel:
+            out.append(dict(group=lab))
+            out += [rowfn(k) for k in sel]
+    return out
+
+
+def full_label(k):
+    """The plant's label, standing on its own outside the decision table."""
+    return (LABEL[k].replace("Same + ", "PV + battery + LM6000 on diesel + ")
+            .replace("Same, hydrogen", "PV + battery + electrolyser + LM6000 on own hydrogen,"))
 
 
 def dec_row(k):
@@ -278,21 +305,25 @@ else:
 # hydrogen sales: the price menu
 # ---------------------------------------------------------------------------------------------------------------------
 MENU = []
-for k in (PH1, "asm", "asm20", "bba20", "spa", "cav", "pipe", "bbc", "spc", "rgs", "rgs30", PH2):
+SA_PREFIX = ("asm", "spa", "bba", "rga")      # electrolysers on a diesel-backed plant: stand-alone cost
+for k in (PH1, "asm", "asm20", "hyb", "cav", "pipe", "bba20", "bbhyb", "bbc", "rga20", "rghyb", "rgs", "rgs30", "spa20", "spa",
+          "sphyb", "spc", PH2):
     if k not in H or k in [m["key"] for m in MENU]:
         continue
     h, r = H[k], P[k]
-    kind = "stand-alone" if k.startswith(("asm", "spa", "bba")) else ("marginal" if "p_marginal" in h else "full")
+    kind = "stand-alone" if k.startswith(SA_PREFIX) else ("marginal" if "p_marginal" in h else "full")
     cost = h.get("p_marginal") if kind == "marginal" else h.get("p_full")
     MENU.append(dict(key=k, kind=kind, cost=cost, full=h.get("p_full"), sold=r["h2_sold_t"], p90=r["h2_sold_p90_t"],
                      mn=r["h2_sold_min_t"], dt=h.get("tariff_vs_diesel"), pt=h.get("p_tariff")))
 F["table_menu"] = table(
     ["Where the hydrogen comes from", "Sold, kt/yr<br>mean", "P90 year<br>kt", "Lowest year<br>kt", "Cost per kg sold<br>USD",
-     "Measured against", "Fully charged<br>USD/kg", "Price that holds the<br>diesel plant's tariff<br>USD/kg",
-     "Tariff vs diesel<br>plant at 2.17/kg"],
-    [[esc(LABEL[m["key"]]), kt(m["sold"]), kt(m["p90"]), kt(m["mn"]), num(m["cost"], 2),
-      {"stand-alone": "the diesel-backed plant", "marginal": "the same plant selling none",
-       "full": "the diesel-backed plant"}[m["kind"]], num(m["full"], 2), num(m["pt"], 2), signed(m["dt"])] for m in MENU])
+     "Measured against", "Fully charged<br>USD/kg", "Price that holds the<br>same-site diesel plant's<br>tariff, USD/kg",
+     "Tariff vs same-site<br>diesel plant at 2.17/kg"],
+    by_site([m["key"] for m in MENU], lambda k: (lambda m: [
+        esc(full_label(m["key"])), kt(m["sold"]), kt(m["p90"]), kt(m["mn"]), num(m["cost"], 2),
+        {"stand-alone": "the diesel-backed plant on the same site", "marginal": "the same plant selling none",
+         "full": "the diesel-backed plant on the same site"}[m["kind"]], num(m["full"], 2), num(m["pt"], 2), signed(m["dt"])])(
+        next(x for x in MENU if x["key"] == k))))
 D["menu"] = [dict(label=SHORT.get(m["key"], m["key"]), value=m["cost"], kind=m["kind"], sold=m["sold"] / 1000.0,
                   note=f'{kt(m["sold"])} kt/yr; ' + ("cost over the diesel-backed plant" if m["kind"] != "marginal" else
                                                     "cost over the same plant with no sales"))
@@ -358,7 +389,7 @@ def spot_row(k):
 F["table_spot"] = table(["Plant", "Tariff at long-run prices", "Re-priced at late-2026 prices", "Re-sized at late-2026 prices",
                          "Re-priced, vs diesel plant", f"Equity IRR if paid the late-2026 CCGT cost ({n0(CCGT_S)})",
                          f"Equity IRR if paid the late-2026 fleet cost ({n0(FLEET_S)})"],
-                        [spot_row(k) for k in DEC_FIRM if k != "pvb"])
+                        by_site([k for k in DEC_FIRM if k != "pvb"], spot_row))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # solar and wind
@@ -526,10 +557,10 @@ F["table_lender"] = table(
     ["Plant", "Tariff", "Debt on power alone, DSCR 1.30:<br>tariff (gearing)", "DSCR 1.40:<br>tariff (gearing)",
      "Min DSCR on power,<br>mean year", "Min DSCR,<br>worst weather year", "Min DSCR,<br>combined downside",
      "Equity IRR,<br>combined downside", "Hydrogen share<br>of revenue", "Debt rate that brings it<br>to the same-site<br>diesel plant's tariff"],
-    [[esc(LABEL[k]), num(v["tariff"]), f'{num(v["bank_tariff_130"])} ({pct(v["gearing_130"])})',
-      f'{num(v["bank_tariff_140"])} ({pct(v["gearing_140"])})', num(v["min_dscr_power"], 2), num(v["min_dscr_worst"], 2),
-      num(v["min_dscr_downside"], 2), pct(v["equity_irr_downside"], 1), pct(v["h2_rev_share"]),
-      conc_cell(v)] for k, v in LD.items()])
+    by_site(LD.keys(), lambda k: [esc(LABEL[k]), num(LD[k]["tariff"]), f'{num(LD[k]["bank_tariff_130"])} ({pct(LD[k]["gearing_130"])})',
+      f'{num(LD[k]["bank_tariff_140"])} ({pct(LD[k]["gearing_140"])})', num(LD[k]["min_dscr_power"], 2), num(LD[k]["min_dscr_worst"], 2),
+      num(LD[k]["min_dscr_downside"], 2), pct(LD[k]["equity_irr_downside"], 1), pct(LD[k]["h2_rev_share"]),
+      conc_cell(LD[k])]))
 D["dscr"] = [dict(name=SHORT[k], color=COL.get(k, 5), points=[dict(x=i + 1, y=y) for i, y in enumerate(v["dscr_profile"]) if y is not None])
              for k, v in LD.items() if k in ("dsl", PH1, PH2, "cav")]
 D["irr"] = dict(hurdle=100.0 * B["equity_hurdle"], benchmarks=[dict(value=CCGT, short="CCGT " + n0(CCGT)), dict(value=FLEET, short="Fleet " + n0(FLEET))],
@@ -571,11 +602,11 @@ F["table_imports"] = table(
     ["Plant", "Diesel burned<br>ML/yr", "Tanker loads<br>a year", "Diesel replaced by<br>hydrogen sold, ML/yr",
      "Net CO2<br>kt/yr", "Abatement cost vs diesel<br>plant, USD/t, long run", "Same, late-2026<br>prices",
      "State saving vs CCGT,<br>USD m/yr, long run", "Same,<br>late 2026"],
-    [[esc(LABEL[k]), num(v["diesel_ml"], 2), n0(v["tankers"]), num(v["displaced_ml"], 2), num(v["net_co2_kt"], 1),
-      n0(v.get("abatement_long")) if v.get("abatement_long") is not None else "–",
-      n0(v.get("abatement_spot")) if v.get("abatement_spot") is not None else "–",
-      num(v["saving_long"]["CCGT on imported LNG"] / 1e6, 0), num(v["saving_spot"]["CCGT on imported LNG"] / 1e6, 0)]
-     for k, v in IM.items() if k != "pvb"])
+    by_site([k for k in IM if k != "pvb"], lambda k: [
+      esc(LABEL[k]), num(IM[k]["diesel_ml"], 2), n0(IM[k]["tankers"]), num(IM[k]["displaced_ml"], 2), num(IM[k]["net_co2_kt"], 1),
+      n0(IM[k].get("abatement_long")) if IM[k].get("abatement_long") is not None else "–",
+      n0(IM[k].get("abatement_spot")) if IM[k].get("abatement_spot") is not None else "–",
+      num(IM[k]["saving_long"]["CCGT on imported LNG"] / 1e6, 0), num(IM[k]["saving_spot"]["CCGT on imported LNG"] / 1e6, 0)]))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # design and capex
@@ -592,7 +623,7 @@ def design_row(k):
 
 F["table_design"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Battery<br>MW / GWh", "Electrolyser<br>MW", "H2 store<br>t",
                            "Diesel tank<br>t H2-eq", "Turbine<br>hours/yr", "PV output<br>unused", "Battery<br>cycles/yr",
-                           "H2 made<br>kt/yr", "Turbine fuel<br>from own H2"], [design_row(k) for k in DEC_FIRM])
+                           "H2 made<br>kt/yr", "Turbine fuel<br>from own H2"], by_site(DEC_FIRM, design_row))
 CAPC = {"PV": 4, "Wind": 6, "Battery": 2, "Electrolyser + compression": 3, "H2 storage": 7, "Diesel tank": 8, "LM6000 turbines": 5}
 D["capex"] = dict(keys=[dict(key=c, name=c, color=v) for c, v in CAPC.items()],
                   rows=[dict(label=SHORT[k], values={c: v / 1e6 for c, v in P[k]["capex_parts"].items()},
@@ -669,7 +700,7 @@ F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Ele
 d1, d2 = p1["design"], p2["design"]
 h1 = H.get(PH1, {})
 F.update(
-    ph1_label=LABEL[PH1].replace("Same + ", "Benban PV + battery + one LM6000 on diesel + "), ph2_label=LABEL[PH2], ph1_ely=n0(d1.get("ely_mw", 0.0)), ph1_sold=kt(p1["h2_sold_t"]),
+    ph1_label=full_label(PH1).replace("PV + battery", "Benban PV + battery", 1), ph2_label=LABEL[PH2], ph1_ely=n0(d1.get("ely_mw", 0.0)), ph1_sold=kt(p1["h2_sold_t"]),
     ph1_ptar=num(h1.get("p_tariff"), 2), ph1_p90=kt(p1["h2_sold_p90_t"]), ph1_min=kt(p1["h2_sold_min_t"]), ph1_cost=num(h1.get("p_full"), 2), ph1_tariff=num(p1["tariff"]),
     ph1_lcoe=num(p1["lcoe"]), ph1_dt=signed(p1["tariff"] - dsl["tariff"]), ph1_dl=signed(p1["lcoe"] - dsl["lcoe"]),
     ph1_capex=n0(p1["capex_m"]), ph1_spot=num(p1["spot"]["tariff"]), ph1_spot_dt=signed(p1["spot"]["tariff"] - dsl["spot"]["tariff"]),
