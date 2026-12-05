@@ -526,39 +526,46 @@ def price_curves(cases: dict, R: dict) -> dict:
     """LCOE against the diesel import price, designs held fixed (hydrogen sold at diesel parity and diesel bought at
     that price), with re-sized points as markers; and the crossovers on diesel, carbon and hydrogen price."""
     prices = [round(x, 2) for x in np.arange(0.50, 1.501, 0.05)]
-    keys = [k for k in ("dsl", "asm20", "asm", "hyb", "hyb130", "cav", "pipe", "bbd", "bba20", "bba", "bbc", "spd", "spc") if k in R]
-    curves = {}
+    keys = [k for k in ("dsl", "asm20", "asm", "hyb", "hyb130", "cav", "pipe", "bbd", "bba20", "bba", "bbhyb", "bbc", "spd", "spc")
+            if k in R]
+    curves, tcurves = {}, {}
     for k in keys:
         n = P[k]
         A, d, mo = assumptions(n), cases[n]["design"], R[k]["_mo"]
-        curves[k] = [quick(at_diesel(A, p), d, mo)["lcoe"] for p in prices]
-    marks = {}
+        qs = [quick(at_diesel(A, p), d, mo) for p in prices]
+        curves[k] = [q["lcoe"] for q in qs]
+        tcurves[k] = [q["tariff"] for q in qs]          # the same on the tariff (14 % equity return)
+    marks, tmarks = {}, {}
     for k, pts in (("dsl", (("dsl", LONG), ("dsl_d100", SPOT))), ("cav", (("cav", LONG), ("cav_d100", SPOT), ("cav_d120", 1.20))),
                    ("asm", (("asm", LONG), ("asm_d100", SPOT))), ("hyb", (("hyb", LONG), ("hyb_d100", SPOT))),
                    ("spc", (("spc", LONG), ("spc_d100", SPOT))), ("bbc", (("bbc", LONG), ("bbc_d100", SPOT)))):
         marks[k] = [dict(x=p, y=R[c]["lcoe"], case=P[c]) for c, p in pts if c in R]
-    out = dict(prices=prices, curves=curves, resized=marks)
-    # diesel price at which the hydrogen plant matches the diesel plant
+        tmarks[k] = [dict(x=p, y=R[c]["tariff"], case=P[c]) for c, p in pts if c in R]
+    out = dict(prices=prices, curves=curves, resized=marks, tariff_curves=tcurves, resized_tariff=tmarks)
+    # diesel price at which the hydrogen plant matches the diesel plant, on the LCOE ("fixed", "resized") and on the
+    # tariff ("fixed_tariff", "resized_tariff")
     x = {}
     for k in ("cav", "hyb", "bbc", "spc", "asm20", "pipe"):
         dk = SITE_DIESEL.get(k)
         if k in curves and dk in curves:
-            x[k] = dict(fixed=crossover(prices, [a - b for a, b in zip(curves[k], curves[dk])]))
-            # re-sized hydrogen points against the diesel plant re-sized at the same price where that run exists, else
-            # the diesel design re-priced (re-sizing the diesel plant moves its LCOE by under 2 USD/MWh)
-            m = marks.get(k, [])
-            dm = {round(mm["x"], 4): mm["y"] for mm in marks.get(dk, [])}
-            if len(m) >= 2:
-                dd = [mm["y"] - dm.get(round(mm["x"], 4), float(np.interp(mm["x"], prices, curves[dk]))) for mm in m]
-                x[k]["resized_vs_resized"] = [round(mm["x"], 4) in dm for mm in m]
-                xs = [mm["x"] for mm in m]
-                c = crossover(xs, dd)
-                if c is None and dd[-1] > 0 and len(xs) >= 2 and dd[-1] < dd[-2]:     # extrapolate the last segment
-                    c = xs[-1] + (xs[-1] - xs[-2]) * dd[-1] / (dd[-2] - dd[-1])
-                    x[k]["resized_extrapolated"] = True
-                x[k]["resized"] = c
-                x[k]["resized_gaps"] = dict(zip([str(v) for v in xs], dd))
-            for t in ("fixed", "resized"):
+            x[k] = {}
+            for sfx, cv, mk in (("", curves, marks), ("_tariff", tcurves, tmarks)):
+                x[k]["fixed" + sfx] = crossover(prices, [a - b for a, b in zip(cv[k], cv[dk])])
+                # re-sized hydrogen points against the diesel plant re-sized at the same price where that run exists,
+                # else the diesel design re-priced (re-sizing the diesel plant moves its LCOE by under 2 USD/MWh)
+                m = mk.get(k, [])
+                dm = {round(mm["x"], 4): mm["y"] for mm in mk.get(dk, [])}
+                if len(m) >= 2:
+                    dd = [mm["y"] - dm.get(round(mm["x"], 4), float(np.interp(mm["x"], prices, cv[dk]))) for mm in m]
+                    x[k]["resized" + sfx + "_vs_resized"] = [round(mm["x"], 4) in dm for mm in m]
+                    xs = [mm["x"] for mm in m]
+                    c = crossover(xs, dd)
+                    if c is None and dd[-1] > 0 and len(xs) >= 2 and dd[-1] < dd[-2]:     # extrapolate the last segment
+                        c = xs[-1] + (xs[-1] - xs[-2]) * dd[-1] / (dd[-2] - dd[-1])
+                        x[k]["resized" + sfx + "_extrapolated"] = True
+                    x[k]["resized" + sfx] = c
+                    x[k]["resized" + sfx + "_gaps"] = dict(zip([str(v) for v in xs], dd))
+            for t in ("fixed", "resized", "fixed_tariff", "resized_tariff"):
                 if x[k].get(t):
                     x[k][t + "_co2"] = (x[k][t] - LONG) / (CO2_KG_PER_L / 1000.0)      # USD/t CO2 on diesel at 0.65
     out["cross"] = x
@@ -577,9 +584,11 @@ def price_curves(cases: dict, R: dict) -> dict:
 
 
 def waterfall(cases: dict, R: dict, a: str, b: str) -> dict:
-    """What plant b costs over plant a, by component, USD/MWh of firm power: each component's annualised capital and
-    fixed cost (the optimiser's own coefficients), fuel, variable O&M and the hydrogen credit, scaled so that each
-    plant's parts add up to its LCOE."""
+    """What plant b costs over plant a, by component, USD/MWh of firm power. The two cash items are each plant's own:
+    the diesel fuel (the LCOE less the LCOE with diesel bought at 0) and the hydrogen credit (gross LCOE less LCOE).
+    The rest, each component's annualised capital and fixed cost (the optimiser's own coefficients) and variable
+    O&M, are scaled so that each plant's parts add up to its LCOE. Steps under 0.05 are gathered in "Other", so the
+    steps add up to the change in LCOE."""
     def parts(k):
         n = P[k]
         A, d, mo = assumptions(n), cases[n]["design"], R[k]["_mo"]
@@ -589,16 +598,25 @@ def waterfall(cases: dict, R: dict, a: str, b: str) -> dict:
         out = {"PV": g("pv_mwac"), "Battery": g("bess_mw", "bess_mwh"), "Wind": g("wind_mw"), "Turbine": g("gt_mw_iso"),
                "Electrolyser and compressors": g("ely_mw"), "Hydrogen store": g("h2_store_t"),
                "Diesel tank": g("fuel_tank_t"), "Grid export connection": g("grid_x_mw")}
-        out["Diesel fuel"] = (costs.fuel_buy_per_t or 0.0) * mo.get("fuel_bought_t", 0.0) / 876000.0
         out["Variable O&M and wheeling"] = (costs.gt_vom * mo.get("gt_mwh", 0.0) + costs.ely_vom * mo.get("ely_mwh", 0.0)
                                             + costs.wind_vom * mo.get("wind_used_mwh", 0.0)) / 876000.0
-        out["Hydrogen sales credit"] = -costs.h2_price_per_t * mo.get("h2_sold_t", 0.0) / 876000.0
+        lcoe = R[k]["lcoe"]
+        # the cash items as they stand in the plant's LCOE (not scaled): diesel bought, and the hydrogen sold
+        fuel = (lcoe - quick(A.with_(gt_fuel_buy_diesel_per_l=0.0), d, mo)["lcoe"]
+                if A.gt_fuel_buy_diesel_per_l is not None else 0.0)
+        credit = -(R[k]["gross"] - lcoe)
         tot = sum(out.values())
-        scale = R[k]["lcoe"] / tot if tot else 1.0
-        return {kk: v * scale for kk, v in out.items()}, scale
+        scale = (lcoe - fuel - credit) / tot if tot else 1.0
+        out = {kk: v * scale for kk, v in out.items()}
+        vom = out.pop("Variable O&M and wheeling")
+        out.update({"Diesel fuel": fuel, "Variable O&M and wheeling": vom, "Hydrogen sales credit": credit})
+        return out, scale
     pa, sa = parts(a)
     pb, sb = parts(b)
     steps = [dict(name=kk, delta=pb[kk] - pa[kk]) for kk in pa if abs(pb[kk] - pa[kk]) > 0.05]
+    other = (R[b]["lcoe"] - R[a]["lcoe"]) - sum(s["delta"] for s in steps)
+    if abs(other) > 1e-6:
+        steps.append(dict(name="Other", delta=other))
     return dict(a=a, b=b, lcoe_a=R[a]["lcoe"], lcoe_b=R[b]["lcoe"], steps=steps, scale=dict(a=sa, b=sb))
 
 
@@ -621,7 +639,8 @@ def stressed(cases: dict, ST: dict, name: str, state: str, price: float = LONG) 
     q = quick(A, cases[name]["design"], mo)
     pen = mo.get("unserved_mwh", 0.0) * (GENSET if price <= LONG + 1e-9 else BASE.benchmark_tariffs_spot[
         "Diesel genset, import-parity diesel"]) / 876000.0
-    return dict(lcoe=q["lcoe"], lcoe_pen=q["lcoe"] + pen, tariff=q["tariff"], years_short=j["years_short"],
+    return dict(lcoe=q["lcoe"], lcoe_pen=q["lcoe"] + pen, tariff=q["tariff"], tariff_pen=q["tariff"] + pen,
+                years_short=j["years_short"],
                 hours_short=j["hours_short"], unserved_mwh=j["unserved_mwh"], h2_sold_t=mo.get("h2_sold_t", 0.0),
                 fuel_bought_t=mo.get("fuel_bought_t", 0.0), worst_year=j.get("worst_year"))
 
@@ -640,33 +659,40 @@ def regret(cases: dict, R: dict, ST: dict) -> dict:
               ("pv95", "PV yield 5% lower, long-run prices", LONG, "pv95"),
               ("pv95_d100", "PV yield 5% lower, late-2026 prices", SPOT, "pv95"),
               ("wlo", "Wind at the low end of each site's range, long-run prices", LONG, "wlo")]
-    M_ = {}
+    M_, MT = {}, {}          # LCOE and, in parallel, the tariff (14 % equity return), each with any shortfall penalty
     for k in cands:
         n = P[k]
-        row = {}
+        row, trow = {}, {}
         for sk, _, price, st in states:
             if st == "wlo":
                 st = WLO.get(k[:2])
             if st is None:
                 q = quick(at_diesel(assumptions(n), price), cases[n]["design"], R[k]["_mo"])
-                row[sk] = q["lcoe"]
+                row[sk], trow[sk] = q["lcoe"], q["tariff"]
             else:
                 s = stressed(cases, ST, n, st, price)
-                row[sk] = s["lcoe_pen"] if s else None
-        M_[k] = row
-    reg = {k: {} for k in cands}
-    for sk, *_ in states:
-        vals = [M_[k][sk] for k in cands if M_[k][sk] is not None]
-        if len(vals) < len(cands):
-            continue
-        best = min(vals)
-        for k in cands:
-            reg[k][sk] = M_[k][sk] - best
-    complete = [sk for sk, *_ in states if all(sk in reg[k] for k in cands)]
-    maxreg = {k: max(reg[k][s] for s in complete) for k in cands} if complete else {}
+                row[sk], trow[sk] = (s["lcoe_pen"], s["tariff_pen"]) if s else (None, None)
+        M_[k], MT[k] = row, trow
+
+    def regrets(mat):
+        reg = {k: {} for k in cands}
+        for sk, *_ in states:
+            vals = [mat[k][sk] for k in cands if mat[k][sk] is not None]
+            if len(vals) < len(cands):
+                continue
+            best = min(vals)
+            for k in cands:
+                reg[k][sk] = mat[k][sk] - best
+        complete = [sk for sk, *_ in states if all(sk in reg[k] for k in cands)]
+        maxreg = {k: max(reg[k][s] for s in complete) for k in cands} if complete else {}
+        return reg, complete, maxreg
+    reg, complete, maxreg = regrets(M_)
+    reg_t, _, maxreg_t = regrets(MT)
     return dict(cands=cands, states=[dict(key=s[0], label=s[1]) for s in states], lcoe=M_, regret=reg,
                 complete=complete, max_regret=maxreg,
-                choice=min(maxreg, key=maxreg.get) if maxreg else None)
+                choice=min(maxreg, key=maxreg.get) if maxreg else None,
+                tariff=MT, regret_tariff=reg_t, max_regret_tariff=maxreg_t,
+                choice_tariff=min(maxreg_t, key=maxreg_t.get) if maxreg_t else None)
 
 
 def lender(cases: dict, R: dict, keys) -> dict:
@@ -698,10 +724,16 @@ def lender(cases: dict, R: dict, keys) -> dict:
         s_d = replace(s_d, capex=s_d.capex * 1.10)
         ld = F.lender_case(s_d, fin, t)
         e_d = F.evaluate(s_d, fin, t)
+        # the same downside with diesel passed through to the buyer: the diesel bought stays at its base price
+        Ad_pt = A.with_(diesel_price_per_l=1.30 / L_PER_KG)
+        s_pt = M.streams(Ad_pt, d, worst or mo)
+        s_pt = replace(s_pt, capex=s_pt.capex * 1.10)
         out[k] = dict(tariff=t, bank_tariff_130=R[k]["bank_tariff"], gearing_130=R[k]["bank_gearing"],
                       bank_tariff_140=b14["tariff"], gearing_140=b14["gearing"], min_dscr_power=R[k]["min_dscr_power"],
                       dscr_profile=dscr, worst_year=worst["year"] if worst else None, min_dscr_worst=lw["min_dscr"],
                       min_dscr_downside=ld["min_dscr"], equity_irr_downside=e_d["equity_irr"],
+                      min_dscr_downside_pt=F.lender_case(s_pt, fin, t)["min_dscr"],
+                      equity_irr_downside_pt=F.evaluate(s_pt, fin, t)["equity_irr"],
                       h2_rev_share=R[k]["h2_rev_share"])
     # the debt rate at which each hydrogen plant's tariff equals that of the diesel-backed plant on its own site
     for k in keys:
@@ -770,6 +802,14 @@ def tornado(cases: dict, R: dict, ST: dict, k: str) -> dict:
         if s:
             rows.append(dict(label=lab, low_label="as modelled", high_label=l2, low=base, high=s["tariff"],
                              short=s["years_short"]))
+    # wind at the low end of the site's range (the regret table's state), any energy short bought at the genset price
+    if d.get("wind_mw", 0.0) > 0.5:
+        st = dict(bb="w070", rg="rgw93", sp="rg93").get(k[:2])
+        s = stressed(cases, ST, n, st) if st else None
+        if s:
+            rows.append(dict(label="Wind resource", low_label="as modelled",
+                             high_label=dict(bb="0.70 of MERRA-2", rg="7% slower", sp="7% slower, 6% line loss")[k[:2]],
+                             low=base, high=s["tariff_pen"], short=s["years_short"]))
     rows.sort(key=lambda r: -abs(r["high"] - r["low"]))
     return dict(case=n, base=base, rows=rows)
 
@@ -872,7 +912,11 @@ def full_use(cases: dict, R: dict) -> dict:
                         min_dscr_power=r["min_dscr_power"], years_short=r["years_short"],
                         # the same design and operation if nobody pays for the energy sent to the grid
                         tariff_unpaid=(quick(A.with_(export_price_per_mwh=0.0), d, r["_mo"])["tariff"]
-                                       if A and r["export_mwh"] > 1.0 else r["tariff"]))
+                                       if A and r["export_mwh"] > 1.0 else r["tariff"]),
+                        # if grid sales go unpaid and the plant falls back to the base plant's operation (hydrogen
+                        # sold as before) on this design: the cost of the link and the larger battery
+                        tariff_fallback=(quick(A.with_(export_price_per_mwh=0.0), d, b["_mo"])["tariff"]
+                                         if A and r["export_mwh"] > 1.0 else r["tariff"]))
         rows = [row(base, b, "base")]
         for k in keys:
             if k in R:
@@ -881,8 +925,10 @@ def full_use(cases: dict, R: dict) -> dict:
                 rr["recovered_gwh"] = rec
                 rr["d_lcoe"] = rr["lcoe"] - rows[0]["lcoe"]
                 rr["d_tariff"] = rr["tariff"] - rows[0]["tariff"]
-                # what each recovered MWh is worth to the firm plant: the LCOE saving over 876 GWh per MWh recovered
-                rr["worth_per_mwh"] = -rr["d_lcoe"] * 876.0 / rec if rec > 1.0 else None
+                # what each MWh is worth to the firm plant: the LCOE saving over 876 GWh per MWh sold to the grid (as
+                # in the grid section), or, where nothing is sold to the grid, per MWh no longer left unused
+                rr["worth_per_mwh"] = (-rr["d_lcoe"] * 876.0 / (rr["export_gwh"] if rr["export_gwh"] > 1.0 else rec)
+                                       if rec > 1.0 else None)
                 rows.append(rr)
         out.append(dict(base=base, rows=rows))
     return out
@@ -964,7 +1010,7 @@ def staging(R: dict) -> dict:
     """Phase 1 (diesel-backed plant with a sales electrolyser) and phase 2 (the hydrogen-first hybrid): what phase 2
     adds, whether phase 1 is contained in it, and the tariff step."""
     out = {}
-    for p1, p2 in (("asm20", "hyb"), ("dsl", "hyb"), ("dsl", "cav"), ("asm20", "cav")):
+    for p1, p2 in (("asm20", "hyb"), ("dsl", "hyb"), ("dsl", "cav"), ("asm20", "cav"), ("bba20", "bbhyb")):
         if p1 not in R or p2 not in R:
             continue
         d1, d2 = tank_as_diesel(R[p1]), tank_as_diesel(R[p2])
@@ -1009,7 +1055,8 @@ def train_and_battery(cases: dict, R: dict) -> dict:
     """The freight train fed every day, against the same plant with no train: LCOE, tariff, what changes in the plant,
     the train price at which the LCOE is unchanged (the marginal cost of firm train hydrogen), and the LCOE if the train
     pays diesel parity on work done. The all-hydrogen plants with no battery, against the same plants with one."""
-    out = dict(train=[], nobess=[], work_price=TRAIN_WORK_PRICE)
+    # work parity scales with the diesel price: at late-2026 prices (1.00 USD/L) it is 2.85 x 1.00/0.65
+    out = dict(train=[], nobess=[], work_price=TRAIN_WORK_PRICE, work_price_spot=TRAIN_WORK_PRICE * SPOT / LONG)
     for k, b in TRAIN_BASE.items():
         if k not in R or b not in R:
             continue
@@ -1021,6 +1068,15 @@ def train_and_battery(cases: dict, R: dict) -> dict:
         tslope = (q1["tariff"] - q0["tariff"]) / A.h2_price_per_kg
         be = (rb["lcoe"] - q0["lcoe"]) / slope if abs(slope) > 1e-9 else None
         be_t = (rb["tariff"] - q0["tariff"]) / tslope if abs(tslope) > 1e-9 else None
+        # the same at late-2026 prices (design and operation fixed): the train at work parity there, the plant with
+        # no train re-priced, and the train price at which the LCOE is unchanged
+        As = at_diesel(A, SPOT)
+        qs0 = quick(As.with_(h2_train_price_per_kg=0.0), d, mo)
+        qs1 = quick(As.with_(h2_train_price_per_kg=As.h2_price_per_kg), d, mo)
+        qsw = quick(As.with_(h2_train_price_per_kg=out["work_price_spot"]), d, mo)
+        qbs = quick(at_diesel(assumptions(P[b]), SPOT), cases[P[b]]["design"], rb["_mo"])
+        sslope = (qs1["lcoe"] - qs0["lcoe"]) / As.h2_price_per_kg
+        be_s = (qbs["lcoe"] - qs0["lcoe"]) / sslope if abs(sslope) > 1e-9 else None
         dd = {kk: d.get(kk, 0.0) - cases[P[b]]["design"].get(kk, 0.0) for kk in
               ("pv_mwac", "wind_mw", "bess_mw", "bess_mwh", "ely_mw", "h2_store_t", "fuel_tank_t")}
         out["train"].append(dict(key=k, base=b, tpd=r["train_tpd"], train_t=r["h2_train_t"], lcoe=r["lcoe"], tariff=r["tariff"],
@@ -1033,7 +1089,9 @@ def train_and_battery(cases: dict, R: dict) -> dict:
                                  diesel_ml=r["diesel_ml"], base_diesel_ml=rb["diesel_ml"],
                                  # where the train's hydrogen comes from: taken from sales, made, or no longer burned
                                  made_t=r["h2_made_t"], base_made_t=rb["h2_made_t"], to_gt_t=r["h2_to_gt_t"],
-                                 base_to_gt_t=rb["h2_to_gt_t"], h2_price=A.h2_price_per_kg))
+                                 base_to_gt_t=rb["h2_to_gt_t"], h2_price=A.h2_price_per_kg,
+                                 lcoe_work_spot=qsw["lcoe"], tariff_work_spot=qsw["tariff"],
+                                 base_spot_lcoe_q=qbs["lcoe"], base_spot_tariff=qbs["tariff"], breakeven_spot=be_s))
     for k, b in NOBESS_BASE.items():
         if k not in R or b not in R:
             continue
@@ -1081,10 +1139,14 @@ def crosswalk(R: dict, reg: dict) -> list:
         dict(old="Ras Ghareb, salt cavern at 30 USD/kg", old_value="LCOE 81.5", new="Salt cavern at 100 USD/kg",
              new_value=g("rgs"), why="30 USD/kg holds only for caverns of 2,500 t and more; the plant chooses one of about 700 t"),
         dict(old="Dual-fuel plant, hydrogen held in the diesel tank", old_value="LCOE 73.3",
-             new="As-made electrolyser on the diesel-backed plant; hydrogen-first hybrid", new_value=g("asm20") or g("asm"),
+             new="20 MW as-made electrolyser on the diesel-backed plant (phase 1) / hydrogen-first hybrid, rock cavern (phase 2)",
+             new_value=(f"{g('asm20'):.1f} / {g('hyb'):.1f}" if g("asm20") is not None and g("hyb") is not None
+                        else g("asm20") or g("asm")),
              why="The proxy kept hydrogen in a 5 USD/kg diesel tank, which cannot be built"),
         dict(old="Peak sales paid the plant's own tariff", old_value="LCOE over all MWh 70.7 (diesel) / 77.5 (cavern)",
-             new="Peak sales at a fixed 120 USD/MWh", new_value=g("dsl_p120"),
+             new="Peak sales at a fixed 120 USD/MWh (LCOE over the firm 876 GWh, net of the sales)",
+             new_value=(f"{g('dsl_p120'):.1f} (diesel) / {g('cav_p120'):.1f} (cavern)"
+                        if g("dsl_p120") is not None and g("cav_p120") is not None else g("dsl_p120")),
              why="Paying exports the plant's own tariff is circular and cannot be contracted"),
         dict(old="40- and 50-year lives in the LCOE ranking", old_value="", new="25 years in every comparison; longer lives in an appendix",
              new_value=None, why="A longer life needs a second contract that does not exist yet"),
@@ -1182,7 +1244,7 @@ def main():
     # ---- equity IRR against the tariff for the finalists --------------------------------------------------------------
     grid = np.arange(50.0, 200.1, 5.0)
     S["irr_curves"] = {k: irr_curve(assumptions(P[k]), cases[P[k]]["design"], R[k]["_mo"], grid)
-                       for k in ("dsl", "asm20", "hyb", "cav", "bbc", "spc") if k in R}
+                       for k in ("dsl", "asm20", "bba20", "hyb", "bbhyb", "cav", "bbd", "bbc", "spc") if k in R}
 
     # ---- the NASA POWER cross-check of the weather, where it was run on the stored design ---------------------------
     vpath = os.path.join(HERE, "results", "validation.json")

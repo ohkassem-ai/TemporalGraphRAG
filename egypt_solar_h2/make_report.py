@@ -158,6 +158,21 @@ def store_t(k):
     return P[k]["design"].get("h2_store_t", 0.0)
 
 
+def unused_share(r):
+    """Share of the PV and wind output available that the plant leaves unused (curtailed or spilled), or None."""
+    av = r.get("gen_avail_mwh")
+    return (r.get("pv_curtail_mwh", 0.0) + r.get("wind_curtail_mwh", 0.0)) / av if av else None
+
+
+def pct_range(xs):
+    """'20-22%' for a list of shares (a single value if they round alike), 'n/a' if empty."""
+    xs = [x for x in xs if x is not None]
+    if not xs:
+        return "n/a"
+    lo, hi = pct(min(xs)), pct(max(xs))
+    return hi if lo == hi else f"{lo[:-1]}-{hi}"
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # the plan: phase 1 and phase 2 picked from the results
 # ---------------------------------------------------------------------------------------------------------------------
@@ -208,7 +223,7 @@ def flags(k):
 DEC_GROUPS = [("Benban, PV only", ("dsl", "asm", "asm20", "hyb", "hyb130", "cav", "pipe", "pvb")),
               ("Benban PV + Benban wind on one site (wind 0.78 of MERRA-2, not yet measured)", ("bbd", "bba20", "bbhyb", "bbc")),
               ("Ras Ghareb PV + Ras Ghareb wind on one site, salt cavern", ("rgd", "rga20", "rghyb", "rgs")),
-              ("Alternative: Benban PV + Ras Ghareb wind wheeled over the grid", ("spd", "spa20", "spc")),
+              ("Alternative: Benban PV + Ras Ghareb wind wheeled over the grid", ("spd", "spa20", "sphyb", "spc")),
               ("Every MWh used: surplus sold to the grid at 80 USD/MWh or as hydrogen (not contracted)",
                ("u_ph1_gx", "u_bba20_gx", "u_dsl_gx", "u_bbd_gx", "u_hyb_gx", "u_bbc_gx"))]
 DEC = [k for _, ks in DEC_GROUPS for k in ks if k in P]
@@ -279,7 +294,7 @@ F.update(
     dsl_curtail=pct(dsl["pv_curtail_share"]), dsl_unused_gwh=n0(dsl["pv_curtail_mwh"] / 1000.0),
     cav_tariff=num(cav["tariff"]), cav_lcoe=num(cav["lcoe"]), cav_capex=n0(cav["capex_m"]), cav_sold=kt(cav["h2_sold_t"]),
     cav_p90=kt(cav["h2_sold_p90_t"]), cav_ely=n0(ely("cav")), cav_store=n0(store_t("cav")),
-    cav_dt=num(cav["tariff"] - dsl["tariff"]), cav_dl=num(cav["lcoe"] - dsl["lcoe"]), cav_spot=num(cav["spot"]["tariff"]),
+    cav_spot=num(cav["spot"]["tariff"]),      # cav_dt / cav_dl (signed) come from the per-plant loop below
     cav_pstar=num(H["cav"].get("p_marginal"), 2), cav_pfull=num(H["cav"].get("p_full"), 2),
     cav_dscr=num(cav["min_dscr_power"], 2),
     pipe_tariff=num(g("pipe", "tariff")), pipe_lcoe=num(g("pipe")), pipe_pstar=num(H.get("pipe", {}).get("p_marginal"), 2),
@@ -302,6 +317,16 @@ F["x_gap_spot"] = num(cx.get("resized_gaps", {}).get("1.0"))
 bx = PR["cross"].get("bbc", {})
 F["x_diesel_bbc"] = num(bx.get("resized") or bx.get("fixed"), 2)
 F["x_diesel_bbc_basis"] = "re-sized" if bx.get("resized") else "designs held fixed"
+F["x_diesel_bbc_fixed"] = num(bx.get("fixed"), 2)
+F["x_co2_bbc_fixed"] = n0(bx.get("fixed_co2"))
+F["x_co2_fixed"] = n0(cx.get("fixed_co2"))
+# the re-sized all-hydrogen run at 1.20 USD/L, against the diesel-backed design re-priced there (cheaper by this much)
+_rgap = {float(a): b for a, b in cx.get("resized_gaps", {}).items()}
+F["x_gap_120"] = num(-_rgap[1.2]) if _rgap.get(1.2) is not None else "n/a"
+# the same crossovers on the tariff (14% equity return) rather than the LCOE
+F["x_diesel_t"] = num(cx.get("resized_tariff"), 2)
+F["x_co2_t"] = n0(cx.get("resized_tariff_co2"))
+F["x_diesel_bbc_t"] = num(bx.get("resized_tariff") or bx.get("fixed_tariff"), 2)
 # carbon: the crossovers move the hydrogen sale price with diesel (buyers pay carbon-inclusive diesel parity). If only
 # the diesel the plant buys carried the carbon price, the all-hydrogen plant's LCOE would not move and the diesel-backed
 # plant's would rise along its own curve (it sells no hydrogen), design held fixed.
@@ -312,10 +337,27 @@ if "dsl" in _cv and "cav" in _cv:
     _slope = (_cv["dsl"][_i(1.0)] - _cv["dsl"][_i(0.65)]) / (_xs[_i(1.0)] - _xs[_i(0.65)])
     _xonly = 0.65 + (_cv["cav"][_i(0.65)] - _cv["dsl"][_i(0.65)]) / _slope
     F["x_co2_dieselonly"] = n0((_xonly - 0.65) / 0.00268)
+    F["x_diesel_only"] = num(_xonly, 2)      # diesel price for parity with hydrogen still sold at the long-run price
 else:
-    F["x_co2_dieselonly"] = "n/a"
-_own = [P[k]["pv_curtail_share"] for k in ("hyb", "cav", "pipe") if k in P]
-F["own_curtail"] = f"{pct(min(_own))[:-1]}-{pct(max(_own))}" if _own else "n/a"
+    F["x_co2_dieselonly"] = F["x_diesel_only"] = "n/a"
+# PV and wind output left unused by the plants that make their own turbine fuel, on the design table's basis (PV + wind):
+# on solar alone, and with wind (co-located, Ras Ghareb and wheeled)
+F["own_curtail"] = pct_range([unused_share(P[k]) for k in ("hyb", "cav", "pipe") if k in P])
+F["own_curtail_all"] = pct_range([unused_share(P[k]) for k in ("bbhyb", "bbc", "rghyb", "rgs", "sphyb", "spc") if k in P])
+# share of the wheeled plants' Ras Ghareb wind left unwheeled (spilled rather than pay the grid charge on it)
+F["sp_wind_spill"] = pct_range([P[k].get("wind_curtail_mwh", 0.0) / (P[k].get("wind_used_mwh", 0.0) + P[k].get("wind_curtail_mwh", 0.0))
+                                for k in ("spd", "spa20", "sphyb", "spc")
+                                if k in P and P[k].get("wind_used_mwh", 0.0) + P[k].get("wind_curtail_mwh", 0.0) > 0.0])
+# diesel's share of the phase-2 turbine's fuel
+F["ph2_diesel_share"] = pct(1.0 - P[PH2]["h2_fuel_share"]) if P[PH2].get("h2_fuel_share") is not None else "n/a"
+# what each litre of diesel avoided costs the hybrid, against the diesel-backed plant on the same site (LCOE)
+for _k in ("hyb", "bbhyb"):
+    _sk = S.get("site_diesel", {}).get(_k, "dsl")
+    _dd = (P[_sk]["diesel_ml"] - P[_k]["diesel_ml"]) if _k in P and _sk in P else 0.0
+    F[f"{_k}_usd_l"] = num((P[_k]["lcoe"] - P[_sk]["lcoe"]) * 876000.0 / (_dd * 1e6), 2) if _dd > 1e-6 else "n/a"
+# phase 1's LCOE without the hydrogen credit (gross), on solar alone and with Benban wind
+F["ph1_gross"] = num(H.get(PH1, {}).get("G"))
+F["bba20_gross"] = num(H.get("bba20", {}).get("G"))
 _ny = [len(r["sizing_years"] or [1]) for r in P.values() if r.get("tier") == "main"]
 F["n_years_max"] = str(max(_ny)) if _ny else "n/a"
 F["x_h2_co2"] = num(H2L * cx["resized"] / 0.65, 1) if cx.get("resized") else "n/a"
@@ -333,13 +375,24 @@ def _cross(a, b):
 _x21 = _cross(PH2, PH1)
 F["x_ph2_ph1"] = num(_x21, 2) if _x21 else "above 1.50"
 F["x_ph2_ph1_co2"] = n0((_x21 - 0.65) / 0.00268) if _x21 else "n/a"
+# the same on the wind path: phase 2 with Benban wind (sized from scratch) against phase 1 with Benban wind
+if "bbhyb" in _cv and "bba20" in _cv:
+    _x21w = _cross("bbhyb", "bba20")
+    F["x_ph2w_ph1w"] = num(_x21w, 2) if _x21w else f"above {num(max(_xs), 2)}"
+    F["x_ph2w_ph1w_co2"] = n0((_x21w - 0.65) / 0.00268) if _x21w else "n/a"
+else:
+    F["x_ph2w_ph1w"] = F["x_ph2w_ph1w_co2"] = "n/a"
 SC = S.get("store_cost", {}).get(PH2, {})
 F["ph2_pipe_tariff"] = num(SC.get("500")) if SC else "n/a"
 F["ph2_pipe_dt"] = signed(SC["500"] - SC["100"]) if SC else "n/a"
 hx = PR["cross"].get("hyb", {})
 F["x_diesel_hyb"] = num(hx.get("fixed"), 2)
 F["x_co2_hyb"] = n0(hx.get("fixed_co2"))
-F["x_extrap"] = "an extrapolation past the last run" if cx.get("resized_extrapolated") else "interpolated between runs"
+# how the re-sized crossover was found: past the last run, or between the two runs where the gap changes sign
+_g = sorted((float(a), b) for a, b in cx.get("resized_gaps", {}).items())
+_seg = next(((a0, a1) for (a0, g0), (a1, g1) in zip(_g, _g[1:]) if g0 > 0 >= g1), None)
+F["x_extrap"] = ("an extrapolation past the last run" if cx.get("resized_extrapolated") else
+                 f"interpolated between the {_seg[0]:.2f} and {_seg[1]:.2f} USD/L runs" if _seg else "interpolated between runs")
 # the re-sized gap at late-2026 prices on both bases
 if has("cav_d100") and has("dsl_d100"):
     F["x_tgap_spot"] = num(P["cav_d100"]["tariff"] - P["dsl_d100"]["tariff"])
@@ -353,15 +406,17 @@ if "h400" in PR:
     F["h400_lcoe"] = num(PR["h400"]["lcoe"])
     F["h400_gap"] = signed(PR["h400"]["lcoe"] - dsl["lcoe"])
     F["h400_sold"] = kt(PR["h400"]["sold_t"])
+    F["h400_tariff"] = num(PR["h400"].get("tariff"))
+    F["h400_tgap"] = signed(PR["h400"]["tariff"] - dsl["tariff"]) if PR["h400"].get("tariff") is not None else "n/a"
 else:
-    F["h400_lcoe"] = F["h400_gap"] = F["h400_sold"] = "n/a"
+    F["h400_lcoe"] = F["h400_gap"] = F["h400_sold"] = F["h400_tariff"] = F["h400_tgap"] = "n/a"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # hydrogen sales: the price menu
 # ---------------------------------------------------------------------------------------------------------------------
 MENU = []
 SA_PREFIX = ("asm", "spa", "bba", "rga")      # electrolysers on a diesel-backed plant: stand-alone cost
-for k in (PH1, "asm", "asm20", "hyb", "cav", "pipe", "bba20", "bbhyb", "bbc", "rga20", "rghyb", "rgs", "rgs30", "spa20", "spa",
+for k in (PH1, "asm", "asm20", "hyb", "cav", "pipe", "bba20", "bba", "bbhyb", "bbc", "rga20", "rghyb", "rgs", "rgs30", "spa20", "spa",
           "sphyb", "spc", PH2):
     if k not in H or k in [m["key"] for m in MENU]:
         continue
@@ -392,7 +447,7 @@ HY = S["hybrid"]["rows"]
 F["table_hybrid"] = table(
     ["Plant", "Diesel cap<br>t H2-eq/yr", "Diesel burned<br>ML/yr", "Turbine fuel<br>from own H2", "H2 store<br>t (USD/kg)",
      "Diesel tank<br>t H2-eq", "Hydrogen sold<br>kt/yr", "LCOE", "Tariff", "Tariff vs<br>diesel plant", "Cost per litre<br>of diesel avoided"],
-    [[esc(LABEL[r["key"]]), "no cap" if r["cap_t"] is None else n0(r["cap_t"]), num(r["diesel_ml"], 2), pct(r["h2_fuel_share"]),
+    [[esc(full_label(r["key"])), "no cap" if r["cap_t"] is None else n0(r["cap_t"]), num(r["diesel_ml"], 2), pct(r["h2_fuel_share"]),
       f'{n0(r["store_t"])} ({n0(r["store_usd_kg"])})' if r["store_t"] > 1 else "–",
       n0(r["tank_t"]) if r.get("tank_t", 0) > 1 else "–", kt(r["h2_sold_t"]) if r["h2_sold_t"] > 50 else "–",
       num(r["lcoe"]), num(r["tariff"]), signed(r["d_tariff"]), num(r["usd_per_l_avoided"], 2) if r["usd_per_l_avoided"] else "–"]
@@ -411,12 +466,18 @@ for key, w in S["waterfall"].items():
         rows.append(dict(label=stp["name"], low=acc, high=acc + stp["delta"], delta=stp["delta"]))
         acc += stp["delta"]
     D["waterfall"][key] = dict(base=w["lcoe_a"], end=w["lcoe_b"], rows=rows, a=SHORT.get(w["a"]), b=SHORT.get(w["b"]))
-wf = {x["name"]: x["delta"] for x in S["waterfall"].get("dsl__cav", {"steps": []})["steps"]}
+_wf = S["waterfall"].get("dsl__cav", {"steps": []})
+wf = {x["name"]: x["delta"] for x in _wf["steps"]}
 F["wf_store"] = num(wf.get("Hydrogen store", 0.0))
 F["wf_ely"] = num(wf.get("Electrolyser and compressors", 0.0))
 F["wf_pvb"] = num(wf.get("PV", 0.0) + wf.get("Battery", 0.0))
 F["wf_fuel"] = num(-wf.get("Diesel fuel", 0.0))
 F["wf_credit"] = num(-wf.get("Hydrogen sales credit", 0.0))
+# everything the text does not name (turbine, variable O&M, any 'Other' step, steps too small to draw), so that the
+# named items and this one add up to the LCOE gap
+_WF_NAMED = ("Hydrogen store", "Electrolyser and compressors", "PV", "Battery", "Diesel fuel", "Hydrogen sales credit")
+F["wf_other"] = (signed((_wf["lcoe_b"] - _wf["lcoe_a"]) - sum(v for n, v in wf.items() if n in _WF_NAMED))
+                 if "lcoe_a" in _wf and "lcoe_b" in _wf else signed(sum(v for n, v in wf.items() if n not in _WF_NAMED)))
 
 # ---------------------------------------------------------------------------------------------------------------------
 # diesel-price chart
