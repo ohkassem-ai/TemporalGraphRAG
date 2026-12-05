@@ -2,3 +2,4 @@ W_rg_salt_100_robust             Optimal    609s  PV    419  BESS   1407 MWh  EL
 L_diesel_h2asmade_robust         Optimal    274s  PV    365  BESS   1418 MWh  ELY     4  GT   50  obj/MWh   80.7
 W_split_diesel_robust            Optimal    404s  PV    329  BESS   1274 MWh  ELY     0  GT   50  obj/MWh   80.0
 L_diesel_h2asmade_e20_robust     Optimal     89s  PV    367  BESS   1432 MWh  ELY    20  GT   50  obj/MWh   81.5
+L_diesel_h2asmade_d100_robust    Optimal     98s  PV    387  BESS   1489 MWh  ELY    21  GT   50  obj/MWh   80.1

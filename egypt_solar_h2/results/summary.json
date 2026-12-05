@@ -466,6 +466,29 @@
    ],
    "regress": null
   },
+  "L_diesel_h2asmade_d100_robust": {
+   "key": "asm_d100",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 1.0,
+    "h2_sell_as_made": true,
+    "diesel_price_per_l": 1.0
+   },
+   "basis": "CB1",
+   "code_rev": "844500e",
+   "assump_sig": "279024f62fad",
+   "lp_sig": "9013e0671899",
+   "sizing_years": [
+    2009
+   ],
+   "regress": null
+  },
   "L_diesel_h2asmade_e20_robust": {
    "key": "asm20",
    "tier": "main",
@@ -4814,6 +4837,97 @@
    },
    "tier": "support"
   },
+  "asm_d100": {
+   "case": "L_diesel_h2asmade_d100_robust",
+   "key": "asm_d100",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 1.0,
+    "h2_sell_as_made": true,
+    "diesel_price_per_l": 1.0
+   },
+   "design": {
+    "pv_mwac": 386.576616,
+    "bess_mw": 219.815806,
+    "bess_mwh": 1488.815462,
+    "ely_mw": 21.358309,
+    "h2_store_t": 254.089811,
+    "gt_mw_iso": 50.0
+   },
+   "sizing_years": [
+    2009
+   ],
+   "lcoe": 71.167609,
+   "gross": 80.187699,
+   "tariff": 82.033059,
+   "h2_made_t": 2315.606924,
+   "h2_sold_t": 2315.606924,
+   "h2_sold_p90_t": 2260.086043,
+   "h2_sold_min_t": 2232.366624,
+   "h2_sold_max_t": 2425.891461,
+   "burned_t": 562.833433,
+   "diesel_burned_t": 562.833433,
+   "own_h2_burned_t": 0.0,
+   "h2_fuel_share": 0.0,
+   "diesel_ml": 1.881569,
+   "tankers": 57.017228,
+   "co2_kt": 5.042604,
+   "diesel_displaced_ml": 7.741141,
+   "gt_hours": 171.315789,
+   "gt_mwh": 7034.71437,
+   "gt_starts": 45.631579,
+   "pv_curtail_share": 0.141354,
+   "bess_cycles": 349.677472,
+   "ely_flh": 5339.135887,
+   "wind_share": 0.0,
+   "wind_used_mwh": 0.0,
+   "pv_used_mwh": 1079895.578119,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 561.4061,
+   "capex_per_kw": 5614.060999,
+   "capex_parts": {
+    "PV": 223972826.838236,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 222908767.171471,
+    "Electrolyser + compression": 34318530.833504,
+    "H2 storage": 2183475.043786,
+    "LM6000 turbines": 78022500.0
+   },
+   "tariff_flat": 95.221117,
+   "bank_tariff": 82.033059,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.48967,
+   "min_dscr_power": 1.336246,
+   "avg_dscr_power": 1.47708,
+   "h2_rev_share": 0.099036,
+   "equity_m": 180.278512,
+   "debt_m": 420.649862,
+   "project_irr": 0.098704,
+   "irr_long": {
+    "CCGT on imported LNG": 0.175895,
+    "Thermal fleet at LNG parity": 0.259821,
+    "Diesel genset, import-parity diesel": 0.516838
+   },
+   "h2_price": 3.343029,
+   "spot": {
+    "lcoe": 71.167609,
+    "tariff": 82.033059,
+    "irr": {
+     "CCGT on imported LNG": 0.481659,
+     "Thermal fleet at LNG parity": 0.634216,
+     "Diesel genset, import-parity diesel": 0.74195
+    }
+   },
+   "tier": "support"
+  },
   "dsl_x80": {
    "case": "G_diesel_x80_robust",
    "key": "dsl_x80",
@@ -5029,6 +5143,7 @@
    "N_diesel": 72.916797,
    "p_full": 1.812135,
    "tariff_vs_diesel": -0.058246,
+   "p_tariff": 2.073842,
    "lcoe_vs_diesel": -0.21202
   },
   "asm20": {
@@ -5041,6 +5156,7 @@
    "N_diesel": 72.916797,
    "p_full": 2.255207,
    "tariff_vs_diesel": 0.921959,
+   "p_tariff": 2.595712,
    "lcoe_vs_diesel": 0.179362
   },
   "cav": {
@@ -5055,6 +5171,7 @@
    "N_diesel": 72.916797,
    "p_full": 5.000622,
    "tariff_vs_diesel": 9.98987,
+   "p_tariff": 5.937681,
    "lcoe_vs_diesel": 7.503754
   },
   "s300": {
@@ -5067,6 +5184,7 @@
    "N_diesel": 72.916797,
    "p_full": 7.41663,
    "tariff_vs_diesel": 20.842218,
+   "p_tariff": 8.722032,
    "lcoe_vs_diesel": 16.688758
   },
   "pipe": {
@@ -5081,6 +5199,7 @@
    "N_diesel": 72.916797,
    "p_full": 11.451811,
    "tariff_vs_diesel": 31.238002,
+   "p_tariff": 13.460036,
    "lcoe_vs_diesel": 25.68146
   },
   "tube": {
@@ -5093,6 +5212,7 @@
    "N_diesel": 72.916797,
    "p_full": 5.529612,
    "tariff_vs_diesel": 44.588932,
+   "p_tariff": 6.375885,
    "lcoe_vs_diesel": 35.612792
   },
   "bbc": {
@@ -5105,6 +5225,7 @@
    "N_diesel": 71.591184,
    "p_full": 3.696595,
    "tariff_vs_diesel": 10.061795,
+   "p_tariff": 4.362953,
    "lcoe_vs_diesel": 7.000631
   },
   "bbc70": {
@@ -5127,6 +5248,7 @@
    "N_diesel": 67.99219,
    "p_full": 3.433048,
    "tariff_vs_diesel": 9.770167,
+   "p_tariff": 4.06329,
    "lcoe_vs_diesel": 6.513113
   },
   "bbc100": {
@@ -5147,6 +5269,7 @@
    "N_diesel": 72.479734,
    "p_full": 4.841737,
    "tariff_vs_diesel": 10.747671,
+   "p_tariff": 5.849739,
    "lcoe_vs_diesel": 7.801586
   },
   "rgs": {
@@ -5159,6 +5282,7 @@
    "N_diesel": 76.428077,
    "p_full": 3.914629,
    "tariff_vs_diesel": 11.651528,
+   "p_tariff": 4.664355,
    "lcoe_vs_diesel": 8.172452
   },
   "rgs60": {
@@ -5171,6 +5295,7 @@
    "N_diesel": 76.428077,
    "p_full": 3.740538,
    "tariff_vs_diesel": 9.621161,
+   "p_tariff": 4.491337,
    "lcoe_vs_diesel": 6.534863
   },
   "rgs30": {
@@ -5185,6 +5310,7 @@
    "N_diesel": 76.428077,
    "p_full": 4.000031,
    "tariff_vs_diesel": 7.537258,
+   "p_tariff": 4.929397,
    "lcoe_vs_diesel": 5.068433
   },
   "rgs115": {
@@ -5205,7 +5331,21 @@
    "N_diesel": 74.529842,
    "p_full": 3.644663,
    "tariff_vs_diesel": 4.032749,
+   "p_tariff": 4.309546,
    "lcoe_vs_diesel": 1.258624
+  },
+  "asm_d100": {
+   "sold_t": 2315.606924,
+   "p90_t": 2260.086043,
+   "min_t": 2232.366624,
+   "price": 3.343029,
+   "G": 80.187699,
+   "N": 71.167609,
+   "N_diesel": 74.529842,
+   "p_full": 2.096917,
+   "tariff_vs_diesel": -2.343827,
+   "p_tariff": 2.474312,
+   "lcoe_vs_diesel": -3.362232
   },
   "cav_x80": {
    "sold_t": 138.641595,
@@ -5479,6 +5619,11 @@
      "x": 0.65,
      "y": 72.704777,
      "case": "L_diesel_h2asmade_robust"
+    },
+    {
+     "x": 1.0,
+     "y": 71.167609,
+     "case": "L_diesel_h2asmade_d100_robust"
     }
    ],
    "hyb": [],
