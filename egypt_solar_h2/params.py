@@ -261,13 +261,19 @@ class Assumptions:
     h2_sale_band: float = 0.0            # a day's sales may range within +/- this share of the contract
     h2_sale_flat: bool = False
     ely_pv_only: bool = False            # electrolyser fed by concurrent PV surplus only: no forecast needed to operate
-    # "existing LCOE" ladder for firm power in Egypt, USD/MWh (see README.md; estimates, not quoted tariffs)
+    # "existing LCOE" ladder for firm power in Egypt, USD/MWh (see README.md; estimates, not quoted tariffs). Every
+    # comparison, IRR and sale is priced at what the state pays for imported fuel, before any subsidy it then gives
+    # consumers: power at the cost of LNG-fired generation, hydrogen and the turbine's diesel at import-parity diesel.
     benchmark_tariffs: dict = field(default_factory=lambda: {
-        "Grid cost of supply (subsidised gas)": 50.0,
         "CCGT on imported LNG": 93.0,
         "Thermal fleet at LNG parity": 120.0,
-        "Diesel genset, Egyptian pump price": 138.0,
         "Diesel genset, import-parity diesel": 212.0,
+    })
+    # Subsidised levels, shown for reference only: regulated gas at 4 USD/MMBtu to power stations, diesel at the pump
+    # price of EGP 20.50 (about 0.37 USD/L). The state pays the gap to import parity; no sale in the study is priced here.
+    benchmark_subsidised: dict = field(default_factory=lambda: {
+        "Grid cost of supply (subsidised gas)": 50.0,
+        "Diesel genset, Egyptian pump price": 138.0,
     })
     # The ladder above is at long-run fuel prices: LNG 12.5 USD/MMBtu, import-parity diesel 0.65 USD/L (Brent near 70).
     # Build-up: combined cycle 6.4 MMBtu/MWh + 13 USD/MWh non-fuel; fleet 8.4 MMBtu/MWh + 15; diesel genset

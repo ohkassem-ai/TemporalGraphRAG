@@ -2,7 +2,7 @@
 
 Wind data: NASA POWER hourly point data (MERRA-2 reanalysis, 0.5 x 0.625 degree grid): wind speed at 10 m and
 50 m, air temperature at 2 m and surface pressure (data/<site>_wind_nasa_2005_2023.csv.gz, built by
-build_wind.py). Neither ERA5 at 100 m nor the Global Wind Atlas could be reached from the study environment.
+build_wind.py). verify/wind/xcheck.py compares it with ERA5 at 100 m and the Global Wind Atlas v4 at both sites.
 
 Chain, each hour:
   1. hub-height speed: the 50 m speed extrapolated with that hour's own shear exponent, alpha = ln(ws50/ws10)/ln 5,
@@ -27,10 +27,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Per site: data file, turbine class and calibration. speed_scale multiplies the reanalysis hub-height speed.
 SITE_WIND = {
-    # Upper Egypt: low specific power (class III / S, e.g. 6 MW with a 180 m rotor), 120 m hub. No wind farm operates
-    # near Benban and the two reanalyses disagree there: ERA5 (in the PVGIS files) puts the 10 m wind 22 % below
-    # MERRA-2, against 6 % at Ras Ghareb. The central case takes the midpoint, 0.89 of MERRA-2; 0.78 (ERA5 level) and
-    # 1.0 (MERRA-2) are tested. An unvalidated estimate: the night-time wind it relies on needs a measurement campaign.
+    # Upper Egypt: low specific power (class III / S, e.g. 6 MW with a 180 m rotor), 120 m hub. No wind farm or public
+    # measurement exists near Benban. 0.89 of MERRA-2 gives 6.97 m/s at 100 m, the Global Wind Atlas v4 figure; ERA5 at
+    # 100 m gives 0.76. The atlas puts Ras Ghareb 27 % above the level its farms deliver, and held to that level the
+    # atlas and ERA5 put Benban at 0.70 and 0.82 (verify/wind/xcheck.py), so 0.89 is the top of the range; 0.70, 0.78
+    # and 1.0 are tested. The night-time wind it relies on needs a measurement campaign.
     "benban": dict(file="benban_wind_nasa_2005_2023.csv.gz", hub_m=120.0, specific_power=230.0, speed_scale=0.89),
     # Gulf of Suez, west coast near Ras Ghareb: the turbines being built there are 7.2-7.8 MW with 182 m rotors on 110 m
     # hubs (277-300 W/m2). MERRA-2 as it is gives a 45.0 % net capacity factor, in line with the 1.1 GW Suez Wind farm's

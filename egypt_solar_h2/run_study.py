@@ -174,6 +174,9 @@ def cases() -> dict:
     c["W_bb_cavern_w078_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 0.78}, **R)
     c["W_bb_cavern_w100_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 1.00}, **R)
     c["W_rg_salt_w115_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "wind_speed_scale": 1.15}, **R)
+    # 0.70: the Global Wind Atlas puts Benban's 100 m wind at 0.675 of Ras Ghareb's; with Ras Ghareb held at the level
+    # its farms deliver, Benban comes out at 0.70 of MERRA-2 (verify/wind/xcheck.py)
+    c["W_bb_cavern_w070_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 0.70}, **R)
     c["W_rg_salt_60_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 60.0}, **R)
     # The plant wants only a few hundred tonnes of storage, and one small cavern costs 80-200 USD per usable kg because
     # its wells, leaching plant and brine line are a fixed cost: priced at 100, like the lined rock cavern at Benban.
@@ -248,6 +251,12 @@ def cases() -> dict:
     for life in (35, 50):
         c[f"L_diesel_turbine_life{life}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, "fin_life": life}, **R)
         c[f"L_lean_cavern_life{life}_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "fin_life": life}, **R)
+    # ---- surplus sold to the grid in any hour at the import-parity value of the fuel it saves ------------------
+    # 80 USD/MWh: a combined cycle's 6.4 MMBtu/MWh of gas at the long-run LNG import price of 12.5 USD/MMBtu. Energy
+    # that is not firm saves fuel, not plant, so it earns the fuel cost alone; up to 50 MW above the firm 100 MW.
+    XD = {"export_mw_max": 50.0, "export_start_h": 0, "export_end_h": 24, "export_price_per_mwh": 80.0}
+    c["G_diesel_x80_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **XD}, **R)
+    c["G_cavern_x80_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **XD}, **R)
     for p in (120, 200, 260):
         c[f"P_diesel_p{p}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0),
                                           over={**DSL1, **XP, "export_price_per_mwh": float(p)}, **R)

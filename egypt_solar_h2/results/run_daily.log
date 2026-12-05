@@ -3,3 +3,5 @@ W_bb_cavern_daily_robust         Optimal    698s  PV    366  BESS   1301 MWh  EL
 W_bb_cavern_daily10_robust       Optimal   1640s  PV    372  BESS   1333 MWh  ELY    27  GT   50  obj/MWh   93.5
 W_rg_salt_daily_d100_robust      Optimal   1221s  PV    417  BESS   1433 MWh  ELY    24  GT   50  obj/MWh   92.1
 L_lean_cavern_daily_robust       Optimal   1826s  PV    427  BESS   1533 MWh  ELY     4  GT   50  obj/MWh   91.7
+W_rg_salt_daily_robust           Optimal   5822s  PV    399  BESS   1377 MWh  ELY    10  GT   50  obj/MWh   92.5
+DAILY_DONE

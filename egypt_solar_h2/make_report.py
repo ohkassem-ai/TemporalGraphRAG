@@ -15,7 +15,8 @@ SRC = os.path.join(HERE, "report_src")
 S = json.load(open(os.path.join(HERE, "results", "summary.json")))
 C = S["cases"]
 V = S["validation"]
-BM = S["base"]["benchmarks"]
+BM = S["base"]["benchmarks"]                       # import parity: what the state pays for imported fuel
+BMS = S["base"].get("benchmarks_subsidised", {})     # subsidised levels, for reference only
 KG_MWH = S["base"]["gt_kg_h2_per_mwh"]
 L_PER_KG = 3.343                      # litres of diesel with the energy of 1 kg of hydrogen
 
@@ -115,7 +116,11 @@ for n in (LIT, CSP, PVB, REF, FREE, DIESEL, CAV, L500, EXPORT):
         ladder.append(dict(label=LABEL[n], value=fin(n)["tariff"], kind="Plant option", strong=(n == DIESEL), color="var(--s1)",
                            note="tariff for a 14% equity return, 2026 prices"))
 for k, v in BM.items():
-    ladder.append(dict(label=k, value=v, kind="Existing cost benchmark", color=MUTED, note="existing cost of firm power"))
+    ladder.append(dict(label=k, value=v, kind="Cost at import-parity fuel", color=MUTED, note="cost of firm power at long-run import-parity fuel prices"))
+for k, v in BMS.items():
+    ladder.append(dict(label={"Grid cost of supply (subsidised gas)": "Regulated grid cost on subsidised gas (reference only)",
+                              "Diesel genset, Egyptian pump price": "Diesel genset at the subsidised pump price (reference only)"}.get(k, k), value=v, kind="Subsidised, for reference", color="var(--axis)",
+                       note="subsidised level the state tops up; no sale in the study is priced here"))
 SPOT = S.get("spot", {})
 for k, v in SPOT.get("benchmarks", {}).items():
     ladder.append(dict(label=BM_SPOT_LABEL.get(k, k), value=v, kind="Benchmark at late-2026 fuel prices", color="var(--s4)",
@@ -440,7 +445,7 @@ KEYS.update({"W_rg_salt_robust": "rgs", "W_rg_salt_no_sales_robust": "rgs_ns", "
              "W_rg_salt_60_robust": "rgs60", "W_rg_salt_100_robust": "rgs_c100", "W_rg_salt_big_robust": "rgbig",
              "W_bb_cavern_robust": "bbw", "W_bb_cavern_no_sales_robust": "bbw_ns", "W_bb_diesel_robust": "bbwd",
              "W_bb_steel_robust": "bbws", "W_bb_pv_battery_robust": "bbwpb", "W_bb_cavern_w078_robust": "bbw078",
-             "W_bb_cavern_w100_robust": "bbw100",
+             "W_bb_cavern_w100_robust": "bbw100", "W_bb_cavern_w070_robust": "bbw070",
              # hydrogen sold under a daily contract
              "W_rg_salt_daily_robust": "rgdc", "W_rg_salt_daily5_robust": "rgdc5",
              "W_rg_salt_daily_d100_robust": "rgdc100", "W_bb_cavern_daily_robust": "bbwdc",
@@ -499,14 +504,13 @@ for nme, key in KEYS.items():
         F[f"{key}_wind_gwh"] = n0(o.get("wind_used_mwh", 0.0) / 1e3)
         F[f"{key}_wind_curtail_pct"] = pct(o.get("wind_curtailed_mwh", 0.0) / max(o.get("wind_avail_mwh", 0.0), 1.0), 0)
     for k, lab in (("CCGT on imported LNG", "lng"), ("Thermal fleet at LNG parity", "fleet"),
-                   ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset"),
                    ("Diesel genset, import-parity diesel", "genset_ip")):
         F[f"{key}_eq_{lab}"] = pct(f["at_tariff"][k]["equity_irr"])
         F[f"{key}_pr_{lab}"] = pct(f["at_tariff"][k]["project_irr"])
 for k, lab in (("CCGT on imported LNG", "lng"), ("Thermal fleet at LNG parity", "fleet"),
                ("Grid cost of supply (subsidised gas)", "grid"), ("Diesel genset, Egyptian pump price", "genset"),
                ("Diesel genset, import-parity diesel", "genset_ip")):
-    F[f"bm_{lab}"] = n0(BM[k])
+    F[f"bm_{lab}"] = n0(BM[k] if k in BM else BMS[k])
 
 
 def delta(a, b, mean=True):
@@ -724,8 +728,8 @@ P("lede_2", "The plant can also run with no diesel, the same turbine burning hyd
   "the hydrogen kept in steel tubes the price rises to USD {rec_tariff_kwh} per kWh: the store is too costly to hold "
   "much, so the PV and battery grow to {rec_pv} MW and {rec_bess_mwh} MWh and the turbine runs only {v_rec_gt_h_mean} "
   "hours a year. With a rock-cavern store, which is not yet proven at this scale, it is USD {cav_tariff_kwh}, the "
-  "long-run cost of LNG power. Hydrogen for sale is valued at the energy price of diesel, USD {h2_price} per kg at a "
-  "long-run diesel price of USD {diesel} a litre. Sold to a signed buyer it takes USD {h2_gain} per MWh off a "
+  "long-run cost of LNG power. Hydrogen is sold at the energy price of imported diesel, what the state pays before it "
+  "subsidises the pump price: USD {h2_price} per kg at a long-run import price of USD {diesel} a litre. Sold to a signed buyer it takes USD {h2_gain} per MWh off a "
   "PV-and-battery plant with no turbine. "
   + ("On the diesel-backed plant an electrolyser only pays for itself at that price"
      if _hyb_gain < 0.5 else f"On the diesel-backed plant an electrolyser saves USD {_hyb_gain:.1f} per MWh at that price")
@@ -800,8 +804,9 @@ if CAV in C:
 _bp.append("PV and battery with no turbine, with or without an electrolyser selling hydrogen, and the hydrogen plant "
            "with a steel-tube store need USD {free_tariff} to {rec_tariff} per MWh. That is "
            + ("about the cost of the thermal fleet at long-run LNG prices" if abs(tar(REF) - 120) < 12 else "above the thermal fleet at long-run LNG prices")
-           + ", below diesel generation at either diesel price, and above an efficient LNG combined cycle.")
-_bp.append("No firm solar option reaches the regulated USD {bm_grid}, which rests on gas sold to power stations below its import cost.")
+           + ", below diesel generation at import-parity diesel, and above an efficient LNG combined cycle.")
+_bp.append("The regulated USD {bm_grid} is not the comparison: it rests on gas sold to power stations at USD 4 per MMBtu, "
+           "a third of its import cost, and the state pays the difference.")
 P("benchmark_paragraph", " ".join(_bp))
 
 # the same comparison at late-2026 spot fuel prices
@@ -1322,6 +1327,8 @@ def wind_table(groups):
             continue
         body += f"<tr class=\"group\"><th colspan=\"14\" scope=\"rowgroup\">{esc(head)}</th></tr>"
         body += "".join(wind_row(n, lab) for n, lab in rows)
+    if not body:
+        return "<p>These cases had not finished when this page was built.</p>"
     return "<table class=\"wide\">" + WIND_HEAD + "<tbody>" + body + "</tbody></table>"
 
 
@@ -1331,7 +1338,8 @@ WIND_ROWS = [
     ("W_bb_cavern_no_sales_robust", "Benban: same, no hydrogen sold"),
     ("W_bb_steel_robust", "Benban: hydrogen plant with wind, steel tubes"),
     ("W_bb_pv_battery_robust", "Benban: wind + PV + battery only"),
-    ("W_bb_cavern_w078_robust", "Benban: hydrogen plant with wind, wind 22% below the reanalysis (ERA5 level)"),
+    ("W_bb_cavern_w078_robust", "Benban: hydrogen plant with wind, wind at 0.78 of MERRA-2 (ERA5 level)"),
+    ("W_bb_cavern_w070_robust", "Benban: hydrogen plant with wind, wind at 0.70 of MERRA-2 (Global Wind Atlas held to Ras Ghareb)"),
     ("W_bb_cavern_w100_robust", "Benban: hydrogen plant with wind, wind at the MERRA-2 level"),
     ("W_rg_diesel_robust", "Ras Ghareb: wind + PV + battery + one LM6000 on diesel"),
     ("W_rg_salt_robust", "Ras Ghareb: hydrogen plant with wind, salt cavern"),
@@ -1533,8 +1541,9 @@ if WS:
         "<tbody>" + _rows + "</tbody></table>") if _rows else "<p>The daily-contract cases had not been run when this page was built.</p>"
 
     T["design_wind_sens"] = wind_table([
-        ("Wind resource", [("W_bb_cavern_w078_robust", "Benban, wind 22% below the reanalysis (ERA5 level)"),
-                           ("W_bb_cavern_w100_robust", "Benban, wind as the reanalysis gives it"),
+        ("Wind resource", [("W_bb_cavern_w078_robust", "Benban, wind at 0.78 of MERRA-2, near ERA5 (central case 0.89)"),
+                           ("W_bb_cavern_w070_robust", "Benban, wind at 0.70 of MERRA-2: the Global Wind Atlas held to Ras Ghareb"),
+                           ("W_bb_cavern_w100_robust", "Benban, wind as MERRA-2 gives it"),
                            ("W_rg_salt_w115_robust", "Ras Ghareb, wind 15% above the reanalysis")]),
         ("Prices", [("W_rg_salt_60_robust", "Ras Ghareb, salt cavern at 60 USD/kg"),
                     ("W_rg_salt_d100_robust", "Ras Ghareb, hydrogen at the late-2026 diesel price (USD 3.34/kg)")]),
@@ -1744,6 +1753,12 @@ if any(n in C for n in (RGDC, BBWDC, CAVDC)):
 for k in ("contract_paragraph_1", "contract_paragraph_2", "contract_paragraph_3", "contract_title"):
     F.setdefault(k, "")
 
+# the Benban wind cross-check, needed by the wind paragraphs (the table is built further down)
+_xcb = S.get("wind_xcheck", {}).get("benban_scales", {})
+if _xcb:
+    F["xc_era_ratio_cf"] = pct(_xcb["ERA5, ratio to Ras Ghareb"]["net_cf"], 0)
+    F["xc_gwa_ratio_cf"] = pct(_xcb["Global Wind Atlas, ratio to Ras Ghareb"]["net_cf"], 0)
+
 # ---- the wind section's text ----
 if WS and BBW in C and RGS in C:
     F["wind_hour_title"] = "Benban's wind blows at night; the Gulf of Suez wind barely changes over the day"
@@ -1766,8 +1781,9 @@ if WS and BBW in C and RGS in C:
       "({rg_wind_worst_cf}), and changes little over the day. At Benban the reanalysis shows the opposite shape: a "
       "midday lull and a strong wind from evening to dawn, {bb_wind_night_cf} of capacity between 19:00 and 06:00 "
       "against {bb_wind_cf} over the year. That is the hour the battery and the turbine cover now. Benban's wind is "
-      "uncertain: no wind farm or public measurement exists there, and two reanalyses disagree by 22% on its strength. "
-      "The central case takes the midpoint; at the stronger of the two the capacity factor is {bb_wind_cf1}.")
+      "uncertain: no wind farm or public measurement exists there. The central case matches the Global Wind Atlas; "
+      "checked against the Gulf of Suez farms, ERA5 and the atlas both put it lower, a capacity factor of "
+      "{xc_gwa_ratio_cf} to {xc_era_ratio_cf} (see Benban's wind against two other sources, below).")
     P("wind_paragraph_3",
       "Wind is not cheap energy for an electrolyser. A MW of wind costs USD {wind_k_per_mw},000 a year in capital and "
       "running cost at the 14% equity return, so its output costs about USD {rg_wind_mwh_cost} per MWh at Ras Ghareb "
@@ -1815,7 +1831,7 @@ if WS and BBW in C and RGS in C:
     P("lede_3",
       "Wind helps only where it blows when the sun does not. At Benban the reanalysis shows a night-time wind, and "
       "{bbw_wind} MW of it would cut the hydrogen plant's price to USD {bbw_tariff_kwh} per kWh and double its "
-      "hydrogen output, but that wind has never been measured. On the Gulf of Suez, where the wind is proven and a "
+      "hydrogen output, but that wind has never been measured, and two other models put it weaker. On the Gulf of Suez, where the wind is proven and a "
       "salt cavern could hold the hydrogen, the wind is a summer wind, the optimiser builds little of it, and the plant "
       "needs USD {rgs_tariff_kwh}.")
     P("wind_summary",
@@ -1824,7 +1840,8 @@ if WS and BBW in C and RGS in C:
       "{bbw_h2_made_kt} kt of hydrogen a year instead of {cav_h2_made_kt}, and the rock-cavern plant's tariff falls "
       "from USD {cav_tariff_kwh} to {bbw_tariff_kwh} per kWh." +
       (" The diesel-backed plant with wind needs USD {bbwd_tariff_kwh}." if BBWD in C else "") +
-      " These need the Benban wind measured first. On the Gulf of Suez near Ras Ghareb it builds "
+      " These need the Benban wind measured first: two other models put it weaker than the central case. On the Gulf "
+      "of Suez near Ras Ghareb it builds "
       "only {rgs_wind} MW, and the plant with a salt cavern needs USD {rgs_tariff_kwh}.")
     P("wind_measure_paragraph",
       "Wind at Benban needs a year of measurement before it can be counted on: a met mast or a ground lidar measuring "
@@ -2639,6 +2656,284 @@ for k in ("export_paragraph_1", "export_paragraph_2", "export_paragraph_3", "lco
 T.setdefault("design_export", "")
 T.setdefault("lcoe_rank", "")
 F.update({f"table_{k}": v for k, v in T.items()})
+
+# ------------------------------------------------------------------------------------------------------------
+# every sale at what the state pays for imported fuel; hydrogen sales; the Benban wind against other sources
+# ------------------------------------------------------------------------------------------------------------
+IPD, H2S, XC = S.get("import_parity", {}), S.get("h2_sales", {}), S.get("wind_xcheck", {})
+GD, GC, W070 = "G_diesel_x80_robust", "G_cavern_x80_robust", "W_bb_cavern_w070_robust"
+LABEL.setdefault(GD, "Diesel-backed plant, surplus sold to the grid at USD 80 in any hour")
+LABEL.setdefault(GC, "Hydrogen plant, rock cavern, surplus sold to the grid at USD 80 in any hour")
+IP_LABEL = [("L_diesel_turbine_robust", "Diesel-backed plant: PV + battery + one LM6000 on diesel"),
+            ("P_diesel_own_robust", "Same, selling up to 50 MW more at the evening peak"),
+            (GD, "Same, selling surplus to the grid at USD 80 per MWh in any hour"),
+            ("L_lean_cavern_robust", "Hydrogen plant with a rock-cavern store, hydrogen sold"),
+            ("P_cavern_own_robust", "Same, selling up to 50 MW more at the evening peak"),
+            (GC, "Same, selling surplus to the grid at USD 80 per MWh in any hour"),
+            ("L_lean_cavern_no_sales_robust", "Hydrogen plant with a rock-cavern store, no hydrogen sold"),
+            ("F_recommended", "Hydrogen plant with a steel-tube store"),
+            ("B_pv_battery", "PV + battery only"),
+            ("W_bb_diesel_robust", "Benban wind + PV + LM6000 on diesel (wind not measured)"),
+            ("W_bb_cavern_robust", "Benban hydrogen plant with wind (wind not measured)"),
+            ("W_rg_salt_robust", "Ras Ghareb hydrogen plant, wind + salt cavern")]
+if IPD.get("plants"):
+    _bl = IPD["blocks"]
+    _lk, _sk = list(_bl["long"]["power"]), list(_bl["spot"]["power"])
+    _rows = ""
+    for n, lab in IP_LABEL:
+        r = IPD["plants"].get(n)
+        if not r:
+            continue
+        lo, sp = r["long"], r["spot"]
+        cells = (f"<td class=\"num\">{kwh(lo['tariff'])}</td>"
+                 + "".join(f"<td class=\"num key\">{pct(lo['irr'][k]['equity_irr'])}</td>" for k in _lk[:2])
+                 + f"<td class=\"num\">{lo['irr'][_lk[1]]['saving_y1'] / 1e6:,.0f}</td>"
+                 + f"<td class=\"num\">{kwh(sp['tariff'])}{'*' if sp['resized'] else ''}</td>"
+                 + "".join(f"<td class=\"num key\">{pct(sp['irr'][k]['equity_irr'])}</td>" for k in _sk[:2])
+                 + f"<td class=\"num\">{sp['irr'][_sk[1]]['saving_y1'] / 1e6:,.0f}</td>")
+        _rows += f"<tr><th scope=\"row\">{esc(lab)}</th>{cells}</tr>"
+    T["import_parity"] = (
+        "<table class=\"wide\"><thead><tr><th rowspan=\"2\">Plant</th>"
+        f"<th class=\"num\" colspan=\"4\">Long-run import prices: diesel USD {_bl['long']['diesel']:.2f}/L, LNG USD {_bl['long']['lng']:.1f}/MMBtu</th>"
+        f"<th class=\"num\" colspan=\"4\">Late-2026 import prices: diesel USD {_bl['spot']['diesel']:.2f}/L, LNG USD {_bl['spot']['lng']:.0f}/MMBtu</th></tr><tr>"
+        "<th class=\"num\">Tariff for 14%<br>USD/kWh</th>"
+        + "".join(f"<th class=\"num\">Equity IRR if paid<br>{esc(BM_SHORT.get(k, k))}, {kwh(_bl['long']['power'][k])}</th>" for k in _lk[:2])
+        + "<th class=\"num\">State saves a year<br>against the fleet, USD m</th>"
+        "<th class=\"num\">Tariff for 14%<br>USD/kWh</th>"
+        + "".join(f"<th class=\"num\">Equity IRR if paid<br>{esc(BM_SHORT.get(k, k))}, {kwh(_bl['spot']['power'][k])}</th>" for k in _sk[:2])
+        + "<th class=\"num\">State saves a year<br>against the fleet, USD m</th></tr></thead><tbody>" + _rows + "</tbody></table>")
+    _d, _c = IPD["plants"].get("L_diesel_turbine_robust"), IPD["plants"].get("L_lean_cavern_robust")
+    if _d and _c:
+        fl, sfl = _lk[1], _sk[1]
+        F["ip_dsl_eq_fleet"], F["ip_cav_eq_fleet"] = pct(_d["long"]["irr"][fl]["equity_irr"]), pct(_c["long"]["irr"][fl]["equity_irr"])
+        F["ip_dsl_eq_ccgt"], F["ip_cav_eq_ccgt"] = pct(_d["long"]["irr"][_lk[0]]["equity_irr"]), pct(_c["long"]["irr"][_lk[0]]["equity_irr"])
+        F["ip_dsl_save"], F["ip_cav_save"] = n0(_d["long"]["irr"][fl]["saving_y1"] / 1e6), n0(_c["long"]["irr"][fl]["saving_y1"] / 1e6)
+        F["ip_dsl_save_spot"], F["ip_cav_save_spot"] = n0(_d["spot"]["irr"][sfl]["saving_y1"] / 1e6), n0(_c["spot"]["irr"][sfl]["saving_y1"] / 1e6)
+        F["ip_dsl_eq_spot"], F["ip_cav_eq_spot"] = pct(_d["spot"]["irr"][sfl]["equity_irr"]), pct(_c["spot"]["irr"][sfl]["equity_irr"])
+        F["ip_dsl_fuel"], F["ip_dsl_fuel_spot"] = n0(_d["long"]["fuel_imports_saved_y1"] / 1e6), n0(_d["spot"]["fuel_imports_saved_y1"] / 1e6)
+        F["ip_cav_fuel"], F["ip_cav_fuel_spot"] = n0(_c["long"]["fuel_imports_saved_y1"] / 1e6), n0(_c["spot"]["fuel_imports_saved_y1"] / 1e6)
+        F["ip_dsl_burn_ml"] = f"{_d['long']['diesel_burned_l'] / 1e6:.1f}"
+        F["ip_cav_h2_ml"] = f"{_c['long']['diesel_displaced_l'] / 1e6:.1f}"
+        F["ip_fleet_hr"] = f"{IPD['fleet_mmbtu_per_mwh']:.1f}"
+        F["ip_fleet"], F["ip_fleet_spot"] = n0(_bl["long"]["power"][fl]), n0(_bl["spot"]["power"][sfl])
+        F["ip_ccgt"] = n0(_bl["long"]["power"][_lk[0]])
+        _hur = S["base"]["equity_hurdle"]
+        _short_lab = {"F_recommended": "the steel-tube hydrogen plant", "B_pv_battery": "PV and battery alone",
+                      "L_lean_cavern_no_sales_robust": "the rock-cavern plant with no hydrogen sold"}
+        _below = [_short_lab.get(n, lab) for n, lab in IP_LABEL if n in IPD["plants"] and not n.startswith("W_bb")
+                  and (IPD["plants"][n]["long"]["irr"][fl]["equity_irr"] or 0.0) < _hur]
+        F["ip_below"] = (" Of the plants in the table only " + _join(_below) + (" falls" if len(_below) == 1 else " fall")
+                         + " short of it there." if _below else " Every plant in the table clears it there.")
+        P("ip_paragraph_1",
+          "At the long-run LNG import price the thermal fleet's power costs the state USD {ip_fleet} per MWh. Paid that, "
+          "the diesel-backed plant returns {ip_dsl_eq_fleet} on equity and the rock-cavern hydrogen plant "
+          "{ip_cav_eq_fleet}, against the 14% hurdle.{ip_below} Bought instead at each plant's own tariff for a 14% "
+          "return, the same energy costs the state USD {ip_dsl_save} million and {ip_cav_save} million a year less "
+          "than from the fleet; that gap is what a contract would share between the state and the investors. Paid "
+          "only the cost of a new combined cycle, USD {ip_ccgt}, the two return {ip_dsl_eq_ccgt} and {ip_cav_eq_ccgt}.")
+        P("ip_paragraph_2",
+          "At late-2026 import prices the fleet's power costs USD {ip_fleet_spot} per MWh. Paid that, the plants "
+          "return {ip_dsl_eq_spot} and {ip_cav_eq_spot}, which no buyer would sign for 25 years: they show how far "
+          "today's fuel prices are above what solar costs, not a likely contract. The fuel bill falls either way. "
+          "If each MWh from the plant replaces a fleet MWh burning about {ip_fleet_hr} MMBtu of imported LNG, the "
+          "diesel-backed plant saves USD {ip_dsl_fuel} million a year of fuel imports at long-run prices and "
+          "{ip_dsl_fuel_spot} million at late-2026 prices, net of the {ip_dsl_burn_ml} million litres of diesel it "
+          "imports. The hydrogen plant saves USD {ip_cav_fuel} million and {ip_cav_fuel_spot} million, with its "
+          "hydrogen sales replacing {ip_cav_h2_ml} million litres of imported diesel.")
+for k in ("ip_paragraph_1", "ip_paragraph_2"):
+    F.setdefault(k, "")
+T.setdefault("import_parity", "")
+
+# ---- hydrogen sold as fuel ----
+H2S_GROUPS = [
+    ("Firm 100 MW plants selling what they make, hydrogen at long-run import-parity diesel", [
+        ("L_lean_cavern_robust", "Rock-cavern hydrogen plant"), ("L_lean_500_robust", "Buried-pipe hydrogen plant"),
+        ("F_recommended", "Steel-tube hydrogen plant"), ("P_cavern_own_robust", "Rock-cavern plant selling up to 50 MW more at the peak"),
+        (GC, "Rock-cavern plant selling surplus to the grid at USD 80 per MWh"),
+        ("L_diesel_h2_free_robust", "Diesel-backed plant, free to add an electrolyser"),
+        ("W_bb_cavern_robust", "Benban hydrogen plant with wind (wind not measured)"), ("W_rg_salt_robust", "Ras Ghareb, wind + salt cavern")]),
+    ("The same at late-2026 import-parity diesel", [
+        ("L_lean_cavern_d100_robust", "Rock-cavern hydrogen plant"), ("L_diesel_h2_free_d100_robust", "Diesel-backed plant, free to add an electrolyser"),
+        ("W_rg_salt_d100_robust", "Ras Ghareb, wind + salt cavern")]),
+    ("A level daily contract: the same tonnage every day of every year", [
+        ("L_lean_cavern_daily_robust", "Rock-cavern plant, contract size chosen by the optimiser"),
+        ("W_bb_cavern_daily_robust", "Benban with wind, contract size chosen"), ("W_bb_cavern_daily10_robust", "Benban with wind, 10 t a day"),
+        ("W_rg_salt_daily_robust", "Ras Ghareb, contract size chosen"), ("W_rg_salt_daily5_robust", "Ras Ghareb, 5 t a day"),
+        ("W_rg_salt_daily_d100_robust", "Ras Ghareb, contract size chosen, late-2026 diesel")]),
+    ("Plants built to sell hydrogen, with no turbine to serve", [
+        ("C_pv_battery_h2_free", "PV + battery + electrolyser, long-run price"), ("S_diesel_1.00_free", "Same, late-2026 price")]),
+]
+if H2S.get("rows"):
+    _R = H2S["rows"]
+    _body = ""
+    for g, rows in H2S_GROUPS:
+        rows = [(n, lab) for n, lab in rows if n in _R]
+        if not rows:
+            continue
+        _body += f"<tr class=\"group\"><th colspan=\"10\" scope=\"rowgroup\">{esc(g)}</th></tr>"
+        for n, lab in rows:
+            r = _R[n]
+            ely = f"{r['ely_mw']:,.1f}" if 0.5 <= r["ely_mw"] < 9.5 else f"{r['ely_mw']:,.0f}"
+            _body += (f"<tr><th scope=\"row\">{esc(lab)}</th><td class=\"num\">{ely}</td><td class=\"num\">{r['made_t'] / 1000:,.1f}</td>"
+                      f"<td class=\"num\">{r['burned_t'] / 1000:,.1f}</td><td class=\"num key\">{r['sold_t'] / 1000:,.1f}</td>"
+                      f"<td class=\"num\">{r['sold_t'] / 365:,.1f}</td><td class=\"num\">{r['price']:.2f}</td>"
+                      f"<td class=\"num\">{r['revenue_y1'] / 1e6:,.1f}</td><td class=\"num\">{pct(r['share_y1'], 0)}</td>"
+                      f"<td class=\"num\">{r['lcoe_no_h2'] - r['lcoe']:,.1f}</td></tr>")
+    T["h2_sales"] = ("<table class=\"wide\"><thead><tr><th>Plant</th><th class=\"num\">Electro-<br>lyser, MW</th>"
+                     "<th class=\"num\">Made<br>kt/yr</th><th class=\"num\">Burned in<br>the LM6000, kt/yr</th><th class=\"num\">Sold<br>kt/yr</th>"
+                     "<th class=\"num\">Sold, t a day<br>on average</th><th class=\"num\">Price<br>USD/kg</th>"
+                     "<th class=\"num\">Revenue, year 1<br>USD m</th><th class=\"num\">Share of<br>revenue</th>"
+                     "<th class=\"num\">Takes off<br>the LCOE, USD/MWh</th></tr></thead><tbody>" + _body + "</tbody></table>")
+    _firm = [n for n in ("L_lean_cavern_robust", "L_lean_500_robust", "W_rg_salt_robust") if n in _R]
+    if _firm and "L_lean_cavern_robust" in _R:
+        c0 = _R["L_lean_cavern_robust"]
+        F["h2s_lo_kt"] = f"{min(_R[n]['sold_t'] for n in _firm) / 1000:.1f}"
+        F["h2s_hi_kt"] = f"{max(_R[n]['sold_t'] for n in _firm) / 1000:.1f}"
+        F["h2s_cav_kt"], F["h2s_cav_tpd"] = f"{c0['sold_t'] / 1000:.1f}", n0(c0["sold_t"] / 365)
+        F["h2s_cav_rev"], F["h2s_cav_share"] = f"{c0['revenue_y1'] / 1e6:.1f}", pct(c0["share_y1"], 0)
+        F["h2s_cav_gain"] = f"{c0['lcoe_no_h2'] - c0['lcoe']:.1f}"
+        F["h2s_cav_ml"] = f"{c0['diesel_l'] / 1e6:.1f}"
+        F["h2s_val_lr"], F["h2s_val_spot"] = n0(H2S["value_per_mwh"]["0.65"]), n0(H2S["value_per_mwh"]["1.00"])
+        F["h2s_kg_mwh"] = f"{1000.0 / H2S['kwh_per_kg']:.1f}"
+        F["h2s_steel_kt"] = f"{_R['F_recommended']['sold_t'] / 1000:.1f}" if "F_recommended" in _R else "??"
+        _dc = [(n, _R[n]) for n in ("L_lean_cavern_daily_robust", "W_bb_cavern_daily_robust") if n in _R]
+        _who = {"L_lean_cavern_daily_robust": "the rock-cavern plant", "W_bb_cavern_daily_robust": "the Benban plant with wind"}
+        F["h2s_daily_text"] = ("Left to choose the contract's size, " + _join(
+            [f"{_who[n]} signs for " + (f"{r['sold_t'] / 365:.1f} t a day" if r["sold_t"] > 1 else "none") for n, r in _dc])
+            if _dc else "Left to choose, the plants sign little")
+        if "W_bb_cavern_daily10_robust" in _R and "W_bb_cavern_robust" in _R:
+            F["h2s_daily10_cost"] = f"{_R['W_bb_cavern_daily10_robust']['lcoe'] - _R['W_bb_cavern_robust']['lcoe']:.1f}"
+        if "L_lean_cavern_d100_robust" in _R:
+            c1 = _R["L_lean_cavern_d100_robust"]
+            F["h2s_cav100_kt"], F["h2s_cav100_rev"] = f"{c1['sold_t'] / 1000:.1f}", f"{c1['revenue_y1'] / 1e6:.1f}"
+            F["h2s_cav100_share"], F["h2s_cav100_gain"] = pct(c1["share_y1"], 0), f"{c1['lcoe_no_h2'] - c1['lcoe']:.1f}"
+            F["h2s_cav100_ely"] = n0(c1["ely_mw"])
+        if "C_pv_battery_h2_free" in _R:
+            F["h2s_free_kt"] = f"{_R['C_pv_battery_h2_free']['sold_t'] / 1000:.0f}"
+        if "S_diesel_1.00_free" in _R:
+            F["h2s_free100_kt"] = f"{_R['S_diesel_1.00_free']['sold_t'] / 1000:.0f}"
+        P("h2_sales_paragraph_1",
+          "Hydrogen is sold at what imported diesel costs the state, energy for energy: USD {h2_price} per kg at the "
+          "long-run import price of USD {diesel} a litre, USD {spot_h2} at the late-2026 price. A firm plant sells "
+          "what is left after the load, the battery and the turbine's reserve: {h2s_lo_kt} to {h2s_hi_kt} kt a year "
+          "for the rock-cavern, buried-pipe and Ras Ghareb plants. The steel-tube plant sells {h2s_steel_kt} kt only "
+          "because its costly store makes it carry a far larger PV field and battery, which leave more surplus. "
+          "The rock-cavern plant sells {h2s_cav_kt} kt, about {h2s_cav_tpd} t a day on average, worth USD "
+          "{h2s_cav_rev} million in the first year, {h2s_cav_share} of its revenue; that takes USD {h2s_cav_gain} per "
+          "MWh off its LCOE and replaces {h2s_cav_ml} million litres of diesel a year."
+          + (" At the late-2026 price the same plant, re-sized, builds a {h2s_cav100_ely} MW electrolyser and sells "
+             "{h2s_cav100_kt} kt worth USD {h2s_cav100_rev} million, {h2s_cav100_share} of revenue and USD "
+             "{h2s_cav100_gain} per MWh off the LCOE." if "L_lean_cavern_d100_robust" in _R else ""))
+        P("h2_sales_paragraph_2",
+          "The volume is small because the electrolyser has to pay for itself. A MWh of surplus makes {h2s_kg_mwh} kg, "
+          "worth USD {h2s_val_lr} at the long-run price and USD {h2s_val_spot} at the late-2026 price, before the "
+          "electrolyser's own capital, and the surplus comes mostly at spring and summer middays. Only a plant built to "
+          "sell hydrogen, with no turbine to serve, sells much more: {h2s_free_kt} kt a year at the long-run price"
+          + (" and {h2s_free100_kt} kt at the late-2026 price." if "h2s_free100_kt" in F else ".") +
+          " A fuel buyer wants the same tonnage every day. {h2s_daily_text}, because winter has little surplus and every "
+          "winter tonne must be made in summer and stored for months."
+          + (" Held to 10 t a day, the Benban plant with wind has an LCOE USD {h2s_daily10_cost} per MWh above selling "
+             "as made (see the daily contract below)." if "h2s_daily10_cost" in F else ""))
+        P("h2_sales_paragraph_3",
+          "The diesel price that counts is the import price, not the pump price. Egypt sells diesel at about USD 0.37 a "
+          "litre and pays the difference to the import price itself; a hydrogen sale priced at the pump would hand that "
+          "subsidy to the buyer. The plant-gate price used here is also before inland haulage, which a buyer in Aswan "
+          "would otherwise pay on diesel, so it is on the low side. A fertiliser works such as KIMA in Aswan would weigh "
+          "hydrogen against natural gas rather than diesel; at the long-run LNG import price hydrogen made from gas costs "
+          "about USD 2.5 per kg (about 0.17 MMBtu of gas per kg plus plant cost, a recalled figure), a little above diesel "
+          "parity, so diesel parity is not a generous price for either buyer.")
+for k in ("h2_sales_paragraph_1", "h2_sales_paragraph_2", "h2_sales_paragraph_3"):
+    F.setdefault(k, "")
+if "h2s_lo_kt" in F:
+    _sh = [H2S["rows"][n]["share_y1"] for n in ("L_lean_cavern_robust", "L_lean_500_robust", "W_rg_salt_robust") if n in H2S["rows"]]
+    F["lede_2"] = F["lede_2"].replace(
+        " a litre. Sold to a signed buyer",
+        f" a litre. The cavern and buried-pipe hydrogen plants sell {F['h2s_lo_kt']} to {F['h2s_hi_kt']} kt of it a year, "
+        f"{pct(min(_sh), 0)} to {pct(max(_sh), 0)} of their revenue. Sold to a signed buyer", 1)
+T.setdefault("h2_sales", "")
+
+# ---- surplus sold as electricity at its import-parity fuel value ----
+_g = []
+for n, base, lab in ((GD, DIESEL, "diesel-backed plant"), (GC, CAV, "rock-cavern hydrogen plant")):
+    if n in C and base in C:
+        d, o, ob = C[n]["design"], ops(n), ops(base)
+        _g.append(f"the {lab} builds {d['pv_mwac']:,.0f} MW of PV against {C[base]['design']['pv_mwac']:,.0f}, sells "
+                  f"{o.get('export_mwh', 0.0) / 1e3:,.0f} GWh a year to the grid"
+                  + (f", sells {o['h2_sold_t'] / 1000:.1f} kt of hydrogen against {ob['h2_sold_t'] / 1000:.1f}"
+                     if C[base]["design"]["ely_mw"] > 0.5 else "")
+                  + f", and its firm 100 MW costs USD {lc_firm(n):.1f} per MWh against {lc_firm(base):.1f}")
+F["grid_value_paragraph"] = (
+    "Surplus power can be sold as electricity instead of hydrogen. Priced at the fuel it saves, a MWh that is not firm "
+    "is worth what a combined cycle burns to make it: 6.4 MMBtu of LNG, USD 80 at the long-run import price, nearly "
+    f"twice the USD {F.get('h2s_val_lr', '??')} the same MWh earns as hydrogen. Paid USD 80 in any hour for up to 50 MW "
+    "above the firm 100 MW, " + "; ".join(_g) + ". Whether the grid around Benban can take daytime power at that price "
+    "is the question: Egypt is adding solar fast, and at noon the power it displaces will increasingly be other solar."
+) if _g else ""
+
+# ---- the Benban wind against ERA5 and the Global Wind Atlas ----
+if XC.get("benban_scales"):
+    bs, rs, st = XC["benban_scales"], XC["ras_ghareb_scales"], XC["sites"]
+    _xr = [("NASA POWER (MERRA-2), the model's source, carried to 100 m", st["benban"]["merra2"]["ws100"], st["ras_ghareb"]["merra2"]["ws100"],
+            bs["MERRA-2 as it is"]),
+           ("Global Wind Atlas v4, 250 m cells", st["benban"]["gwa"]["ws100"], st["ras_ghareb"]["gwa"]["ws100"], bs["Global Wind Atlas, absolute"]),
+           ("ERA5 at 100 m (Open-Meteo archive)", st["benban"]["era5"]["ws100"], st["ras_ghareb"]["era5"]["ws100"], bs["ERA5, absolute"]),
+           ("ERA5, Ras Ghareb held to what its farms deliver", bs["ERA5, ratio to Ras Ghareb"]["ws100"],
+            st["ras_ghareb"]["merra2"]["ws100"], bs["ERA5, ratio to Ras Ghareb"]),
+           ("Global Wind Atlas, Ras Ghareb held to what its farms deliver", bs["Global Wind Atlas, ratio to Ras Ghareb"]["ws100"],
+            st["ras_ghareb"]["merra2"]["ws100"], bs["Global Wind Atlas, ratio to Ras Ghareb"])]
+    _lc = {1.0: "W_bb_cavern_w100_robust", 0.89: BBW, 0.78: "W_bb_cavern_w078_robust", 0.70: W070}
+
+    def _case_near(k):
+        best = min(_lc, key=lambda x: abs(x - k))
+        return _lc[best] if abs(best - k) < 0.025 and _lc[best] in C else None
+    _rows = ""
+    for lab, b, r, v in _xr:
+        cn = _case_near(v["speed_scale"])
+        _rows += (f"<tr><th scope=\"row\">{esc(lab)}</th><td class=\"num\">{b:.2f}</td><td class=\"num\">{r:.2f}</td>"
+                  f"<td class=\"num\">{b / r:.2f}</td><td class=\"num\">{v['speed_scale']:.2f}</td>"
+                  f"<td class=\"num key\">{pct(v['net_cf'], 0)}</td>"
+                  f"<td class=\"num\">{kwh(lc_all(cn)) if cn else 'not run'}</td></tr>")
+    T["wind_xcheck"] = ("<table class=\"wide\"><thead><tr><th>Source</th><th class=\"num\">Benban, mean wind<br>at 100 m, m/s</th>"
+                        "<th class=\"num\">Ras Ghareb, mean<br>wind at 100 m, m/s</th><th class=\"num\">Benban /<br>Ras Ghareb</th>"
+                        "<th class=\"num\">Benban speed<br>factor on MERRA-2</th><th class=\"num\">Benban net<br>capacity factor</th>"
+                        "<th class=\"num\">LCOE, hydrogen plant<br>with wind, USD/kWh</th></tr></thead><tbody>" + _rows + "</tbody></table>")
+    F["xc_gwa_bb"], F["xc_gwa_rg"] = f"{st['benban']['gwa']['ws100']:.1f}", f"{st['ras_ghareb']['gwa']['ws100']:.1f}"
+    F["xc_era_bb"], F["xc_era_rg"] = f"{st['benban']['era5']['ws100']:.1f}", f"{st['ras_ghareb']['era5']['ws100']:.1f}"
+    F["xc_model_bb"], F["xc_model_rg"] = f"{st['benban']['model']['ws100']:.1f}", f"{st['ras_ghareb']['merra2']['ws100']:.1f}"
+    F["xc_gwa_cf"] = pct(bs["Global Wind Atlas, absolute"]["net_cf"], 0)
+    F["xc_era_cf"] = pct(bs["ERA5, absolute"]["net_cf"], 0)
+    F["xc_era_ratio_cf"] = pct(bs["ERA5, ratio to Ras Ghareb"]["net_cf"], 0)
+    F["xc_gwa_ratio_cf"] = pct(bs["Global Wind Atlas, ratio to Ras Ghareb"]["net_cf"], 0)
+    F["xc_gwa_rg_cf"] = pct(rs["Global Wind Atlas"]["net_cf"], 0)
+    F["xc_central_cf"] = pct(XC["benban_cf_at"]["0.89"], 0)
+    F["xc_corr"] = f"{st['benban']['era5']['hourly_corr_100m_with_merra2']:.2f}"
+    _bh_m, _bh_e = st["benban"]["by_local_hour_100m"]["merra2"], st["benban"]["by_local_hour_100m"]["era5"]
+    F["xc_night_day_m"] = f"{(sum(_bh_m[19:]) + sum(_bh_m[:6])) / 11 / (sum(_bh_m[9:17]) / 8):.1f}"
+    F["xc_night_day_e"] = f"{(sum(_bh_e[19:]) + sum(_bh_e[:6])) / 11 / (sum(_bh_e[9:17]) / 8):.1f}"
+    _w = [(k, n) for k, n in ((0.78, "W_bb_cavern_w078_robust"), (0.70, W070)) if n in C]
+    F["xc_lcoe_text"] = ("" if not _w or BBW not in C else
+                         " Re-sized at those levels, the Benban hydrogen plant with wind has an LCOE of USD "
+                         + _join([f"{kwh(lc_all(n))} per kWh at {k:.2f} of MERRA-2" for k, n in _w])
+                         + f", against {kwh(lc_all(BBW))} in the central case and {kwh(lc_all(CAV))} with no wind at all.")
+    P("wind_xcheck_paragraph",
+      "How the Benban wind is set without a measurement. The model takes NASA POWER's hourly MERRA-2 reanalysis at 10 "
+      "and 50 m, carries it to the hub with each hour's own wind shear, and multiplies it by a site factor. At Ras "
+      "Ghareb the factor is 1.0 because that already gives the 45% that the Gulf of Suez farms are expected to deliver. "
+      "At Benban there is nothing to check against, so two other models were compared. The Global Wind Atlas, "
+      "ERA5 downscaled over the terrain to 250 m cells, gives {xc_gwa_bb} m/s at 100 m, the same as the model's central "
+      "case ({xc_model_bb} m/s, a net capacity factor of {xc_central_cf}). ERA5 itself gives {xc_era_bb} m/s, a "
+      "capacity factor of {xc_era_cf}. But the same atlas puts Ras Ghareb at {xc_gwa_rg} m/s, which would make its "
+      "farms run at {xc_gwa_rg_cf}, far above what their developers expect, so it probably overstates Benban too. "
+      "Held to the level the Ras Ghareb farms deliver, Benban's capacity factor is {xc_era_ratio_cf} on ERA5's ratio "
+      "between the two sites and {xc_gwa_ratio_cf} on the atlas's. The central case is therefore the top of the "
+      "plausible range, not its middle.{xc_lcoe_text} The sources agree on the shape that matters: MERRA-2 and ERA5 "
+      "both put the night-time wind at Benban well above the midday wind, {xc_night_day_m} and {xc_night_day_e} times "
+      "as strong, and their hourly series correlate at {xc_corr}.")
+for k in ("wind_xcheck_paragraph",):
+    F.setdefault(k, "")
+T.setdefault("wind_xcheck", "")
+F.update({f"table_{k}": v for k, v in T.items()})
+
 
 # ------------------------------------------------------------------------------------------------------------
 # assemble

@@ -65,9 +65,24 @@ PV (cases `W_*`, run with `python run_study.py wind --workers 4`).
   the farm, less 14.7 % losses (wakes 8 %, electrical 2.5 %, availability 3 %, performance 2 %).
   Ras Ghareb: 110 m hub, 300 W/m2 (7.2-7.8 MW turbines with 182 m rotors, as being built there), speed scale
   1.0, net capacity factor 45 %; developers' expected output for the farms around it is 45-52 %.
-  Benban: 120 m hub, 230 W/m2, speed scale 0.89, net capacity factor 42 %. No wind farm operates near Benban and
-  the reanalyses disagree there (ERA5 is 22 % below MERRA-2 at 10 m), so 0.78 and 1.0 are run as cases. The
-  Benban night-time wind that makes wind useful there needs a measurement campaign before it can be relied on.
+  Benban: 120 m hub, 230 W/m2, speed scale 0.89, net capacity factor 42 %. No wind farm or public measurement
+  exists near Benban, so the scale can only be set from other models (`verify/wind/xcheck.py`, which reads ERA5
+  at 100 m from the Open-Meteo archive and the Global Wind Atlas v4 rasters for Egypt):
+
+  | Source, mean wind at 100 m 2005-2023 | Benban m/s | Ras Ghareb m/s | Benban scale | Benban net CF |
+  |---|---|---|---|---|
+  | MERRA-2 (NASA POWER), carried to 100 m the model's way | 7.82 | 8.11 | 1.00 | 50 % |
+  | Global Wind Atlas v4 | 6.97 | 10.31 | 0.89 | 42 % |
+  | ERA5 | 5.91 | 7.52 | 0.76 | 31 % |
+  | ERA5, Benban/Ras Ghareb ratio on the farm-checked Ras Ghareb level | 6.38 | 8.11 | 0.82 | 36 % |
+  | Global Wind Atlas, the same ratio method | 5.48 | 8.11 | 0.70 | 26 % |
+
+  The central 0.89 matches the atlas's Benban figure, but the atlas also puts Ras Ghareb at 10.3 m/s, 27 % above
+  the level its farms are expected to deliver (scale 1.0 on MERRA-2, 45 %), so it probably overstates Benban as
+  well. Taking out each model's Ras Ghareb error leaves Benban at 0.70-0.82 (26-36 %): the central case is the top
+  of the range. Cases at 0.70, 0.78 and 1.0 are run. MERRA-2 and ERA5 agree on the diurnal shape (night wind
+  well above midday) and their hourly series correlate at 0.77. The Benban night-time wind needs a year of mast
+  or lidar measurement before it can be relied on.
 - **Wind cost**: 1,100 USD/kW installed plus the 3 % integration allowance, 32 USD/kW-yr O&M plus 0.4 %
   insurance. EBRD project summaries for the Gulf of Suez farms approved 2023-26 give 1,041-1,289 USD/kW of
   total project cost, including financing costs (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283; Alcazar
@@ -109,6 +124,10 @@ NASA POWER and PVGIS downloads.
 - **LCOE**: the year-1 price, indexed at 2.3 % a year, that sets the after-tax NPV at the WACC (8.27 %) to zero, over
   25 years of operation after a 2-year build (years after 25, for longer lives, at 9.25 %). The report's LCOE counts every kWh sold, firm and peak. The tariff
   for a 14 % equity return is higher because the 70 % debt is repaid over 18 years.
+- **Hydrogen sales**: the firm plants sell only what is left after the load, the battery and the turbine's
+  reserve: 2.3-2.4 kt a year without wind at 2.17 USD/kg (about 5-6 % of revenue, 5-6 USD/MWh off the LCOE), 3.6 kt
+  at the late-2026 price. Left to choose a level daily contract, the Benban plants sign little or none; plants with
+  no turbine to serve sell 16-19 kt. See the report's "Hydrogen sold as fuel" table.
 - **Equipment lives inside the 25 years**: PV inverters replaced in year 14 and modules topped up each year for
   0.5 %/yr degradation; battery cells topped up each year (1.2 USD/kWh-yr), DC blocks replaced in year 20
   (55 USD/kWh) and inverters in year 15; electrolyser stacks every 80,000 h (16 % of capex, charged per MWh);
@@ -199,7 +218,23 @@ available, and only PwC's Egypt tax summary was read online. Low-high ranges are
   repayments under Companies Law 159/1981; land for augmentation to year 50 (about 30 % more rows) must be secured
   at the start.
 
-## Fuel prices: long run and late 2026
+## Fuel prices: import parity, long run and late 2026
+
+Every sale and purchase is priced at what the state pays for imported fuel, before the subsidy it then gives
+consumers. Hydrogen is sold, and the turbine's diesel bought, at import-parity diesel (energy for energy:
+1 kg = 3.343 L); power is compared with, and the IRR tables pay it, the cost of power from imported LNG (combined
+cycle 93 USD/MWh, thermal fleet 120 at long-run prices). The subsidised levels, the regulated grid cost on gas at
+4 USD/MMBtu (about 50 USD/MWh) and diesel at the pump price of EGP 20.50 (about 0.37 USD/L), sit in
+`benchmark_subsidised` and are shown for reference only; `S_diesel_0.37*` and `L_diesel_turbine_pump_robust` show
+what those prices would do. `report_data.import_parity` gives each main plant's equity and project IRR if paid
+the LNG power cost at long-run and late-2026 import prices (hydrogen and diesel at the matching diesel price), the
+state's yearly saving against the fleet, and the fuel imports it avoids (8.4 MMBtu of LNG per MWh, plus diesel
+replaced by hydrogen sold, less diesel burned). `report_data.h2_sales` tabulates hydrogen made, burned and sold.
+
+Surplus can also be sold as electricity at the fuel it saves: `G_diesel_x80_robust` and `G_cavern_x80_robust`
+export up to 50 MW above the firm 100 MW in any hour at 80 USD/MWh, a combined cycle's 6.4 MMBtu of LNG at the
+long-run import price (`export_start_h=0`, `export_end_h=24`), against about 43 USD a MWh of surplus earns as
+hydrogen at 2.17 USD/kg before the electrolyser is paid for.
 
 The central case uses long-run planning prices: diesel 0.65 USD/L (hydrogen 2.17 USD/kg) and LNG
 12.5 USD/MMBtu. Spot prices in late 2026 are far higher: US Gulf Coast diesel 0.99 USD/L on 1 December 2026 and

@@ -15,7 +15,9 @@ import finance as F
 import model as M
 import run_study as RS
 from optimize import Design
-from params import BASE
+from params import BASE, H2_LHV_KWH_PER_KG, DIESEL_LHV_KWH_PER_L
+
+L_PER_KG = H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L   # litres of diesel with the energy of 1 kg of hydrogen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CASES = os.path.join(HERE, "results", "cases")
@@ -79,6 +81,89 @@ def irr_curve(A, design: dict, ops: dict, tariffs) -> list:
         e = F.evaluate(s, fin, float(p))
         out.append(dict(tariff=float(p), equity_irr=e["equity_irr"], project_irr=e["project_irr"], min_dscr=e["min_dscr"]))
     return out
+
+
+def at_diesel(A, price: float):
+    """The same plant with hydrogen sold, and any diesel bought, at another diesel import price."""
+    return A.with_(diesel_price_per_l=price,
+                   gt_fuel_buy_diesel_per_l=None if A.gt_fuel_buy_diesel_per_l is None else price)
+
+
+# Plants priced at what Egypt pays for imported fuel: (case, case re-sized at late-2026 diesel or None)
+IP_PLANTS = (("L_diesel_turbine_robust", "L_diesel_turbine_d100_robust"), ("P_diesel_own_robust", None),
+             ("L_lean_cavern_robust", "L_lean_cavern_d100_robust"), ("P_cavern_own_robust", None),
+             ("L_lean_cavern_no_sales_robust", None), ("F_recommended", "S_diesel_1.00"),
+             ("W_bb_cavern_robust", None), ("W_rg_salt_robust", "W_rg_salt_d100_robust"), ("W_bb_diesel_robust", None),
+             ("G_diesel_x80_robust", None), ("G_cavern_x80_robust", None), ("B_pv_battery", None))
+FLEET_MMBTU_PER_MWH = 8.4        # the thermal fleet's heat rate behind "Thermal fleet at LNG parity"
+
+
+def import_parity(cases: dict, S: dict) -> dict:
+    """Every price at what Egypt pays for imported fuel, long run and late 2026: power at the cost of LNG-fired
+    power, hydrogen at import-parity diesel, the turbine's diesel at import parity. Equity and project IRR if the
+    plant is paid each power price, its own tariff for a 14% equity return, and what the state saves a year by
+    buying from it instead of from LNG-fired plant (year-1 USD)."""
+    bm_long = dict(BASE.benchmark_tariffs)
+    blocks = dict(long=dict(diesel=BASE.diesel_price_per_l, lng=12.5, power=bm_long),
+                  spot=dict(diesel=BASE.spot_diesel_per_l, lng=BASE.spot_lng_per_mmbtu, power=BASE.benchmark_tariffs_spot))
+    out = dict(blocks=blocks, fleet_mmbtu_per_mwh=FLEET_MMBTU_PER_MWH, plants={})
+    for name, spot_name in IP_PLANTS:
+        if name not in cases:
+            continue
+        row = {}
+        for tag, b in blocks.items():
+            n = spot_name if (tag == "spot" and spot_name in cases) else name
+            A = at_diesel(assumptions(n), b["diesel"])
+            d = cases[n]["design"]
+            ops = S["validation"].get(f"{n}|pvgis", {}).get("mean_ops") or cases[n]["ops"]
+            f = M.financials(A, Design(**d), ops, tariffs=b["power"])
+            # MWh paid the tariff (exports included when they are paid the plant's own tariff), and all MWh sold
+            paid = f["energy_mwh"]
+            mwh = paid + (f["export_mwh"] if A.export_price_per_mwh is not None else 0.0)
+            h2_l = f["h2_sold_t"] * 1000.0 * L_PER_KG
+            # a turbine on bought diesel: the model books the diesel as hydrogen-equivalent kilograms
+            gt_l = ops.get("h2_to_gt_t", 0.0) * 1000.0 * L_PER_KG if A.gt_fuel_buy_diesel_per_l is not None else 0.0
+            row[tag] = dict(case=n, resized=(n != name), tariff=f["tariff_for_equity_hurdle"], lcoe=f["lcoe"],
+                            h2_price=f["h2_price_per_kg"], h2_sold_t=f["h2_sold_t"], h2_revenue_y1=f["h2_revenue_y1"],
+                            mwh=mwh, paid_mwh=paid,
+                            # fixed-price exports earn the fuel they save and are left out of the saving
+                            irr={k: dict(price=p, equity_irr=f["at_tariff"][k]["equity_irr"],
+                                         project_irr=f["at_tariff"][k]["project_irr"],
+                                         saving_y1=(p - f["tariff_for_equity_hurdle"]) * paid) for k, p in b["power"].items()},
+                            # fuel imports: LNG the fleet no longer burns, diesel replaced by hydrogen sold, less diesel burned
+                            lng_avoided_y1=mwh * FLEET_MMBTU_PER_MWH * b["lng"],
+                            diesel_displaced_l=h2_l, diesel_burned_l=gt_l,
+                            fuel_imports_saved_y1=mwh * FLEET_MMBTU_PER_MWH * b["lng"] + (h2_l - gt_l) * b["diesel"])
+        out["plants"][name] = row
+    return out
+
+
+H2_SALES = ("F_recommended", "L_lean_500_robust", "L_lean_cavern_robust", "L_lean_cavern_d100_robust", "P_cavern_own_robust",
+            "G_cavern_x80_robust", "L_lean_cavern_daily_robust", "W_bb_cavern_robust", "W_bb_cavern_daily_robust",
+            "W_bb_cavern_daily10_robust", "W_rg_salt_robust", "W_rg_salt_d100_robust", "W_rg_salt_daily5_robust",
+            "W_rg_salt_daily_robust", "W_rg_salt_daily_d100_robust", "L_diesel_h2_free_robust", "L_diesel_h2_free_d100_robust",
+            "C_pv_battery_h2_free", "S_diesel_1.00_free", "S_diesel_0.80_cap5kt")
+
+
+def h2_sales(cases: dict, S: dict) -> dict:
+    """Hydrogen made, burned and sold by the main plants (19-year mean operation) and what the sales are worth."""
+    rows = {}
+    for n in H2_SALES:
+        if n not in cases:
+            continue
+        A = assumptions(n)
+        d = cases[n]["design"]
+        ops = S["validation"].get(f"{n}|pvgis", {}).get("mean_ops") or cases[n]["ops"]
+        f = fin_summary(A, d, ops)
+        rows[n] = dict(ely_mw=d["ely_mw"], made_t=ops.get("h2_prod_t", 0.0), burned_t=ops.get("h2_to_gt_t", 0.0),
+                       sold_t=ops["h2_sold_t"], tpd=d.get("h2_sale_tpd", 0.0), daily=bool(A.h2_sale_daily),
+                       price=f["h2_price_per_kg"], revenue_y1=f["h2_revenue_y1"], share_y1=f["h2_share_y1"],
+                       lcoe=f["lcoe"], lcoe_no_h2=f["lcoe_no_h2"], tariff=f["tariff"], diesel_l=ops["h2_sold_t"] * 1000.0 * L_PER_KG,
+                       export_mwh=f["export_mwh"])
+    # what a MWh of surplus earns as hydrogen at the plant gate, before the electrolyser is paid for
+    kwh_kg = BASE.ely_kwh_per_kg + BASE.h2_comp_kwh_per_kg
+    value = {f"{p:.2f}": (p * L_PER_KG - BASE.water_cost_per_kg_h2) * 1000.0 / kwh_kg for p in (0.65, 1.00)}
+    return dict(rows=rows, kwh_per_kg=kwh_kg, value_per_mwh=value)
 
 
 def mean_ops(rows: list) -> dict:
@@ -353,8 +438,14 @@ def main():
                  "W_rg_salt_d100_robust", "W_bb_pv_battery_robust"):
         if name in cases:
             ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
-            cur = irr_curve(assumptions(name), cases[name]["design"], ops, list(spot_bm.values()))
+            # hydrogen sold and diesel bought at the same late-2026 import price as the power benchmarks
+            cur = irr_curve(at_diesel(assumptions(name), BASE.spot_diesel_per_l), cases[name]["design"], ops, list(spot_bm.values()))
             S["spot"]["irr"][name] = {k: dict(equity_irr=c["equity_irr"], project_irr=c["project_irr"]) for k, c in zip(spot_bm, cur)}
+    S["import_parity"] = import_parity(cases, S)
+    xc = os.path.join(HERE, "verify", "wind", "xcheck.json")          # Benban wind against ERA5 and the Global Wind Atlas
+    if os.path.exists(xc):
+        S["wind_xcheck"] = json.load(open(xc))
+    S["h2_sales"] = h2_sales(cases, S)
 
     # ---- the diesel-backed plants with the design held fixed: delivered diesel price, turbine site rating, fuel use ----
     S["diesel_fixed"] = {}
@@ -496,7 +587,7 @@ def main():
         h2_price_per_kg=a.h2_price_per_kg, diesel=a.diesel_price_per_l, gt_kg_h2_per_mwh=a.gt_kg_h2_per_mwh,
         wacc=a.fin.wacc, equity_hurdle=a.fin.target_equity_irr, gearing=a.fin.gearing, debt_rate=a.fin.debt_rate,
         debt_tenor=a.fin.debt_tenor, tax=a.fin.tax, inflation=a.fin.inflation, life=a.fin.life,
-        benchmarks=a.benchmark_tariffs, bess_eta_d=float(np.sqrt(a.bess_rte)),
+        benchmarks=a.benchmark_tariffs, benchmarks_subsidised=a.benchmark_subsidised, bess_eta_d=float(np.sqrt(a.bess_rte)),
         tariff_escalation=a.fin.tariff_escalation,
         flat_factor=F.levelisation_factor(a.fin, a.fin.tariff_escalation),
         revenue_share_elec=replace(a.fin, elec_revenue_levy=a.land_levy).revenue_shares()[0],

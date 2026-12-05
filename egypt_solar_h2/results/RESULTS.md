@@ -23,7 +23,7 @@ Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a
 | Original concept: PV + nightly hydrogen turbine, no battery (2009 only) | 1,001 | 0 / 0 | 673 | 351 t | 3 | 4,700 | 9.5 | 2,195 | 0.287 | 0.334 | 0.387 | -14.7% | -9.4% | 10.0% |
 | CSP tower alone (2009 only) | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0.1 | 1,896 | 0.247 | 0.288 | 0.334 | -11.3% | -6.1% | 10.0% |
 
-Benchmarks (USD/kWh): Grid cost of supply (subsidised gas) 0.050; CCGT on imported LNG 0.093; Thermal fleet at LNG parity 0.120; Diesel genset, Egyptian pump price 0.138; Diesel genset, import-parity diesel 0.212.
+Benchmarks (USD/kWh): CCGT on imported LNG 0.093; Thermal fleet at LNG parity 0.120; Diesel genset, import-parity diesel 0.212.
 
 ## Wind, and a salt cavern for the hydrogen
 
@@ -34,9 +34,11 @@ Same basis. Benban as above; Ras Ghareb is the Gulf of Suez coast. Salt cavern a
 | Benban: wind + PV + battery + one LM6000 on diesel | 77 | 253 | 121 / 907 | 0 | 920 m3 | 1 | 530 | 0.0 | 0.0 | 448 | 0.068 | 0.077 | 0.089 |
 | Benban: hydrogen plant with wind, rock cavern | 91 | 315 | 154 / 1,039 | 36 | 279 t | 1 | 164 | 5.0 | 4.4 | 605 | 0.075 | 0.087 | 0.100 |
 | Benban: same, no hydrogen sold | 53 | 366 | 203 / 1,301 | 6 | 299 t | 1 | 65 | 0.2 | 0.0 | 586 | 0.081 | 0.093 | 0.108 |
+| Benban: hydrogen plant with wind, steel tubes (short in some years) | 88 | 335 | 179 / 1,281 | 41 | 139 t | 1 | 46 | 5.9 | 5.8 | 747 | 0.090 | 0.105 | 0.122 |
 | Benban: wind + PV + battery only (short in some years) | 140 | 340 | 183 / 2,196 | 0 | 0 | 0 | 0 | 0.0 | 0.0 | 661 | 0.095 | 0.108 | 0.125 |
 | Ras Ghareb: wind + PV + battery + one LM6000 on diesel | 35 | 343 | 181 / 1,256 | 0 | 830 m3 | 1 | 652 | 0.0 | 0.0 | 505 | 0.076 | 0.086 | 0.100 |
 | Ras Ghareb: hydrogen plant with wind, salt cavern | 44 | 399 | 211 / 1,353 | 24 | 696 t | 1 | 221 | 3.1 | 2.4 | 624 | 0.081 | 0.094 | 0.109 |
 | Ras Ghareb: same, no hydrogen sold | 32 | 399 | 214 / 1,377 | 10 | 1,032 t | 1 | 254 | 0.9 | 0.0 | 603 | 0.084 | 0.096 | 0.111 |
+| Ras Ghareb: same, wind only, no PV (short in some years) | 487 | 0 | 516 / 6,189 | 103 | 1,435 t | 1 | 315 | 13.0 | 11.8 | 1,700 | 0.223 | 0.254 | 0.295 |
 | Ras Ghareb: same, PV only, no wind | 0 | 445 | 244 / 1,525 | 19 | 1,016 t | 1 | 206 | 2.4 | 1.6 | 631 | 0.083 | 0.096 | 0.111 |
 | Ras Ghareb: wind + PV + battery only (short in some years) | 23 | 652 | 302 / 2,709 | 0 | 0 | 0 | 0 | 0.0 | 0.0 | 793 | 0.111 | 0.126 | 0.146 |

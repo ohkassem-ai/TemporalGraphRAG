@@ -7,8 +7,8 @@
   /* 1. cost ladder */
   R.register('fig-ladder', (fig) => R.hbars(fig, D.ladder, {
     unit: 'USD/MWh', cols: ['Option or benchmark', 'USD/MWh', 'Kind'],
-    legend: [{ name: 'Plant option: tariff needed for a 14% equity return', color: S(1) }, { name: 'Existing cost of firm power, long-run fuel prices', color: MUTED },
-      { name: 'Same benchmarks at late-2026 fuel prices', color: S(4) }],
+    legend: [{ name: 'Plant option: tariff needed for a 14% equity return', color: S(1) }, { name: 'Cost of firm power at long-run import-parity fuel prices', color: MUTED },
+      { name: 'Same benchmarks at late-2026 fuel prices', color: S(4) }, { name: 'Subsidised level, for reference only', color: 'var(--axis)' }],
   }));
 
   /* 2. equity IRR against tariff */
