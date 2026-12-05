@@ -23,3 +23,4 @@ L_lean_cavern_e535_robust        Optimal    771s  PV    424  BESS   1532 MWh  EL
 U_bb_diesel_h2_robust            Optimal     74s  PV    316  BESS   1524 MWh  ELY    50  GT   50  obj/MWh   88.7
 U_diesel_best_robust             Optimal    277s  PV    364  BESS   1419 MWh  ELY     0  GT   50  obj/MWh   60.9
 U_bb_cavern_h2_robust            Optimal    193s  PV    367  BESS   1830 MWh  ELY    84  GT   50  obj/MWh  102.8
+U_hybrid_h2_robust               Optimal   1005s  PV    419  BESS   2043 MWh  ELY    79  GT   50  obj/MWh   98.4
