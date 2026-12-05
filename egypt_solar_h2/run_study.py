@@ -169,7 +169,7 @@ def cases() -> dict:
     c["W_bb_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
         **REC, **BB, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
     c["W_bb_steel_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB}, **R)          # steel tubes, as the base hydrogen plant
-    c["W_bb_pv_battery_robust"] = dict(arch=ARCH_PB, over=dict(BB), **R)
+    c["W_bb_pv_battery_robust"] = dict(arch=ARCH_PB, over=dict(BB), max_years=6, **R)    # four sizing years left 2018 short
     # the wind resource at Benban: ERA5 level and MERRA-2 level; at Ras Ghareb a 9.5 m/s site; a small salt cavern
     c["W_bb_cavern_w078_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 0.78}, **R)
     c["W_bb_cavern_w100_robust"] = dict(arch=ARCH_PBH, over={**REC, **BB, "h2_store_per_kg": 100.0, "wind_speed_scale": 1.00}, **R)
@@ -204,6 +204,7 @@ def robust_design(A, spec: dict, max_years: int = 4, tol_mwh: float = 1.0) -> di
     the year with the most unserved energy to the sizing set and repeat until no year is short. Returns the last
     successful optimise() result with the list of sizing years and the per-year re-dispatch of that design."""
     from optimize import Design
+    max_years = spec.get("max_years", max_years)
     years, trail, best = [DESIGN_YEAR], [], None
     while True:
         r = M.optimise(A, spec["arch"], years if len(years) > 1 else years[0], lower=spec.get("lower"), fixed=spec.get("fixed"))
