@@ -154,9 +154,10 @@ def component_costs(A: Assumptions) -> dict:
         for y, frac in (bop if mw_scaled else ()):       # common facilities: substation, SCADA, buildings, HV transformer
             capital[y] = capital.get(y, 0.0) + frac * capex * own_r
             evs.append(dict(year=y, event="bop", usd=frac * capex * own_r, capital=True))
-        for y in rep(A.capital_after_year + 1):            # the grid code in force when the second contract starts
-            capital[y] = capital.get(y, 0.0) + A.ext_gridcode_frac * capex
-            evs.append(dict(year=y, event="gridcode", usd=A.ext_gridcode_frac * capex, capital=True))
+        for y in (rep(A.capital_after_year + 1) if mw_scaled else ()):   # the grid code in force when the second
+            # contract starts (plant controller, reactive power, protection): on MW-scaled kit, not cells or fuel store
+            capital[y] = capital.get(y, 0.0) + A.ext_gridcode_frac * capex * own_r
+            evs.append(dict(year=y, event="gridcode", usd=A.ext_gridcode_frac * capex * own_r, capital=True))
         sched = sorted(age if age is not None else ((A.fom_age_year, A.fom_age_uplift),))
         for yr in range(sched[0][0], N + 1):              # older plant needs more corrective maintenance
             up = [u for y0, u in sched if y0 <= yr][-1]
@@ -200,7 +201,7 @@ def component_costs(A: Assumptions) -> dict:
         aug = max(_fade(y) - A.pv_swap_aug_credit * sw, 0.0)
         pv_sus[y] = aug * A.pv_augment_cost_frac * pv_capex
         if sw > 0:                              # swaps, with owner's costs, at the real price of kit then
-            pv_sus[y] += sw * A.pv_swap_per_kwdc * dc * (1.0 + A.refurb_owner_frac) * pv_real(y)
+            pv_sus[y] += sw * A.pv_swap_per_kwdc * dc * own_r * pv_real(y)
     inv = rep(A.pv_inverter_repl_year, A.pv_inverter_repl_year)
     if ry is not None:          # the replacement due just before a repowering moves to it; the next follows 14 years on
         inv = [y for y in inv if y < ry - 2] + [ry] + _years(ry + A.pv_inverter_repl_year, A.pv_inverter_repl_year, N, A.repl_min_left)
@@ -222,7 +223,7 @@ def component_costs(A: Assumptions) -> dict:
                  for y in _years(A.pv_tracker2_year, None, N, A.pv_tracker_min_left)]
     add("pv_mwac", pv_capex, A.pv_fom_per_kwac * 1000.0, pv_sus, insured=True, events=p_ev,
         age=A.fom_age_pv_repowered if p_rp else A.fom_age_pv)
-    c["pv_mwac"]["swaps"] = {y: _swap(y) * A.pv_swap_per_kwdc * dc * (1.0 + A.refurb_owner_frac) * pv_real(y)
+    c["pv_mwac"]["swaps"] = {y: _swap(y) * A.pv_swap_per_kwdc * dc * own_r * pv_real(y)
                              for y in range(2, N + 1) if _swap(y) > 0}
 
     csp_c = 1.0 + A.csp_constr_adder    # third construction year, expressed as a cost uplift
