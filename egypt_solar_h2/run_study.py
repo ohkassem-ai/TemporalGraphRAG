@@ -330,6 +330,13 @@ def cases() -> dict:
         if tag != "rg_diesel":
             c[f"U_{tag}_h2_robust"] = dict(arch=ARCH_PBH, over={**over, **FU}, fixed=dict(g), **M6, **R)
         c[f"U_{tag}_gx_robust"] = dict(arch=ARCH_PBH, over={**over, **FU, **GXA}, fixed=dict(g), **extra, **M6, **R)
+    # the recommended phase-1 plants (20 MW electrolyser kept), solar alone and with Benban wind: grid or hydrogen
+    for tag, base, over in (("ph1", "L_diesel_h2asmade_e20_robust", ASM),
+                            ("bb_ph1", "W_bb_h2asmade_e20_w078_robust", {**ASM, **BB78})):
+        g = gen(base)
+        if g is not None:
+            c[f"U_{tag}_gx_robust"] = dict(arch=ARCH_PBH, over={**over, **FU, **GXA}, fixed={**g, "ely_mw": 20.0},
+                                           hourly=True, **M6, **R)
     if gen("L_diesel_turbine_robust"):
         c["U_diesel_best_robust"] = dict(arch=ARCH_PBH, over={**ASM, **GXA}, fixed=gen("L_diesel_turbine_robust"), **M6, **R)
     # wheeled alternative: the 20 MW as-made plant, to complete its row; Ras Ghareb salt plant with no sales (twin)
