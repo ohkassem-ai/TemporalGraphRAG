@@ -109,7 +109,7 @@ def _years(first: int, every: int | None, N: int, min_left: int) -> list:
 
 def store_kind(A: Assumptions) -> str:
     """What the fuel store is: a diesel tank, a salt cavern, a lined rock cavern or steel tubes."""
-    if A.gt_fuel_buy_diesel_per_l is not None or A.h2_store_per_kg <= 10.0:
+    if (A.gt_fuel_buy_diesel_per_l is not None and not A.fuel_tank_separate) or A.h2_store_per_kg <= 10.0:
         return "diesel"
     if A.h2_cushion_kg_per_kg > 0.0:
         return "salt"
@@ -275,7 +275,8 @@ def component_costs(A: Assumptions) -> dict:
     add("ely_mw", ely, A.ely_fom_pct * ely, events=y_ev, age=A.fom_age_ely)
     st = A.h2_store_per_kg * 1000.0
     # a tank for bought diesel is filled once at the start; that first fill is part of the capital cost
-    fill = 0.0 if A.gt_fuel_buy_diesel_per_l is None else variable_costs(A)["fuel_buy_per_t"]
+    diesel_fill = 0.0 if A.gt_fuel_buy_diesel_per_l is None else variable_costs(A)["fuel_buy_per_t"]
+    fill = 0.0 if A.fuel_tank_separate else diesel_fill
     # a salt cavern keeps cushion gas that never comes out: bought once at the hydrogen sale price
     fill += A.h2_cushion_kg_per_kg * A.h2_price_per_kg * 1000.0
     kind = store_kind(A)
@@ -285,6 +286,11 @@ def component_costs(A: Assumptions) -> dict:
         s_ev += [(y, "Hydrogen tube valves and seals replaced", A.store_tube_valves[1] * st, "replace")
                  for y in rep(A.store_tube_valves[0])]
     add("h2_store_t", st + fill, A.h2_store_fom_pct * st, events=s_ev, mw_scaled=False)
+    # a hybrid's separate diesel tank, filled once at the start
+    tk = A.diesel_tank_per_kg * 1000.0
+    yr0, frac = A.store_refurb_diesel
+    add("fuel_tank_t", tk + diesel_fill, A.diesel_tank_fom_pct * tk,
+        events=[(y, "Diesel tank refurbished", frac * tk, "refurb") for y in ext(yr0)], mw_scaled=False)
     gt = A.gt_capex_per_kw * 1000.0
     g_ext = ext(A.gt_life_ext_year)
     g_ev = [(y, "LM6000 life-extension package", A.gt_life_ext_frac * gt, "refurb") for y in g_ext]
@@ -330,6 +336,8 @@ def lp_inputs(A: Assumptions):
                   pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours,
                   ely_pv_only=A.ely_pv_only, bess_avail=A.bess_availability, ely_avail=A.ely_availability,
                   site_aux_mw_per_mw_load=A.site_aux_frac,
+                  fuel_tank_separate=A.fuel_tank_separate, h2_sell_as_made=A.h2_sell_as_made,
+                  fuel_buy_max_t_per_yr=A.gt_fuel_buy_max_t_per_yr,
                   fuel_buy_max_t_per_h=None if A.gt_fuel_delivery_m3_per_day is None else
                   A.gt_fuel_delivery_m3_per_day * DIESEL_LHV_KWH_PER_L / H2_LHV_KWH_PER_KG / 24.0)   # m3/day -> t H2-eq/h
     return tech, costs
@@ -453,6 +461,7 @@ def capex_breakdown(A: Assumptions, d: O.Design) -> dict:
         "Battery": g("bess_mw", "bess_mwh"),
         "Electrolyser + compression": g("ely_mw"),
         "H2 storage": g("h2_store_t"),
+        **({"Diesel tank": g("fuel_tank_t")} if dd.get("fuel_tank_t", 0.0) > 0.0 else {}),
         "LM6000 turbines": g("gt_mw_iso"),
         **({"Grid export connection": g("grid_x_mw")} if dd.get("grid_x_mw", 0.0) > 0.0 else {}),
     }

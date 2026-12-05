@@ -1,0 +1,4 @@
+W_rg_salt_daily5_robust h2_sale_tpd=0  tariff 95.4  {'pv_mwac': 415, 'bess_mw': 223, 'bess_mwh': 1440, 'ely_mw': 10, 'h2_store_t': 963, 'gt_mw_iso': 50, 'wind_mw': 19}
+W_rg_salt_daily5_robust h2_sale_tpd=2  tariff 96.4  {'pv_mwac': 412, 'bess_mw': 219, 'bess_mwh': 1430, 'ely_mw': 16, 'h2_store_t': 1057, 'gt_mw_iso': 50, 'wind_mw': 27, 'h2_sale_tpd': 2}
+W_rg_salt_daily5_robust h2_sale_tpd=10  tariff 100.3  {'pv_mwac': 415, 'bess_mw': 215, 'bess_mwh': 1414, 'ely_mw': 36, 'h2_store_t': 1255, 'gt_mw_iso': 50, 'wind_mw': 49, 'h2_sale_tpd': 10}
+W_rg_salt_daily5_robust h2_sale_tpd=15  tariff 103.5  {'pv_mwac': 425, 'bess_mw': 216, 'bess_mwh': 1431, 'ely_mw': 50, 'h2_store_t': 1340, 'gt_mw_iso': 50, 'wind_mw': 61, 'h2_sale_tpd': 15}

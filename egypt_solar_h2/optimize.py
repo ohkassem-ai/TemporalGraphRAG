@@ -129,13 +129,14 @@ class Design:
     wind_mw: float = 0.0
     h2_sale_tpd: float = 0.0     # hydrogen sale contract: tonnes delivered every day (0 = no daily contract)
     grid_x_mw: float = 0.0       # export connection above the firm load (peak-hour sales to the grid)
+    fuel_tank_t: float = 0.0     # separate diesel tank, tonnes of hydrogen-equivalent (hybrid plants only)
 
     def as_dict(self):
         return dict(self.__dict__)
 
 
 CAP_KEYS = ["pv_mwac", "csp_field_mwt", "tes_mwht", "pb_mwt", "heater_mw", "bess_mw", "bess_mwh", "ely_mw",
-            "h2_store_t", "gt_mw_iso", "wind_mw", "h2_sale_tpd", "grid_x_mw"]
+            "h2_store_t", "gt_mw_iso", "wind_mw", "h2_sale_tpd", "grid_x_mw", "fuel_tank_t"]
 
 
 @dataclass
@@ -158,6 +159,9 @@ class Tech:
     bess_avail: float = 1.0            # average share of battery power and energy in service
     ely_avail: float = 1.0             # average share of electrolyser capacity in service
     site_aux_mw_per_mw_load: float = 0.0
+    fuel_tank_separate: bool = False   # bought fuel in its own tank (fuel_tank_t); the hydrogen store holds hydrogen only
+    fuel_buy_max_t_per_yr: float | None = None  # most fuel bought in each weather year, t of hydrogen-equivalent
+    h2_sell_as_made: bool = False      # hydrogen made is sold in the same hour: never stored or burned
 
 
 @dataclass
@@ -226,6 +230,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
             lo = hi = 0.0
         if key == "grid_x_mw" and not has_export:
             lo = hi = 0.0
+        if key == "fuel_tank_t" and not (tech.fuel_tank_separate and costs.fuel_buy_per_t is not None):
+            lo = hi = 0.0
         cost = costs.cap.get(key, 0.0) if objective == "cost" else 0.0
         cap[key] = lp.var(key, 1, lo, hi, cost)[0]
 
@@ -272,10 +278,23 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
             0.0, 0.0, T)
     lp.rows([(be[nxt], 1.0), (be, -(1.0 - tech.bess_self_discharge_per_h)), (bc, -tech.bess_eta_c),
              (bd, 1.0 / tech.bess_eta_d)], 0.0, 0.0, T)
-    # one fuel inventory in tonnes of hydrogen-equivalent: electrolysis and (if allowed) bought fuel in, turbine
-    # and sales out
-    lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (hb, -1.0), (gt, tech.gt_kg_h2_per_mwh / 1000.0), (hx, 1.0)],
-            0.0, 0.0, T)
+    f_gt = tech.gt_kg_h2_per_mwh / 1000.0             # tonnes of hydrogen-equivalent fuel per MWh from the turbine
+    sep = tech.fuel_tank_separate and buy
+    if sep:
+        # hybrid: hydrogen store (electrolysis in; turbine on hydrogen and sales out) and a separate diesel tank
+        # (bought fuel in; turbine on diesel out); gd is the turbine's output on diesel
+        ds = lp.var("ds", T)
+        gd = lp.var("gd", T)
+        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (gt, f_gt), (gd, -f_gt), (hx, 1.0)], 0.0, 0.0, T)
+        lp.rows([(ds[nxt], 1.0), (ds, -1.0), (hb, -1.0), (gd, f_gt)], 0.0, 0.0, T)
+        lp.rows([(gd, 1.0), (gt, -1.0)], -np.inf, 0.0, T)
+        lp.rows([(ds, 1.0), (cap["fuel_tank_t"], -1.0)], -np.inf, 0.0, T)
+    else:
+        # one fuel inventory in tonnes of hydrogen-equivalent: electrolysis and (if allowed) bought fuel in, turbine
+        # and sales out
+        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (hb, -1.0), (gt, f_gt), (hx, 1.0)], 0.0, 0.0, T)
+    if tech.h2_sell_as_made:
+        lp.rows([(hx, 1.0), (el, -k_h2)], 0.0, 0.0, T)
     # --- capacity limits ---------------------------------------------------------------------------
     lp.rows([(pv, 1.0), (cap["pv_mwac"], -prof.pv_cf)], -np.inf, 0.0, T)
     if has_wind:
@@ -295,8 +314,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         lp.rows([(gx, 1.0), (cap["grid_x_mw"], -1.0)], -np.inf, 0.0, T)
     if tech.ely_pv_only:              # an operating rule that needs no weather forecast
         lp.rows([(el, 1.0 + comp), (bc, 1.0), (pv, -1.0)] + ([(wd, -1.0)] if has_wind else []), -np.inf, 0.0, T)
-    if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand
-        lp.rows([(hs, 1.0), (cap["gt_mw_iso"], -tech.h2_reserve_hours * tech.gt_kg_h2_per_mwh / 1000.0)], 0.0, np.inf, T)
+    if tech.h2_reserve_hours > 0.0:   # strategic reserve so that peak capacity is available on demand (either fuel)
+        lp.rows([(hs, 1.0)] + ([(ds, 1.0)] if sep else []) +
+                [(cap["gt_mw_iso"], -tech.h2_reserve_hours * tech.gt_kg_h2_per_mwh / 1000.0)], 0.0, np.inf, T)
     # battery duration window
     lp.rows([(cap["bess_mwh"], 1.0), (cap["bess_mw"], -tech.bess_min_hours)], 0.0, np.inf, 1)
     lp.rows([(cap["bess_mwh"], 1.0), (cap["bess_mw"], -tech.bess_max_hours)], -np.inf, 0.0, 1)
@@ -304,6 +324,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     if allow_ue and not rel:
         for a in range(0, T, 8760):      # each weather year separately
             lp.row_sum([(ue[a:a + 8760], 1.0)], 0.0, max_unserved_frac * prof.load[a:a + 8760].sum())
+    if buy and tech.fuel_buy_max_t_per_yr is not None:
+        for a in range(0, T, 8760):
+            lp.row_sum([(hb[a:a + 8760], 1.0)], 0.0, float(tech.fuel_buy_max_t_per_yr) * min(8760, T - a) / 8760.0)
     if h2_sale_cap_t is not None:
         for a in range(0, T, 8760):
             lp.row_sum([(hx[a:a + 8760], 1.0)], 0.0, float(h2_sale_cap_t))
@@ -344,7 +367,8 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
                   el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load,
                   h2_short=np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero,
-                  gx=g(gx) if has_export else zero)
+                  gx=g(gx) if has_export else zero,
+                  gd=g(gd) if sep else zero, ds=g(ds) if sep else zero)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
                 for a in range(0, T, 8760)]
     return dict(status=status, objective=obj, design=design, hourly=hourly, annual=per_year[-1], per_year=per_year)
@@ -365,8 +389,12 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         bess_charge_mwh=s(h["bc"]), bess_discharge_mwh=s(h["bd"]),
         ely_mwh=s(h["el"]), comp_mwh=s(h["el"]) * comp,
         h2_prod_t=s(h["el"]) / tech.ely_kwh_per_kg,
-        h2_to_gt_t=s(h["gt"]) * tech.gt_kg_h2_per_mwh / 1000.0, h2_sold_t=s(h["hx"]),
+        # fuel to the turbine in tonnes of hydrogen-equivalent; a hybrid's diesel is counted apart (in one shared
+        # store, bought fuel and hydrogen cannot be told apart and both count here)
+        h2_to_gt_t=(s(h["gt"]) - (s(h["gd"]) if "gd" in h else 0.0)) * tech.gt_kg_h2_per_mwh / 1000.0,
+        diesel_to_gt_t=(s(h["gd"]) if "gd" in h else 0.0) * tech.gt_kg_h2_per_mwh / 1000.0, h2_sold_t=s(h["hx"]),
         gt_mwh=s(h["gt"]), fuel_bought_t=s(h["hb"]) if "hb" in h else 0.0,
+        gt_diesel_mwh=s(h["gd"]) if "gd" in h else 0.0,       # hybrid only: turbine output on diesel
         # an interior-point solution spreads slivers of turbine output over many hours: count an hour as running
         # only above 5 % of rating, and report full-load-equivalent hours alongside
         gt_hours=float(np.sum(h["gt"] > gt_on)) * scale,

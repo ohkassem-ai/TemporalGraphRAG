@@ -10,3 +10,4 @@ W_rg_diesel_robust               Optimal   2764s  PV    343  BESS   1256 MWh  EL
 W_bb_steel_robust                Optimal   6333s  PV    335  BESS   1281 MWh  ELY    41  GT   50  obj/MWh  101.9
 W_rg_salt_wind_only_robust       Optimal (gap 1e-05)   6317s  PV      0  BESS   6189 MWh  ELY   103  GT   50  obj/MWh  249.6
 W_rg_free_robust                 Optimal   6008s  PV    424  BESS   1474 MWh  ELY    14  GT   50  obj/MWh   87.4
+W_rg_salt_d100_robust            Optimal   7344s  PV    387  BESS   1365 MWh  ELY    64  GT   50  obj/MWh   84.7

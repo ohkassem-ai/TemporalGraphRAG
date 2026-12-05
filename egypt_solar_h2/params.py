@@ -245,6 +245,14 @@ class Assumptions:
     gt_fuel_buy_diesel_per_l: float | None = None   # dual-fuel turbine: price of diesel it may buy (None = hydrogen only)
     gt_fuel_delivery_m3_per_day: float | None = None   # most diesel that road tankers can bring in a day (None = no limit);
                                                        # with a limit the optimiser sizes the tank to bridge long runs
+    fuel_tank_separate: bool = False     # hybrid: bought diesel goes into its own tank (fuel_tank_t), hydrogen into the
+                                         # hydrogen store; the turbine burns either. False: one store holds both
+    diesel_tank_per_kg: float = 5.0      # USD per kg of hydrogen-equivalent tank capacity (about 1.50 USD per litre)
+    diesel_tank_fom_pct: float = 0.01
+    gt_fuel_buy_max_t_per_yr: float | None = None   # most diesel bought a year, tonnes of hydrogen-equivalent (None = no
+                                         # cap): the hybrid's limit on imported fuel
+    h2_sell_as_made: bool = False        # all hydrogen made is sold in the hour it is made (pipeline to a neighbour):
+                                         # none is stored or burned; the turbine runs on bought fuel only
 
     # ---- common ----------------------------------------------------------------------------------------
     integration_adder: float = 0.03      # common facilities, plant controller, internal HV network, spares

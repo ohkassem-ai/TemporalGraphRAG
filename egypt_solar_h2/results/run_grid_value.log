@@ -1,2 +1,3 @@
 G_diesel_x80_robust              Optimal    305s  PV    405  BESS   1627 MWh  ELY     0  GT   50  obj/MWh   65.0
 G_cavern_x80_robust              Optimal   1095s  PV    451  BESS   1856 MWh  ELY     4  GT   50  obj/MWh   70.8
+W_bb_cavern_w070_robust          Optimal   2360s  PV    420  BESS   1522 MWh  ELY    19  GT   50  obj/MWh   90.0
