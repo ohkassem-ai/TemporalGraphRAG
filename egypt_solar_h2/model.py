@@ -54,9 +54,10 @@ def _series(source: str, dc_ac: float, site: str = "benban"):
 
 
 def _wind(A: Assumptions):
-    key = ("wind", A.site, A.wind_speed_scale, A.wind_specific_power)
+    site = A.wind_site or A.site
+    key = ("wind", site, A.wind_speed_scale, A.wind_specific_power, A.wind_grid_loss)
     if key not in _PROFILE_CACHE:
-        _PROFILE_CACHE[key] = W.wind_profile(A.site, A.wind_speed_scale, A.wind_specific_power)
+        _PROFILE_CACHE[key] = W.wind_profile(site, A.wind_speed_scale, A.wind_specific_power) * (1.0 - A.wind_grid_loss)
     return _PROFILE_CACHE[key]
 
 
@@ -161,6 +162,7 @@ def variable_costs(A: Assumptions) -> dict:
     water = A.water_cost_per_kg_h2 * 1000.0 / A.ely_kwh_per_kg
     buy = None if A.gt_fuel_buy_diesel_per_l is None else A.gt_fuel_buy_diesel_per_l * H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L * 1000.0
     return dict(gt=A.gt_vom_per_mwh, pb=A.csp_vom_per_mwh, ely=stack + water, h2_price_per_t=A.h2_price_per_kg * 1000.0,
+                wind=A.wind_grid_charge_per_mwh,
                 fuel_buy_per_t=buy)        # bought diesel, per tonne of hydrogen with the same energy
 
 
@@ -176,7 +178,7 @@ def lp_inputs(A: Assumptions):
     # an exported MWh earns its price, indexed like the tariff, less the charges taken from electricity revenue
     x_net = 1.0 - replace(fin, elec_revenue_levy=A.land_levy).revenue_shares()[0]
     costs = O.Costs(cap=cap, gt_vom=vc["gt"] * lev, pb_vom=vc["pb"] * lev, ely_vom=vc["ely"] * lev,
-                    export_price=A.export_price_lp * x_net,
+                    export_price=A.export_price_lp * x_net, wind_vom=vc["wind"] * lev,
                     h2_price_per_t=vc["h2_price_per_t"] * lev_h2 * (1.0 - fin.revenue_shares()[1]),
                     fuel_buy_per_t=None if vc["fuel_buy_per_t"] is None else vc["fuel_buy_per_t"] * lev)
     eta = math.sqrt(A.bess_rte)
@@ -328,6 +330,7 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
             sus[y] = sus.get(y, 0.0) + amt * dd[k]
     var = vc["gt"] * ops["gt_mwh"] + vc["pb"] * ops["csp_e_mwh"] + vc["ely"] * ops["ely_mwh"]
     var += (vc["fuel_buy_per_t"] or 0.0) * ops.get("fuel_bought_t", 0.0)
+    var += vc["wind"] * ops.get("wind_used_mwh", 0.0)
     firm = ops["load_mwh"] - ops["unserved_mwh"]
     xm = ops.get("export_mwh", 0.0) if dd.get("grid_x_mw", 0.0) > 0.0 else 0.0
     if A.export_price_per_mwh is None:

@@ -53,6 +53,11 @@ class Assumptions:
     wind_speed_scale: float | None = None    # multiplies hub-height wind speed; None = the site's calibrated value
     wind_specific_power: float | None = None # W per m2 of rotor; None = the site's turbine class
     wind_max_mw: float = 3000.0
+    wind_site: str | None = None         # wind farm at another site than the PV (None = same site), e.g. Gulf of Suez wind
+                                         # with Benban PV; the two then meet through the national grid
+    wind_grid_charge_per_mwh: float = 0.0    # use-of-system charge on each MWh of wind carried from the other site
+                                             # (assumed; year-1 USD, indexed with inflation)
+    wind_grid_loss: float = 0.0          # transmission loss on wind from the other site, share of its output
 
     # ---- CSP molten-salt tower (NREL SAM default cost set; non-Chinese projects have cost this or more) ----
     csp_heliostat_per_m2: float = 127.0  # installed heliostat field

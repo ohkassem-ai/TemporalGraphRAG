@@ -170,6 +170,7 @@ class Costs:
     bess_vom: float = 0.0                          # $/MWh discharged
     h2_price_per_t: float = 0.0                    # $/tonne sold
     export_price: float = 0.0                      # $/MWh sold to the grid above the firm load (peak window only)
+    wind_vom: float = 0.0                          # $/MWh of wind used (grid charge when the wind farm is elsewhere)
     fuel_buy_per_t: float | None = None            # $/tonne of hydrogen-equivalent liquid fuel bought for a dual-fuel
                                                    # turbine; None = the turbine burns only hydrogen made on site
     voll: float = 10000.0                          # $/MWh unserved (only used when unserved energy is allowed)
@@ -232,7 +233,7 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     w = np.ones(T) if weights is None else np.asarray(weights, float)
     sc = w                            # in reliability mode unserved energy costs 10,000 USD/MWh: load is served first
     pv = lp.var("pv", T)
-    wd = lp.var("wd", T) if has_wind else None
+    wd = lp.var("wd", T, cost=sc * costs.wind_vom) if has_wind else None
     qf = lp.var("qf", T)
     qpb = lp.var("qpb", T, cost=sc * costs.pb_vom * prof.pb_eff)
     tes = lp.var("tes", T)

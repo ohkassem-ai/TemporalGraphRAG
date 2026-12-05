@@ -231,6 +231,18 @@ def cases() -> dict:
     c["P_diesel_own_x100_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, "export_mw_max": 100.0},
                                          export_guess=80.0, **R)
     c["P_cavern_own_x100_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "export_mw_max": 100.0}, export_guess=90.0, **R)
+    # ---- wind and solar combined for the hydrogen plant ---------------------------------------------------------
+    # Split site: PV, battery, electrolyser, rock cavern and LM6000 at Benban; the wind farm on the Gulf of Suez near
+    # Ras Ghareb, where wind is measured and farms are being built; the two meet through the national grid, paying an
+    # assumed use-of-system charge of USD 5 per MWh of wind and losing 3% of it on the way.
+    SPLIT = {"site": "benban", "allow_wind": True, "wind_site": "ras_ghareb", "wind_grid_charge_per_mwh": 5.0,
+             "wind_grid_loss": 0.03}
+    c["W_split_cavern_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT}, hourly=True, **R)
+    c["P_split_cavern_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, **XP}, export_guess=85.0, **R)
+    # cheaper wind: USD 850 per kW, near the 802 of the 900 MW Shadwan farm (not yet approved)
+    c["W_bb_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_capex_per_kw": 850.0}, **R)
+    c["W_rg_salt_wc850_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "wind_capex_per_kw": 850.0}, **R)
+    c["W_split_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, "wind_capex_per_kw": 850.0}, **R)
     for p in (120, 200, 260):
         c[f"P_diesel_p{p}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0),
                                           over={**DSL1, **XP, "export_price_per_mwh": float(p)}, **R)
