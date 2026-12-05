@@ -241,6 +241,9 @@ def cases() -> dict:
     SPLIT = {"site": "benban", "allow_wind": True, "wind_site": "ras_ghareb", "wind_grid_charge_per_mwh": 5.0,
              "wind_grid_loss": 0.03}
     c["W_split_cavern_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT}, hourly=True, **R)
+    c["W_split_diesel_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **SPLIT}, **R)
+    # the diesel twin of the Benban plant at the central wind level
+    c["W_bb_diesel_w078_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **BB, "wind_speed_scale": 0.78}, **R)
     c["P_split_cavern_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, **XP}, export_guess=85.0, **R)
     # cheaper wind: USD 850 per kW, near the 802 of the 900 MW Shadwan farm (not yet approved)
     c["W_bb_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_capex_per_kw": 850.0}, **R)
