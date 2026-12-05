@@ -274,6 +274,7 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
     # maintenance reserve: with a sculpted loan, one-off replacements and the equity's share of refurbishments are
     # pre-funded in equal parts over the mra_years before them (cash trapped, not deductible) and released to pay them
     mra, rel_l = np.zeros(N), np.zeros(N)       # mra: + release, - funding; rel_l: the release paying expensed replacements
+    rel = np.zeros(N)                           # releases alone
     covered = np.zeros(N, bool)                 # years in which a sculpted loan after COD is outstanding
     if fin.early_refi_year is not None and 1 <= fin.early_refi_year < min(fin.debt_tenor, N):
         covered[fin.early_refi_year: min(fin.early_refi_end, N - fin.refi_tail)] = True
@@ -290,16 +291,17 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
                 continue
             mra[i - k: i] -= need[i] / k
             mra[i] += need[i]
+            rel[i] += need[i]
             rel_l[i] += need[i] * share_l[i]
     lc_rate = fin.dsra_lc_fee * fin.dsra_months / 12.0
 
     def sculpt(start, n, dscr, rate, other_ds):
         """Debt service and size of a loan drawn at the end of operating year `start` and repaid over the next n years
-        so that contracted cash flow, after the reserve and the equity's share of capital spend, covers all debt service
-        dscr times, the reserve fee on its own debt service included (sized before its own interest lowers tax, so the
-        cover achieved is a little higher)."""
+        so that contracted cash flow, after the equity's share of capital spend and with the reserve's releases (its
+        funding ranks below debt service), covers all debt service dscr times, the reserve fee on its own debt service
+        included (sized before its own interest lowers tax, so the cover achieved is a little higher)."""
         sl = slice(start, start + n)
-        avail = contracted(cfads) + mra - (cap - draw)
+        avail = contracted(cfads) + rel - (cap - draw)
         dsr = np.maximum((avail[sl] - dscr * other_ds[sl]) / (dscr + lc_rate), 0.0)
         size = float(np.sum(dsr / (1.0 + rate) ** np.arange(1, n + 1)))
         li, lp, b = np.zeros(N), np.zeros(N), size

@@ -127,7 +127,9 @@ available, and only PwC's Egypt tax summary was read online. Low-high ranges are
   (`repl_min_left`; 8 for battery DC blocks and PCS after year 25, `bess_late_min_left`, otherwise the old blocks
   are kept with 2.5 USD/kWh-yr augmentation and the PCS gets a 5 USD/kW refresh); a life-extension package only if
   10 do (`ext_min_left`); a full repowering only if 15 do (`repower_min_left`). Otherwise the part runs to the end,
-  repaired out of O&M.
+  repaired out of O&M. The 8-year rule for battery blocks is a technical limit, not a cost choice: on the model's
+  costs alone, keeping the year-20 blocks to year 50 with heavier augmentation would look about 0.4 USD/MWh cheaper,
+  but those cells would be 30 years old and past about 10,000 cycles, beyond any warranty or record.
 - **PV runs on** (`pv_repower = False`): no full repowering. Module fade is 0.7 %/yr in years 26-35 and 0.9 %/yr
   after (range 0.5-1.4), made up by augmentation; failed modules are swapped string by string at 0.3 %, 1 % and 2 %
   of the DC a year in years 26-30, 31-40 and 41-50 (pessimistic 0.5/2.0/3.5) at 160 USD/kWdc plus 7 % owner's
