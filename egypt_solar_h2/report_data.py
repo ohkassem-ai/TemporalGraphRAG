@@ -112,7 +112,7 @@ MONTH_END = np.cumsum([0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24
 LIVES = (25, 30, 35, 40, 45, 50)
 # the finalists, re-priced over longer lives (appendix only)
 LIFE_CASES = ("L_diesel_turbine_robust", "L_diesel_h2asmade_e20_robust", "L_hybrid_cap320_robust", "L_lean_cavern_robust",
-              "W_bb_cavern_w078_robust", "W_split_cavern_robust")
+              "W_bb_h2asmade_e20_w078_robust", "W_bb_hybrid_cap320_w078_robust", "W_bb_cavern_w078_robust")
 BOP_EVENT = "Common facilities: substation, SCADA, buildings, HV transformer"
 PLANT_EVENT = {"bop": BOP_EVENT, "gridcode": "Plant controller upgraded to the grid code then"}
 
@@ -629,7 +629,7 @@ def stressed(cases: dict, ST: dict, name: str, state: str, price: float = LONG) 
 def regret(cases: dict, R: dict, ST: dict) -> dict:
     """Each candidate design held fixed across states of the world; regret = its cost minus the best candidate's in
     that state. Price states are re-priced on fixed operation; PV-yield and wind states use the stress re-dispatch."""
-    cands = [k for k in ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb", "rgs",
+    cands = [k for k in ("dsl", "asm", "asm20", "hyb", "cav", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb", "rgs",
                          "spd", "spc") if k in R]
     # the wind state is each site's own low case: Benban 0.70 of MERRA-2, Ras Ghareb 7 % slower, the wheeled split
     # 7 % slower with a 6 % line loss; PV-only plants are unaffected
@@ -1156,9 +1156,17 @@ def main():
     fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb",
                             "rgs", "spd", "spa20", "spc", "pvb") if k in R]
     S["lender"] = lender(cases, R, fin_keys)
-    S["tornado"] = {k: tornado(cases, R, ST, k) for k in ("dsl", "asm20", "hyb", "cav", "bba20", "bbc", "rgs", "spc") if k in R}
+    S["tornado"] = {k: tornado(cases, R, ST, k) for k in ("dsl", "asm20", "hyb", "cav", "bba20", "bbhyb", "bbc", "rgs", "spc")
+                    if k in R}
     S["imports"] = imports_co2(R, fin_keys)
     S["staging"] = staging(R)
+    # the phase-2 hybrids on dearer stores, design and operation held fixed (re-sizing could only lower these)
+    S["store_cost"] = {}
+    for k in ("hyb", "bbhyb"):
+        if k in R:
+            n = P[k]
+            A, d, mo = assumptions(n), cases[n]["design"], R[k]["_mo"]
+            S["store_cost"][k] = {str(c): quick(A.with_(h2_store_per_kg=float(c)), d, mo)["tariff"] for c in (100, 300, 500)}
     S["monthly_unused"] = monthly_unused(cases, ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbc", "rgd", "u_dsl_gx", "u_dsl_h2"))
     S["monthly_h2"] = monthly_h2(cases, ("asm20", "asm", "bba20", "rga20", "hyb", "bbhyb", "cav", "bbc", "rgs", "spc", "spa"))
     S["stress"] = {k: {kk: vv for kk, vv in v.items() if kk not in ("years", "design")} for k, v in ST.items()}

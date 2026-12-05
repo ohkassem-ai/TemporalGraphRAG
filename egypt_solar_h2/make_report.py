@@ -312,6 +312,23 @@ F["own_curtail"] = f"{pct(min(_own))[:-1]}-{pct(max(_own))}" if _own else "n/a"
 _ny = [len(r["sizing_years"] or [1]) for r in P.values() if r.get("tier") == "main"]
 F["n_years_max"] = str(max(_ny)) if _ny else "n/a"
 F["x_h2_co2"] = num(H2L * cx["resized"] / 0.65, 1) if cx.get("resized") else "n/a"
+def _cross(a, b):
+    """Diesel price at which plant a's fixed-design LCOE falls to plant b's (first crossing), or None."""
+    if a not in _cv or b not in _cv:
+        return None
+    d = [x - y for x, y in zip(_cv[a], _cv[b])]
+    for j in range(len(d) - 1):
+        if d[j] > 0 >= d[j + 1]:
+            return _xs[j] + (_xs[j + 1] - _xs[j]) * d[j] / (d[j] - d[j + 1])
+    return None
+
+
+_x21 = _cross(PH2, PH1)
+F["x_ph2_ph1"] = num(_x21, 2) if _x21 else "above 1.50"
+F["x_ph2_ph1_co2"] = n0((_x21 - 0.65) / 0.00268) if _x21 else "n/a"
+SC = S.get("store_cost", {}).get(PH2, {})
+F["ph2_pipe_tariff"] = num(SC.get("500")) if SC else "n/a"
+F["ph2_pipe_dt"] = signed(SC["500"] - SC["100"]) if SC else "n/a"
 hx = PR["cross"].get("hyb", {})
 F["x_diesel_hyb"] = num(hx.get("fixed"), 2)
 F["x_co2_hyb"] = n0(hx.get("fixed_co2"))
@@ -692,7 +709,7 @@ D["irr"] = dict(hurdle=100.0 * B["equity_hurdle"], benchmarks=[dict(value=CCGT, 
 D["tornado"] = {k: dict(base=v["base"], label=SHORT[k], rows=[dict(label=r["label"], low=r["low"], high=r["high"],
                                                                      lowLabel=r["low_label"], highLabel=r["high_label"]) for r in v["rows"]])
                 for k, v in S["tornado"].items()}
-D["tornado_order"] = [k for k in ("dsl", PH1, PH2, "cav", "bbc", "spc") if k in D["tornado"]]
+D["tornado_order"] = [k for k in ("dsl", PH1, "bba20", PH2, "bbhyb", "cav", "bbc") if k in D["tornado"]]
 RG = S["regret"]
 if RG.get("complete"):
     st_lab = {s["key"]: s["label"] for s in RG["states"]}
@@ -817,7 +834,7 @@ def stress_cell(k, st):
 F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Electrolyser at 53.5 kWh/kg", "NASA POWER weather"],
                           [[esc(LABEL[k]), stress_cell(k, "pv95"), stress_cell(k, "e535") if P[k]["design"].get("ely_mw") else "–",
                             ("firm in all 19" if S["nasa"][k]["short"] == 0 else f'{S["nasa"][k]["short"]} years short') if k in S.get("nasa", {}) else "–"]
-                           for k in dict.fromkeys(("dsl", PH1, PH2, "cav", "bbd", "bbc", "spd", "spc")) if k in P])
+                           for k in dict.fromkeys(("dsl", PH1, "bbd", "bba20", PH2, "bbhyb", "cav", "bbc")) if k in P])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
