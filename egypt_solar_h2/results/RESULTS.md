@@ -24,3 +24,12 @@ Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a
 | CSP tower alone (2009 only) | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0.1 | 1,896 | 0.247 | 0.288 | 0.334 | -10.6% | -5.0% | 10.0% |
 
 Benchmarks (USD/kWh): Grid cost of supply (subsidised gas) 0.050; CCGT on imported LNG 0.093; Thermal fleet at LNG parity 0.120; Diesel genset, Egyptian pump price 0.138; Diesel genset, import-parity diesel 0.212.
+
+## Wind, and a salt cavern for the hydrogen
+
+Same basis. Benban as above; Ras Ghareb is the Gulf of Suez coast. Salt cavern at 30 USD per usable kg unless stated, lined rock cavern at Benban 100 USD/kg. Wind 1,100 USD/kW.
+
+| Plant | Wind MW | PV MWac | Battery MW / MWh | Electrolyser MW | Fuel store | LM6000 units | Turbine h/yr | H2 made kt/yr | H2 sold kt/yr | Capex USD m | LCOE USD/kWh | Tariff USD/kWh | Tariff, flat |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Benban: hydrogen plant with wind, rock cavern | 91 | 315 | 154 / 1,039 | 36 | 279 t | 1 | 164 | 5.0 | 4.4 | 605 | 0.074 | 0.086 | 0.100 |
+| Ras Ghareb: hydrogen plant with wind, salt cavern | 44 | 399 | 211 / 1,353 | 24 | 696 t | 1 | 221 | 3.1 | 2.4 | 624 | 0.081 | 0.094 | 0.109 |
