@@ -37,13 +37,14 @@ STATES = {
 # (case, state): finalists and wind designs
 FIN = ["L_diesel_turbine_robust", "L_diesel_h2asmade_e20_robust", "L_diesel_h2asmade_robust", "L_hybrid_cap320_robust",
        "L_lean_cavern_robust", "W_split_diesel_robust", "W_split_cavern_robust", "W_bb_diesel_w078_robust",
-       "W_bb_cavern_w078_robust"]
+       "W_bb_cavern_w078_robust", "W_bb_h2asmade_e20_w078_robust"]
 JOBS = [(c, "pv95") for c in FIN]
 JOBS += [(c, "e535") for c in ("L_diesel_h2asmade_e20_robust", "L_hybrid_cap320_robust", "L_lean_cavern_robust",
                                "W_split_cavern_robust", "W_bb_cavern_w078_robust")]
 JOBS += [("W_bb_cavern_robust", "w078"), ("W_bb_diesel_robust", "w078"), ("W_bb_cavern_robust", "w070"),
          ("W_bb_diesel_robust", "w070"), ("W_bb_cavern_w078_robust", "w070"), ("W_bb_diesel_w078_robust", "w070"),
          ("W_bb_cavern_w078_robust", "era5"), ("W_bb_diesel_w078_robust", "era5"),
+         ("W_bb_h2asmade_e20_w078_robust", "w070"), ("W_bb_h2asmade_e20_w078_robust", "era5"),
          ("W_split_cavern_robust", "rg93"), ("W_split_diesel_robust", "rg93")]
 
 
