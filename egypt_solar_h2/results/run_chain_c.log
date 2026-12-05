@@ -1,0 +1,2 @@
+{'case': 'F_no_h2_sales', 'source': 'pvgis', 'design_sig': '6fd73b0b92de', 'seconds': 458, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 4.4362807849604417e-10, 'years_short': 0, 'min_served': 1.0, 'gt_hours_mean': 26.94736842105263, 'h2_sold_t_mean': 0.0}
+CHAIN_C_DONE

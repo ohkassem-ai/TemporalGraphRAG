@@ -1,0 +1,3 @@
+{'case': 'L_lean_cavern_no_sales_robust', 'source': 'pvgis', 'design_sig': '766beacd305f', 'seconds': 504, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 4.858799699078865e-08, 'years_short': 0, 'min_served': 0.9999999999999971, 'gt_hours_mean': 65.21052631578948, 'h2_sold_t_mean': 0.0}
+{'case': 'L_lean_500_robust', 'source': 'pvgis', 'design_sig': 'fa9c4c55a0c1', 'seconds': 436, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 4.473731675188697e-05, 'years_short': 0, 'min_served': 0.9999999999972676, 'gt_hours_mean': 56.78947368421053, 'h2_sold_t_mean': 2375.3184480907985}
+CHAIN_A_DONE

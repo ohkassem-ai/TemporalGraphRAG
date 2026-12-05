@@ -1,0 +1,3 @@
+{'case': 'F_recommended', 'source': 'pvgis', 'design_sig': '9236d76a960f', 'seconds': 958, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 4.0325323528792675e-05, 'years_short': 0, 'min_served': 0.9999999999975288, 'gt_hours_mean': 4.2105263157894735, 'h2_sold_t_mean': 9105.309834620813}
+{'case': 'L_lean_500_no_sales_robust', 'source': 'pvgis', 'design_sig': '27091fd4a63c', 'seconds': 425, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 3.8115469435334755e-08, 'years_short': 0, 'min_served': 0.9999999999999977, 'gt_hours_mean': 48.10526315789474, 'h2_sold_t_mean': 0.0}
+CHAIN_B_DONE
