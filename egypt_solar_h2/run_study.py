@@ -243,6 +243,11 @@ def cases() -> dict:
     c["W_bb_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_capex_per_kw": 850.0}, **R)
     c["W_rg_salt_wc850_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "wind_capex_per_kw": 850.0}, **R)
     c["W_split_cavern_wc850_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **SPLIT, "wind_capex_per_kw": 850.0}, **R)
+    # ---- lives past 25 years: the main plants re-sized for a 35- and a 50-year life, with the refurbishments in
+    # params.py costed in the optimiser's capacity prices (refurbishments 70% debt-financed; no re-levering)
+    for life in (35, 50):
+        c[f"L_diesel_turbine_life{life}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, "fin_life": life}, **R)
+        c[f"L_lean_cavern_life{life}_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "fin_life": life}, **R)
     for p in (120, 200, 260):
         c[f"P_diesel_p{p}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0),
                                           over={**DSL1, **XP, "export_price_per_mwh": float(p)}, **R)
