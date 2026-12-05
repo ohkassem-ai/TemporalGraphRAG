@@ -661,7 +661,11 @@ for k in ("tbc1", "tbc2", "tcav1", "tbh1"):
               f"{k}_work_dl": signed(t["lcoe_work"] - t["base_lcoe"], 2) if t else "n/a",
               f"{k}_adds": tb_adds(t["d_design"]) if t else "n/a", f"{k}_train_kt": kt(t["train_t"], 2) if t else "n/a",
               f"{k}_lcoe": num(t["lcoe"]) if t else "n/a", f"{k}_tariff": num(t["tariff"]) if t else "n/a",
-              f"{k}_sold": kt(t["sold_t"], 2) if t else "n/a", f"{k}_base_sold": kt(t["base_sold_t"], 2) if t else "n/a"})
+              f"{k}_sold": kt(t["sold_t"], 2) if t else "n/a", f"{k}_base_sold": kt(t["base_sold_t"], 2) if t else "n/a",
+              f"{k}_diverted": n0(t["base_sold_t"] - t["sold_t"]) if t else "n/a",
+              f"{k}_new_t": n0(t["train_t"] - (t["base_sold_t"] - t["sold_t"])) if t else "n/a",
+              f"{k}_be_t": num(t["breakeven_tariff"], 2) if t and t.get("breakeven_tariff") is not None else "n/a",
+              f"{k}_dcapex": n0(t["capex_m"] - t["base_capex_m"]) if t else "n/a"})
 for k in ("nbc", "ncav"):
     n = _nb.get(k)
     F.update({f"{k}_lcoe": num(n["lcoe"]) if n else "n/a", f"{k}_dl": signed(n["lcoe"] - n["base_lcoe"]) if n else "n/a",
