@@ -18,3 +18,9 @@ W_bb_cavern_w078_robust              ok=True max_rel_diff=0.0000
 W_bb_cavern_w100_robust              ok=True max_rel_diff=0.0000
 W_bb_diesel_robust                   ok=True max_rel_diff=0.0000
 W_bb_diesel_w078_robust              ok=True max_rel_diff=0.0000
+W_rg_diesel_robust                   ok=True max_rel_diff=0.0000
+W_rg_salt_60_robust                  ok=True max_rel_diff=0.0000
+W_rg_salt_no_sales_robust            ok=True max_rel_diff=0.0000
+W_rg_salt_robust                     ok=True max_rel_diff=0.0000
+W_rg_salt_w115_robust                ok=True max_rel_diff=0.0000
+W_split_cavern_robust                ok=True max_rel_diff=0.0000
