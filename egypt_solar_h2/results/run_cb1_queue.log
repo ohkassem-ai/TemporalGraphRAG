@@ -19,3 +19,5 @@
 13:37:33 killed duplicate U_bb_cavern_gx_robust (already done at 13:37)
 13:37:41 stopped stale queue loops 15786 16452 (18771 remains)
 13:38:59 start U_rg_diesel_gx_robust
+13:45:39 queue restarted: phase-1 full-use and remaining train cases first
+13:46:44 start U_ph1_gx_robust

@@ -636,7 +636,14 @@ for k in ("nbc", "ncav"):
               f"{k}_tariff": num(n["tariff"]) if n else "n/a", f"{k}_capex": n0(n["capex_m"]) if n else "n/a",
               f"{k}_dcapex": signed(n["capex_m"] - n["base_capex_m"], 0) if n else "n/a",
               f"{k}_burn": kt(n["h2_to_gt_t"], 1) if n else "n/a", f"{k}_base_burn": kt(n["base_h2_to_gt_t"], 2) if n else "n/a",
-              f"{k}_ely": n0(n["design"].get("ely_mw", 0)) if n else "n/a", f"{k}_pv": n0(n["design"].get("pv_mwac", 0)) if n else "n/a"})
+              f"{k}_ely": n0(n["design"].get("ely_mw", 0)) if n else "n/a", f"{k}_pv": n0(n["design"].get("pv_mwac", 0)) if n else "n/a",
+              f"{k}_wind": n0(n["design"].get("wind_mw", 0)) if n else "n/a",
+              f"{k}_base_wind": n0(n["base_design"].get("wind_mw", 0)) if n else "n/a",
+              f"{k}_base_pv": n0(n["base_design"].get("pv_mwac", 0)) if n else "n/a",
+              f"{k}_store": n0(n["design"].get("h2_store_t", 0)) if n else "n/a",
+              f"{k}_sold": kt(n["sold_t"], 1) if n else "n/a", f"{k}_base_sold": kt(n["base_sold_t"], 1) if n else "n/a",
+              f"{k}_gt_share": pct(n["gt_mwh"] / 876000.0) if n else "n/a",
+              f"{k}_base_capex": n0(n["base_capex_m"]) if n else "n/a"})
 for k in ("bbc", "cav"):
     r = P[k]
     F[f"{k}_bess_share"] = pct(r["bess_out_mwh"] / 876000.0)
@@ -845,6 +852,8 @@ if has("asm"):
 # per-plant slots for every plant: {k}_lcoe, {k}_tariff, ... ; _dl / _dt against the same plant with no wind (or the
 # diesel-backed plant), _sl / _st against the diesel-backed plant on the same site
 for k, r in P.items():
+    if k in _tr or k in _nb:           # the train and no-battery plants have their own slots, against their base plant
+        continue
     d_ = r["design"]
     F[f"{k}_lcoe"] = num(r["lcoe"])
     F[f"{k}_tariff"] = num(r["tariff"])
