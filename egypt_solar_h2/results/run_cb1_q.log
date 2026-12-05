@@ -24,3 +24,7 @@ U_bb_diesel_h2_robust            Optimal     74s  PV    316  BESS   1524 MWh  EL
 U_diesel_best_robust             Optimal    277s  PV    364  BESS   1419 MWh  ELY     0  GT   50  obj/MWh   60.9
 U_bb_cavern_h2_robust            Optimal    193s  PV    367  BESS   1830 MWh  ELY    84  GT   50  obj/MWh  102.8
 U_hybrid_h2_robust               Optimal   1005s  PV    419  BESS   2043 MWh  ELY    79  GT   50  obj/MWh   98.4
+L_lean_cavern_d120_robust        Optimal    361s  PV    429  BESS   1778 MWh  ELY    47  GT   50  obj/MWh   83.4
+W_split_h2asmade_e20_robust      Optimal    414s  PV    334  BESS   1296 MWh  ELY    20  GT   50  obj/MWh   81.0
+W_bb_h2asmade_w078_robust        Optimal    482s  PV    312  BESS   1173 MWh  ELY     5  GT   50  obj/MWh   79.5
+L_diesel_turbine_pv95_robust     Optimal    212s  PV    382  BESS   1421 MWh  ELY     0  GT   50  obj/MWh   82.4

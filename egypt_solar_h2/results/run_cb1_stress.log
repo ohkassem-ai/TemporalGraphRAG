@@ -28,3 +28,12 @@ W_bb_cavern_w078_robust            era5  years short  1  unserved     497.6 MWh 
 W_bb_diesel_w078_robust            era5  years short  1  unserved      24.2 MWh  hours      2  sold       0 t  66s
 W_bb_h2asmade_e20_w078_robust      w070  years short  5  unserved    2865.7 MWh  hours     96  sold    1816 t  75s
 W_bb_h2asmade_e20_w078_robust      era5  years short  1  unserved      63.6 MWh  hours      5  sold    2131 t  76s
+W_split_cavern_robust              rg93  years short  2  unserved     317.5 MWh  hours      8  sold    2471 t  59s
+W_bb_hybrid_cap320_w078_robust     w070  years short  3  unserved    1829.0 MWh  hours     44  sold    2106 t  161s
+W_split_diesel_robust              rg93  years short  1  unserved     556.3 MWh  hours     17  sold       0 t  66s
+W_rg_diesel_robust                 rgw93 years short  3  unserved     252.9 MWh  hours      9  sold       0 t  74s
+W_rg_h2asmade_e20_robust           rgw93 years short  3  unserved     257.9 MWh  hours      9  sold    1996 t  86s
+W_rg_salt_100_robust               rgw93 years short  4  unserved    1786.0 MWh  hours     49  sold    3806 t  74s
+W_rg_h2asmade_e20_robust           era5  years short  3  unserved     200.2 MWh  hours      7  sold    2104 t  92s
+W_rg_hybrid_cap320_robust          rgw93 years short  3  unserved    3194.8 MWh  hours     88  sold    3270 t  185s
+W_rg_diesel_robust                 era5  years short  3  unserved     193.8 MWh  hours      7  sold       0 t  74s

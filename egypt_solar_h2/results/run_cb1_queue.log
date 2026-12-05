@@ -65,3 +65,18 @@
 15:16:10 start stress W_bb_h2asmade_e20_w078_robust__era5
 15:17:43 start stress W_bb_hybrid_cap320_w078_robust__w070
 15:19:15 start stress W_split_cavern_robust__rg93
+15:20:47 start stress W_split_diesel_robust__rg93
+15:22:19 start stress W_rg_diesel_robust__rgw93
+15:23:52 start stress W_rg_h2asmade_e20_robust__rgw93
+15:25:24 start stress W_rg_salt_100_robust__rgw93
+15:26:56 start stress W_rg_hybrid_cap320_robust__rgw93
+15:28:28 start stress W_rg_h2asmade_e20_robust__era5
+15:30:00 start stress W_rg_diesel_robust__era5
+15:31:33 start L_lean_cavern_d120_robust
+15:33:05 start W_split_h2asmade_e20_robust
+15:34:37 start W_rg_salt_100_no_sales_robust
+15:36:09 start W_bb_h2asmade_w078_robust
+15:37:41 start W_rg_h2asmade_robust
+15:40:16 start L_lean_cavern_pv95_robust
+15:44:55 start L_diesel_turbine_pv95_robust
+15:48:32 start L_hybrid_cap320_d100_robust

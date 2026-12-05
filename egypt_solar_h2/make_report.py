@@ -869,13 +869,40 @@ def stress_cell(k, st):
     v = STR.get(f"{P[k]['case']}__{st}")
     if not v:
         return "–"
-    return "firm in all 19" if v["years_short"] == 0 else f'{v["years_short"]} years short, {n0(v["unserved_mwh"])} MWh in all'
+    y = v["years_short"]
+    return "firm in all 19" if y == 0 else f'{y} {"year" if y == 1 else "years"} short, {n0(v["unserved_mwh"])} MWh in all'
 
 
-F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Electrolyser at 53.5 kWh/kg", "NASA POWER weather"],
-                          [[esc(LABEL[k]), stress_cell(k, "pv95"), stress_cell(k, "e535") if P[k]["design"].get("ely_mw") else "–",
-                            ("firm in all 19" if S["nasa"][k]["short"] == 0 else f'{S["nasa"][k]["short"]} years short') if k in S.get("nasa", {}) else "–"]
-                           for k in dict.fromkeys(("dsl", PH1, "bbd", "bba20", PH2, "bbhyb", "cav", "bbc")) if k in P])
+STRESS_KEYS = [k for k in dict.fromkeys(("dsl", PH1, "bbd", "bba20", PH2, "bbhyb", "cav", "bbc")) if k in P]
+F["table_stress"] = table(["Plant, design held fixed", "PV yield 5% lower", "Electrolyser at 53.5 kWh/kg", "NASA POWER weather",
+                           "Benban wind at 0.70", "Benban wind with ERA5's hourly shape"],
+                          [[esc(LABEL[k]), stress_cell(k, "pv95"), stress_cell(k, "e535") if P[k]["design"].get("ely_mw") else "no electrolyser",
+                            ("firm in all 19" if S["nasa"][k]["short"] == 0 else f'{S["nasa"][k]["short"]} years short') if k in S.get("nasa", {}) else "–",
+                            stress_cell(k, "w070") if P[k]["design"].get("wind_mw") else "no wind",
+                            stress_cell(k, "era5") if P[k]["design"].get("wind_mw") else "no wind"]
+                           for k in STRESS_KEYS])
+# per-plant stress slots: st_{k}_{state}_y (years short), st_{k}_{state}_mwh (MWh short over the 19 years)
+for k in STRESS_KEYS:
+    for st in ("pv95", "e535", "w070", "era5"):
+        v = STR.get(f"{P[k]['case']}__{st}")
+        F[f"st_{k}_{st}_y"] = str(v["years_short"]) if v else "n/a"
+        F[f"st_{k}_{st}_mwh"] = n0(v["unserved_mwh"]) if v else "n/a"
+        F[f"st_{k}_{st}_h"] = n0(v["hours_short"]) if v else "n/a"
+# what PV 5% lower costs: the regret table's PV state (design fixed, any energy short bought at the genset cost),
+# and the plants re-sized for it
+_RG = S.get("regret", {})
+for k in STRESS_KEYS:
+    lc = _RG.get("lcoe", {}).get(k, {})
+    F[f"rg_pv95_{k}"] = num(lc["pv95"] - lc["base"], 2) if lc.get("pv95") is not None and lc.get("base") is not None else "n/a"
+for k, kp in (("dsl", "dsl_pv95"), ("cav", "cav_pv95")):
+    q = P.get(kp)
+    # named pvd_* so the generic per-plant slots (which compare against the diesel plant) do not overwrite them
+    F[f"pvd_{k}_lcoe"] = num(q["lcoe"]) if q else "n/a"
+    F[f"pvd_{k}_dl"] = signed(q["lcoe"] - P[k]["lcoe"], 2) if q else "n/a"
+    F[f"pvd_{k}_pv"] = n0(q["design"].get("pv_mwac", 0.0)) if q else "n/a"
+    F[f"pvd_{k}_base_pv"] = n0(P[k]["design"].get("pv_mwac", 0.0))
+    F[f"pvd_{k}_bess"] = num(q["design"].get("bess_mwh", 0.0) / 1000.0, 2) if q else "n/a"
+F["energy_19y_twh"] = num(876.0 * 19 / 1000.0, 1)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
