@@ -97,7 +97,7 @@ LABEL = {
     PUMP: "Hydrogen plant, hydrogen at the Egyptian pump price",
     EXPORT: "PV + battery, midday surplus sold to the grid at 20 USD/MWh",
     LIT: "Original concept: PV + nightly hydrogen turbine, no battery",
-    CSP: "CSP tower + hydrogen turbine",
+    CSP: "CSP tower alone (hydrogen and a turbine allowed, none chosen)",
 }
 
 # ------------------------------------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ D["ladder"] = ladder
 
 capex_cases = [(DIESEL, "Diesel-backed plant"), (PVB, "PV + battery only"), (REF, "Hydrogen plant"), (CAV, "Hydrogen plant, rock-cavern store"),
                (HI, "Hydrogen at 0.80 USD/L parity"), ("E_one_tower_forced", "One tower added to the mix"),
-               (CSP, "CSP tower + hydrogen turbine"), (LIT, "Original concept, no battery")]
+               (CSP, "CSP tower alone"), (LIT, "Original concept, no battery")]
 D["capex"] = dict(
     keys=[dict(key=k, name=k.replace("H2", "Hydrogen"), color=c) for k, c in SLOT.items()],
     rows=[dict(label=lab, strong=(n == DIESEL), values={k: v / 1e6 for k, v in C[n]["fin"]["capex"].items()},
@@ -492,6 +492,7 @@ for nme, key in (("S_ely_53p5", "ely535"), ("S_reserve_24h", "res24"), ("S_gt_co
     if nme in C:
         F[f"{key}_delta"] = signed(C[nme]["fin"]["tariff"] - base_t)
         F[f"{key}_delta_abs"] = f"{abs(C[nme]['fin']['tariff'] - base_t):.1f}"
+        F[f"{key}_delta_n0"] = n0(abs(C[nme]['fin']['tariff'] - base_t))
 if "F_peak_block" in C:
     pk, bs = fin("F_peak_block"), fin(REF)
     extra_e = pk["energy_mwh"] - bs["energy_mwh"]
@@ -650,7 +651,8 @@ for _k, _n in (("dsl", DIESEL), ("rec", REF)):          # PV and battery per fir
 P("plant_paragraph", "Build PV, a battery and one dual-fuel LM6000. The battery carries ordinary nights. The turbine runs "
   "on about {dsl_days} days a year, {v_dsl_gt_h_mean} hours in all, when the battery would otherwise empty before sunrise. "
   "On diesel it burns {dsl_litres_m} million litres a year, and {dsl_solar_share} of the energy is still solar. A second "
-  "LM6000 covers a failure of the first and gives 100 MW of peak capacity; it adds USD {dsl2_premium} per MWh. "
+  "LM6000 covers a failure of the first and gives 100 MW of peak capacity; it adds USD {dsl2_premium} per MWh"
+  + (", which brings the plant to the long-run cost of LNG power. " if DIESEL2 in C and abs(tar(DIESEL2) - BM["CCGT on imported LNG"]) < 2.5 else ". ") +
   "The electrolyser and hydrogen store can follow once a hydrogen buyer has signed and bulk storage is "
   "available; the turbine then moves from diesel to hydrogen.")
 P("result_2", "<strong>A turbine for the worst nights nearly halves the solar plant.</strong> Without one, PV and battery "
@@ -916,7 +918,7 @@ if "E_csp_china_cost" in C and REF09 in C:
     F["chinah_saving"] = n0(tar(REF09, False) - tar("E_csp_china_cost_heater", False))
     F["csp35_field_mwt"] = n0(_d("E_csp_cost_x0.35", "csp_field_mwt"))
     F["csp35_saving"] = n0(tar(REF09, False) - tar("E_csp_cost_x0.35", False))
-P("tower_paragraph", "Forcing one 110 MW tower into the hydrogen plant raises the tariff by USD {tower_delta_abs} per MWh. "
+P("tower_paragraph", "Forcing one 110 MW tower into the hydrogen plant raises the tariff by USD {tower_delta_n0} per MWh. "
   "At Chinese tower costs, 58% of the base, the optimiser still builds no real tower. It builds a salt store "
   "holding {china_tes_gwh} GWh of heat and a steam turbine of about {china_pb_mwe} MW, with a token {china_field_mwt} MW heliostat field, and "
   "keeps the hot salt as a reserve for dull weeks. That takes USD {china_saving} per MWh off the hydrogen plant sized "
@@ -929,11 +931,11 @@ P("peak_paragraph_1", "The plant can deliver more than 100 MW when asked. The ba
   "of 40 MW from 18:00 to 22:00 every day, {peak_block_gwh} GWh a year, adds USD {peak_block_capex_m} million of capital "
   "to the hydrogen plant and costs USD {peak_block_cost} per MWh of peak energy.")
 P("peak_paragraph_2", "Occasional peak energy from the turbine costs USD {gt_fuel_cost} per MWh in fuel, on diesel or on "
-  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and full cover for the loss "
+  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and cover for the loss "
   "of one unit; it adds USD {two_premium} per MWh to the hydrogen plant and USD {dsl2_premium} to the diesel-backed plant.")
 F["dsl2_premium"] = n0(tar(DIESEL2) - tar(DIESEL)) if DIESEL2 in C and DIESEL in C else "??"
 P("peak_paragraph_2", "Occasional peak energy from the turbine costs USD {gt_fuel_cost} per MWh in fuel, on diesel or on "
-  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and full cover for the loss "
+  "hydrogen that could have been sold. A second LM6000 gives 100 MW of dispatchable reserve and cover for the loss "
   "of one unit; it adds USD {two_premium} per MWh to the hydrogen plant and USD {dsl2_premium} to the diesel-backed plant.")
 P("firm_paragraph", "Holding 100 MW in every hour is the expensive part of the brief. Sized on 2009 weather, PV with a "
   "battery needs USD {pvb09_tariff} per MWh to serve every hour, USD {pvb995_tariff} if 0.5% of the year's energy may be "
@@ -1017,13 +1019,11 @@ P("outage_paragraph", "Average availability of the PV, battery and electrolyser 
 P("sensitivity_paragraph", "Battery cost, PV cost and the cost of capital move the tariff most. The bars are for the "
   "hydrogen plant; the diesel-backed plant has the same PV and battery cost shares and moves in proportion. Electrolyser "
   "cost and efficiency matter less because the electrolyser is a small part of the capital.")
-P("forecast_text", "A separate hour-by-hour simulation with a 36-hour solar forecast reproduced the optimiser's schedule "
-  "for the hydrogen plant with no shortfall, at an added cost of about USD 0.1 per MWh; a forecast with realistic errors "
-  "adds USD 0.4 to 1.6. {rules_text}")
 F.setdefault("rules_text", "")
-P("forecast_text", "A separate hour-by-hour simulation with a 36-hour solar forecast reproduced the optimiser's schedule "
-  "for the hydrogen plant with no shortfall, at an added cost of about USD 0.1 per MWh; a forecast with realistic errors "
-  "adds USD 0.4 to 1.6. {rules_text}")
+P("forecast_text", "A separate hour-by-hour simulation ran the diesel-backed plant on a solar forecast. With a perfect "
+  "72-hour forecast it is short in {fr_perfect_short_h} of the 166,440 hours and burns {fr_perfect_fuel_pct} more diesel. "
+  "With a 48-hour forecast that sees 80% of each departure from clear sky it is short in {fr_s08_short_h} hours over 19 "
+  "years. " + ("With two turbines it is never short." if _two and _two["total_hours_short"] == 0 else ""))
 P("outage_text", "With 5% of the PV and 5% of the battery out for whole years the diesel-backed plant is short in "
   "{outdsl_both_short_h} hours over 19 years, the hydrogen plant in {out_both_short_h} and the rock-cavern plant in "
   "{outcav_both_short_h}.")

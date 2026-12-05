@@ -1,5 +1,5 @@
 <h3>How the work was checked</h3>
-<p>Six independent reviews re-derived the results with their own code before the numbers in this report were fixed.</p>
+<p>Six independent reviews re-derived the results with their own code before the numbers in this report were fixed. A second round then reviewed the changes and compared the inputs with fetched sources.</p>
 <ul>
   <li><strong>Optimiser.</strong> 120 small test problems with known answers, and the energy and hydrogen balances of the full-year solutions, all closed to solver tolerance. The optimiser's objective equals the tariff from the cash-flow model.</li>
   <li><strong>Dispatch.</strong> A separate hour-by-hour simulator reproduced the optimiser's hydrogen output and turbine energy for the same plant.</li>
@@ -15,6 +15,9 @@
   <li><strong>One price basis.</strong> The first draft compared a tariff fixed for 25 years with benchmark costs at today's prices, while the hydrogen price rose with inflation. Tariff, hydrogen price and benchmarks are now all in 2026 money.</li>
   <li><strong>Financing and upkeep.</strong> A commitment fee, a debt-service reserve, receivables, the health-insurance levy and decommissioning were added, about 3% on the tariff together. Battery cells are replaced in year 20. Insurance had been counted twice on PV and batteries. Battery and electrolyser availability and the site's own consumption are now in the sizing.</li>
   <li><strong>Turbine hours.</strong> The solver spreads slivers of turbine output over many hours. Running hours are now counted above 5% of rating.</li>
+  <li><strong>The diesel tank.</strong> The first diesel-backed design bought fuel straight into the turbine. Deliveries are now limited to 100 m3 a day and the optimiser sizes the tank, which added USD 0.3 per MWh.</li>
+  <li><strong>Fuel prices.</strong> The benchmarks used long-run fuel prices and called them today's. Late-2026 prices are about double, so the report now shows both.</li>
+  <li><strong>Turbine reliability.</strong> The sizing takes the turbine as always available. A simulation with failed starts was added, and the second unit is now recommended to a buyer who needs every hour.</li>
 </ul>
 <h3>What the numbers assume</h3>
 <ul>
