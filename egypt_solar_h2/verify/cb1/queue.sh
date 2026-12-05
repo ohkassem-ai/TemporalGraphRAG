@@ -3,7 +3,9 @@
 # usage: verify/cb1/queue.sh MAX item...   (item = case:NAME | stress:JOB | stress:ALL | regress)
 cd "$(dirname "$0")/../.." || exit 1
 MAX=$1; shift
-busy() { top -b -n 2 -d 2 | awk '/^top -/{n++} n==2 && $12=="python3" && $9+0>50 {c++} END{print c+0}'; }
+# a solver at >= 10 % CPU in top's second sample counts as busy: under oversubscription every solver shows a share
+# (4 cores, 8 solvers: 50 % each), while idle pool parents show 0
+busy() { top -b -n 2 -d 2 | awk '/^top -/{n++} n==2 && $12=="python3" && $9+0>=10 {c++} END{print c+0}'; }
 log() { echo "$(date +%H:%M:%S) $*" >> results/run_cb1_queue.log; }
 expand() {
   for it in "$@"; do

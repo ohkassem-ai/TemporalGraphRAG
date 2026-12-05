@@ -2022,6 +2022,57 @@
    "sizing_years": null,
    "regress": null
   },
+  "U_diesel_gx_robust": {
+   "key": "u_dsl_gx",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "h2_sell_as_made": true,
+    "no_curtail": true,
+    "export_mw_max": 400.0,
+    "export_start_h": 0,
+    "export_end_h": 24,
+    "export_price_per_mwh": 80.0
+   },
+   "basis": "CB1",
+   "code_rev": "11b14dc",
+   "assump_sig": "3d05020d48a5",
+   "lp_sig": "a00bcdbdfc8d",
+   "sizing_years": [
+    2019,
+    2009
+   ],
+   "regress": null
+  },
+  "U_diesel_h2_robust": {
+   "key": "u_dsl_h2",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "h2_sell_as_made": true,
+    "no_curtail": true
+   },
+   "basis": "CB1",
+   "code_rev": "11b14dc",
+   "assump_sig": "08e30162d734",
+   "lp_sig": "2057d3a48bc4",
+   "sizing_years": [
+    2009
+   ],
+   "regress": null
+  },
   "W_bb_cavern_daily10_robust": {
    "key": null,
    "tier": "excluded",
@@ -2235,6 +2286,31 @@
      }
     }
    }
+  },
+  "W_bb_cavern_w078_no_sales_robust": {
+   "key": "bbc_ns",
+   "tier": "support",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.78,
+    "h2_sale_cap_t": 0.0
+   },
+   "basis": "CB1",
+   "code_rev": "8d05af7",
+   "assump_sig": "62d7cbb06b3b",
+   "lp_sig": "a30860e26758",
+   "sizing_years": [
+    2019,
+    2005,
+    2009
+   ],
+   "regress": null
   },
   "W_bb_cavern_w078_robust": {
    "key": "bbc",
@@ -2491,6 +2567,34 @@
    "lp_sig": "d12d2d6788be",
    "sizing_years": [
     2008,
+    2005,
+    2009
+   ],
+   "regress": null
+  },
+  "W_bb_hybrid_cap320_w078_robust": {
+   "key": "bbhyb",
+   "tier": "main",
+   "robust_ok": true,
+   "note": "firm in all 19 years",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "fuel_tank_separate": true,
+    "diesel_tank_per_kg": 5.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_max_t_per_yr": 320.0,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.78
+   },
+   "basis": "CB1",
+   "code_rev": "11b14dc",
+   "assump_sig": "ac02d6aeb130",
+   "lp_sig": "713cc1bcc69e",
+   "sizing_years": [
     2005,
     2009
    ],
@@ -4929,6 +5033,109 @@
    },
    "tier": "main"
   },
+  "bbhyb": {
+   "case": "W_bb_hybrid_cap320_w078_robust",
+   "key": "bbhyb",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "fuel_tank_separate": true,
+    "diesel_tank_per_kg": 5.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_max_t_per_yr": 320.0,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.78
+   },
+   "design": {
+    "pv_mwac": 398.843005,
+    "bess_mw": 228.582781,
+    "bess_mwh": 1422.653173,
+    "ely_mw": 17.715318,
+    "h2_store_t": 65.949399,
+    "gt_mw_iso": 50.0,
+    "wind_mw": 18.756493,
+    "fuel_tank_t": 127.177124
+   },
+   "sizing_years": [
+    2005,
+    2009
+   ],
+   "lcoe": 75.634566,
+   "gross": 81.288531,
+   "tariff": 86.980006,
+   "h2_made_t": 2403.301615,
+   "h2_sold_t": 2233.024378,
+   "h2_sold_p90_t": 2124.283032,
+   "h2_sold_min_t": 2042.638061,
+   "h2_sold_max_t": 2494.557514,
+   "burned_t": 273.830669,
+   "diesel_burned_t": 103.553432,
+   "own_h2_burned_t": 170.277238,
+   "h2_fuel_share": 0.621834,
+   "diesel_ml": 0.346182,
+   "tankers": 10.490368,
+   "co2_kt": 0.927768,
+   "diesel_displaced_ml": 7.465065,
+   "gt_hours": 84.473684,
+   "gt_mwh": 3422.541078,
+   "gt_starts": 22.631579,
+   "pv_curtail_share": 0.207441,
+   "pv_curtail_mwh": 269170.678378,
+   "wind_curtail_mwh": 0.094256,
+   "gen_avail_mwh": 1351985.802308,
+   "bess_cycles": 343.792344,
+   "ely_flh": 6680.85914,
+   "wind_share": 0.050245,
+   "wind_used_mwh": 54406.528959,
+   "pv_used_mwh": 1028408.500716,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 582.703548,
+   "capex_per_kw": 5827.035478,
+   "capex_parts": {
+    "PV": 231079665.809041,
+    "Wind": 21251106.898885,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 216152908.658617,
+    "Electrolyser + compression": 28464973.612204,
+    "H2 storage": 6792788.13147,
+    "Diesel tank": 939604.686146,
+    "LM6000 turbines": 78022500.0
+   },
+   "tariff_flat": 100.961688,
+   "bank_tariff": 86.980006,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.489098,
+   "min_dscr_power": 1.404643,
+   "avg_dscr_power": 1.541347,
+   "h2_rev_share": 0.061018,
+   "equity_m": 187.117541,
+   "debt_m": 436.607595,
+   "project_irr": 0.098775,
+   "irr_long": {
+    "CCGT on imported LNG": 0.159102,
+    "Thermal fleet at LNG parity": 0.240954,
+    "Diesel genset, import-parity diesel": 0.491667
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 72.75131,
+    "tariff": 84.09982,
+    "irr": {
+     "CCGT on imported LNG": 0.464674,
+     "Thermal fleet at LNG parity": 0.613111,
+     "Diesel genset, import-parity diesel": 0.718064
+    }
+   },
+   "tier": "main"
+  },
   "spd": {
    "case": "W_split_diesel_robust",
    "key": "spd",
@@ -5804,6 +6011,104 @@
    },
    "tier": "support"
   },
+  "bbc_ns": {
+   "case": "W_bb_cavern_w078_no_sales_robust",
+   "key": "bbc_ns",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 100.0,
+    "site": "benban",
+    "allow_wind": true,
+    "wind_speed_scale": 0.78,
+    "h2_sale_cap_t": 0.0
+   },
+   "design": {
+    "pv_mwac": 413.559815,
+    "bess_mw": 241.549957,
+    "bess_mwh": 1479.527554,
+    "ely_mw": 3.556487,
+    "h2_store_t": 377.014751,
+    "gt_mw_iso": 50.0,
+    "wind_mw": 11.956457
+   },
+   "sizing_years": [
+    2019,
+    2005,
+    2009
+   ],
+   "lcoe": 82.681051,
+   "gross": 82.681051,
+   "tariff": 94.386187,
+   "h2_made_t": 218.094447,
+   "h2_sold_t": 0.0,
+   "h2_sold_p90_t": 0.0,
+   "h2_sold_min_t": 0.0,
+   "h2_sold_max_t": 0.0,
+   "burned_t": 218.094447,
+   "diesel_burned_t": 0.0,
+   "own_h2_burned_t": 218.094447,
+   "h2_fuel_share": 1.0,
+   "diesel_ml": 0.0,
+   "tankers": 0.0,
+   "co2_kt": 0.0,
+   "diesel_displaced_ml": 0.0,
+   "gt_hours": 62.894737,
+   "gt_mwh": 2725.90797,
+   "gt_starts": 12.210526,
+   "pv_curtail_share": 0.30738,
+   "pv_curtail_mwh": 413567.489476,
+   "wind_curtail_mwh": 0.002916,
+   "gen_avail_mwh": 1380140.114818,
+   "bess_cycles": 304.549317,
+   "ely_flh": 3019.926394,
+   "wind_share": 0.035881,
+   "wind_used_mwh": 34681.876626,
+   "pv_used_mwh": 931890.745801,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 601.167401,
+   "capex_per_kw": 6011.674006,
+   "capex_parts": {
+    "PV": 239606217.776079,
+    "Wind": 13546665.572284,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 225444934.224259,
+    "Electrolyser + compression": 5714563.626458,
+    "H2 storage": 38832519.400946,
+    "LM6000 turbines": 78022500.0
+   },
+   "tariff_flat": 109.558383,
+   "bank_tariff": 94.386187,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.489031,
+   "min_dscr_power": 1.489031,
+   "avg_dscr_power": 1.642284,
+   "h2_rev_share": 0.0,
+   "equity_m": 193.046646,
+   "debt_m": 450.442174,
+   "project_irr": 0.09878,
+   "irr_long": {
+    "CCGT on imported LNG": 0.135678,
+    "Thermal fleet at LNG parity": 0.216666,
+    "Diesel genset, import-parity diesel": 0.463479
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 82.681051,
+    "tariff": 94.386187,
+    "irr": {
+     "CCGT on imported LNG": 0.429658,
+     "Thermal fleet at LNG parity": 0.576414,
+     "Diesel genset, import-parity diesel": 0.680151
+    }
+   },
+   "tier": "support"
+  },
   "bbc89_ns": {
    "case": "W_bb_cavern_no_sales_robust",
    "key": "bbc89_ns",
@@ -6571,6 +6876,201 @@
     }
    },
    "tier": "support"
+  },
+  "u_dsl_h2": {
+   "case": "U_diesel_h2_robust",
+   "key": "u_dsl_h2",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "h2_sell_as_made": true,
+    "no_curtail": true
+   },
+   "design": {
+    "pv_mwac": 364.489651,
+    "bess_mw": 210.623707,
+    "bess_mwh": 1834.942206,
+    "ely_mw": 50.71286,
+    "h2_store_t": 245.744478,
+    "gt_mw_iso": 50.0
+   },
+   "sizing_years": [
+    2009
+   ],
+   "lcoe": 80.758986,
+   "gross": 91.918823,
+   "tariff": 93.023214,
+   "h2_made_t": 4407.560608,
+   "h2_sold_t": 4407.560608,
+   "h2_sold_p90_t": 4231.049484,
+   "h2_sold_min_t": 4171.232568,
+   "h2_sold_max_t": 4647.005714,
+   "burned_t": 970.906378,
+   "diesel_burned_t": 970.906378,
+   "own_h2_burned_t": 0.0,
+   "h2_fuel_share": 0.0,
+   "diesel_ml": 3.245768,
+   "tankers": 98.356614,
+   "co2_kt": 8.698659,
+   "diesel_displaced_ml": 14.734603,
+   "gt_hours": 287.315789,
+   "gt_mwh": 12135.116089,
+   "gt_starts": 63.421053,
+   "pv_curtail_share": 3e-06,
+   "pv_curtail_mwh": 3.721106,
+   "wind_curtail_mwh": 0.0,
+   "gen_avail_mwh": 1185815.411529,
+   "bess_cycles": 300.641468,
+   "ely_flh": 4280.092805,
+   "wind_share": 0.0,
+   "wind_used_mwh": 0.0,
+   "pv_used_mwh": 1185811.690423,
+   "export_mwh": 0.0,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 636.98406,
+   "capex_per_kw": 6369.840604,
+   "capex_parts": {
+    "PV": 211176191.343198,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 264484346.057965,
+    "Electrolyser + compression": 81485423.935039,
+    "H2 storage": 1815599.027468,
+    "LM6000 turbines": 78022500.0
+   },
+   "tariff_flat": 107.982668,
+   "bank_tariff": 93.023214,
+   "bank_gearing": 0.7,
+   "bank_constrained": false,
+   "min_dscr": 1.490019,
+   "min_dscr_power": 1.320378,
+   "avg_dscr_power": 1.46602,
+   "h2_rev_share": 0.107088,
+   "equity_m": 204.548078,
+   "debt_m": 477.278849,
+   "project_irr": 0.098647,
+   "irr_long": {
+    "CCGT on imported LNG": 0.139932,
+    "Thermal fleet at LNG parity": 0.216467,
+    "Diesel genset, import-parity diesel": 0.450472
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 76.128355,
+    "tariff": 88.395587,
+    "irr": {
+     "CCGT on imported LNG": 0.429368,
+     "Thermal fleet at LNG parity": 0.568157,
+     "Diesel genset, import-parity diesel": 0.666588
+    }
+   },
+   "tier": "support"
+  },
+  "u_dsl_gx": {
+   "case": "U_diesel_gx_robust",
+   "key": "u_dsl_gx",
+   "over": {
+    "gt_units": 1,
+    "h2_reserve_hours": 8.0,
+    "h2_store_per_kg": 5.0,
+    "gt_fuel_delivery_m3_per_day": 100.0,
+    "gt_fuel_buy_diesel_per_l": 0.65,
+    "h2_sell_as_made": true,
+    "no_curtail": true,
+    "export_mw_max": 400.0,
+    "export_start_h": 0,
+    "export_end_h": 24,
+    "export_price_per_mwh": 80.0
+   },
+   "design": {
+    "pv_mwac": 364.489651,
+    "bess_mw": 207.64075,
+    "bess_mwh": 1492.980106,
+    "ely_mw": 2e-06,
+    "h2_store_t": 277.424347,
+    "gt_mw_iso": 50.0,
+    "grid_x_mw": 102.011737
+   },
+   "sizing_years": [
+    2019,
+    2009
+   ],
+   "lcoe": 52.795656,
+   "gross": 52.795656,
+   "tariff": 62.756321,
+   "h2_made_t": 0.000174,
+   "h2_sold_t": 0.000174,
+   "h2_sold_p90_t": 0.000168,
+   "h2_sold_min_t": 0.000166,
+   "h2_sold_max_t": 0.00018,
+   "burned_t": 1107.408663,
+   "diesel_burned_t": 1107.408663,
+   "own_h2_burned_t": 0.0,
+   "h2_fuel_share": 0.0,
+   "diesel_ml": 3.702099,
+   "tankers": 112.184829,
+   "co2_kt": 9.921626,
+   "diesel_displaced_ml": 1e-06,
+   "gt_hours": 330.368421,
+   "gt_mwh": 13841.224021,
+   "gt_starts": 78.052632,
+   "pv_curtail_share": 0.0,
+   "pv_curtail_mwh": 0.002139,
+   "wind_curtail_mwh": 0.0,
+   "gen_avail_mwh": 1185815.411529,
+   "bess_cycles": 315.716524,
+   "ely_flh": 3972.765057,
+   "wind_share": 0.0,
+   "wind_used_mwh": 0.0,
+   "pv_used_mwh": 1185815.40939,
+   "export_mwh": 238032.785292,
+   "n_years": 19,
+   "years_short": 0,
+   "capex_m": 518.911331,
+   "capex_per_kw": 5189.11331,
+   "capex_parts": {
+    "PV": 211176191.343198,
+    "CSP field + receiver": 0.0,
+    "Thermal storage": 0.0,
+    "Steam power block": 0.0,
+    "Battery": 221358655.954623,
+    "Electrolyser + compression": 3.4727,
+    "H2 storage": 2049654.898633,
+    "LM6000 turbines": 78022500.0,
+    "Grid export connection": 6304325.328165
+   },
+   "tariff_flat": 76.34581,
+   "bank_tariff": 64.755377,
+   "bank_gearing": 0.65343,
+   "bank_constrained": true,
+   "min_dscr": 1.491166,
+   "min_dscr_power": 1.047899,
+   "avg_dscr_power": 1.193525,
+   "h2_rev_share": 0.0,
+   "equity_m": 166.632608,
+   "debt_m": 388.80942,
+   "project_irr": 0.098614,
+   "irr_long": {
+    "CCGT on imported LNG": 0.244184,
+    "Thermal fleet at LNG parity": 0.330924,
+    "Diesel genset, import-parity diesel": 0.597386
+   },
+   "h2_price": 2.172969,
+   "spot": {
+    "lcoe": 25.67321,
+    "tariff": 35.636841,
+    "irr": {
+     "CCGT on imported LNG": 0.633715,
+     "Thermal fleet at LNG parity": 0.786158,
+     "Diesel genset, import-parity diesel": 0.894282
+    }
+   },
+   "tier": "support"
   }
  },
  "main": [
@@ -6583,12 +7083,72 @@
   "pipe",
   "bbd",
   "bba20",
+  "bbhyb",
   "bbc",
-  "spd",
-  "spc",
   "rgd",
   "rgs",
+  "spd",
+  "spc",
   "pvb"
+ ],
+ "site_diesel": {
+  "asm": "dsl",
+  "asm20": "dsl",
+  "hyb": "dsl",
+  "hyb130": "dsl",
+  "cav": "dsl",
+  "pipe": "dsl",
+  "s300": "dsl",
+  "tube": "dsl",
+  "bbc": "bbd",
+  "bbc89": "bbd89",
+  "bbc70": "bbd70",
+  "spc": "spd",
+  "bba20": "bbd",
+  "bbhyb": "bbd",
+  "rgs": "rgd",
+  "rgs60": "rgd",
+  "rgs30": "rgd",
+  "asm_d100": "dsl_d100",
+  "cav_d100": "dsl_d100"
+ },
+ "sites": [
+  {
+   "key": "benban_pv",
+   "label": "Benban, PV only",
+   "keys": [
+    "dsl",
+    "asm20",
+    "hyb",
+    "cav"
+   ]
+  },
+  {
+   "key": "benban_wind",
+   "label": "Benban PV + Benban wind on the same site (wind 0.78 of MERRA-2, unmeasured)",
+   "keys": [
+    "bbd",
+    "bba20",
+    "bbhyb",
+    "bbc"
+   ]
+  },
+  {
+   "key": "rg_wind",
+   "label": "Ras Ghareb (Gulf of Suez) PV + wind on the same site, salt cavern",
+   "keys": [
+    "rgd",
+    "rgs"
+   ]
+  },
+  {
+   "key": "wheeled",
+   "label": "Alternative: Benban PV + Ras Ghareb wind wheeled through the grid",
+   "keys": [
+    "spd",
+    "spc"
+   ]
+  }
  ],
  "h2_costs": {
   "asm": {
@@ -6706,6 +7266,8 @@
    "price": 2.172969,
    "G": 88.575992,
    "N": 78.591815,
+   "N0": 82.681051,
+   "p_marginal": 1.282982,
    "N_diesel": 71.591184,
    "p_full": 3.696595,
    "tariff_vs_diesel": 10.061795,
@@ -6755,6 +7317,19 @@
    "tariff_vs_diesel": 0.347406,
    "p_tariff": 2.308497,
    "lcoe_vs_diesel": -0.386459
+  },
+  "bbhyb": {
+   "sold_t": 2233.024378,
+   "p90_t": 2124.283032,
+   "min_t": 2042.638061,
+   "price": 2.172969,
+   "G": 81.288531,
+   "N": 75.634566,
+   "N_diesel": 71.591184,
+   "p_full": 3.726948,
+   "tariff_vs_diesel": 5.999535,
+   "p_tariff": 4.478879,
+   "lcoe_vs_diesel": 4.043382
   },
   "spc": {
    "sold_t": 2508.800818,
@@ -6853,6 +7428,14 @@
    "price": 2.172969,
    "G": 59.668157,
    "N": 59.317119
+  },
+  "u_dsl_h2": {
+   "sold_t": 4407.560608,
+   "p90_t": 4231.049484,
+   "min_t": 4171.232568,
+   "price": 2.172969,
+   "G": 91.918823,
+   "N": 80.758986
   }
  },
  "prices": {
@@ -7622,45 +8205,48 @@
  "wind": {
   "groups": [
    {
-    "label": "No wind (Benban PV only)",
+    "label": "Benban, PV only",
     "keys": [
      "dsl",
+     "asm20",
+     "hyb",
      "cav"
     ]
    },
    {
-    "label": "Benban wind, low bracket (0.70 of MERRA-2)",
+    "label": "Benban PV + Benban wind on the same site (wind 0.78 of MERRA-2, unmeasured)",
+    "keys": [
+     "bbd",
+     "bba20",
+     "bbhyb",
+     "bbc"
+    ]
+   },
+   {
+    "label": "Benban wind at the low bracket, 0.70 (co-located)",
     "keys": [
      "bbc70"
     ]
    },
    {
-    "label": "Benban wind, central (0.78)",
-    "keys": [
-     "bbd",
-     "bbc",
-     "bba20"
-    ]
-   },
-   {
-    "label": "Benban wind, high bracket (0.89)",
+    "label": "Benban wind at the high bracket, 0.89 (co-located)",
     "keys": [
      "bbd89",
      "bbc89"
     ]
    },
    {
-    "label": "Gulf of Suez wind wheeled to Benban",
-    "keys": [
-     "spd",
-     "spc"
-    ]
-   },
-   {
-    "label": "Ras Ghareb, wind and salt cavern at 100 USD/kg",
+    "label": "Ras Ghareb (Gulf of Suez) PV + wind on the same site, salt cavern",
     "keys": [
      "rgd",
      "rgs"
+    ]
+   },
+   {
+    "label": "Alternative: Benban PV + Ras Ghareb wind wheeled through the grid",
+    "keys": [
+     "spd",
+     "spc"
     ]
    },
    {
@@ -7697,6 +8283,18 @@
    "bbc": {
     "wind_850": 76.678994,
     "wind_1300": 80.122069
+   },
+   "bba20": {
+    "wind_850": 69.163439,
+    "wind_1300": 72.837749
+   },
+   "rgd": {
+    "wind_850": 75.391081,
+    "wind_1300": 77.257672
+   },
+   "rgs": {
+    "wind_850": 83.039591,
+    "wind_1300": 85.849276
    }
   },
   "levels": {
@@ -7813,7 +8411,68 @@
      "grid_mw": 0.0,
      "export_price": null,
      "min_dscr_power": 1.49103,
-     "years_short": 0
+     "years_short": 0,
+     "tariff_unpaid": 82.602689
+    },
+    {
+     "key": "u_dsl_h2",
+     "kind": "h2",
+     "lcoe": 80.758986,
+     "tariff": 93.023214,
+     "bank_tariff": 93.023214,
+     "spot_lcoe": 76.128355,
+     "spot_tariff": 88.395587,
+     "capex_m": 636.98406,
+     "unused_gwh": 0.003721,
+     "unused_share": 3e-06,
+     "export_gwh": 0.0,
+     "h2_sold_t": 4407.560608,
+     "diesel_ml": 3.245768,
+     "pv_mwac": 364.489651,
+     "wind_mw": 0.0,
+     "bess_mw": 210.623707,
+     "bess_mwh": 1834.942206,
+     "ely_mw": 50.71286,
+     "store_t": 245.744478,
+     "grid_mw": 0.0,
+     "export_price": null,
+     "min_dscr_power": 1.320378,
+     "years_short": 0,
+     "tariff_unpaid": 93.023214,
+     "recovered_gwh": 241.120265,
+     "d_lcoe": 7.842189,
+     "d_tariff": 10.420525,
+     "worth_per_mwh": -28.491001
+    },
+    {
+     "key": "u_dsl_gx",
+     "kind": "grid",
+     "lcoe": 52.795656,
+     "tariff": 62.756321,
+     "bank_tariff": 64.755377,
+     "spot_lcoe": 25.67321,
+     "spot_tariff": 35.636841,
+     "capex_m": 518.911331,
+     "unused_gwh": 2e-06,
+     "unused_share": 0.0,
+     "export_gwh": 238.032785,
+     "h2_sold_t": 0.000174,
+     "diesel_ml": 3.702099,
+     "pv_mwac": 364.489651,
+     "wind_mw": 0.0,
+     "bess_mw": 207.64075,
+     "bess_mwh": 1492.980106,
+     "ely_mw": 2e-06,
+     "store_t": 277.424347,
+     "grid_mw": 102.011737,
+     "export_price": 80.0,
+     "min_dscr_power": 1.047899,
+     "years_short": 0,
+     "tariff_unpaid": 84.494475,
+     "recovered_gwh": 241.123984,
+     "d_lcoe": -20.121141,
+     "d_tariff": -19.846368,
+     "worth_per_mwh": 73.099818
     }
    ]
   },
@@ -7843,7 +8502,8 @@
      "grid_mw": 0.0,
      "export_price": null,
      "min_dscr_power": 1.406209,
-     "years_short": 0
+     "years_short": 0,
+     "tariff_unpaid": 87.613502
     }
    ]
   },
@@ -7873,7 +8533,8 @@
      "grid_mw": 0.0,
      "export_price": null,
      "min_dscr_power": 1.489872,
-     "years_short": 0
+     "years_short": 0,
+     "tariff_unpaid": 80.980471
     }
    ]
   },
@@ -7903,7 +8564,8 @@
      "grid_mw": 0.0,
      "export_price": null,
      "min_dscr_power": 1.335291,
-     "years_short": 0
+     "years_short": 0,
+     "tariff_unpaid": 91.042265
     }
    ]
   },
@@ -7933,7 +8595,8 @@
      "grid_mw": 0.0,
      "export_price": null,
      "min_dscr_power": 1.490441,
-     "years_short": 0
+     "years_short": 0,
+     "tariff_unpaid": 86.207965
     }
    ]
   }
@@ -7946,7 +8609,10 @@
    "cav",
    "bbd",
    "bba20",
+   "bbhyb",
    "bbc",
+   "rgd",
+   "rgs",
    "spd",
    "spc"
   ],
@@ -7972,8 +8638,8 @@
     "label": "PV yield 5% lower, late-2026 prices"
    },
    {
-    "key": "w070",
-    "label": "Benban wind at the low bracket (0.70), long-run prices"
+    "key": "wlo",
+    "label": "Wind at the low end of each site's range, long-run prices"
    }
   ],
   "lcoe": {
@@ -7983,7 +8649,7 @@
     "d120": 75.775179,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 72.916797
+    "wlo": 72.916797
    },
    "asm20": {
     "base": 73.096159,
@@ -7991,7 +8657,7 @@
     "d120": 71.668974,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 73.096159
+    "wlo": 73.096159
    },
    "hyb": {
     "base": 76.206174,
@@ -7999,7 +8665,7 @@
     "d120": 71.720168,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 76.206174
+    "wlo": 76.206174
    },
    "cav": {
     "base": 80.420551,
@@ -8007,7 +8673,7 @@
     "d120": 75.541273,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 80.420551
+    "wlo": 80.420551
    },
    "bbd": {
     "base": 71.591184,
@@ -8015,7 +8681,7 @@
     "d120": 75.140324,
     "pv95": null,
     "pv95_d100": null,
-    "w070": null
+    "wlo": null
    },
    "bba20": {
     "base": 71.204725,
@@ -8023,7 +8689,15 @@
     "d120": 70.028934,
     "pv95": null,
     "pv95_d100": null,
-    "w070": null
+    "wlo": null
+   },
+   "bbhyb": {
+    "base": 75.634566,
+    "d100": 72.75131,
+    "d120": 71.103731,
+    "pv95": null,
+    "pv95_d100": null,
+    "wlo": null
    },
    "bbc": {
     "base": 78.591815,
@@ -8031,7 +8705,23 @@
     "d120": 70.143661,
     "pv95": null,
     "pv95_d100": null,
-    "w070": null
+    "wlo": null
+   },
+   "rgd": {
+    "base": 76.428077,
+    "d100": 79.669556,
+    "d120": 81.52183,
+    "pv95": null,
+    "pv95_d100": null,
+    "wlo": null
+   },
+   "rgs": {
+    "base": 84.600529,
+    "d100": 79.125372,
+    "d120": 75.996706,
+    "pv95": null,
+    "pv95_d100": null,
+    "wlo": null
    },
    "spd": {
     "base": 72.479734,
@@ -8039,7 +8729,7 @@
     "d120": 77.390775,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 72.479734
+    "wlo": null
    },
    "spc": {
     "base": 80.28132,
@@ -8047,7 +8737,7 @@
     "d120": 74.906358,
     "pv95": null,
     "pv95_d100": null,
-    "w070": 80.28132
+    "wlo": null
    }
   },
   "regret": {
@@ -8081,10 +8771,25 @@
     "d100": 0.0,
     "d120": 0.0
    },
+   "bbhyb": {
+    "base": 4.429841,
+    "d100": 2.294815,
+    "d120": 1.074797
+   },
    "bbc": {
     "base": 7.38709,
     "d100": 2.759218,
     "d120": 0.114727
+   },
+   "rgd": {
+    "base": 5.223352,
+    "d100": 9.21306,
+    "d120": 11.492896
+   },
+   "rgs": {
+    "base": 13.395804,
+    "d100": 8.668876,
+    "d120": 5.967772
    },
    "spd": {
     "base": 1.275009,
@@ -8109,7 +8814,10 @@
    "cav": 9.215826,
    "bbd": 5.11139,
    "bba20": 0.0,
+   "bbhyb": 4.429841,
    "bbc": 7.38709,
+   "rgd": 11.492896,
+   "rgs": 13.395804,
    "spd": 7.361841,
    "spc": 9.076595
   },
@@ -8392,6 +9100,41 @@
    "concessional_vs": "bbd",
    "concessional_rate": 0.073882
   },
+  "bbhyb": {
+   "tariff": 86.980006,
+   "bank_tariff_130": 86.980006,
+   "gearing_130": 0.7,
+   "bank_tariff_140": 86.980006,
+   "gearing_140": 0.7,
+   "min_dscr_power": 1.404643,
+   "dscr_profile": [
+    1.425708,
+    1.404643,
+    1.424804,
+    1.445169,
+    1.465723,
+    1.486451,
+    1.507334,
+    1.528352,
+    1.549482,
+    1.570698,
+    1.591974,
+    1.613278,
+    1.634576,
+    1.424958,
+    1.514572,
+    1.698051,
+    1.718919,
+    1.739558
+   ],
+   "worst_year": 2019,
+   "min_dscr_worst": 1.396481,
+   "min_dscr_downside": 1.252289,
+   "equity_irr_downside": 0.1047,
+   "h2_rev_share": 0.061018,
+   "concessional_vs": "bbd",
+   "concessional_rate": 0.057258
+  },
   "bbc": {
    "tariff": 91.042265,
    "bank_tariff_130": 91.042265,
@@ -8426,6 +9169,74 @@
    "h2_rev_share": 0.098799,
    "concessional_vs": "bbd",
    "concessional_rate": 0.04683
+  },
+  "rgd": {
+   "tariff": 86.207965,
+   "bank_tariff_130": 86.207965,
+   "gearing_130": 0.7,
+   "bank_tariff_140": 86.207965,
+   "gearing_140": 0.7,
+   "min_dscr_power": 1.490441,
+   "dscr_profile": [
+    1.51024,
+    1.490441,
+    1.512352,
+    1.534503,
+    1.55688,
+    1.579467,
+    1.602245,
+    1.625197,
+    1.648299,
+    1.671527,
+    1.694855,
+    1.718252,
+    1.741686,
+    1.535996,
+    1.640179,
+    1.811825,
+    1.835005,
+    1.858
+   ],
+   "worst_year": 2018,
+   "min_dscr_worst": 1.484954,
+   "min_dscr_downside": 1.225472,
+   "equity_irr_downside": 0.089137,
+   "h2_rev_share": 0.0
+  },
+  "rgs": {
+   "tariff": 97.859493,
+   "bank_tariff_130": 97.859493,
+   "gearing_130": 0.7,
+   "bank_tariff_140": 97.859493,
+   "gearing_140": 0.7,
+   "min_dscr_power": 1.344376,
+   "dscr_profile": [
+    1.360454,
+    1.344376,
+    1.375003,
+    1.406323,
+    1.424896,
+    1.432181,
+    1.451525,
+    1.470961,
+    1.490465,
+    1.510013,
+    1.529573,
+    1.549116,
+    1.568605,
+    1.378381,
+    1.471587,
+    1.626349,
+    1.645202,
+    1.663771
+   ],
+   "worst_year": 2018,
+   "min_dscr_worst": 1.344927,
+   "min_dscr_downside": 1.22205,
+   "equity_irr_downside": 0.106628,
+   "h2_rev_share": 0.094335,
+   "concessional_vs": "rgd",
+   "concessional_rate": 0.044297
   },
   "spd": {
    "tariff": 81.75126,
@@ -8494,41 +9305,6 @@
    "h2_rev_share": 0.064242,
    "concessional_vs": "spd",
    "concessional_rate": 0.044482
-  },
-  "rgs": {
-   "tariff": 97.859493,
-   "bank_tariff_130": 97.859493,
-   "gearing_130": 0.7,
-   "bank_tariff_140": 97.859493,
-   "gearing_140": 0.7,
-   "min_dscr_power": 1.344376,
-   "dscr_profile": [
-    1.360454,
-    1.344376,
-    1.375003,
-    1.406323,
-    1.424896,
-    1.432181,
-    1.451525,
-    1.470961,
-    1.490465,
-    1.510013,
-    1.529573,
-    1.549116,
-    1.568605,
-    1.378381,
-    1.471587,
-    1.626349,
-    1.645202,
-    1.663771
-   ],
-   "worst_year": 2018,
-   "min_dscr_worst": 1.344927,
-   "min_dscr_downside": 1.22205,
-   "equity_irr_downside": 0.106628,
-   "h2_rev_share": 0.094335,
-   "concessional_vs": "rgd",
-   "concessional_rate": 0.044297
   },
   "pvb": {
    "tariff": 126.613218,
@@ -8806,6 +9582,213 @@
     }
    ]
   },
+  "bba20": {
+   "case": "W_bb_h2asmade_e20_w078_robust",
+   "base": 81.327876,
+   "rows": [
+    {
+     "label": "Equity return required",
+     "low_label": "11%",
+     "high_label": "17%",
+     "low": 73.211679,
+     "high": 89.775929
+    },
+    {
+     "label": "Battery capex",
+     "low_label": "85/kWh + 80/kW",
+     "high_label": "140/kWh + 230/kW",
+     "low": 74.579814,
+     "high": 89.966062
+    },
+    {
+     "label": "Debt interest rate",
+     "low_label": "6%",
+     "high_label": "9%",
+     "low": 76.808944,
+     "high": 86.155114
+    },
+    {
+     "label": "PV capex, USD/kWdc",
+     "low_label": "380",
+     "high_label": "560",
+     "low": 77.754709,
+     "high": 86.942843
+    },
+    {
+     "label": "Hydrogen sale price, USD/kg",
+     "low_label": "1.30",
+     "high_label": "3.34",
+     "low": 83.56559,
+     "high": 78.328618
+    },
+    {
+     "label": "Wind capex, USD/kW",
+     "low_label": "850",
+     "high_label": "1,300",
+     "low": 78.909209,
+     "high": 83.26281
+    },
+    {
+     "label": "Turbine capex, USD/kW",
+     "low_label": "1,210",
+     "high_label": "1,820",
+     "low": 79.176727,
+     "high": 83.47902
+    },
+    {
+     "label": "Diesel bought, USD/L",
+     "low_label": "0.50",
+     "high_label": "1.00",
+     "low": 80.363223,
+     "high": 83.578721
+    },
+    {
+     "label": "Electrolyser capex, USD/kW",
+     "low_label": "1,000",
+     "high_label": "2,000",
+     "low": 79.922131,
+     "high": 82.740697
+    }
+   ]
+  },
+  "bbc": {
+   "case": "W_bb_cavern_w078_robust",
+   "base": 91.042265,
+   "rows": [
+    {
+     "label": "Equity return required",
+     "low_label": "11%",
+     "high_label": "17%",
+     "low": 81.084976,
+     "high": 101.404896
+    },
+    {
+     "label": "Battery capex",
+     "low_label": "85/kWh + 80/kW",
+     "high_label": "140/kWh + 230/kW",
+     "low": 82.752135,
+     "high": 101.646188
+    },
+    {
+     "label": "PV capex, USD/kWdc",
+     "low_label": "380",
+     "high_label": "560",
+     "low": 86.531833,
+     "high": 98.130086
+    },
+    {
+     "label": "Debt interest rate",
+     "low_label": "6%",
+     "high_label": "9%",
+     "low": 85.515985,
+     "high": 96.946254
+    },
+    {
+     "label": "Hydrogen sale price, USD/kg",
+     "low_label": "1.30",
+     "high_label": "3.34",
+     "low": 95.053086,
+     "high": 85.666469
+    },
+    {
+     "label": "Hydrogen store, USD/kg",
+     "low_label": "70",
+     "high_label": "200",
+     "low": 89.868233,
+     "high": 94.955704
+    },
+    {
+     "label": "Electrolyser capex, USD/kW",
+     "low_label": "1,000",
+     "high_label": "2,000",
+     "low": 88.847306,
+     "high": 93.248275
+    },
+    {
+     "label": "Turbine capex, USD/kW",
+     "low_label": "1,210",
+     "high_label": "1,820",
+     "low": 88.891116,
+     "high": 93.193409
+    },
+    {
+     "label": "Wind capex, USD/kW",
+     "low_label": "850",
+     "high_label": "1,300",
+     "low": 88.775811,
+     "high": 92.855427
+    }
+   ]
+  },
+  "rgs": {
+   "case": "W_rg_salt_100_robust",
+   "base": 97.859493,
+   "rows": [
+    {
+     "label": "Equity return required",
+     "low_label": "11%",
+     "high_label": "17%",
+     "low": 87.237111,
+     "high": 108.915731
+    },
+    {
+     "label": "Battery capex",
+     "low_label": "85/kWh + 80/kW",
+     "high_label": "140/kWh + 230/kW",
+     "low": 88.60192,
+     "high": 109.699067
+    },
+    {
+     "label": "PV capex, USD/kWdc",
+     "low_label": "380",
+     "high_label": "560",
+     "low": 92.716995,
+     "high": 105.94056
+    },
+    {
+     "label": "Debt interest rate",
+     "low_label": "6%",
+     "high_label": "9%",
+     "low": 91.952094,
+     "high": 104.170641
+    },
+    {
+     "label": "Hydrogen sale price, USD/kg",
+     "low_label": "1.30",
+     "high_label": "3.34",
+     "low": 101.942125,
+     "high": 92.387447
+    },
+    {
+     "label": "Hydrogen store, USD/kg",
+     "low_label": "70",
+     "high_label": "200",
+     "low": 96.516874,
+     "high": 102.334872
+    },
+    {
+     "label": "Electrolyser capex, USD/kW",
+     "low_label": "1,000",
+     "high_label": "2,000",
+     "low": 95.523974,
+     "high": 100.206771
+    },
+    {
+     "label": "Turbine capex, USD/kW",
+     "low_label": "1,210",
+     "high_label": "1,820",
+     "low": 95.708343,
+     "high": 100.010642
+    },
+    {
+     "label": "Wind capex, USD/kW",
+     "low_label": "850",
+     "high_label": "1,300",
+     "low": 96.009979,
+     "high": 99.339101
+    }
+   ]
+  },
   "spc": {
    "case": "W_split_cavern_robust",
    "base": 92.498931,
@@ -8879,75 +9862,6 @@
      "high_label": "15",
      "low": 92.457536,
      "high": 92.636916
-    }
-   ]
-  },
-  "bbc": {
-   "case": "W_bb_cavern_w078_robust",
-   "base": 91.042265,
-   "rows": [
-    {
-     "label": "Equity return required",
-     "low_label": "11%",
-     "high_label": "17%",
-     "low": 81.084976,
-     "high": 101.404896
-    },
-    {
-     "label": "Battery capex",
-     "low_label": "85/kWh + 80/kW",
-     "high_label": "140/kWh + 230/kW",
-     "low": 82.752135,
-     "high": 101.646188
-    },
-    {
-     "label": "PV capex, USD/kWdc",
-     "low_label": "380",
-     "high_label": "560",
-     "low": 86.531833,
-     "high": 98.130086
-    },
-    {
-     "label": "Debt interest rate",
-     "low_label": "6%",
-     "high_label": "9%",
-     "low": 85.515985,
-     "high": 96.946254
-    },
-    {
-     "label": "Hydrogen sale price, USD/kg",
-     "low_label": "1.30",
-     "high_label": "3.34",
-     "low": 95.053086,
-     "high": 85.666469
-    },
-    {
-     "label": "Hydrogen store, USD/kg",
-     "low_label": "70",
-     "high_label": "200",
-     "low": 89.868233,
-     "high": 94.955704
-    },
-    {
-     "label": "Electrolyser capex, USD/kW",
-     "low_label": "1,000",
-     "high_label": "2,000",
-     "low": 88.847306,
-     "high": 93.248275
-    },
-    {
-     "label": "Turbine capex, USD/kW",
-     "low_label": "1,210",
-     "high_label": "1,820",
-     "low": 88.891116,
-     "high": 93.193409
-    },
-    {
-     "label": "Wind capex, USD/kW",
-     "low_label": "850",
-     "high_label": "1,300",
-     "low": 88.775811,
-     "high": 92.855427
     }
    ]
   }
@@ -9123,6 +10037,28 @@
    "abatement_long": -66.242418,
    "abatement_spot": -199.776897
   },
+  "bbhyb": {
+   "diesel_ml": 0.346182,
+   "tankers": 10.490368,
+   "displaced_ml": 7.465065,
+   "net_diesel_ml": -7.118883,
+   "co2_kt": 0.927768,
+   "net_co2_kt": -19.078607,
+   "lng_avoided_mmbtu": 7358400.0,
+   "saving_long": {
+    "CCGT on imported LNG": 5273514.657497,
+    "Thermal fleet at LNG parity": 28925514.657497,
+    "Diesel genset, import-parity diesel": 109517514.657497
+   },
+   "saving_spot": {
+    "CCGT on imported LNG": 100302157.45554,
+    "Thermal fleet at LNG parity": 152862157.45554,
+    "Diesel genset, import-parity diesel": 192588533.172163
+   },
+   "abated_t": 30593.707108,
+   "abatement_long": 125.337216,
+   "abatement_spot": -9.285363
+  },
   "bbc": {
    "diesel_ml": 0.0,
    "tankers": 0.0,
@@ -9144,6 +10080,47 @@
    "abated_t": 46843.798188,
    "abatement_long": 157.823862,
    "abatement_spot": 23.232753
+  },
+  "rgd": {
+   "diesel_ml": 7.74353,
+   "tankers": 234.65241,
+   "displaced_ml": 0.0,
+   "net_diesel_ml": 7.74353,
+   "co2_kt": 20.752659,
+   "net_co2_kt": 20.752659,
+   "lng_avoided_mmbtu": 7358400.0,
+   "saving_long": {
+    "CCGT on imported LNG": 5949822.645664,
+    "Thermal fleet at LNG parity": 29601822.645664,
+    "Diesel genset, import-parity diesel": 110193822.645664
+   },
+   "saving_spot": {
+    "CCGT on imported LNG": 95617980.46217,
+    "Thermal fleet at LNG parity": 148177980.46217,
+    "Diesel genset, import-parity diesel": 187904356.178793
+   }
+  },
+  "rgs": {
+   "diesel_ml": 0.0,
+   "tankers": 0.0,
+   "displaced_ml": 13.462423,
+   "net_diesel_ml": -13.462423,
+   "co2_kt": 0.0,
+   "net_co2_kt": -36.079292,
+   "lng_avoided_mmbtu": 7358400.0,
+   "saving_long": {
+    "CCGT on imported LNG": -4256915.778637,
+    "Thermal fleet at LNG parity": 19395084.221363,
+    "Diesel genset, import-parity diesel": 99987084.221363
+   },
+   "saving_spot": {
+    "CCGT on imported LNG": 93042196.637249,
+    "Thermal fleet at LNG parity": 145602196.637249,
+    "Diesel genset, import-parity diesel": 185328572.353873
+   },
+   "abated_t": 47594.3923,
+   "abatement_long": 280.809563,
+   "abatement_spot": 146.569518
   },
   "spd": {
    "diesel_ml": 7.447128,
@@ -9185,28 +10162,6 @@
    "abated_t": 33992.244038,
    "abatement_long": 255.031957,
    "abatement_spot": 119.95141
-  },
-  "rgs": {
-   "diesel_ml": 0.0,
-   "tankers": 0.0,
-   "displaced_ml": 13.462423,
-   "net_diesel_ml": -13.462423,
-   "co2_kt": 0.0,
-   "net_co2_kt": -36.079292,
-   "lng_avoided_mmbtu": 7358400.0,
-   "saving_long": {
-    "CCGT on imported LNG": -4256915.778637,
-    "Thermal fleet at LNG parity": 19395084.221363,
-    "Diesel genset, import-parity diesel": 99987084.221363
-   },
-   "saving_spot": {
-    "CCGT on imported LNG": 93042196.637249,
-    "Thermal fleet at LNG parity": 145602196.637249,
-    "Diesel genset, import-parity diesel": 185328572.353873
-   },
-   "abated_t": 47594.3923,
-   "abatement_long": 280.809563,
-   "abatement_spot": 146.569518
   },
   "pvb": {
    "diesel_ml": 0.0,
@@ -9296,6 +10251,233 @@
    "capex_add_m": 85.221111,
    "tariff_step": 9.067911,
    "lcoe_step": 7.324392
+  }
+ },
+ "monthly_unused": {
+  "dsl": {
+   "year": 2009,
+   "pv_mwh": [
+    1155.837891,
+    11204.940598,
+    25477.582408,
+    24021.29883,
+    26881.104148,
+    37783.574104,
+    36617.387014,
+    31832.230076,
+    25842.245834,
+    12694.084147,
+    2976.573944,
+    55.523392
+   ],
+   "wind_mwh": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "avail_mwh": [
+    78130.1905,
+    84609.079754,
+    107223.884524,
+    102489.508951,
+    102893.467687,
+    116304.736518,
+    117749.630522,
+    113221.963314,
+    104811.588017,
+    94139.764382,
+    79707.256466,
+    77188.176407
+   ]
+  },
+  "asm20": {
+   "year": 2009,
+   "pv_mwh": [
+    57.903216,
+    6554.103795,
+    16450.233819,
+    15635.66258,
+    17735.990269,
+    23786.257184,
+    22670.846794,
+    19889.869462,
+    16248.425404,
+    6812.547756,
+    475.100984,
+    0.809174
+   ],
+   "wind_mwh": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "avail_mwh": [
+    78642.172335,
+    85163.518035,
+    107926.517333,
+    103161.11769,
+    103567.723562,
+    117066.875764,
+    118521.237862,
+    113963.901014,
+    105498.412949,
+    94756.65629,
+    80229.572444,
+    77693.98555
+   ]
+  },
+  "hyb": {
+   "year": 2009,
+   "pv_mwh": [
+    2569.641679,
+    14583.337755,
+    28747.403629,
+    26887.478375,
+    29144.970002,
+    41171.762848,
+    39752.771669,
+    34264.065811,
+    28207.386944,
+    16722.487111,
+    5516.353884,
+    491.621574
+   ],
+   "wind_mwh": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "avail_mwh": [
+    89710.873054,
+    97150.083559,
+    123116.924485,
+    117680.805757,
+    118144.640301,
+    133543.767263,
+    135202.827091,
+    130004.055773,
+    120347.068653,
+    108093.433021,
+    91521.696106,
+    88629.231266
+   ]
+  },
+  "bba20": {
+   "year": 2009,
+   "pv_mwh": [
+    80.106593,
+    3066.889723,
+    10679.471944,
+    9594.770085,
+    12121.696541,
+    19233.587385,
+    15973.713698,
+    13138.717823,
+    9900.480381,
+    2665.954105,
+    185.195408,
+    12.206417
+   ],
+   "wind_mwh": [
+    56.32449,
+    688.488639,
+    1627.639338,
+    862.500492,
+    1205.786969,
+    1586.383036,
+    1274.661956,
+    1463.882754,
+    1232.36859,
+    351.435939,
+    102.586639,
+    11.979888
+   ],
+   "avail_mwh": [
+    75019.993558,
+    80898.47955,
+    103624.80847,
+    95826.20925,
+    100286.314603,
+    111973.660563,
+    111459.978015,
+    109089.520878,
+    100748.282639,
+    86583.418497,
+    79258.793287,
+    75079.146421
+   ]
+  },
+  "u_dsl_gx": {
+   "year": 2009,
+   "pv_mwh": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wind_mwh": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "avail_mwh": [
+    78130.268429,
+    84609.164945,
+    107223.993951,
+    102489.613391,
+    102893.572724,
+    116304.855158,
+    117749.75032,
+    113222.078658,
+    104811.694607,
+    94139.858498,
+    79707.33591,
+    77188.253494
+   ]
   }
  },
  "monthly_h2": {
@@ -9701,6 +10883,208 @@
     91370.94591,
     86005.342221,
     88137.609692
+   ]
+  },
+  "bbhyb": {
+   "year": 2009,
+   "made_t": [
+    95.246073,
+    153.995834,
+    237.422828,
+    212.545412,
+    216.914559,
+    251.235058,
+    259.60956,
+    259.59288,
+    241.440369,
+    162.008768,
+    130.445741,
+    118.287341
+   ],
+   "sold_t": [
+    66.19099,
+    148.554685,
+    235.056812,
+    196.299854,
+    154.875314,
+    252.052366,
+    260.248796,
+    260.017476,
+    240.736888,
+    163.34024,
+    128.860247,
+    81.936689
+   ],
+   "turbine_h2_t": [
+    37.470841,
+    1e-05,
+    1e-05,
+    7.213509,
+    67.060692,
+    9e-06,
+    9e-06,
+    9e-06,
+    1e-05,
+    1.217612,
+    2.47119,
+    35.140111
+   ],
+   "turbine_mwh": [
+    468.341241,
+    0.000245,
+    0.000254,
+    90.16035,
+    3717.441895,
+    0.000223,
+    0.000231,
+    0.000232,
+    0.000237,
+    15.219294,
+    30.887312,
+    439.209348
+   ],
+   "store_end_t": [
+    30.669271,
+    35.870358,
+    38.292046,
+    47.210571,
+    42.328922,
+    41.514111,
+    40.875465,
+    40.448833,
+    41.105309,
+    38.77845,
+    37.869492,
+    39.008476
+   ],
+   "wind_mwh": [
+    3356.794844,
+    3403.581524,
+    4408.247018,
+    3544.940446,
+    4608.547631,
+    4760.896337,
+    4389.83274,
+    4672.268738,
+    4298.553095,
+    2988.935744,
+    4070.593142,
+    3573.529369
+   ],
+   "pv_mwh": [
+    83045.27257,
+    78637.141073,
+    89756.840053,
+    86505.998164,
+    83990.420128,
+    86791.597376,
+    90311.023275,
+    90290.661523,
+    87292.482937,
+    87344.378785,
+    81975.038705,
+    83948.371624
+   ]
+  },
+  "rgs": {
+   "year": 2009,
+   "made_t": [
+    179.108488,
+    252.882372,
+    411.441676,
+    425.494042,
+    455.726424,
+    470.967585,
+    485.847203,
+    480.642342,
+    438.998401,
+    314.412725,
+    298.303589,
+    148.883413
+   ],
+   "sold_t": [
+    93.05911,
+    181.81925,
+    390.907171,
+    426.572358,
+    453.723831,
+    474.79529,
+    485.129454,
+    478.642481,
+    440.010001,
+    294.336314,
+    206.111332,
+    93.612996
+   ],
+   "turbine_h2_t": [
+    166.915658,
+    14.156473,
+    4.76195,
+    1.3e-05,
+    1.3e-05,
+    1.2e-05,
+    1.2e-05,
+    1.2e-05,
+    1.3e-05,
+    25.560627,
+    17.720266,
+    114.873761
+   ],
+   "turbine_mwh": [
+    2086.237074,
+    176.938214,
+    59.518421,
+    0.000159,
+    0.000158,
+    0.000147,
+    0.000152,
+    0.000154,
+    0.000158,
+    319.475881,
+    221.48117,
+    1435.778423
+   ],
+   "store_end_t": [
+    99.011223,
+    155.493073,
+    171.434631,
+    170.426712,
+    172.433655,
+    168.64357,
+    169.324768,
+    171.334244,
+    170.23262,
+    165.14444,
+    239.478149,
+    179.191132
+   ],
+   "wind_mwh": [
+    9102.338979,
+    8055.130351,
+    14664.699515,
+    12830.168249,
+    15675.158647,
+    17731.573894,
+    15195.904741,
+    17505.852525,
+    14848.179003,
+    9667.188042,
+    12743.357069,
+    8411.922559
+   ],
+   "pv_mwh": [
+    79759.30537,
+    78525.206144,
+    87963.234407,
+    87915.778808,
+    88714.952573,
+    84495.436432,
+    90674.341379,
+    88289.230391,
+    86532.520428,
+    87871.93554,
+    81470.030296,
+    78973.22562
    ]
   },
   "spc": {

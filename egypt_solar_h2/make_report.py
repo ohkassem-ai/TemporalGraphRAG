@@ -40,17 +40,34 @@ LABEL = {
     "tube": "Same, hydrogen in steel tubes (830 USD/kg)",
     "pvb": "PV + battery only, no turbine",
     "dsl2": "PV + battery + two LM6000 on diesel (N-1)",
-    "bbd": "Benban wind (0.78) + PV + battery + LM6000 on diesel",
-    "bbc": "Benban wind (0.78) + PV + battery + LM6000 on own hydrogen, cavern",
-    "bba20": "Benban wind (0.78) + PV + battery + LM6000 on diesel + 20 MW electrolyser selling hydrogen as made",
-    "bba": "Benban wind (0.78), diesel-backed + electrolyser selling hydrogen as made (size chosen by the optimiser)",
+    "bbd": "Benban PV + Benban wind (0.78) on one site + battery + LM6000 on diesel",
+    "bbc": "Benban PV + Benban wind (0.78) on one site + battery + LM6000 on own hydrogen, rock cavern",
+    "bba20": "Benban PV + Benban wind (0.78) on one site, diesel-backed + 20 MW electrolyser selling hydrogen as made",
+    "bba": "Benban PV + Benban wind (0.78), diesel-backed + electrolyser selling hydrogen as made (size chosen by the optimiser)",
+    "bbhyb": "Benban PV + Benban wind (0.78), hydrogen-first hybrid: rock cavern, diesel capped at 320 t a year",
     "bbd70": "Benban wind at 0.70, diesel-backed", "bbc70": "Benban wind at 0.70, hydrogen (cavern)",
     "bbd89": "Benban wind at 0.89, diesel-backed", "bbc89": "Benban wind at 0.89, hydrogen (cavern)",
-    "spd": "Gulf of Suez wind wheeled to Benban + PV + battery + LM6000 on diesel",
-    "spc": "Gulf of Suez wind wheeled to Benban + PV + battery + LM6000 on own hydrogen, cavern",
-    "spa": "Gulf of Suez wind wheeled to Benban, diesel-backed + electrolyser selling hydrogen as made",
-    "rgd": "Ras Ghareb: PV + wind + battery + LM6000 on diesel",
-    "rgs": "Ras Ghareb: PV + wind + battery + LM6000 on hydrogen in a salt cavern (100 USD/kg)",
+    "spd": "Wheeled: Benban PV + Ras Ghareb wind over the grid + battery + LM6000 on diesel",
+    "spc": "Wheeled: Benban PV + Ras Ghareb wind over the grid + battery + LM6000 on own hydrogen, rock cavern",
+    "spa": "Wheeled: Benban PV + Ras Ghareb wind, diesel-backed + electrolyser selling hydrogen as made (free size)",
+    "spa20": "Wheeled: Benban PV + Ras Ghareb wind, diesel-backed + 20 MW electrolyser selling hydrogen as made",
+    "sphyb": "Wheeled: Benban PV + Ras Ghareb wind, hydrogen-first hybrid, diesel capped at 320 t a year",
+    "rgd": "Ras Ghareb: PV + wind on one site + battery + LM6000 on diesel",
+    "rga20": "Ras Ghareb: PV + wind on one site, diesel-backed + 20 MW electrolyser selling hydrogen as made",
+    "rga": "Ras Ghareb: PV + wind, diesel-backed + electrolyser selling hydrogen as made (size chosen by the optimiser)",
+    "rghyb": "Ras Ghareb: PV + wind on one site, hydrogen-first hybrid in a salt cavern, diesel capped at 320 t a year",
+    "rgs": "Ras Ghareb: PV + wind on one site + battery + LM6000 on hydrogen in a salt cavern (100 USD/kg)",
+    "rgs_ns": "Ras Ghareb salt cavern, no hydrogen sales",
+    "u_dsl_gx": "Benban PV only, diesel-backed: every MWh used, surplus to the grid or hydrogen",
+    "u_dsl_h2": "Benban PV only, diesel-backed: every MWh used, surplus to hydrogen only",
+    "u_dsl_best": "Benban PV only, diesel-backed: grid or hydrogen, surplus left if it does not pay",
+    "u_hyb_gx": "Benban hybrid: every MWh used, surplus to the grid or hydrogen",
+    "u_hyb_h2": "Benban hybrid: every MWh used, surplus to hydrogen only",
+    "u_bbd_gx": "Benban PV + wind, diesel-backed: every MWh used, surplus to the grid or hydrogen",
+    "u_bbd_h2": "Benban PV + wind, diesel-backed: every MWh used, surplus to hydrogen only",
+    "u_bbc_gx": "Benban PV + wind, all-hydrogen: every MWh used, surplus to the grid or hydrogen",
+    "u_bbc_h2": "Benban PV + wind, all-hydrogen: every MWh used, surplus to hydrogen only",
+    "u_rgd_gx": "Ras Ghareb PV + wind, diesel-backed: every MWh used, surplus to the grid or hydrogen",
     "rgs60": "Ras Ghareb, salt cavern at 60 USD/kg", "rgs30": "Ras Ghareb, salt cavern at 30 USD/kg (large cavern)",
 }
 SHORT = {
@@ -59,10 +76,18 @@ SHORT = {
     "cav": "Hydrogen, rock cavern", "pipe": "Hydrogen, buried pipe", "s300": "Hydrogen, store 300 USD/kg",
     "tube": "Hydrogen, steel tubes", "pvb": "PV + battery only", "bbd": "Benban wind, diesel", "bbc": "Benban wind, hydrogen",
     "bba20": "Benban wind, diesel + 20 MW H2 sales", "bba": "Benban wind, diesel + H2 sales (free size)",
-    "spd": "Suez wind, diesel", "spc": "Suez wind, hydrogen", "spa": "Suez wind, diesel + H2 sales", "rgd": "Ras Ghareb, diesel",
+    "spd": "Wheeled wind, diesel", "spc": "Wheeled wind, hydrogen", "spa": "Wheeled wind, diesel + H2 sales (free size)",
+    "spa20": "Wheeled wind, diesel + 20 MW H2 sales", "sphyb": "Wheeled wind, hybrid 320 t", "rgd": "Ras Ghareb, diesel",
+    "rga20": "Ras Ghareb, diesel + 20 MW H2 sales", "rga": "Ras Ghareb, diesel + H2 sales (free size)",
+    "rghyb": "Ras Ghareb, hybrid 320 t", "bbhyb": "Benban wind, hybrid 320 t", "rgs_ns": "Ras Ghareb salt, no H2 sales",
     "rgs": "Ras Ghareb, salt cavern", "rgs60": "Ras Ghareb, salt 60", "rgs30": "Ras Ghareb, salt 30", "dsl2": "Diesel-backed, two LM6000",
     "bbc89": "Benban wind 0.89, hydrogen", "bbd89": "Benban wind 0.89, diesel", "bbc70": "Benban wind 0.70, hydrogen",
-    "bbd70": "Benban wind 0.70, diesel",
+    "bbd70": "Benban wind 0.70, diesel", "u_dsl_gx": "Diesel-backed, every MWh used (grid)",
+    "u_dsl_h2": "Diesel-backed, every MWh used (H2 only)", "u_dsl_best": "Diesel-backed, best use of surplus",
+    "u_hyb_gx": "Hybrid, every MWh used (grid)", "u_hyb_h2": "Hybrid, every MWh used (H2 only)",
+    "u_bbd_gx": "Benban wind, diesel, every MWh used (grid)", "u_bbd_h2": "Benban wind, diesel, every MWh used (H2 only)",
+    "u_bbc_gx": "Benban wind, hydrogen, every MWh used (grid)", "u_bbc_h2": "Benban wind, hydrogen, every MWh used (H2 only)",
+    "u_rgd_gx": "Ras Ghareb, diesel, every MWh used (grid)",
 }
 
 
@@ -170,18 +195,29 @@ def flags(k):
         f.append("two-fuel dispatch")
     if P[k]["h2_sold_t"] > 50:
         f.append("needs a hydrogen buyer")
+    if P[k].get("export_mwh", 0.0) > 1000.0:
+        f.append("grid sales need an EETC contract")
     return "; ".join(f)
 
 
-DEC = [k for k in ("dsl", "asm", "asm20", "hyb", "hyb130", "cav", "pipe", "bbd", "bba20", "bbc", "spd", "spc", "rgd", "rgs", "pvb")
-       if k in P and P[k]["tier"] == "main" or k in ("hyb130",) and k in P]
-DEC = list(dict.fromkeys(DEC))
+# the decision table, by site: co-located plants first, the wheeled split as the alternative, then the plants that use
+# every MWh (surplus to the grid or hydrogen)
+DEC_GROUPS = [("Benban, PV only", ("dsl", "asm", "asm20", "hyb", "hyb130", "cav", "pipe", "pvb")),
+              ("Benban PV + Benban wind on one site (wind 0.78 of MERRA-2, not yet measured)", ("bbd", "bba20", "bbhyb", "bbc")),
+              ("Ras Ghareb PV + Ras Ghareb wind on one site, salt cavern", ("rgd", "rga20", "rghyb", "rgs")),
+              ("Alternative: Benban PV + Ras Ghareb wind wheeled over the grid", ("spd", "spa20", "spc")),
+              ("Every MWh used: surplus sold to the grid at 80 USD/MWh or as hydrogen (not contracted)",
+               ("u_dsl_gx", "u_bbd_gx", "u_hyb_gx", "u_bbc_gx"))]
+DEC = [k for _, ks in DEC_GROUPS for k in ks if k in P]
+PH1W = "bba20" if has("bba20") else None     # phase 1 with co-located wind, if the mast confirms it
+DEC_FIRM = [k for k in DEC if not k.startswith("u_")]   # the plants paid for firm power alone
 
 
 def dec_row(k):
     r = P[k]
-    tag = ' <span class="flag">(phase 1)</span>' if k == PH1 else ' <span class="flag">(phase 2)</span>' if k == PH2 else ""
-    return dict(cls="rec" if k in (PH1, PH2) else "", cells=[
+    tag = (' <span class="flag">(phase 1)</span>' if k == PH1 else ' <span class="flag">(phase 2)</span>' if k == PH2 else
+           ' <span class="flag">(phase 1 if the wind mast confirms)</span>' if k == PH1W else "")
+    return dict(cls="rec" if k in (PH1, PH2, PH1W) else "", cells=[
         esc(LABEL[k]) + tag + (f'<br><span class="flag">{flags(k)}</span>' if flags(k) else ""), n0(r["capex_m"]), num(r["tariff"]), num(r["tariff_flat"]), num(r["lcoe"]),
         (kt(r["h2_sold_t"]) + f" ({kt(r['h2_sold_p90_t'])})") if r["h2_sold_t"] > 50 else "–", h2_cost_cell(k),
         num(r["diesel_ml"], 2) if r["diesel_ml"] > 0.005 else "–", num(r["co2_kt"], 1) if r["co2_kt"] > 0.05 else "–",
@@ -192,7 +228,8 @@ F["table_decision"] = table(
     ["Plant (firm 100 MW in every hour of 2005-2023)", "Capex<br>USD m", "Tariff<br>indexed", "Tariff<br>flat", "LCOE",
      "Hydrogen sold<br>kt/yr (P90)", "Cost of H2 sold<br>USD/kg", "Diesel<br>ML/yr", "CO2<br>kt/yr",
      "Tariff at late-2026<br>prices", "Min DSCR<br>power only"],
-    [dec_row(k) for k in DEC], cls="wide decision")
+    [x for lab, ks in DEC_GROUPS if any(k in P for k in ks)
+     for x in [dict(group=lab)] + [dec_row(k) for k in ks if k in P]], cls="wide decision")
 
 # ---------------------------------------------------------------------------------------------------------------------
 # headline numbers
@@ -321,14 +358,15 @@ def spot_row(k):
 F["table_spot"] = table(["Plant", "Tariff at long-run prices", "Re-priced at late-2026 prices", "Re-sized at late-2026 prices",
                          "Re-priced, vs diesel plant", f"Equity IRR if paid the late-2026 CCGT cost ({n0(CCGT_S)})",
                          f"Equity IRR if paid the late-2026 fleet cost ({n0(FLEET_S)})"],
-                        [spot_row(k) for k in DEC if k != "pvb"])
+                        [spot_row(k) for k in DEC_FIRM if k != "pvb"])
 
 # ---------------------------------------------------------------------------------------------------------------------
 # solar and wind
 # ---------------------------------------------------------------------------------------------------------------------
 W = S["wind"]
 NOWIND = dict(bbd="dsl", bbd70="dsl", bbd89="dsl", spd="dsl", rgd="dsl", bbc="cav", bbc70="cav", bbc89="cav", spc="cav",
-              rgs="cav", rgs60="cav", rgs30="cav", spa=PH1, bba20="asm20", bba="asm")
+              rgs="cav", rgs60="cav", rgs30="cav", spa="asm", bba20="asm20", bba="asm", spa20="asm20", rga20="asm20",
+              rga="asm", bbhyb="hyb", rghyb="hyb", sphyb="hyb")
 
 
 def wind_row(k):
@@ -350,7 +388,8 @@ F["table_wind"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Wind share<br>of 
                          "Electrolyser<br>MW", "H2 store<br>t", "H2 sold<br>kt/yr", "Diesel<br>ML/yr", "LCOE", "Tariff",
                          "LCOE vs Benban plant<br>with no wind, same fuel"], WROWS)
 AB = W.get("as_built", {})
-ST_LABEL = dict(w078="wind at 0.78", w070="wind at 0.70", era5="ERA5 hourly shape", rg93="Suez wind 7% slower, 6% loss")
+ST_LABEL = dict(w078="wind at 0.78", w070="wind at 0.70", era5="ERA5 hourly shape", rg93="wheeled wind 7% slower, 6% line loss",
+                rgw93="Ras Ghareb wind 7% slower")
 F["table_asbuilt"] = table(
     ["Design, as built", "Wind it meets", "Years short<br>of 19", "Hours short<br>in 19 years", "Energy short<br>MWh in 19 years",
      "LCOE as designed", "LCOE as met, shortfall<br>bought at the genset cost", "Hydrogen sold<br>kt/yr"],
@@ -363,14 +402,19 @@ D["wind_levels"] = [dict(name="Diesel-backed plant" if fam == "diesel" else "Hyd
 RES = S["resource"]
 bw, rw = RES["benban"]["wind"], RES["ras_ghareb"]["wind"]
 dcac = B.get("pv_dc_ac", 1.25)
+RGP = RES["ras_ghareb"]
 D["profiles"] = dict(series=[
     dict(name="Benban PV, per MWac", color=4, y=[v * dcac for v in RES["benban"]["pv_by_hour"]]),
+    dict(name="Ras Ghareb PV, per MWac", color=5, y=[v * dcac for v in RGP["pv_by_hour"]]),
     dict(name="Benban wind, central (0.78)", color=2, y=bw["merra2_0.78"]["by_hour"]),
     dict(name="Benban wind, ERA5 shape", color=6, y=bw["era5_1.00"]["by_hour"]),
-    dict(name="Gulf of Suez wind (Ras Ghareb)", color=1, y=rw["merra2_1.00"]["by_hour"])],
+    dict(name="Ras Ghareb wind", color=1, y=rw["merra2_1.00"]["by_hour"])],
     months=[dict(name="Benban PV, per MWac", color=4, y=[v * dcac for v in RES["benban"]["pv_by_month"]]),
+            dict(name="Ras Ghareb PV, per MWac", color=5, y=[v * dcac for v in RGP["pv_by_month"]]),
             dict(name="Benban wind, central (0.78)", color=2, y=bw["merra2_0.78"]["by_month"]),
-            dict(name="Gulf of Suez wind (Ras Ghareb)", color=1, y=rw["merra2_1.00"]["by_month"])])
+            dict(name="Ras Ghareb wind", color=1, y=rw["merra2_1.00"]["by_month"])])
+F["bb_pv_yield"] = f'{RES["benban"]["pv_kwh_per_kwp"]:,.0f}'
+F["rg_pv_yield"] = f'{RGP["pv_kwh_per_kwp"]:,.0f}'
 F.update(bb78_cf=pct(bw["merra2_0.78"]["cf"], 1), bb78_night=pct(bw["merra2_0.78"]["night"]), bb70_cf=pct(bw["merra2_0.70"]["cf"], 1),
          bb89_cf=pct(bw["merra2_0.89"]["cf"], 1), era5_cf=pct(bw["era5_1.00"]["cf"], 1), era5_night=pct(bw["era5_1.00"]["night"]),
          rg_cf=pct(rw["merra2_1.00"]["cf"], 1), rg_night=pct(rw["merra2_1.00"]["night"]), rg_winter=pct(rw["merra2_1.00"]["winter"]),
@@ -413,11 +457,24 @@ for g_ in FU:
             f'{n0(r["bess_mw"])} / {num(r["bess_mwh"] / 1000.0, 2)}', n0(r["ely_mw"]) if r["ely_mw"] > 0.5 else "–",
             n0(r["grid_mw"]) if r["grid_mw"] > 0.5 else "–", n0(r["export_gwh"]) if r["export_gwh"] > 0.5 else "–",
             kt(r["h2_sold_t"]) if r["h2_sold_t"] > 50 else "–", num(r["lcoe"]),
-            signed(r["d_lcoe"]) if "d_lcoe" in r else "–", num(r["tariff"]), num(r["bank_tariff"]), num(r["spot_lcoe"]),
+            signed(r["d_lcoe"]) if "d_lcoe" in r else "–", num(r["tariff"]), num(r["tariff_unpaid"]), num(r["spot_lcoe"]),
             n0(r["worth_per_mwh"]) if r.get("worth_per_mwh") is not None else "–"]))
+MU = S.get("monthly_unused", {})
+MU_SHOW = (("dsl", "Benban PV only, diesel-backed", 1), ("asm20", "Benban PV only, + 20 MW H2 sales", 3),
+           ("hyb", "Benban PV only, hydrogen-first hybrid", 7), ("bba20", "Benban PV + wind, + 20 MW H2 sales", 2))
+D["unused_months"] = [dict(name=f"{lab} ({MU[k]['year']})", color=c, y=[(p + w) / 1000.0 for p, w in zip(MU[k]["pv_mwh"], MU[k]["wind_mwh"])])
+                      for k, lab, c in MU_SHOW if k in MU]
+if "dsl" in MU:
+    _u = MU["dsl"]
+    _t = [p + w for p, w in zip(_u["pv_mwh"], _u["wind_mwh"])]
+    F["mu_dsl_year"] = str(_u["year"])
+    F["mu_dsl_total"] = n0(sum(_t) / 1000.0)
+    F["mu_dsl_junjul"] = pct((_t[5] + _t[6]) / max(sum(_t), 1.0))
+    F["mu_dsl_dec"] = n0(_t[11] / 1000.0)
+    F["mu_dsl_peak"] = n0(max(_t) / 1000.0)
 F["table_fulluse"] = table(["Variant", "Unused PV + wind<br>GWh/yr (share)", "Battery<br>MW / GWh", "Electrolyser<br>MW",
                             "Grid link<br>MW", "Sold to grid<br>GWh/yr", "H2 sold<br>kt/yr", "LCOE", "LCOE vs<br>as sized",
-                            "Tariff", "Tariff if lenders<br>count no grid sales", "LCOE at late-2026<br>prices",
+                            "Tariff", "Tariff if grid<br>sales go unpaid", "LCOE at late-2026<br>prices",
                             "Firm cost saved per<br>MWh recovered"], FUROWS)
 D["fulluse"] = [dict(label=SHORT.get(g_["base"], g_["base"]) + ": " + FU_SHORT[r["kind"]], value=r["lcoe"],
                      kind=r["kind"], note=(f'{n0(r["unused_gwh"])} GWh/yr unused' if r["unused_gwh"] > 0.5 else "nothing unused"))
@@ -432,7 +489,7 @@ def fu(k, f, fmt=num):
 F.update(
     fu_dsl_unused=fu("dsl", "unused_gwh", n0), fu_dsl_share=fu("dsl", "unused_share", pct),
     fu_dsl_gx_lcoe=fu("u_dsl_gx", "lcoe"), fu_dsl_gx_dl=fu("u_dsl_gx", "d_lcoe", signed), fu_dsl_gx_export=fu("u_dsl_gx", "export_gwh", n0),
-    fu_dsl_gx_grid=fu("u_dsl_gx", "grid_mw", n0), fu_dsl_gx_ely=fu("u_dsl_gx", "ely_mw", n0), fu_dsl_gx_bank=fu("u_dsl_gx", "bank_tariff"),
+    fu_dsl_gx_grid=fu("u_dsl_gx", "grid_mw", n0), fu_dsl_gx_ely=fu("u_dsl_gx", "ely_mw", n0), fu_dsl_gx_bank=fu("u_dsl_gx", "bank_tariff"), fu_dsl_gx_unpaid=fu("u_dsl_gx", "tariff_unpaid"),
     fu_dsl_gx_tariff=fu("u_dsl_gx", "tariff"), fu_dsl_gx_spot=fu("u_dsl_gx", "spot_lcoe"), fu_dsl_gx_worth=fu("u_dsl_gx", "worth_per_mwh", n0),
     fu_dsl_h2_lcoe=fu("u_dsl_h2", "lcoe"), fu_dsl_h2_dl=fu("u_dsl_h2", "d_lcoe", signed), fu_dsl_h2_ely=fu("u_dsl_h2", "ely_mw", n0),
     fu_dsl_h2_bess=fu("u_dsl_h2", "bess_mwh", lambda x: num(x / 1000.0, 2)), fu_dsl_h2_sold=fu("u_dsl_h2", "h2_sold_t", kt),
@@ -489,13 +546,14 @@ if RG.get("complete"):
             [num(RG["max_regret"][k])]))
     F["table_regret"] = table(["Design, held fixed"] + [st_lab[s] for s in RG["complete"]] + ["Largest regret"], rows)
     F["regret_choice"] = LABEL.get(RG["choice"], "")
+    F["regret_states"] = "; ".join(st_lab[s_] for s_ in RG["complete"])
     F["regret_ph1"] = num(RG["max_regret"].get(PH1))
     F["regret_dsl"] = num(RG["max_regret"].get("dsl"))
     F["regret_ph2"] = num(RG["max_regret"].get(PH2))
     F["regret_cav"] = num(RG["max_regret"].get("cav"))
 else:
     F["table_regret"] = '<p class="meta">The stress re-dispatch behind this table had not finished when this page was built.</p>'
-    F["regret_choice"] = F["regret_ph1"] = F["regret_dsl"] = F["regret_ph2"] = F["regret_cav"] = "n/a"
+    F["regret_choice"] = F["regret_ph1"] = F["regret_dsl"] = F["regret_ph2"] = F["regret_cav"] = F["regret_states"] = "n/a"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # value to Egypt
@@ -526,13 +584,13 @@ def design_row(k):
 
 F["table_design"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Battery<br>MW / GWh", "Electrolyser<br>MW", "H2 store<br>t",
                            "Diesel tank<br>t H2-eq", "Turbine<br>hours/yr", "PV output<br>unused", "Battery<br>cycles/yr",
-                           "H2 made<br>kt/yr", "Turbine fuel<br>from own H2"], [design_row(k) for k in DEC])
+                           "H2 made<br>kt/yr", "Turbine fuel<br>from own H2"], [design_row(k) for k in DEC_FIRM])
 CAPC = {"PV": 4, "Wind": 6, "Battery": 2, "Electrolyser + compression": 3, "H2 storage": 7, "Diesel tank": 8, "LM6000 turbines": 5}
 D["capex"] = dict(keys=[dict(key=c, name=c, color=v) for c, v in CAPC.items()],
                   rows=[dict(label=SHORT[k], values={c: v / 1e6 for c, v in P[k]["capex_parts"].items()},
-                             total=P[k]["capex_m"]) for k in DEC])
+                             total=P[k]["capex_m"]) for k in DEC_FIRM])
 D["tariffs"] = [dict(label=SHORT[k], value=P[k]["tariff"], color=1 if k in (PH1, PH2) else 2 if P[k]["h2_fuel_share"] else 5,
-                     note=LABEL[k]) for k in DEC]
+                     note=LABEL[k]) for k in DEC_FIRM]
 D["bm"] = dict(ccgt=CCGT, fleet=FLEET, ccgt_s=CCGT_S, fleet_s=FLEET_S)
 D["monthly"] = {k: S["monthly_h2"][k] for k in dict.fromkeys((PH1, PH2, "asm20", "asm", "hyb", "cav", "spc", "bbc"))
                 if k in S["monthly_h2"]}
@@ -624,21 +682,27 @@ F["stage_adds"] = ", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sg.get("add
 F["stage_stranded"] = ", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sg.get("stranded", {}).items() if k in NAMES) or "nothing"
 if has("asm"):
     F.update(asm_ely=num(ely("asm"), 1), asm_sold=kt(P["asm"]["h2_sold_t"], 2), asm_dl=signed(P["asm"]["lcoe"] - dsl["lcoe"], 2))
-for k in ("asm_d100", "hyb_d100", "cav_d100", "dsl_d100", "asm20_e535", "cav_e535", "hyb130", "hybp", "bbd", "bbc", "spd", "spc",
-          "spa", "bba20", "bba", "rgd", "rgs", "rgs60", "rgs30", "bbc89", "bbd89", "bbc70", "bbd70", "cav_d120", "dsl_pv95", "cav_pv95",
-          "cav_s200", "cav_band5", "dsl_x25", "cav_x25", "dsl_p120", "cav_p120", "asm", "asm20"):
-    if k in P:
-        r = P[k]
-        F[f"{k}_lcoe"] = num(r["lcoe"])
-        F[f"{k}_tariff"] = num(r["tariff"])
-        F[f"{k}_ely"] = n0(r["design"].get("ely_mw", 0.0))
-        F[f"{k}_wind"] = n0(r["design"].get("wind_mw", 0.0))
-        F[f"{k}_sold"] = kt(r["h2_sold_t"])
-        F[f"{k}_cost"] = num(H.get(k, {}).get("p_marginal") or H.get(k, {}).get("p_full"), 2)
-        dk = dict(bbc="cav", bbd="dsl", spc="cav", spd="dsl", rgs="cav", rgd="dsl", bbc89="cav", bbd89="dsl", bbc70="cav",
-                  bbd70="dsl", spa=PH1, bba20="asm20", bba="asm").get(k, "dsl")
-        F[f"{k}_dl"] = signed(r["lcoe"] - P[dk]["lcoe"]) if dk in P else "n/a"
-        F[f"{k}_dt"] = signed(r["tariff"] - P[dk]["tariff"]) if dk in P else "n/a"
+# per-plant slots for every plant: {k}_lcoe, {k}_tariff, ... ; _dl / _dt against the same plant with no wind (or the
+# diesel-backed plant), _sl / _st against the diesel-backed plant on the same site
+for k, r in P.items():
+    d_ = r["design"]
+    F[f"{k}_lcoe"] = num(r["lcoe"])
+    F[f"{k}_tariff"] = num(r["tariff"])
+    F[f"{k}_ely"] = n0(d_.get("ely_mw", 0.0))
+    F[f"{k}_wind"] = n0(d_.get("wind_mw", 0.0))
+    F[f"{k}_pv"] = n0(d_.get("pv_mwac", 0.0))
+    F[f"{k}_bess"] = num(d_.get("bess_mwh", 0.0) / 1000.0, 2)
+    F[f"{k}_sold"] = kt(r["h2_sold_t"])
+    F[f"{k}_diesel"] = num(r["diesel_ml"], 2)
+    F[f"{k}_cost"] = num(H.get(k, {}).get("p_marginal") or H.get(k, {}).get("p_full"), 2)
+    F[f"{k}_pfull"] = num(H.get(k, {}).get("p_full"), 2)
+    F[f"{k}_ptar"] = num(H.get(k, {}).get("p_tariff"), 2)
+    dk = NOWIND.get(k, "dsl")
+    F[f"{k}_dl"] = signed(r["lcoe"] - P[dk]["lcoe"]) if dk in P else "n/a"
+    F[f"{k}_dt"] = signed(r["tariff"] - P[dk]["tariff"]) if dk in P else "n/a"
+    sk = S.get("site_diesel", {}).get(k, "dsl")
+    F[f"{k}_sl"] = signed(r["lcoe"] - P[sk]["lcoe"]) if sk in P else "n/a"
+    F[f"{k}_st"] = signed(r["tariff"] - P[sk]["tariff"]) if sk in P else "n/a"
 for k, v in WR.items():
     for kk, x in v.items():
         F[f"wr_{k}_{kk}"] = num(x)

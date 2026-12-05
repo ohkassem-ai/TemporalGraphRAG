@@ -128,6 +128,13 @@
     }));
   }
 
+  /* 8b. unused PV and wind, month by month */
+  if (D.unused_months && D.unused_months.length) {
+    R.register('fig-unused', (fig) => R.lines(fig, D.unused_months.map((s) => ({ name: s.name, color: S(s.color), points: pts(s.y) })), {
+      height: 280, markers: true, xs: MON.map((_, i) => i), xMin: -0.3, xMax: 11.3, xTicks: MON.map((s, i) => ({ value: i, label: s })),
+      xName: 'Month', yUnit: 'GWh', yDigits: 0, yMin: 0, xTitle: (x) => MON[x] }));
+  }
+
   /* 9. wind and PV profiles */
   let prof = 'hour';
   document.querySelectorAll('button[data-prof]').forEach((b) => b.addEventListener('click', () => {

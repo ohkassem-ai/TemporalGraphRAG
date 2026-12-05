@@ -272,6 +272,7 @@ P = dict(
     bbc100="W_bb_cavern_w100_robust", bbc_era5="W_bb_cavern_era5_robust",
     bba="W_bb_h2asmade_w078_robust", bba20="W_bb_h2asmade_e20_w078_robust", bbhyb="W_bb_hybrid_cap320_w078_robust",
     rga="W_rg_h2asmade_robust", rga20="W_rg_h2asmade_e20_robust", rghyb="W_rg_hybrid_cap320_robust",
+    spa20="W_split_h2asmade_e20_robust", rgs_ns="W_rg_salt_100_no_sales_robust",
     spd="W_split_diesel_robust", spc="W_split_cavern_robust", spa="W_split_h2asmade_robust",
     sphyb="W_split_hybrid_cap320_robust",
     rgd="W_rg_diesel_robust", rgs="W_rg_salt_100_robust", rgs60="W_rg_salt_60_robust", rgs30="W_rg_salt_robust",
@@ -297,14 +298,23 @@ FULL_USE = (("dsl", ("u_dsl_h2", "u_dsl_gx", "u_dsl_best")), ("hyb", ("u_hyb_h2"
             ("bbd", ("u_bbd_h2", "u_bbd_gx")), ("bbc", ("u_bbc_h2", "u_bbc_gx")), ("rgd", ("u_rgd_gx",)))
 KEY = {v: k for k, v in P.items()}
 # the decision table: plants a buyer could sign for (each must be robust); the rest support them
-MAIN = ("dsl", "asm", "asm20", "hyb", "hyb130", "hybp", "cav", "pipe", "bbd", "bba", "bba20", "bbc", "spd", "spc", "spa", "rgd", "rgs",
+MAIN = ("dsl", "asm", "asm20", "hyb", "hyb130", "hybp", "cav", "pipe",
+        "bbd", "bba", "bba20", "bbhyb", "bbc",                 # Benban PV + Benban wind, on one site
+        "rgd", "rga", "rga20", "rghyb", "rgs",                 # Ras Ghareb PV + Ras Ghareb wind, on one site
+        "spd", "spa", "spa20", "sphyb", "spc",                 # alternative: Benban PV + Ras Ghareb wind wheeled
         "pvb")
+# the solar + wind plants by site: co-located first, the wheeled split last
+SITES = (("benban_pv", "Benban, PV only", ("dsl", "asm20", "hyb", "cav")),
+         ("benban_wind", "Benban PV + Benban wind on the same site (wind 0.78 of MERRA-2, unmeasured)",
+          ("bbd", "bba20", "bbhyb", "bbc")),
+         ("rg_wind", "Ras Ghareb (Gulf of Suez) PV + wind on the same site, salt cavern", ("rgd", "rga20", "rghyb", "rgs")),
+         ("wheeled", "Alternative: Benban PV + Ras Ghareb wind wheeled through the grid", ("spd", "spa20", "sphyb", "spc")))
 # a hydrogen plant and its twin with no hydrogen sales (marginal cost of the hydrogen sold)
-TWINS = dict(cav="cav_ns", pipe="pipe_ns", bbc="bbc_ns", bbc89="bbc89_ns", spc="spc_ns", rgs30="rgs30_ns")
+TWINS = dict(cav="cav_ns", pipe="pipe_ns", bbc="bbc_ns", bbc89="bbc89_ns", spc="spc_ns", rgs30="rgs30_ns", rgs="rgs_ns")
 # the diesel-backed plant on the same site and resource, for each plant
 SITE_DIESEL = dict(asm="dsl", asm20="dsl", asm20_e535="dsl", hyb="dsl", hyb130="dsl", hybp="dsl", cav="dsl", pipe="dsl",
                    s300="dsl", tube="dsl", cav_e535="dsl", cav_s200="dsl", bbc="bbd", bbc89="bbd89", bbc70="bbd70",
-                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", bbhyb="bbd", rga="rgd", rga20="rgd", rghyb="rgd", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
+                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", bbhyb="bbd", rga="rgd", rga20="rgd", rghyb="rgd", spa20="spd", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
                    cav_d100="dsl_d100", hyb_d100="dsl_d100")
 # re-sized at the late-2026 diesel price (1.00 USD/L, hydrogen 3.34 USD/kg)
 RESIZED_D100 = dict(dsl="dsl_d100", cav="cav_d100", asm="asm_d100", hyb="hyb_d100", spc="spc_d100", bbc="bbc_d100")
@@ -606,19 +616,25 @@ def stressed(cases: dict, ST: dict, name: str, state: str, price: float = LONG) 
 def regret(cases: dict, R: dict, ST: dict) -> dict:
     """Each candidate design held fixed across states of the world; regret = its cost minus the best candidate's in
     that state. Price states are re-priced on fixed operation; PV-yield and wind states use the stress re-dispatch."""
-    cands = [k for k in ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbc", "spd", "spc") if k in R]
+    cands = [k for k in ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb", "rgs",
+                         "spd", "spc") if k in R]
+    # the wind state is each site's own low case: Benban 0.70 of MERRA-2, Ras Ghareb 7 % slower, the wheeled split
+    # 7 % slower with a 6 % line loss; PV-only plants are unaffected
+    WLO = dict(bb="w070", rg="rgw93", sp="rg93")
     states = [("base", "Long-run prices (diesel 0.65 USD/L)", LONG, None),
               ("d100", "Late-2026 prices persist (diesel 1.00)", SPOT, None),
               ("d120", "Diesel at 1.20 USD/L", 1.20, None),
               ("pv95", "PV yield 5% lower, long-run prices", LONG, "pv95"),
               ("pv95_d100", "PV yield 5% lower, late-2026 prices", SPOT, "pv95"),
-              ("w070", "Benban wind at the low bracket (0.70), long-run prices", LONG, "w070")]
+              ("wlo", "Wind at the low end of each site's range, long-run prices", LONG, "wlo")]
     M_ = {}
     for k in cands:
         n = P[k]
         row = {}
         for sk, _, price, st in states:
-            if st is None or (st == "w070" and not k.startswith("bb")):
+            if st == "wlo":
+                st = WLO.get(k[:2])
+            if st is None:
                 q = quick(at_diesel(assumptions(n), price), cases[n]["design"], R[k]["_mo"])
                 row[sk] = q["lcoe"]
             else:
@@ -747,29 +763,29 @@ def tornado(cases: dict, R: dict, ST: dict, k: str) -> dict:
 def wind_pairs(cases: dict, R: dict, ST: dict) -> dict:
     """Solar and wind together: pairs of diesel-backed and hydrogen plants by wind resource, the as-built tests and
     the re-priced wheeling and wind-capex cases."""
-    groups = [("No wind (Benban PV only)", "dsl", "cav", None),
-              ("Benban wind, low bracket (0.70 of MERRA-2)", "bbd70", "bbc70", None),
-              ("Benban wind, central (0.78)", "bbd", "bbc", "bba20"),
-              ("Benban wind, high bracket (0.89)", "bbd89", "bbc89", None),
-              ("Gulf of Suez wind wheeled to Benban", "spd", "spc", "spa"),
-              ("Ras Ghareb, wind and salt cavern at 100 USD/kg", "rgd", "rgs", None),
-              ("Ras Ghareb, salt cavern at 60 USD/kg", None, "rgs60", None),
-              ("Ras Ghareb, salt cavern at 30 USD/kg (large cavern)", None, "rgs30", None)]
+    groups = [(lab, keys) for _, lab, keys in SITES]
+    groups[2:2] = [("Benban wind at the low bracket, 0.70 (co-located)", ("bbd70", "bbc70")),
+                   ("Benban wind at the high bracket, 0.89 (co-located)", ("bbd89", "bbc89"))]
+    groups += [("Ras Ghareb, salt cavern at 60 USD/kg", ("rgs60",)),
+               ("Ras Ghareb, salt cavern at 30 USD/kg (large cavern)", ("rgs30",))]
     out = dict(groups=[])
-    for lab, a, b, c in groups:
-        out["groups"].append(dict(label=lab, keys=[k for k in (a, b, c) if k and k in R]))
+    for lab, keys in groups:
+        out["groups"].append(dict(label=lab, keys=[k for k in keys if k in R]))
     asb = {}
     for n, st in (("W_bb_cavern_robust", "w078"), ("W_bb_diesel_robust", "w078"), ("W_bb_cavern_robust", "w070"),
                   ("W_bb_diesel_robust", "w070"), ("W_bb_cavern_w078_robust", "w070"), ("W_bb_diesel_w078_robust", "w070"),
                   ("W_bb_cavern_w078_robust", "era5"), ("W_bb_diesel_w078_robust", "era5"),
                   ("W_bb_h2asmade_e20_w078_robust", "w070"), ("W_bb_h2asmade_e20_w078_robust", "era5"),
+                  ("W_bb_hybrid_cap320_w078_robust", "w070"),
+                  ("W_rg_diesel_robust", "rgw93"), ("W_rg_h2asmade_e20_robust", "rgw93"), ("W_rg_salt_100_robust", "rgw93"),
+                  ("W_rg_hybrid_cap320_robust", "rgw93"), ("W_rg_diesel_robust", "era5"), ("W_rg_h2asmade_e20_robust", "era5"),
                   ("W_split_cavern_robust", "rg93"), ("W_split_diesel_robust", "rg93")):
         s = stressed(cases, ST, n, st)
         if s and KEY.get(n) in R:
             asb[f"{KEY[n]}__{st}"] = dict(s, base_lcoe=R[KEY[n]]["lcoe"], key=KEY[n], state=st)
     out["as_built"] = asb
     rep = {}
-    for k in ("spd", "spc", "bbd", "bbc"):
+    for k in ("spd", "spc", "bbd", "bbc", "bba20", "rgd", "rgs", "rga20"):
         if k not in R:
             continue
         n = P[k]
@@ -839,7 +855,10 @@ def full_use(cases: dict, R: dict) -> dict:
                         pv_mwac=d.get("pv_mwac", 0.0), wind_mw=d.get("wind_mw", 0.0), bess_mw=d.get("bess_mw", 0.0),
                         bess_mwh=d.get("bess_mwh", 0.0), ely_mw=d.get("ely_mw", 0.0), store_t=d.get("h2_store_t", 0.0),
                         grid_mw=d.get("grid_x_mw", 0.0), export_price=(A.export_price_per_mwh if A else None),
-                        min_dscr_power=r["min_dscr_power"], years_short=r["years_short"])
+                        min_dscr_power=r["min_dscr_power"], years_short=r["years_short"],
+                        # the same design and operation if nobody pays for the energy sent to the grid
+                        tariff_unpaid=(quick(A.with_(export_price_per_mwh=0.0), d, r["_mo"])["tariff"]
+                                       if A and r["export_mwh"] > 1.0 else r["tariff"]))
         rows = [row(base, b, "base")]
         for k in keys:
             if k in R:
@@ -937,6 +956,24 @@ def monthly_h2(cases: dict, keys) -> dict:
     return out
 
 
+def monthly_unused(cases: dict, keys) -> dict:
+    """PV and wind the plant could have made but did not use, month by month, in its last sizing year (hourly file):
+    available output minus output used, in MWh."""
+    out = {}
+    for k in keys:
+        n = P.get(k)
+        hp = os.path.join(CASES, f"{n}_hourly.npz")
+        if not n or n not in cases or not os.path.exists(hp):
+            continue
+        h = {kk: v.astype(float) for kk, v in np.load(hp).items()}
+        m = lambda a: [float(a[MONTH_END[i]:MONTH_END[i + 1]].sum()) for i in range(12)]
+        pv_u = m(np.maximum(h["pv_avail"] - h["pv"], 0.0))
+        wd_u = m(np.maximum(h["wind_avail"] - h["wind"], 0.0)) if "wind_avail" in h else [0.0] * 12
+        out[k] = dict(year=(cases[n].get("robust_years") or [RS.DESIGN_YEAR])[-1], pv_mwh=pv_u, wind_mwh=wd_u,
+                      avail_mwh=m(h["pv_avail"] + (h["wind_avail"] if "wind_avail" in h else 0.0)))
+    return out
+
+
 def crosswalk(R: dict, reg: dict) -> list:
     """Headline numbers of the earlier reports, and where each stands on the clean basis."""
     g = lambda k, f="lcoe": R[k][f] if k in R else None
@@ -1014,6 +1051,8 @@ def main():
             R[k]["tier"] = reg[n]["tier"]
     S["plants"] = {k: {kk: vv for kk, vv in v.items() if kk != "_mo"} for k, v in R.items()}
     S["main"] = [k for k in MAIN if k in R]
+    S["site_diesel"] = {k: v for k, v in SITE_DIESEL.items() if k in R}
+    S["sites"] = [dict(key=key, label=lab, keys=[k for k in keys if k in R]) for key, lab, keys in SITES]
     S["h2_costs"] = hydrogen_costs(R, cases)
     S["prices"] = price_curves(cases, R)
     S["hybrid"] = hybrid_curve(R)
@@ -1024,12 +1063,14 @@ def main():
     S["grid"] = grid_options(cases, R)
     S["full_use"] = full_use(cases, R)
     S["regret"] = regret(cases, R, ST)
-    fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbc", "spd", "spc", "rgs", "pvb") if k in R]
+    fin_keys = [k for k in ("dsl", "asm20", "asm", "hyb", "cav", "pipe", "bbd", "bba20", "bbhyb", "bbc", "rgd", "rga20", "rghyb",
+                            "rgs", "spd", "spa20", "spc", "pvb") if k in R]
     S["lender"] = lender(cases, R, fin_keys)
-    S["tornado"] = {k: tornado(cases, R, ST, k) for k in ("dsl", "asm20", "hyb", "cav", "spc", "bbc") if k in R}
+    S["tornado"] = {k: tornado(cases, R, ST, k) for k in ("dsl", "asm20", "hyb", "cav", "bba20", "bbc", "rgs", "spc") if k in R}
     S["imports"] = imports_co2(R, fin_keys)
     S["staging"] = staging(R)
-    S["monthly_h2"] = monthly_h2(cases, ("asm20", "asm", "bba20", "hyb", "cav", "bbc", "spc", "spa"))
+    S["monthly_unused"] = monthly_unused(cases, ("dsl", "asm20", "hyb", "cav", "bbd", "bba20", "bbc", "rgd", "u_dsl_gx", "u_dsl_h2"))
+    S["monthly_h2"] = monthly_h2(cases, ("asm20", "asm", "bba20", "rga20", "hyb", "bbhyb", "cav", "bbc", "rgs", "spc", "spa"))
     S["stress"] = {k: {kk: vv for kk, vv in v.items() if kk not in ("years", "design")} for k, v in ST.items()}
     S["crosswalk"] = crosswalk(R, reg)
     S["resource"] = resource_summary()

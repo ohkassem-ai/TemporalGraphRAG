@@ -102,7 +102,7 @@
       </ul></div>
     <div><h3>Gates for phase 2</h3>
       <ul>
-        <li><strong>Storage proven:</strong> a lined rock cavern near Aswan, or salt at Ras Ghareb, at no more than about USD 150 per kg held. Buried pipe at 500 is proven but costs {{pipe_tariff}} as an all-hydrogen plant.</li>
+        <li><strong>Storage proven:</strong> a lined rock cavern near Aswan at no more than about USD 150 per kg held. Buried pipe at 500 is proven but costs {{pipe_tariff}} as an all-hydrogen plant. Salt caverns exist only near the Gulf of Suez, 430 km away, so they serve only a plant built at Ras Ghareb.</li>
         <li><strong>Offtake signed</strong> for the larger hydrogen volume.</li>
         <li><strong>Fuel or carbon:</strong> diesel at import parity above about {{x_diesel}} USD/L, or a carbon price of about USD {{x_co2}}/t, or a fuel-security payment.</li>
         <li><strong>Wind measured</strong>, if wind is to carry part of the night.</li>
@@ -242,39 +242,46 @@
 <section id="wind">
   <h2>Solar and wind together</h2>
   <div class="prose">
-    <p><strong>How Benban wind was estimated.</strong> There is no wind farm or public wind measurement near Benban, so the study works from reanalysis weather: NASA's MERRA-2, hour by hour for 2005-2023.</p>
+    <p>Wind earns its place only if it blows when the sun does not: at night and in winter. The study puts the wind and the PV on one site, so the plant needs no grid to join them. There are two such sites:</p>
+    <ul>
+      <li><strong>Benban, co-located.</strong> The PV site, with wind turbines beside it. This keeps Benban's sun ({{bb_pv_yield}} kWh/kWp). Its modelled wind is strongest at night, but no one has measured it.</li>
+      <li><strong>Ras Ghareb, co-located.</strong> PV and wind together on the Gulf of Suez coast, where wind farms already run. Hydrogen goes into a salt cavern there, which is also unproven. The sun is a little weaker ({{rg_pv_yield}} kWh/kWp, lower in winter). The wind is stronger but blows about as hard by day as by night.</li>
+    </ul>
+    <p>The alternative is to keep the plant at Benban and buy Ras Ghareb wind over the national grid, 430 km away, paying a wheeling charge and line losses. It is shown last, for comparison.</p>
+    <p><strong>How the wind was estimated.</strong> Neither site has a public wind measurement in this study. Both are modelled from NASA's MERRA-2 reanalysis, hour by hour for 2005-2023.</p>
     <ul>
       <li>Speeds are scaled to a 120 m hub and run through a modern low-wind turbine curve with 14.7% losses.</li>
-      <li>The scale was set by checking each source where farms exist. At Ras Ghareb, MERRA-2 matches the output the Gulf of Suez farms are expected to deliver. ERA5 and the Global Wind Atlas, held to that same Ras Ghareb level, put Benban at 0.70-0.82 of MERRA-2.</li>
+      <li>At Ras Ghareb, MERRA-2 at full strength is close to the output the Gulf of Suez farms are reported to deliver (to verify against measured data). ERA5 and the Global Wind Atlas, held to that Ras Ghareb level, put Benban at 0.70-0.82 of MERRA-2.</li>
     </ul>
-    <p>The central case is 0.78: a {{bb78_cf}} capacity factor, {{bb78_night}} at night and {{bb78_winter}} in December-February. The brackets are 0.70 ({{bb70_cf}}) and 0.89 ({{bb89_cf}}). ERA5's hourly shape gives {{era5_cf}}, but with less wind at night ({{era5_night}}). Gulf of Suez wind runs at {{rg_cf}}, close to flat across the day ({{rg_night}} at night) and {{rg_winter}} in winter.</p>
+    <p>Benban's central case is 0.78: a {{bb78_cf}} capacity factor, {{bb78_night}} at night and {{bb78_winter}} in December-February. The brackets are 0.70 ({{bb70_cf}}) and 0.89 ({{bb89_cf}}). ERA5's hourly shape gives {{era5_cf}}, with less wind at night ({{era5_night}}). Ras Ghareb wind runs at {{rg_cf}}, almost flat across the day ({{rg_night}} at night) and {{rg_winter}} in December-February. Ras Ghareb is tested 7% slower as its low case.</p>
   </div>
   <div class="grid2">
     <figure class="chart" id="fig-profiles">
-      <figcaption><h3>Wind and sun through the day</h3><p class="sub">Output per MW installed, 19-year mean, by local hour. PV per MWac of inverter.</p></figcaption>
+      <figcaption><h3>Wind and sun through the day, at each site</h3><p class="sub">Output per MW installed, 19-year mean, by local hour. PV per MWac of inverter.</p></figcaption>
       <div class="controls" role="group" aria-label="By hour or month"><button class="seg" data-prof="hour" aria-pressed="true">By hour</button><button class="seg" data-prof="month" aria-pressed="false">By month</button></div>
       <div class="legend"></div><div class="plot"></div>
       <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
     </figure>
     <figure class="chart" id="fig-windlevel">
-      <figcaption><h3>What Benban wind is worth, by how strong it turns out</h3><p class="sub">LCOE, USD/MWh, of the plant sized at each wind level (share of MERRA-2 speed).</p></figcaption>
+      <figcaption><h3>What Benban wind is worth, by how strong it turns out</h3><p class="sub">LCOE, USD/MWh, of the co-located Benban plant sized at each wind level (share of MERRA-2 speed).</p></figcaption>
       <div class="legend"></div><div class="plot"></div>
       <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
     </figure>
   </div>
-  <div class="tablecard"><h3>Solar and wind combinations</h3><div class="tablewrap">{{table_wind}}</div>
-    <p class="meta">Every plant is firm in all 19 years. Wind share is wind's part of the renewable energy used. Gulf of Suez wind pays a 5 USD/MWh grid charge and loses 3% on the way: wheeling at 10 or 15 USD/MWh {{wheel_text}}. Wind capex at 850 and 1,300 USD/kW gives {{wr_bbc_wind_850}} and {{wr_bbc_wind_1300}} for the Benban hydrogen plant at 0.78.</p></div>
+  <div class="tablecard"><h3>Solar and wind combinations, by site</h3><div class="tablewrap">{{table_wind}}</div>
+    <p class="meta">Every plant is firm in all 19 years. Wind share is wind's part of the renewable energy used. The last column compares each plant with the Benban plant that has no wind and the same fuel. Ras Ghareb and the wheeled plants use Benban's PV soiling and cooling assumptions; Ras Ghareb's salt store adds 2% a year of O&amp;M and cushion gas at 0.4 kg per kg held. The wheeled plants pay a 5 USD/MWh grid charge and lose 3% of the wind on the way: wheeling at 10 or 15 USD/MWh {{wheel_text}}. Wind is costed at USD 1,100/kW at both sites. Benban is inland, with no wind industry nearby, so the cost there may be higher. At 850 and 1,300 USD/kW the Benban hydrogen plant costs {{wr_bbc_wind_850}} and {{wr_bbc_wind_1300}}, and the Benban diesel-backed plant {{wr_bbd_wind_850}} and {{wr_bbd_wind_1300}}.</p></div>
   <div class="tablecard"><h3>If the wind turns out weaker than designed for</h3><div class="tablewrap">{{table_asbuilt}}</div>
     <p class="meta">Each design held fixed and re-run over the 19 years with the weaker wind, fuel reserve held. Energy short is priced at the cost of diesel genset power ({{genset}} USD/MWh) in the LCOE as met.</p></div>
   <div class="prose">
-    <p>The pattern is clear:</p>
+    <p>What the table shows:</p>
     <ul>
-      <li>Wind helps only if it blows at night in winter.</li>
-      <li>Benban's modelled wind does, but it has never been measured.</li>
-      <li>Gulf of Suez wind is measured and bankable, but it blows evenly through the day, so the plant buys little of it once the grid charge is paid.</li>
-      <li>Ras Ghareb with a salt cavern priced for its size (USD 100/kg) costs {{rgs_lcoe}}; the cheap salt result (30 USD/kg) needs a cavern several times larger than the plant uses.</li>
+      <li><strong>Co-located Benban is the cheapest site for every fuel.</strong> At 0.78 the diesel-backed plant costs {{bbd_lcoe}} ({{bbd_dl}} on PV alone), the plant with a 20 MW electrolyser {{bba20_lcoe}} ({{bba20_dl}}), and the all-hydrogen cavern plant {{bbc_lcoe}} ({{bbc_dl}}). Wind takes over part of the night, so the plant needs less PV and battery.</li>
+      <li><strong>The value rests on wind no one has measured.</strong> At the 0.70 bracket the optimiser adds only {{bbc70_wind}} MW of wind to the hydrogen plant, which then costs the same as with no wind. The diesel-backed plant at 0.70 keeps {{bbd70_wind}} MW. At 0.89 the hydrogen plant falls to {{bbc89_lcoe}}.</li>
+      <li><strong>Wind brings more diesel with it.</strong> The diesel-backed Benban plant with wind burns {{bbd_diesel}} ML a year, against {{dsl_diesel}} ML with PV alone. The optimiser trades battery for turbine hours when wind covers most nights.</li>
+      <li><strong>Ras Ghareb costs more than Benban for every fuel</strong>: {{rgd_lcoe}} diesel-backed, {{rga20_lcoe}} with a 20 MW electrolyser, {{rgs_lcoe}} on hydrogen in salt at 100 USD/kg. Its wind blows by day as well as night, which overlaps the PV, and its PV is weaker in winter. Cheap salt (30 USD/kg) brings the hydrogen plant to {{rgs30_lcoe}}, but only with a cavern several times larger than the plant uses.</li>
+      <li><strong>Wheeled wind earns little.</strong> At Benban the optimiser buys only {{spd_wind}} MW of wheeled Ras Ghareb wind for the diesel-backed plant and {{spc_wind}} MW for the hydrogen plant. Flat wind adds little at night once the grid charge and losses are paid.</li>
     </ul>
-    <p>The right step is a 12-month met mast at Benban. Wind enters phase 1 or 2 only if the measured night-time winter wind is close to the central case.</p>
+    <p>The right step is a 12-month met mast at Benban, next to the PV site. If the measured night-time winter wind is close to the central case, wind joins phase 1 on the same site. If it is weak, the plan stays solar-only at Benban, and the cost of that measurement is the only loss.</p>
   </div>
 </section>
 
@@ -303,6 +310,11 @@
     </ul>
     <p>Each plant is run three ways: hydrogen as the only outlet, grid or hydrogen, and grid or hydrogen with curtailment allowed (to show whether using the last MWh pays). The LCOE credits hydrogen and grid sales; lenders count neither.</p>
   </div>
+  <figure class="chart" id="fig-unused">
+    <figcaption><h3>Solar and wind left unused, month by month</h3><p class="sub">GWh a month of PV and wind output the plant could make but does not use, as sized, in its last sizing year (shown after each name). The diesel-backed plant leaves {{mu_dsl_total}} GWh unused that year, {{mu_dsl_junjul}} of it in June and July and {{mu_dsl_dec}} GWh in December.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
   <div class="tablecard"><h3>Every MWh used</h3><div class="tablewrap">{{table_fulluse}}</div>
     <p class="meta">USD/MWh, 2026 prices. PV and wind are held at each base plant's sizes; every plant stays firm in all 19 weather years. "Every MWh used": no curtailment in the sizing years; re-run on the other years, a fixed design may leave only what no outlet can physically take (the "unused" column, 19-year mean). The battery may only charge in hours of surplus and only discharge in hours of deficit, so it cannot "use" surplus by burning it in round-trip losses. Grid link: export connection above the firm 100 MW at USD 60/kW. Late-2026 prices: diesel 1.00 USD/L, hydrogen 3.34 USD/kg, grid sales 186 USD/MWh, design held fixed. Firm cost saved per MWh recovered: the LCOE change times 876 GWh, divided by the energy no longer left unused.</p></div>
   <figure class="chart" id="fig-fulluse">
@@ -369,7 +381,7 @@
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
   <div class="tablecard"><h3>Regret: each design against the best one in each state of the world</h3><div class="tablewrap">{{table_regret}}</div>
-    <p class="meta">LCOE, USD/MWh, of each design held fixed; in brackets, how much more it costs than the best of these designs in that state. Price states are re-priced on the plant's operation. PV-yield and wind states are re-run over the 19 years, with any energy short bought at the diesel genset cost. Benban wind at 0.70 affects only the Benban wind designs. The shaded row has the smallest largest regret.</p></div>
+    <p class="meta">LCOE, USD/MWh, of each design held fixed; in brackets, how much more it costs than the best of these designs in that state. Price states are re-priced on the plant's operation. PV-yield and wind states are re-run over the 19 years, with any energy short bought at the diesel genset cost. The wind state is each site's own low case: Benban wind at 0.70, Ras Ghareb wind 7% slower, and the wheeled wind 7% slower with a 6% line loss; it leaves PV-only plants unchanged. A state appears only once every design has been run in it; this table covers: {{regret_states}}. The shaded row has the smallest largest regret.</p></div>
 </section>
 
 <section id="reliability">
@@ -417,6 +429,9 @@
       <li><strong>Optimiser.</strong> An hourly linear programme (HiGHS) sizes and dispatches each plant for a full year at a time, with perfect foresight within the year. Each year closes on itself: stores end where they started. Robust sizing adds the worst weather year to the sizing set until no year is short.</li>
       <li><strong>Weather.</strong> PVGIS (SARAH) hourly solar 2005-2023, with NASA POWER as a cross-check. Wind from MERRA-2, scaled; ERA5 as a cross-check.</li>
       <li><strong>Finance.</strong> Annual cash-flow model with debt sculpting, a debt-service reserve, receivables, tax-loss carry-forward and decommissioning.</li>
+      <li><strong>Site basis.</strong> Ras Ghareb's PV uses Benban's soiling losses and the same link between air temperature and module temperature; its coastal humidity and salt may soil panels differently, and its cooler air favours it slightly. Wind costs USD 1,100/kW at both sites; the inland Benban site has no wind supply chain nearby and may cost more (1,300 is tested). Ras Ghareb's salt store carries 2% a year of O&amp;M and cushion gas at 0.4 kg per kg of working gas, which the lined rock cavern at Benban does not. Benban is about 430 km from Ras Ghareb, so salt storage is open only to a plant built at Ras Ghareb.</li>
+      <li><strong>Sizing years.</strong> Wind plants are sized on up to six weather years together, PV-only plants on up to four; in every case the set stopped growing before its limit, and every plant is then checked on all 19 years.</li>
+      <li><strong>Hybrid diesel cap.</strong> The hybrids may burn at most 320 t of hydrogen-equivalent diesel a year (1.07 ML), a quarter of what the PV-only diesel-backed plant at Benban burns ({{dsl_diesel}} ML). The cap is the same at every site. The diesel-backed wind plants burn more ({{bbd_diesel}} ML at Benban, {{rgd_diesel}} ML at Ras Ghareb), so for them it is a tighter limit.</li>
       <li><strong>Not costed:</strong> grid reinforcement beyond the plant fence; hydrogen transport to a buyer; VAT; inflation before operation. Rock-cavern and salt-cavern costs are recalled estimates. Web sources could not be re-checked for this edition.</li>
     </ul>
     <h3>F. How this edition was checked</h3>
