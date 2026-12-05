@@ -11,6 +11,8 @@ Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a
 | Same, buried-pipe store (500 USD/kg) | 435 | 253 / 1,543 | 19 | 334 t | 1 | 57 | 2.4 | 768 | 0.099 | 0.114 | 0.132 | 8.7% | 15.5% | 9.9% |
 | Same, rock-cavern store (100 USD/kg) | 422 | 244 / 1,532 | 19 | 371 t | 1 | 70 | 2.3 | 624 | 0.080 | 0.093 | 0.107 | 14.1% | 21.9% | 9.9% |
 | Steel-tube plant, all hydrogen to the turbine, none sold | 533 | 315 / 1,521 | 1 | 245 t | 1 | 27 | 0.0 | 842 | 0.114 | 0.130 | 0.151 | 5.0% | 11.7% | 9.9% |
+| Buried-pipe plant, all hydrogen to the turbine, none sold | 450 | 266 / 1,536 | 3 | 321 t | 1 | 48 | 0.0 | 745 | 0.101 | 0.116 | 0.134 | 8.0% | 15.1% | 9.9% |
+| Rock-cavern plant, all hydrogen to the turbine, none sold | 426 | 251 / 1,532 | 3 | 395 t | 1 | 65 | 0.0 | 605 | 0.083 | 0.095 | 0.110 | 13.5% | 21.5% | 9.9% |
 | PV + battery + one LM6000 on diesel + electrolyser selling hydrogen (storage at 5 USD/kg as a stand-in for the diesel tank) | 375 | 216 / 1,451 | 12 | 1,255 t | 1 | 269 | 0.5 | 538 | 0.073 | 0.084 | 0.097 | 17.2% | 25.9% | 9.9% |
 | PV + battery only | 646 | 404 / 2,869 | 0 | 0 | 0 | 0 | 0.0 | 801 | 0.112 | 0.127 | 0.147 | 5.1% | 12.4% | 9.8% |
 | PV + battery + electrolyser selling hydrogen, no turbine | 652 | 395 / 2,861 | 101 | 0 | 0 | 0 | 16.1 | 964 | 0.097 | 0.115 | 0.134 | 9.4% | 14.9% | 9.9% |

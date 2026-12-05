@@ -5,3 +5,5 @@ S_ely_53p5                       Optimal     66s  PV    661  BESS   2100 MWh  EL
 S_pv_yield_m4                    Optimal     63s  PV    678  BESS   2117 MWh  ELY    63  GT   50  obj/MWh  125.4
 S_pv_yield_m8                    Optimal     73s  PV    708  BESS   2117 MWh  ELY    64  GT   50  obj/MWh  127.9
 S_equity_11                      Optimal    147s  PV    658  BESS   2369 MWh  ELY    85  GT   50  obj/MWh  107.9
+S_equity_17                      Optimal    118s  PV    661  BESS   2098 MWh  ELY    57  GT   50  obj/MWh  138.1
+L_lean_cavern_no_sales_robust    Optimal   1235s  PV    426  BESS   1532 MWh  ELY     3  GT   50  obj/MWh   91.7

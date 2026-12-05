@@ -1,1 +1,3 @@
 L_diesel_h2_free_d100_robust     Optimal    143s  PV    387  BESS   1489 MWh  ELY    21  GT   50  obj/MWh   80.1
+L_diesel_h2_free_robust          Optimal    327s  PV    365  BESS   1418 MWh  ELY     4  GT   50  obj/MWh   80.7
+HYBRID_DONE

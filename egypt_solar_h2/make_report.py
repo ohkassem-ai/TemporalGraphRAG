@@ -838,14 +838,15 @@ if HYB in C:
         _s5.append("Left free to add an electrolyser to the diesel-backed plant, the optimiser builds {hyb_ely_x} MW at "
                    "long-run prices. It runs {hyb_ely_hours} full-load hours a year, by day on surplus and at night on "
                    "battery output that the surplus refills, and makes {hyb_h2_prod_t} t of hydrogen a year. The tariff "
-                   + (f"falls by USD {_gain:.1f} per MWh, to USD {{hyb_tariff}}." if _gain > 0.05 else
+                   + (f"falls by USD {_gain:.1f} per MWh, to USD {{hyb_tariff}}." if _gain > 0.3 else
+                      f"falls by only USD {_gain:.1f} per MWh: at USD {{h2_price}} per kg the electrolyser just pays for itself." if _gain > 0.05 else
                       "is unchanged at USD {hyb_tariff} per MWh." if _gain > -0.05 else
                       f"is USD {{hyb_tariff}} per MWh, USD {-_gain:.1f} more than without it because the plant is sized on different weather years."))
     if HYB100 in C:
         _e1 = C[HYB100]["design"]["ely_mw"]
         _s5.append("At late-2026 prices " + (
             "it still builds none." if _e1 < 1.0 else
-            "it builds {hyb100_ely_x} MW, makes {hyb100_h2_prod_t} t a year and the tariff is USD {hyb100_tariff} per MWh"
+            "it builds {hyb100_ely_x} MW, makes {hyb100_h2_prod_t} t a year, sells about {hyb100_h2_t} t of it and the tariff is USD {hyb100_tariff} per MWh"
             + (", against USD {dsl100_tariff} without the electrolyser." if DSL100 in C else ".")))
     if _e >= 1.0 or (HYB100 in C and C[HYB100]["design"]["ely_mw"] >= 1.0):
         _s5.append("In this case the hydrogen is sold at the gate as it is made or burned in place of diesel, which at "
