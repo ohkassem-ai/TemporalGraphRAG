@@ -211,6 +211,30 @@ def cases() -> dict:
         c[f"R_pv_battery_unserved_{f:.3f}"] = dict(arch=ARCH_PB, over=dict(max_unserved_frac=f))
     for f in (0.001, 0.005, 0.01, 0.03, 0.05):
         c[f"R_h2_unserved_{f:.3f}"] = dict(arch=ARCH_PBH, over=dict(max_unserved_frac=f))
+    # ---- power sold to the grid above the 100 MW in the evening peak (18:00-22:00), from any source -------------
+    # "own": exports are paid the plant's own tariff, so the LCOE is spread over every MWh sold; the optimiser
+    # credits them at the tariff it lands on (fixed-point loop in run_case, started at the plant's present tariff).
+    # "pNNN": exports earn a fixed peak price: 120 = the thermal fleet at long-run LNG parity (the report's
+    # benchmark), 200 = above the LM6000's fuel cost on diesel or hydrogen at diesel parity (about 183 incl. VOM),
+    # 260 = the thermal fleet at late-2026 spot LNG.
+    # The export connection may be up to 50 MW, the LM6000's rating, so the plant delivers up to 150 MW at the peak;
+    # the "_x100" cases allow 100 MW.
+    XP = {"export_mw_max": 50.0}
+    DSL1 = {**REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}
+    CAV1 = {**REC, "h2_store_per_kg": 100.0}
+    c["P_diesel_own_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **XP}, export_guess=82.6, hourly=True, **R)
+    c["P_cavern_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **XP}, export_guess=92.6, hourly=True, **R)
+    c["P_cavern_ns_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "h2_sale_cap_t": 0.0, **XP}, export_guess=94.8, **R)
+    c["P_bbw_diesel_own_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, **BB, **XP}, export_guess=76.5, **R)
+    c["P_bbw_cavern_own_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, **XP}, export_guess=86.2, **R)
+    c["P_rg_salt_own_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, **XP}, export_guess=93.6, **R)
+    c["P_diesel_own_x100_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={**DSL1, "export_mw_max": 100.0},
+                                         export_guess=80.0, **R)
+    c["P_cavern_own_x100_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "export_mw_max": 100.0}, export_guess=90.0, **R)
+    for p in (120, 200, 260):
+        c[f"P_diesel_p{p}_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0),
+                                          over={**DSL1, **XP, "export_price_per_mwh": float(p)}, **R)
+        c[f"P_cavern_p{p}_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **XP, "export_price_per_mwh": float(p)}, **R)
     return c
 
 
