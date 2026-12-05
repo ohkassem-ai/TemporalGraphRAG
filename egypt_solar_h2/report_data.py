@@ -331,8 +331,11 @@ def life_summary(cases: dict, S: dict) -> dict:
             for key, f in structures(fin).items():
                 t = F.tariff_for_equity_irr(s, f)
                 if f.early_refi_year:
-                    # a tariff that counts on the refinancing must still let the first loan be covered until then
-                    t = max(t, F.tariff_for_min_dscr(s, f, f.early_refi_dscr, f.early_refi_year))
+                    # a tariff that counts on the refinancing must still let the first loan be covered until then;
+                    # the floor only applies if the early loan is drawn at that tariff
+                    t2 = max(t, F.tariff_for_min_dscr(s, f, f.early_refi_dscr, f.early_refi_year))
+                    if F.cashflows(s, f, t2)["early_refi"] > 0:
+                        t = t2
                 e = F.evaluate(s, f, t)
                 # loan amounts in year-1 (2026) dollars, like the refurbishment costs
                 r[key] = dict(tariff=t, min_dscr=e["min_dscr"], refi_debt=e["refi_debt_real"], relever=e["relever_real"],

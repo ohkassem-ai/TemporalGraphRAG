@@ -271,71 +271,96 @@ def cashflows(s: Streams, fin: Fin, tariff: float, tariff2: float | None = None)
     ds, fin_cost, tax_lev, cfads = settle(first_i + ref_i, first_p + ref_p)
     # loans after COD are sized on contracted cash flow: hydrogen sales, after their tax, are left out
     contracted = lambda cf: cf - rev_h * (1.0 - fin.tax)
-    # maintenance reserve: with a sculpted loan, one-off replacements and the equity's share of refurbishments are
-    # pre-funded in equal parts over the mra_years before them (cash trapped, not deductible) and released to pay them
-    mra, rel_l = np.zeros(N), np.zeros(N)       # mra: + release, - funding; rel_l: the release paying expensed replacements
-    rel = np.zeros(N)                           # releases alone
-    covered = np.zeros(N, bool)                 # years in which a sculpted loan after COD is outstanding
-    if fin.early_refi_year is not None and 1 <= fin.early_refi_year < min(fin.debt_tenor, N):
-        covered[fin.early_refi_year: min(fin.early_refi_end, N - fin.refi_tail)] = True
-    R = fin.relever_year
-    n_r = 0
-    if R is not None and 1 <= R < N:
-        n_r = max(min(fin.relever_tenor, fin.contract_end(R) - fin.refi_tail - R), 0)
-        covered[R: R + n_r] = True
-    if fin.mra_years > 0 and covered.any():
-        need = np.maximum(one - ref_d, 0.0) * covered
-        for i in np.nonzero(need > 0)[0]:
-            k = min(fin.mra_years, i)
-            if k == 0:
-                continue
-            mra[i - k: i] -= need[i] / k
-            mra[i] += need[i]
-            rel[i] += need[i]
-            rel_l[i] += need[i] * share_l[i]
     lc_rate = fin.dsra_lc_fee * fin.dsra_months / 12.0
+    base = (first_i.copy(), first_p.copy(), draw.copy(), fee.copy(), refinanced.copy())
 
-    def sculpt(start, n, dscr, rate, other_ds):
-        """Debt service and size of a loan drawn at the end of operating year `start` and repaid over the next n years
-        so that contracted cash flow, after the equity's share of capital spend and with the reserve's releases (its
-        funding ranks below debt service), covers all debt service dscr times, the reserve fee on its own debt service
-        included (sized before its own interest lowers tax, so the cover achieved is a little higher)."""
-        sl = slice(start, start + n)
-        avail = contracted(cfads) + rel - (cap - draw)
-        dsr = np.maximum((avail[sl] - dscr * other_ds[sl]) / (dscr + lc_rate), 0.0)
-        size = float(np.sum(dsr / (1.0 + rate) ** np.arange(1, n + 1)))
-        li, lp, b = np.zeros(N), np.zeros(N), size
-        for j, i in enumerate(range(start, start + n)):
-            li[i] = rate * b
-            lp[i] = dsr[j] - li[i]
-            b -= lp[i]
-        return size, li, lp
+    def loans_after_cod(use_early, use_relever):
+        """The early refinancing and the re-levering, with the maintenance reserve that runs only while one of them is
+        outstanding. Called again with a window switched off when its loan turns out not to be drawn, so the reserve
+        never traps cash for a loan that does not exist."""
+        for arr, saved in zip((first_i, first_p, draw, fee, refinanced), base):   # in place: settle() reads fee
+            arr[:] = saved                                                      # and refinanced from this scope
+        ds, fin_cost, tax_lev, cfads = settle(first_i + ref_i, first_p + ref_p)
+        # maintenance reserve: with a sculpted loan, one-off replacements and the equity's share of refurbishments are
+        # pre-funded in equal parts over the mra_years before them (cash trapped, not deductible) and released to pay them
+        mra, rel_l = np.zeros(N), np.zeros(N)   # mra: + release, - funding; rel_l: the release paying expensed replacements
+        rel = np.zeros(N)                       # releases alone
+        covered = np.zeros(N, bool)             # years in which a sculpted loan after COD is outstanding
+        if use_early and fin.early_refi_year is not None and 1 <= fin.early_refi_year < min(fin.debt_tenor, N):
+            covered[fin.early_refi_year: min(fin.early_refi_end, N - fin.refi_tail)] = True
+        R = fin.relever_year
+        n_r = 0
+        if use_relever and R is not None and 1 <= R < N:
+            n_r = max(min(fin.relever_tenor, fin.contract_end(R) - fin.refi_tail - R), 0)
+            covered[R: R + n_r] = True
+        if fin.mra_years > 0 and covered.any():
+            need = np.maximum(one - ref_d, 0.0) * covered
+            for i in np.nonzero(need > 0)[0]:
+                k = min(fin.mra_years, i)
+                if k == 0:
+                    continue
+                mra[i - k: i] -= need[i] / k
+                mra[i] += need[i]
+                rel[i] += need[i]
+                rel_l[i] += need[i] * share_l[i]
 
-    # early refinancing: the first loan repaid at the end of year E from a larger, longer loan to early_refi_end
-    E, early, early_net, e_i, e_p = fin.early_refi_year, 0.0, 0.0, np.zeros(N), np.zeros(N)
-    if E is not None and 1 <= E < min(fin.debt_tenor, N):
-        n = min(fin.early_refi_end, N - fin.refi_tail) - E
-        old = debt0 - float(first_p[:E].sum())                       # first-loan balance at the end of year E
-        if n >= 1:
-            size, li, lp = sculpt(E, n, fin.early_refi_dscr, fin.early_refi_rate, ref_i + ref_p)
-            if size > old:
-                early, early_net, e_i, e_p = size, size - old, li, lp
-                first_i[E:], first_p[E:] = 0.0, 0.0
-                first_p[E - 1] += old
-                refinanced[E - 1] += old
-                draw[E - 1] += size
-                fee[E - 1] += fin.early_refi_fee * size + fin.early_refi_fixed_usd * infl[E - 1]
-                ds, fin_cost, tax_lev, cfads = settle(first_i + ref_i + e_i, first_p + ref_p + e_p)
-    # re-levering when the second contract is signed: proceeds paid to equity
-    relever, r_int, r_pri = 0.0, np.zeros(N), np.zeros(N)
-    if n_r >= 1:
-        n = n_r
-        if n >= 1:
-            relever, r_int, r_pri = sculpt(R, n, fin.relever_dscr, fin.refi_rate, ds - refinanced)
+        def sculpt(start, n, dscr, rate, other_ds):
+            """Debt service and size of a loan drawn at the end of operating year `start` and repaid over the next n
+            years. Two limits: contracted cash flow, after the equity's share of capital spend and with the reserve's
+            releases, covers all debt service dscr times (the reserve fee on its own debt service included); and all
+            cash flow after the reserve is funded pays all debt service, so the reserve is funded from cash flow and
+            never from shareholders. Sized before its own interest lowers tax, so the cover achieved is a little
+            higher."""
+            sl = slice(start, start + n)
+            avail = contracted(cfads) + rel - (cap - draw)
+            after = cfads + mra - (cap - draw)
+            dsr = np.maximum(np.minimum((avail[sl] - dscr * other_ds[sl]) / (dscr + lc_rate),
+                                        (after[sl] - other_ds[sl]) / (1.0 + lc_rate)), 0.0)
+            size = float(np.sum(dsr / (1.0 + rate) ** np.arange(1, n + 1)))
+            li, lp, b = np.zeros(N), np.zeros(N), size
+            for j, i in enumerate(range(start, start + n)):
+                li[i] = rate * b
+                lp[i] = dsr[j] - li[i]
+                b -= lp[i]
+            return size, li, lp
+
+        # early refinancing: the first loan repaid at the end of year E from a larger, longer loan to early_refi_end
+        E, early, early_net, e_i, e_p = fin.early_refi_year, 0.0, 0.0, np.zeros(N), np.zeros(N)
+        if use_early and E is not None and 1 <= E < min(fin.debt_tenor, N):
+            n = min(fin.early_refi_end, N - fin.refi_tail) - E
+            old = debt0 - float(first_p[:E].sum())                       # first-loan balance at the end of year E
+            if n >= 1:
+                size, li, lp = sculpt(E, n, fin.early_refi_dscr, fin.early_refi_rate, ref_i + ref_p)
+                if size > old:
+                    early, early_net, e_i, e_p = size, size - old, li, lp
+                    first_i[E:], first_p[E:] = 0.0, 0.0
+                    first_p[E - 1] += old
+                    refinanced[E - 1] += old
+                    draw[E - 1] += size
+                    fee[E - 1] += fin.early_refi_fee * size + fin.early_refi_fixed_usd * infl[E - 1]
+                    ds, fin_cost, tax_lev, cfads = settle(first_i + ref_i + e_i, first_p + ref_p + e_p)
+        # re-levering when the second contract is signed: proceeds paid to equity
+        relever, r_int, r_pri = 0.0, np.zeros(N), np.zeros(N)
+        if n_r >= 1:
+            relever, r_int, r_pri = sculpt(R, n_r, fin.relever_dscr, fin.refi_rate, ds - refinanced)
             if relever > 0:
                 fee[R - 1] += fin.relever_fee * relever + fin.relever_fixed_usd * infl[R - 1]
                 draw[R - 1] += relever
                 ds, fin_cost, tax_lev, cfads = settle(first_i + ref_i + e_i + r_int, first_p + ref_p + e_p + r_pri)
+            else:
+                relever, r_int, r_pri = 0.0, np.zeros(N), np.zeros(N)
+        return (first_i, first_p, draw, fee, refinanced, ds, fin_cost, tax_lev, cfads, mra, rel_l,
+                E, early, early_net, e_i, e_p, R, relever, r_int, r_pri)
+
+    use_e, use_r = True, True
+    for _ in range(3):
+        out = loans_after_cod(use_e, use_r)
+        got_e, got_r = out[12] > 0, out[17] > 0
+        if (got_e or not use_e) and (got_r or not use_r):
+            break
+        use_e, use_r = use_e and got_e, use_r and got_r
+    (first_i, first_p, draw, fee, refinanced, ds, fin_cost, tax_lev, cfads, mra, rel_l,
+     E, early, early_net, e_i, e_p, R, relever, r_int, r_pri) = out
     interest = first_i + ref_i + e_i + r_int
     principal = first_p + ref_p + e_p + r_pri
     tax_unl = tax_series(s.capex, np.zeros(N))

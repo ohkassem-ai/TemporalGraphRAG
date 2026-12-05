@@ -192,18 +192,21 @@ available, and only PwC's Egypt tax summary was read online. Low-high ranges are
   25-year LCOE.
 - **Financing structures** (`report_data.structures()`; `Fin.refi_*`, `relever_*`, `early_refi_*`, `mra_years`):
   - S1: equity pays for the refurbishments.
-  - S2: loans for 70 % of each refurbishment, and from year 23 of each one-off replacement, of USD 20 m or more, at
-    8.5 % over up to 10 years, maturing 2 years before the contract in force ends, with a 1.75 % fee and
-    USD 0.75 m of costs; a maintenance reserve funded over the 3 years before each event.
+  - S2: loans for 70 % of each year's refurbishments, and from year 23 of its one-off replacements, where the loan
+    comes to USD 20 m or more in 2026 dollars (a spend of about USD 29 m) and can run at least five years, at 8.5 %
+    over up to 10 years, maturing 2 years before the contract in force ends, with a 1.75 % fee and USD 0.75 m of
+    costs. No maintenance reserve: it applies only while a sculpted loan after COD is outstanding (S3 and S4).
   - S3 (headline): also re-levered in year 23 with a loan of up to 10 years at 8.5%, sculpted so that contracted
     electricity cash flow (hydrogen left out) at the second contract's price covers all debt service 1.40 times;
-    proceeds to equity.
+    proceeds to equity. While it runs, a maintenance reserve is funded from cash flow over the 3 years before each
+    event and released to pay it.
   - S4 (upside only): also the first loan refinanced at the end of year 5 into a loan to year 21 at 8 %, sculpted to
-    1.35, with a 1.75 % fee and USD 1 m of costs; the tariff is raised where needed to keep the first loan covered
-    1.35 times until then.
+    1.35, with a 1.75 % fee and USD 1 m of costs, and no larger than the cash left after funding the reserve can
+    serve (the reserve is never funded by shareholders); the tariff is raised where needed to keep the first loan
+    covered 1.35 times until then, if the early loan is drawn at that tariff.
 
   The LCOE is the same under all four, since it is set on cash flow before debt. Only the tariff for a 14 % equity
-  return changes, and little: at 14 % a dollar earned in year 30 is worth about 1.5 cents at financial close.
+  return changes, and little: at 14 % a dollar earned in year 30 is worth about 1.7 cents at financial close.
   Cover is measured on cash flow before reserve funding, with replacements paid from the reserve or a loan added
   back.
 - **Re-sized designs**: `verify/life/reopt_one_year.py` sizes the diesel-backed and rock-cavern plants on 2009 for
