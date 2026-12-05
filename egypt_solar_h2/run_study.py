@@ -290,6 +290,10 @@ def cases() -> dict:
     c["L_lean_cavern_band5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "h2_sale_daily": True, "h2_sale_band": 0.5},
                                            fixed=dict(h2_sale_tpd=5.0), **M6, **R)
     c["L_lean_cavern_s200_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "h2_store_per_kg": 200.0}, **R)
+    # solar + Benban wind + hydrogen sold as made, on the diesel-backed plant (wind at the central 0.78)
+    c["W_bb_h2asmade_w078_robust"] = dict(arch=ARCH_PBH, over={**ASM, **BB78}, **M6, **R)
+    c["W_bb_h2asmade_e20_w078_robust"] = dict(arch=ARCH_PBH, over={**ASM, **BB78}, fixed=dict(ely_mw=20.0), hourly=True,
+                                              **M6, **R)
     # priority 4, if cores are free
     c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
     c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)
