@@ -320,6 +320,39 @@ def main():
     # ---- wind: the resource at both sites, the cavern plants month by month, and the capacity sweeps ----------
     S["wind"] = wind_summary(cases)
 
+    # ---- the same plants over a 30-year life instead of 25 (finance only: same design, 19-year mean operation) ----
+    S["life30"] = {}
+    for name in ("L_diesel_turbine_robust", "L_lean_cavern_robust", "F_recommended", "W_bb_diesel_robust",
+                 "W_bb_cavern_robust", "W_rg_salt_robust", "P_diesel_own_robust", "P_cavern_own_robust",
+                 "P_bbw_diesel_own_robust", "P_bbw_cavern_own_robust", "P_rg_salt_own_robust"):
+        if name in cases:
+            ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+            f = fin_summary(assumptions(name).with_(fin_life=30), cases[name]["design"], ops)
+            S["life30"][name] = dict(lcoe=f["lcoe"], tariff=f["tariff"], tariff_flat=f["tariff_flat"])
+
+    # ---- peak sales paid the plant's own tariff: the firm 100 MW's LCOE with the sales credited at that tariff ------
+    S["export_firm"] = {}
+    for name in cases:
+        if name.startswith("P_") and "own" in name:
+            A = assumptions(name)
+            ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+            t = S["validation"].get(f"{name}|pvgis", {}).get("fin_mean", S["cases"][name]["fin"])["tariff"]
+            f = fin_summary(A.with_(export_price_per_mwh=t), cases[name]["design"], ops)
+            S["export_firm"][name] = dict(price=t, lcoe_firm=f["lcoe"], tariff_firm=f["tariff"])
+
+    # ---- peak sales: where the exported energy came from, design year (hourly files) ----------------------------
+    S["export_src"] = {}
+    for name in cases:
+        hp = os.path.join(CASES, name + "_hourly.npz")
+        if name.startswith("P_") and os.path.exists(hp):
+            h = np.load(hp)
+            if "gx" in h.files and float(h["gx"].sum()) > 0:
+                gx = h["gx"].astype(float)
+                # the turbine's share of exports: its output above what the firm load and battery charging take
+                gt_share = float(np.minimum(h["gt"], gx).sum() / gx.sum())
+                S["export_src"][name] = dict(export_mwh=float(gx.sum()), gt_mwh_in_export_hours=float(h["gt"][gx > 0.5].sum()),
+                                             gt_share_max=gt_share, days=int((gx.reshape(-1, 24).sum(1) > 1).sum()))
+
     # ---- assumptions snapshot ---------------------------------------------------------------------------
     a = BASE
     S["base"] = dict(

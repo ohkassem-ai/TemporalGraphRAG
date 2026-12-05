@@ -125,6 +125,19 @@
   yearChart('fig-years', Y.ref, Y.ref_nasa, S(5), false);
   yearChart('fig-years-dual', Y.dual, Y.dual_nasa, S(5), true);
 
+  /* 11. peak sales: cost of the firm 100 MW against the price paid at the peak */
+  if (D.export) {
+    const X = D.export;
+    R.register('fig-export', (fig) => {
+      R.lines(fig, X.series.map((s) => ({ name: s.name, color: S(s.slot), points: s.pts.map((p) => ({ x: p.x, y: p.y })) })),
+        { height: 300, markers: true, table: false, yDigits: 1, xMin: 0, yMin: X.range[0], yMax: X.range[1], xName: 'Price paid, USD/MWh',
+          xLabel: 'Price paid for energy sold at the evening peak, USD per MWh (0 = no peak sales)', yUnit: 'USD/MWh',
+          xTitle: (x) => (x === 0 ? 'No peak sales' : 'Peak energy paid USD ' + fmt(x, 0) + '/MWh') });
+      R.table(fig, ['Plant', 'Peak energy paid', 'LCOE of the firm 100 MW, USD/MWh', 'Peak sales, GWh/yr'],
+        X.series.flatMap((s) => s.pts.map((p) => [s.name, p.lab + (p.x ? ' (USD ' + fmt(p.x, 1) + ')' : ''), fmt(p.y, 1), fmt(p.gwh)])));
+    });
+  }
+
   /* 10. wind and the salt cavern */
   if (D.wind) {
     const WD = D.wind;

@@ -40,6 +40,18 @@
   </div>
 </section>
 
+<section id="lcoe">
+  <h2>What lowers the LCOE</h2>
+  <div class="prose">
+    <p>{{lcoe_paragraph_1}}</p>
+  </div>
+  <div class="tablecard"><div class="tablewrap">{{table_lcoe_rank}}</div>
+    <p class="meta">LCOE at an {{wacc}} after-tax WACC, per kWh of all electricity sold, net of hydrogen sales; where a plant sells at the evening peak it is paid its own tariff for that energy, so the cost is spread over every kWh. Firm plants hold 100 MW in every hour of 2005 to 2023 and are costed on 19-year average operation. The 30-year rows re-price the same plant over a longer life; they are not re-optimised. The last two rows are sized and costed on 2009 alone. Electricity sold includes peak sales.</p></div>
+  <div class="prose">
+    <p>{{lcoe_paragraph_2}}</p>
+  </div>
+</section>
+
 <section id="benchmarks">
   <h2>Cost against Egypt's existing power</h2>
   <div class="prose">
@@ -301,6 +313,22 @@
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_design_peak}}</div>
     <p class="meta">Tariffs are per MWh of all energy delivered, including the peak block where there is one. The first six rows are 19-year averages. The last three are sized on the 2009 weather year and show that year; compare the last two with the 2009-only hydrogen plant above them.</p></div>
+  <div class="prose">
+    <h3 id="peak-sales">{{export_title}}</h3>
+    <p>{{export_paragraph_1}}</p>
+    <p>{{export_paragraph_2}}</p>
+  </div>
+  <div class="tablecard"><h3>The plant selling extra power at the evening peak</h3><div class="tablewrap">{{table_design_export}}</div>
+    <p class="meta">Peak sales are made from 18:00 to 22:00 local time, every day, on top of the firm 100 MW. "Own tariff": the extra energy is paid the plant's own tariff, so the LCOE and tariff are over every kWh sold. "Paid USD 120" and so on: the extra energy earns that price, indexed with inflation, and the LCOE and tariff are those of the firm 100 MW net of that revenue. All rows are firm in every hour of 2005 to 2023 and costed on 19-year average operation.</p></div>
+  <figure class="chart" id="fig-export">
+    <figcaption><h3>The firm 100 MW costs less the more the peak energy earns</h3>
+      <p class="sub">LCOE of the firm 100 MW, USD per MWh, net of peak sales and hydrogen sales, against the price paid for the extra energy sold from 18:00 to 22:00. Zero is no peak sales.</p></figcaption>
+    <div class="legend"></div><div class="plot"></div>
+    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+  </figure>
+  <div class="prose">
+    <p>{{export_paragraph_3}}</p>
+  </div>
 </section>
 
 <section id="firmness">

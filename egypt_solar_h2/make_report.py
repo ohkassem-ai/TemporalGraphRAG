@@ -1831,6 +1831,273 @@ F["checks_html"] = open(CHECKS).read() if os.path.exists(CHECKS) else "<p>Audit 
 F.update({f"table_{k}": v for k, v in T.items()})
 
 # ------------------------------------------------------------------------------------------------------------
+# the lowest LCOE: peak sales, operating life, and every scheme ranked
+# ------------------------------------------------------------------------------------------------------------
+L30, XF, XS = S.get("life30", {}), S.get("export_firm", {}), S.get("export_src", {})
+PD, PC, PCNS = "P_diesel_own_robust", "P_cavern_own_robust", "P_cavern_ns_own_robust"
+PBD, PBC, PRG = "P_bbw_diesel_own_robust", "P_bbw_cavern_own_robust", "P_rg_salt_own_robust"
+PD100, PC100 = "P_diesel_own_x100_robust", "P_cavern_own_x100_robust"
+BBWD_ = "W_bb_diesel_robust"
+
+
+def xgwh(n):
+    return ops(n).get("export_mwh", 0.0) / 1e3 if n in C and C[n]["design"].get("grid_x_mw", 0.0) > 0.5 else 0.0
+
+
+def lc_firm(n):
+    """LCOE of the firm 100 MW with peak sales credited at what they earn (own tariff or fixed price)."""
+    return XF[n]["lcoe_firm"] if n in XF else fin(n)["lcoe"]
+
+
+def lc_all(n):
+    """LCOE over every MWh sold, firm and peak, at one price."""
+    f = fin(n)
+    return f.get("lcoe_all_mwh", f["lcoe"])
+
+
+EXPORT_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">PV<br>MWac</th><th class=\"num\">Battery<br>MW / MWh</th>"
+               "<th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">Peak sales<br>GWh/yr</th>"
+               "<th class=\"num\">Turbine<br>h/yr</th><th class=\"num\">H2 sold<br>kt/yr</th><th class=\"num\">Capex<br>USD m</th>"
+               "<th class=\"num\">LCOE, every<br>kWh sold</th><th class=\"num\">LCOE of the<br>firm 100 MW</th>"
+               "<th class=\"num\">Tariff for 14%<br>equity IRR</th></tr></thead>")
+
+
+def export_row(n, label):
+    f, o, d = fin(n), ops(n), C[n]["design"]
+    bess = f"{d['bess_mw']:,.0f} / {d['bess_mwh']:,.0f}" if d["bess_mwh"] > 1 else "none"
+    ely = f"{d['ely_mw']:,.1f}" if 0.5 <= d["ely_mw"] < 9.5 else f"{d['ely_mw']:,.0f}"
+    sold = o["h2_sold_t"] / 1000 if d["ely_mw"] >= 0.5 else 0.0
+    return (f"<tr><th scope=\"row\">{esc(label)}</th><td class=\"num\">{d['pv_mwac']:,.0f}</td><td class=\"num\">{bess}</td>"
+            f"<td class=\"num\">{ely}</td><td class=\"num\">{xgwh(n):,.0f}</td><td class=\"num\">{o['gt_hours']:,.0f}</td>"
+            f"<td class=\"num\">{sold:,.1f}</td><td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td>"
+            f"<td class=\"num\">{kwh(lc_all(n))}</td><td class=\"num key\">{kwh(lc_firm(n))}</td>"
+            f"<td class=\"num\">{kwh(f['tariff'])}</td></tr>")
+
+
+def grouped(head, groups, row, ncol):
+    body = ""
+    for g, rows in groups:
+        rows = [(n, lab) for n, lab in rows if n in C]
+        if rows:
+            body += f"<tr class=\"group\"><th colspan=\"{ncol}\" scope=\"rowgroup\">{esc(g)}</th></tr>" + "".join(row(n, lab) for n, lab in rows)
+    return "<table class=\"wide\">" + head + "<tbody>" + body + "</tbody></table>" if body else ""
+
+
+T["design_export"] = grouped(EXPORT_HEAD, [
+    ("Benban, PV + battery + one LM6000 on diesel", [
+        (DIESEL, "No peak sales"), (PD, "Up to 50 MW more at the peak, paid the plant's own tariff"),
+        (PD100, "Up to 100 MW more, own tariff"), ("P_diesel_p120_robust", "Up to 50 MW more, paid USD 120 per MWh"),
+        ("P_diesel_p200_robust", "Up to 50 MW more, paid USD 200 per MWh"), ("P_diesel_p260_robust", "Up to 50 MW more, paid USD 260 per MWh")]),
+    ("Benban, hydrogen plant with a rock cavern", [
+        (CAV, "No peak sales, hydrogen sold"), (PC, "Up to 50 MW more at the peak, own tariff"),
+        (PC100, "Up to 100 MW more, own tariff"), ("P_cavern_p120_robust", "Up to 50 MW more, paid USD 120 per MWh"),
+        ("P_cavern_p200_robust", "Up to 50 MW more, paid USD 200 per MWh"), ("P_cavern_p260_robust", "Up to 50 MW more, paid USD 260 per MWh"),
+        (CAV_NS, "No peak sales, no hydrogen sold"), (PCNS, "No hydrogen sold, up to 50 MW more at the peak, own tariff")]),
+    ("With wind (Benban wind not measured)", [
+        (BBWD_, "Benban wind + PV + battery + LM6000 on diesel"), (PBD, "Same, up to 50 MW more at the peak, own tariff"),
+        ("W_bb_cavern_robust", "Benban hydrogen plant with wind"), (PBC, "Same, up to 50 MW more at the peak, own tariff"),
+        ("W_rg_salt_robust", "Ras Ghareb, salt cavern"), (PRG, "Same, up to 50 MW more at the peak, own tariff")]),
+], export_row, 11)
+
+# the cost of the firm 100 MW against the price paid for peak power
+_xs = []
+for key, (base, own, pat, slot, name) in dict(
+        diesel=(DIESEL, PD, "P_diesel_p{}_robust", 1, "Diesel-backed plant"),
+        cavern=(CAV, PC, "P_cavern_p{}_robust", 3, "Hydrogen plant, rock cavern")).items():
+    if base not in C:
+        continue
+    pts = [dict(x=0, y=lc_firm(base), gwh=0.0, lab="no peak sales")]
+    if own in C:
+        pts.append(dict(x=round(fin(own)["tariff"], 1), y=lc_firm(own), gwh=xgwh(own), lab="paid its own tariff"))
+    for p in (120, 200, 260):
+        n = pat.format(p)
+        if n in C:
+            pts.append(dict(x=p, y=lc_firm(n), gwh=xgwh(n), lab=f"paid USD {p}"))
+    _xs.append(dict(name=name, slot=slot, pts=sorted(pts, key=lambda q: q["x"])))
+if _xs:
+    D["export"] = dict(series=_xs, range=[5 * math.floor(min(p["y"] for s_ in _xs for p in s_["pts"]) / 5) - 5,
+                                          5 * math.ceil(max(p["y"] for s_ in _xs for p in s_["pts"]) / 5) + 5])
+
+
+def _gain(base, new):
+    return f"{lc_firm(base) - lc_firm(new):.1f}" if base in C and new in C else "??"
+
+
+F["export_title"] = "Selling more at the evening peak"
+for k, (b, n) in dict(xd=(DIESEL, PD), xc=(CAV, PC), xcns=(CAV_NS, PCNS), xbd=(BBWD_, PBD), xbc=("W_bb_cavern_robust", PBC),
+                      xrg=("W_rg_salt_robust", PRG), xd100=(DIESEL, PD100), xc100=(CAV, PC100)).items():
+    if b in C and n in C:
+        F[f"{k}_gain"] = _gain(b, n)
+        F[f"{k}_lcoe_kwh"] = kwh(lc_all(n))
+        F[f"{k}_tariff_kwh"] = kwh(fin(n)["tariff"])
+        F[f"{k}_gwh"] = n0(xgwh(n))
+        F[f"{k}_bess_add"] = n0(C[n]["design"]["bess_mwh"] - C[b]["design"]["bess_mwh"])
+        F[f"{k}_pv_add"] = n0(C[n]["design"]["pv_mwac"] - C[b]["design"]["pv_mwac"])
+        F[f"{k}_gt_add_mwh"] = n0(ops(n)["gt_mwh"] - ops(b)["gt_mwh"])
+        F[f"{k}_h2_sold_kt"] = f"{ops(n)['h2_sold_t'] / 1000:.1f}" if C[n]["design"]["ely_mw"] >= 0.5 else "0.0"
+        F[f"{k}_ely"] = n0(C[n]["design"]["ely_mw"])
+        F[f"{k}_base_lcoe_kwh"] = kwh(lc_all(b))
+        F[f"{k}_base_tariff_kwh"] = kwh(fin(b)["tariff"])
+if PD in C and DIESEL in C:
+    _gx = ops(PD).get("export_mwh", 0.0)
+    _gt = max(0.0, ops(PD)["gt_mwh"] - ops(DIESEL)["gt_mwh"])
+    F["xd_gt_share"] = pct(min(1.0, _gt / max(_gx, 1.0)), 0)
+    _dpv = C[PD]["design"]["pv_mwac"] - C[DIESEL]["design"]["pv_mwac"]
+    _dbe = C[PD]["design"]["bess_mwh"] - C[DIESEL]["design"]["bess_mwh"]
+    _dgt = ops(PD)["gt_mwh"] - ops(DIESEL)["gt_mwh"]
+    F["xd_how"] = (
+        (f"the optimiser adds {_dpv:,.0f} MW of PV and {_dbe:,.0f} MWh of battery" if _dpv > 10 or _dbe > 100 else
+         f"the optimiser hardly changes the plant ({_dpv:+,.0f} MW of PV, {_dbe:+,.0f} MWh of battery): the peak sales "
+         f"use PV output that was spilled and battery capacity that sat partly idle on most evenings")
+        + (f", and the turbine runs less, not more: {abs(_dgt):,.0f} MWh a year less" if _dgt < -100 else
+           f", and the turbine's yearly output rises by only {_dgt:,.0f} MWh against {_gx / 1e3:,.0f} GWh of peak sales"))
+    P("export_paragraph_1",
+      "The plant does not have to stop at 100 MW. In the cases below it may sell up to 50 MW more, the LM6000's rating, "
+      "in the evening peak, 18:00 to 22:00 every day, when Egypt's demand is highest. The optimiser decides how much to "
+      "sell, from which source, and how big to build the extra grid connection, at USD 60 per kW. The firm 100 MW still "
+      "comes first in every hour of every weather year. Paid the plant's own tariff for the extra energy, the "
+      "diesel-backed plant sells {xd_gwh} GWh a year at the peak, and its LCOE over every kWh sold falls from USD "
+      "{xd_base_lcoe_kwh} to {xd_lcoe_kwh}; its tariff falls from USD {xd_base_tariff_kwh} to {xd_tariff_kwh}.")
+    P("export_paragraph_2",
+      "The extra energy does not come from the LM6000. Burning diesel at USD 0.65 per litre, or hydrogen that could "
+      "be sold at the same price per unit of energy, costs about USD {gt_fuel_cost} per MWh in fuel before the "
+      "turbine's own running cost. A MWh of midday PV moved to the evening by battery costs much less, so "
+      "{xd_how}. The turbine stays what it was: the reserve for the night and for bad weather."
+      + (" The hydrogen plant goes further. With peak sales at its own tariff the optimiser shrinks the electrolyser "
+         "to {xc_ely} MW and sells {xc_h2_sold_kt} kt of hydrogen a year: the surplus PV earns more sold into the "
+         "evening peak through the battery than as hydrogen at the diesel-parity price. Its LCOE over every kWh "
+         "sold falls from USD {xc_base_lcoe_kwh} to {xc_lcoe_kwh}." if PC in C else ""))
+_fp = []
+for pat, lab, base in (("P_diesel_p{}_robust", "diesel-backed plant", DIESEL), ("P_cavern_p{}_robust", "hydrogen plant", CAV)):
+    pts = [(p, pat.format(p)) for p in (120, 200, 260) if pat.format(p) in C]
+    if pts and base in C:
+        _fp.append(f"for the {lab} the firm 100 MW then cost " + ", ".join(
+            f"USD {kwh(lc_firm(n))} per kWh at USD {p}" for p, n in pts) + f", against {kwh(lc_firm(base))} with no peak sales")
+F["export_paragraph_3"] = ((
+    "If the grid pays a fixed price for peak energy instead, every kWh sold at the peak lowers the cost of the firm "
+    "power further. USD 120 per MWh is what Egypt's thermal fleet costs on imported LNG at long-run prices, the "
+    "benchmark used above; USD 260 is the same fleet at late-2026 spot LNG. Selling up to 50 MW, " + "; ".join(_fp) +
+    ". The turbine joins in only above its fuel cost, about USD {gt_fuel_cost} per MWh, and only once the battery "
+    "has done what it can.").format_map(_Safe(F))) if _fp else ""
+if PD100 in C and PD in C:
+    F["export_paragraph_3"] += (f" With up to 100 MW of peak sales the diesel-backed plant's LCOE over every kWh sold is "
+                                f"USD {kwh(lc_all(PD100))}, against {kwh(lc_all(PD))} with 50 MW.")
+
+# ---- every scheme by LCOE ----
+RANK = [  # (case, label, note); life30 rows are marked with a trailing "+30"
+    (DIESEL, "PV + battery + one LM6000 on diesel", "firm, 19 years"),
+    (PD, "Same, selling up to 50 MW more at the evening peak", "firm, 19 years"),
+    (PD100, "Same, selling up to 100 MW more at the peak", "firm, 19 years"),
+    (DIESEL + "+30", "PV + battery + one LM6000 on diesel, 30-year life", "firm, 19 years; 30-year life"),
+    (PD + "+30", "Same with peak sales, 30-year life", "firm, 19 years; 30-year life"),
+    (CAV, "Hydrogen plant, rock cavern, hydrogen sold", "firm, 19 years"),
+    (PC, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
+    (CAV + "+30", "Hydrogen plant, rock cavern, 30-year life", "firm, 19 years; 30-year life"),
+    (PC + "+30", "Same with peak sales, 30-year life", "firm, 19 years; 30-year life"),
+    (CAV_NS, "Hydrogen plant, rock cavern, nothing sold but power", "firm, 19 years"),
+    (PCNS, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
+    (REF, "Hydrogen plant, steel-tube store", "firm, 19 years"),
+    (PVB, "PV + battery, no turbine", "firm, 19 years"),
+    (BBWD_, "Benban wind + PV + battery + LM6000 on diesel", "firm, 19 years; Benban wind not measured"),
+    (PBD, "Same, selling up to 50 MW more at the peak", "firm, 19 years; Benban wind not measured"),
+    ("W_bb_cavern_robust", "Benban hydrogen plant with wind", "firm, 19 years; Benban wind not measured"),
+    (PBC, "Same, selling up to 50 MW more at the peak", "firm, 19 years; Benban wind not measured"),
+    ("W_rg_salt_robust", "Ras Ghareb hydrogen plant, wind + salt cavern", "firm, 19 years"),
+    (PRG, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
+    ("R_pv_battery_unserved_0.010", "PV + battery, grid covers 1% of the year's energy", "not firm; 2009 weather only"),
+    ("R_h2_unserved_0.010", "Hydrogen plant, grid covers 1% of the year's energy", "not firm; 2009 weather only"),
+]
+
+
+def _rank_vals(key):
+    if key.endswith("+30"):
+        n = key[:-3]
+        if n not in L30 or n not in C:
+            return None
+        return dict(n=n, lcoe=L30[n]["lcoe"], tariff=L30[n]["tariff"])
+    if key not in C:
+        return None
+    mean = not key.startswith("R_")
+    return dict(n=key, lcoe=lc_all(key) if mean else fin(key, False)["lcoe"], tariff=fin(key, mean)["tariff"])
+
+
+_rk = [(v, lab, note) for key, lab, note in RANK if (v := _rank_vals(key))]
+_firm = sorted([r for r in _rk if not r[2].startswith("not firm")], key=lambda r: r[0]["lcoe"])
+_nf = sorted([r for r in _rk if r[2].startswith("not firm")], key=lambda r: r[0]["lcoe"])
+
+
+def rank_row(r):
+    v, lab, note = r
+    n = v["n"]
+    o = ops(n, not n.startswith("R_"))
+    gwh = (o["load_mwh"] - o["unserved_mwh"]) / 1e3 + xgwh(n)
+    h2 = o["h2_sold_t"] / 1000 if C[n]["design"]["ely_mw"] >= 0.5 else 0.0
+    return (f"<tr><th scope=\"row\">{esc(lab)}</th><td class=\"num key\">{kwh(v['lcoe'])}</td><td class=\"num\">{kwh(v['tariff'])}</td>"
+            f"<td class=\"num\">{gwh:,.0f}</td><td class=\"num\">{h2:,.1f}</td><td>{esc(note)}</td></tr>")
+
+
+RANK_HEAD = ("<thead><tr><th>Plant and operating scheme</th><th class=\"num\">LCOE<br>USD/kWh</th>"
+             "<th class=\"num\">Tariff for 14%<br>equity IRR, USD/kWh</th><th class=\"num\">Electricity sold<br>GWh/yr</th>"
+             "<th class=\"num\">H2 sold<br>kt/yr</th><th>Basis</th></tr></thead>")
+T["lcoe_rank"] = ("<table class=\"wide\">" + RANK_HEAD + "<tbody>"
+                  + "<tr class=\"group\"><th colspan=\"6\" scope=\"rowgroup\">Firm: 100 MW in every hour of 2005 to 2023</th></tr>"
+                  + "".join(rank_row(r) for r in _firm)
+                  + ("<tr class=\"group\"><th colspan=\"6\" scope=\"rowgroup\">Not firm, for comparison</th></tr>"
+                     + "".join(rank_row(r) for r in _nf) if _nf else "")
+                  + "</tbody></table>") if _firm else ""
+
+# the best firm scheme on measured resources and the standard 25-year life
+_ok = [r for r in _firm if "not measured" not in r[2] and "30-year" not in r[2]]
+if _ok:
+    b = _ok[0]
+    F["best_label"] = b[1] if not b[1].startswith("Same") else next(
+        lab for v, lab, note in _rk if v["n"] == DIESEL) + ", selling up to 50 MW more at the evening peak"
+    F["best_lcoe_kwh"], F["best_tariff_kwh"] = kwh(b[0]["lcoe"]), kwh(b[0]["tariff"])
+    _bn = b[0]["n"]
+    F["best_capex_m"] = n0(fin(_bn)["capex_total"] / 1e6)
+    _h2best = [r for r in _ok if C[r[0]["n"]]["design"]["ely_mw"] >= 0.5 or r[0]["n"] in (CAV, PC, PCNS, REF)]
+    F["best_h2_label"] = _h2best[0][1] if _h2best else ""
+    if _h2best:
+        hb = _h2best[0]
+        lab = hb[1]
+        if lab.startswith("Same"):
+            lab = "the rock-cavern hydrogen plant, selling up to 50 MW more at the evening peak"
+        lab = lab[0].lower() + lab[1:] if lab[:2] not in ("PV", "LM") else lab
+        F["best_h2_label"], F["best_h2_lcoe_kwh"], F["best_h2_tariff_kwh"] = lab, kwh(hb[0]["lcoe"]), kwh(hb[0]["tariff"])
+if DIESEL in L30 and DIESEL in C:
+    F["life30_gain"] = f"{lc_all(DIESEL) - L30[DIESEL]['lcoe']:.1f}"
+    F["life30_gain_t"] = f"{fin(DIESEL)['tariff'] - L30[DIESEL]['tariff']:.1f}"
+if CAV in L30 and CAV in C:
+    F["life30_gain_cav"] = f"{lc_all(CAV) - L30[CAV]['lcoe']:.1f}"
+if "R_pv_battery_unserved_0.010" in C:
+    F["nf1_lcoe_kwh"] = kwh(fin("R_pv_battery_unserved_0.010", False)["lcoe"])
+P("lcoe_paragraph_1",
+  "Ranked by LCOE, the cheapest firm plant on measured resources is {best_label}: USD {best_lcoe_kwh} per kWh, "
+  "or USD {best_tariff_kwh} as a tariff that gives the 14% equity return. The cheapest without diesel is "
+  "{best_h2_label}, at USD {best_h2_lcoe_kwh} per kWh (tariff {best_h2_tariff_kwh}). Four things lower the "
+  "LCOE further: selling extra power into the evening peak, wind at Benban if its night wind is confirmed, a "
+  "30-year life, and letting the grid cover a small share of the energy, which gives up firm power.")
+P("lcoe_paragraph_2",
+  "How the cost is spread. Every plant is costed over 25 years of operation after two years of construction, and "
+  "every piece of equipment is paid off within those 25 years. Parts that wear out sooner are replaced inside the "
+  "period and those costs are in the LCOE: PV inverters in year 14 and modules added each year to make up for "
+  "0.5% a year of lost output; battery cells topped up each year and replaced in year 20, battery inverters in year "
+  "15; electrolyser stacks every 80,000 hours, charged per MWh they process; the LM6000's overhauls from its running "
+  "cost of USD 9 per MWh. Parts that last longer than 25 years, the PV modules, the caverns, the turbine's casing and "
+  "the grid connection, are given no value at the end, and 2% of the capital cost is spent on decommissioning in "
+  "year 25. The LCOE discounts at the {wacc} after-tax cost of capital. The tariff for a 14% equity return is higher "
+  "because the 70% debt is repaid in 18 years, so equity carries the last seven years alone. Over 30 years, with a "
+  "second set of PV inverters and fresh battery augmentation, the diesel-backed plant's LCOE falls by USD "
+  "{life30_gain} per MWh and the hydrogen plant's by {life30_gain_cav}; Egyptian power purchase agreements usually "
+  "run 25 years, so the extra five need a longer contract or a sale at market prices.")
+for k in ("export_paragraph_1", "export_paragraph_2", "export_paragraph_3", "lcoe_paragraph_1", "lcoe_paragraph_2",
+          "best_label", "best_lcoe_kwh", "best_tariff_kwh", "export_title"):
+    F.setdefault(k, "")
+T.setdefault("design_export", "")
+T.setdefault("lcoe_rank", "")
+F.update({f"table_{k}": v for k, v in T.items()})
+
+# ------------------------------------------------------------------------------------------------------------
 # assemble
 # ------------------------------------------------------------------------------------------------------------
 def fill(text: str) -> str:

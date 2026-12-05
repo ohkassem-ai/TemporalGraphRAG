@@ -6,3 +6,4 @@ W_bb_cavern_no_sales_robust      Optimal    520s  PV    366  BESS   1301 MWh  EL
 W_bb_pv_battery_robust           Optimal   1051s  PV    340  BESS   2196 MWh  ELY     0  GT    0  obj/MWh  103.5
 W_rg_salt_no_wind_robust         Optimal    850s  PV    445  BESS   1525 MWh  ELY    19  GT   50  obj/MWh   92.8
 W_rg_pv_battery_robust           Optimal   1409s  PV    652  BESS   2709 MWh  ELY     0  GT    0  obj/MWh  121.6
+W_rg_diesel_robust               Optimal   2764s  PV    343  BESS   1256 MWh  ELY     0  GT   50  obj/MWh   83.5
