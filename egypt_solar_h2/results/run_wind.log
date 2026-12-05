@@ -11,3 +11,6 @@ W_bb_steel_robust                Optimal   6333s  PV    335  BESS   1281 MWh  EL
 W_rg_salt_wind_only_robust       Optimal (gap 1e-05)   6317s  PV      0  BESS   6189 MWh  ELY   103  GT   50  obj/MWh  249.6
 W_rg_free_robust                 Optimal   6008s  PV    424  BESS   1474 MWh  ELY    14  GT   50  obj/MWh   87.4
 W_rg_salt_d100_robust            Optimal   7344s  PV    387  BESS   1365 MWh  ELY    64  GT   50  obj/MWh   84.7
+W_rg_salt_60_robust              Optimal   1108s  PV    418  BESS   1403 MWh  ELY    30  GT   50  obj/MWh   92.7
+W_bb_cavern_w078_robust          Optimal   4333s  PV    367  BESS   1266 MWh  ELY    31  GT   50  obj/MWh   88.6
+W_rg_salt_w115_robust            Optimal   2887s  PV    363  BESS   1218 MWh  ELY    36  GT   50  obj/MWh   87.4
