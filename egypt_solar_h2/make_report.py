@@ -327,6 +327,7 @@ F["x_gap_120"] = num(-_rgap[1.2]) if _rgap.get(1.2) is not None else "n/a"
 F["x_diesel_t"] = num(cx.get("resized_tariff"), 2)
 F["x_co2_t"] = n0(cx.get("resized_tariff_co2"))
 F["x_diesel_bbc_t"] = num(bx.get("resized_tariff") or bx.get("fixed_tariff"), 2)
+F["x_diesel_bbc_t_x"] = (", extrapolated past the 1.00 USD/L run" if bx.get("resized_tariff") and bx.get("resized_tariff_extrapolated") else "")
 # carbon: the crossovers move the hydrogen sale price with diesel (buyers pay carbon-inclusive diesel parity). If only
 # the diesel the plant buys carried the carbon price, the all-hydrogen plant's LCOE would not move and the diesel-backed
 # plant's would rise along its own curve (it sells no hydrogen), design held fixed.
@@ -474,7 +475,7 @@ F["wf_pvb"] = num(wf.get("PV", 0.0) + wf.get("Battery", 0.0))
 F["wf_fuel"] = num(-wf.get("Diesel fuel", 0.0))
 F["wf_credit"] = num(-wf.get("Hydrogen sales credit", 0.0))
 # everything the text does not name (turbine, variable O&M, any 'Other' step, steps too small to draw), taken from the
-# printed gap less the printed named items so that the items in the text add up to the gap it states ({{cav_dl}})
+# printed gap less the printed named items so that the items in the text add up to the gap it states (slot cav_dl)
 _WF_NAMED = ("Hydrogen store", "Electrolyser and compressors", "PV", "Battery", "Diesel fuel", "Hydrogen sales credit")
 _wf_printed = (round(wf.get("Hydrogen store", 0.0), 1) + round(wf.get("Electrolyser and compressors", 0.0), 1)
                + round(wf.get("PV", 0.0) + wf.get("Battery", 0.0), 1) + round(wf.get("Diesel fuel", 0.0), 1)
@@ -748,6 +749,8 @@ F["table_nobess"] = table(
 ) if TB["nobess"] else '<p class="meta">The no-battery runs had not finished when this page was built.</p>'
 _tr = {t["key"]: t for t in TB["train"]}
 _nb = {n["key"]: n for n in TB["nobess"]}
+
+
 def _tdiff(t, a, b, d=2):
     """signed(t[a] - t[b]) for a train row, 'n/a' if either is missing."""
     return signed(t[a] - t[b], d) if t and t.get(a) is not None and t.get(b) is not None else "n/a"
@@ -995,8 +998,13 @@ F["table_crosswalk"] = table(["Earlier result", "Earlier value", "Clean basis", 
 # supporting-tier cases that appear in the decision table (the every-MWh-used plants)
 n_dec_sup = sum(1 for k in DEC if REG.get(P[k]["case"], {}).get("tier") == "support")
 F["n_dec_sup"] = str(n_dec_sup)
-TIER_LAB = dict(main="Main: the firm-power plants of the decision table and their variants (free-size electrolyser, "
-                     "pipe-store hybrid, wheeled hybrid)",
+# main-tier plants outside the decision table, named by the kind of variant they are
+_KEYOF = {v["case"]: k for k, v in P.items()}
+_mv = list(dict.fromkeys(
+    "free-size electrolyser" if _KEYOF[n] in ("asm", "bba", "rga", "spa") else
+    {"hybp": "pipe-store hybrid", "sphyb": "wheeled hybrid"}.get(_KEYOF[n], SHORT.get(_KEYOF[n], _KEYOF[n]))
+    for n in sorted(REG) if REG[n]["tier"] == "main" and n in _KEYOF and _KEYOF[n] not in DEC))
+TIER_LAB = dict(main="Main: the firm-power plants of the decision table" + (f" and their variants ({', '.join(_mv)})" if _mv else ""),
                 support=f"Supporting: no-sales twins, re-sized, bracket and every-MWh-used cases ({n_dec_sup} of these, "
                         "the every-MWh-used plants, appear in the decision table)",
                 appendix="Robust, off the main question", design_year="Sized on 2009 only (appendix)",
@@ -1108,8 +1116,8 @@ sgw = S["staging"].get("bba20__bbhyb", {})
 F["stagew_new"] = n0(sgw.get("new_plant_m"))
 F["stagew_tariff"] = (signed(sgw.get("tariff_step")) if sgw.get("tariff_step") is not None else
                       signed(P["bbhyb"]["tariff"] - P["bba20"]["tariff"]) if has("bbhyb", "bba20") else "n/a")
-F["stagew_stranded"] = (", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sgw.get("stranded", {}).items() if k in NAMES) or "nothing"
-                        ) if sgw else "n/a"
+F["stagew_stranded"] = ((", ".join(f"{n0(v)} {NAMES.get(k, k)}" for k, v in sgw.get("stranded", {}).items() if k in NAMES)
+                         or "nothing") if sgw else "n/a")
 # the Ras Ghareb salt cavern at 30 USD/kg against the one built at 100 USD/kg
 if has("rgs30", "rgs"):
     F["rgs30_store"], F["rgs_store"] = n0(store_t("rgs30")), n0(store_t("rgs"))
