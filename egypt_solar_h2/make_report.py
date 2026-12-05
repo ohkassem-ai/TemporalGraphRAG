@@ -344,7 +344,7 @@ for grp in W["groups"]:
         WROWS += [wind_row(k) for k in grp["keys"]]
 F["table_wind"] = table(["Plant", "PV<br>MWac", "Wind<br>MW", "Wind share<br>of energy", "Battery<br>MW / GWh",
                          "Electrolyser<br>MW", "H2 store<br>t", "H2 sold<br>kt/yr", "Diesel<br>ML/yr", "LCOE", "Tariff",
-                         "LCOE vs same plant<br>with no wind"], WROWS)
+                         "LCOE vs Benban plant<br>with no wind, same fuel"], WROWS)
 AB = W.get("as_built", {})
 ST_LABEL = dict(w078="wind at 0.78", w070="wind at 0.70", era5="ERA5 hourly shape", rg93="Suez wind 7% slower, 6% loss")
 F["table_asbuilt"] = table(
@@ -396,14 +396,23 @@ F["table_grid"] = table(["Grid sales", "Sold to grid<br>GWh/yr", "Firm LCOE", "T
 # financing
 # ---------------------------------------------------------------------------------------------------------------------
 LD = S["lender"]
+
+
+def conc_cell(v):
+    if "concessional_vs" not in v:
+        return "–"
+    r = v.get("concessional_rate")
+    return "not reached at 0%" if r is None else pct(r, 1)
+
+
 F["table_lender"] = table(
     ["Plant", "Tariff", "Debt on power alone, DSCR 1.30:<br>tariff (gearing)", "DSCR 1.40:<br>tariff (gearing)",
      "Min DSCR on power,<br>mean year", "Min DSCR,<br>worst weather year", "Min DSCR,<br>combined downside",
-     "Equity IRR,<br>combined downside", "Hydrogen share<br>of revenue", "Debt rate that brings it<br>to the diesel plant's tariff"],
+     "Equity IRR,<br>combined downside", "Hydrogen share<br>of revenue", "Debt rate that brings it<br>to the same-site<br>diesel plant's tariff"],
     [[esc(LABEL[k]), num(v["tariff"]), f'{num(v["bank_tariff_130"])} ({pct(v["gearing_130"])})',
       f'{num(v["bank_tariff_140"])} ({pct(v["gearing_140"])})', num(v["min_dscr_power"], 2), num(v["min_dscr_worst"], 2),
       num(v["min_dscr_downside"], 2), pct(v["equity_irr_downside"], 1), pct(v["h2_rev_share"]),
-      pct(v.get("concessional_rate"), 1) if v.get("concessional_rate") is not None else "–"] for k, v in LD.items()])
+      conc_cell(v)] for k, v in LD.items()])
 D["dscr"] = [dict(name=SHORT[k], color=COL.get(k, 5), points=[dict(x=i + 1, y=y) for i, y in enumerate(v["dscr_profile"]) if y is not None])
              for k, v in LD.items() if k in ("dsl", PH1, PH2, "cav")]
 D["irr"] = dict(hurdle=100.0 * B["equity_hurdle"], benchmarks=[dict(value=CCGT, short="CCGT " + n0(CCGT)), dict(value=FLEET, short="Fleet " + n0(FLEET))],
@@ -581,6 +590,10 @@ for k in ("asm_d100", "hyb_d100", "cav_d100", "dsl_d100", "asm20_e535", "cav_e53
 for k, v in WR.items():
     for kk, x in v.items():
         F[f"wr_{k}_{kk}"] = num(x)
+_w10, _w15 = WR.get("spc", {}).get("wheel_10"), WR.get("spc", {}).get("wheel_15")
+F["wheel_text"] = ("leaves the split-site hydrogen plant's LCOE at " + num(_w10) + " at either charge, because it buys so little Suez wind"
+                   if _w10 is not None and abs(_w10 - _w15) < 0.05 else
+                   "raises the split-site hydrogen plant's LCOE to " + num(_w10) + " and " + num(_w15))
 
 # reliability numbers carried over from the checks on the diesel-backed plant
 VO = os.path.join(HERE, "verify", "outage", "outage_summary.json")

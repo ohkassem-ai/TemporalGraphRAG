@@ -145,7 +145,7 @@
   /* 11. DSCR profile */
   if (D.dscr && D.dscr.length) {
     R.register('fig-dscr', (fig) => R.lines(fig, D.dscr.map((s) => ({ name: s.name, color: S(s.color), points: s.points })), {
-      height: 280, xName: 'Operating year', xLabel: 'Operating year', yUnit: '', yDigits: 2, xTitle: (x) => 'Year ' + x,
+      height: 280, xName: 'Operating year', xLabel: 'Operating year', yUnit: '', yDigits: 2, xTitle: (x) => 'Year ' + x, yMin: 1.0,
       hrefs: [{ value: 1.3, label: 'Lenders\' usual floor 1.30', short: '1.30' }] }));
   }
 

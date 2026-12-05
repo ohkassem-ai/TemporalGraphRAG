@@ -262,7 +262,7 @@
     </figure>
   </div>
   <div class="tablecard"><h3>Solar and wind combinations</h3><div class="tablewrap">{{table_wind}}</div>
-    <p class="meta">Every plant is firm in all 19 years. Wind share is wind's part of the renewable energy used. Gulf of Suez wind pays a 5 USD/MWh grid charge and loses 3% on the way: wheeling at 10 and 15 USD/MWh raises the split-site hydrogen plant's LCOE to {{wr_spc_wheel_10}} and {{wr_spc_wheel_15}}. Wind capex at 850 and 1,300 USD/kW gives {{wr_bbc_wind_850}} and {{wr_bbc_wind_1300}} for the Benban hydrogen plant at 0.78.</p></div>
+    <p class="meta">Every plant is firm in all 19 years. Wind share is wind's part of the renewable energy used. Gulf of Suez wind pays a 5 USD/MWh grid charge and loses 3% on the way: wheeling at 10 or 15 USD/MWh {{wheel_text}}. Wind capex at 850 and 1,300 USD/kW gives {{wr_bbc_wind_850}} and {{wr_bbc_wind_1300}} for the Benban hydrogen plant at 0.78.</p></div>
   <div class="tablecard"><h3>If the wind turns out weaker than designed for</h3><div class="tablewrap">{{table_asbuilt}}</div>
     <p class="meta">Each design held fixed and re-run over the 19 years with the weaker wind, fuel reserve held. Energy short is priced at the cost of diesel genset power ({{genset}} USD/MWh) in the LCOE as met.</p></div>
   <div class="prose">
@@ -303,7 +303,7 @@
     </ul>
   </div>
   <div class="tablecard"><h3>Lenders' view</h3><div class="tablewrap">{{table_lender}}</div>
-    <p class="meta">DSCR: cash flow available for debt service over debt service, with revenue from the power contract only, at the tariff for a 14% equity return. Gearing is cut where the 70% loan cannot be carried at the stated cover. Worst weather year: that year's operation in every year. Combined downside, at the same tariff: capex +10%, worst-year operation, hydrogen sold at 1.30 USD/kg and diesel bought at 1.40 USD/L.</p></div>
+    <p class="meta">DSCR: cash flow available for debt service over debt service, with revenue from the power contract only, at the tariff for a 14% equity return. Debt sizing: repayments shaped to the power cash flow, so that its present value over the 18 years covers the debt 1.30 (or 1.40) times; gearing is cut where the 70% loan cannot be carried. The DSCR columns use the base case's level repayments, so a mean-year minimum a little under 1.40 can still carry 70% debt once repayments are shaped. Worst weather year: that year's operation in every year. Combined downside, at the same tariff: capex +10%, worst-year operation, hydrogen sold at 1.30 USD/kg and diesel bought at 1.40 USD/L. Concessional rate: the debt rate at which the plant's tariff for a 14% equity return equals that of the diesel-backed plant on the same site.</p></div>
   <div class="grid2">
     <figure class="chart" id="fig-dscr">
       <figcaption><h3>Debt cover year by year, power revenue only</h3><p class="sub">DSCR over the 18-year loan, at each plant's tariff for a 14% equity return.</p></figcaption>

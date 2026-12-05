@@ -631,24 +631,28 @@ def lender(cases: dict, R: dict, keys) -> dict:
                       dscr_profile=dscr, worst_year=worst["year"] if worst else None, min_dscr_worst=lw["min_dscr"],
                       min_dscr_downside=ld["min_dscr"], equity_irr_downside=e_d["equity_irr"],
                       h2_rev_share=R[k]["h2_rev_share"])
-    # the debt rate at which each hydrogen plant's tariff equals the diesel plant's
-    if "dsl" in R:
-        target = R["dsl"]["tariff"]
-        for k in keys:
-            if k not in out or k == "dsl" or k.startswith("bbd") or k == "spd":
+    # the debt rate at which each hydrogen plant's tariff equals that of the diesel-backed plant on its own site
+    for k in keys:
+            dk = SITE_DIESEL.get(k)
+            if k not in out or not dk or dk not in R:
                 continue
+            target = R[dk]["tariff"]
+            out[k]["concessional_vs"] = dk
             n = P[k]
             A, d, mo = assumptions(n), Design(**cases[n]["design"]), R[k]["_mo"]
             def tar(rate):
                 fin = replace(A.fin, elec_revenue_levy=A.land_levy, debt_rate=rate)
                 return F.tariff_for_equity_irr(M.streams(A, d, mo), fin)
             lo, hi = 0.0, A.fin.debt_rate
-            if tar(lo) > target:
+            if tar(hi) <= target:            # already at or below the diesel plant's tariff
+                out[k]["concessional_rate"] = hi
+                continue
+            if tar(lo) > target:             # not reached even with interest-free debt
                 out[k]["concessional_rate"] = None
                 continue
-            for _ in range(25):
+            for _ in range(25):              # the tariff rises with the debt rate
                 mid = 0.5 * (lo + hi)
-                lo, hi = (mid, hi) if tar(mid) > target else (lo, mid)
+                lo, hi = (lo, mid) if tar(mid) > target else (mid, hi)
             out[k]["concessional_rate"] = 0.5 * (lo + hi)
     return out
 
