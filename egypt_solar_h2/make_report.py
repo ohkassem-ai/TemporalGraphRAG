@@ -621,19 +621,32 @@ F["gx_gear_lo"], F["gx_gear_hi"] = (pct(min(_gx))[:-1], pct(max(_gx))) if _gx el
 # the all-hydrogen plant: its battery, and a freight train fed every day
 # ---------------------------------------------------------------------------------------------------------------------
 TB = S.get("train_battery", {"train": [], "nobess": [], "work_price": 2.85})
-TB_ADD = dict(pv_mwac="MWac of PV", wind_mw="MW of wind", bess_mwh="MWh of battery", ely_mw="MW of electrolyser",
-              h2_store_t="t of hydrogen store")
+TB_ADD = dict(pv_mwac="MWac of PV", wind_mw="MW of wind", ely_mw="MW of electrolyser", h2_store_t="t of hydrogen store")
+TB_MIN = dict(pv_mwac=1.0, wind_mw=1.0, bess_mw=1.0, bess_mwh=1.0, ely_mw=0.5, h2_store_t=5.0)
 
 
 def tb_adds(dd):
-    parts = [f"{signed(v, 0)} {TB_ADD[k]}" for k, v in dd.items() if k in TB_ADD and abs(v) >= (5.0 if k != "ely_mw" else 0.5)]
+    """How the plant is re-sized: every change of at least 1 MW, MWac or MWh (0.5 MW of electrolyser, 5 t of store),
+    reductions included."""
+    parts = []
+    for k in ("pv_mwac", "wind_mw", "bess", "ely_mw", "h2_store_t"):
+        if k == "bess":
+            mw, mwh = dd.get("bess_mw", 0.0), dd.get("bess_mwh", 0.0)
+            if abs(mw) >= TB_MIN["bess_mw"] and abs(mwh) >= TB_MIN["bess_mwh"]:
+                parts.append(f"{signed(mw, 0)} MW / {signed(mwh, 0)} MWh of battery")
+            elif abs(mwh) >= TB_MIN["bess_mwh"]:
+                parts.append(f"{signed(mwh, 0)} MWh of battery")
+            elif abs(mw) >= TB_MIN["bess_mw"]:
+                parts.append(f"{signed(mw, 0)} MW of battery power")
+        elif abs(dd.get(k, 0.0)) >= TB_MIN[k]:
+            parts.append(f"{signed(dd[k], 0)} {TB_ADD[k]}")
     return ", ".join(parts) if parts else "almost nothing"
 
 
 F["table_train"] = table(
     ["Plant, with the train", "Train<br>t/day", "LCOE", "vs no<br>train", "Tariff", "vs no<br>train",
      "Train price that leaves<br>the LCOE unchanged, USD/kg", f"LCOE if the train<br>pays {num(TB['work_price'], 2)}/kg",
-     "Other H2 sold, kt/yr<br>(no train)", "What the plant adds for the train"],
+     "Other H2 sold, kt/yr<br>(no train)", "How the plant is re-sized for the train"],
     [[esc(LABEL.get(t["base"], t["base"])), num(t["tpd"], 0), num(t["lcoe"]), signed(t["d_lcoe"], 2), num(t["tariff"]),
       signed(t["d_tariff"], 2), num(t["breakeven_lcoe"], 2), num(t["lcoe_work"]),
       f'{kt(t["sold_t"], 2)} ({kt(t["base_sold_t"], 2)})', tb_adds(t["d_design"])] for t in TB["train"]]
@@ -663,7 +676,16 @@ for k in ("tbc1", "tbc2", "tcav1", "tbh1"):
               f"{k}_lcoe": num(t["lcoe"]) if t else "n/a", f"{k}_tariff": num(t["tariff"]) if t else "n/a",
               f"{k}_sold": kt(t["sold_t"], 2) if t else "n/a", f"{k}_base_sold": kt(t["base_sold_t"], 2) if t else "n/a",
               f"{k}_diverted": n0(t["base_sold_t"] - t["sold_t"]) if t else "n/a",
-              f"{k}_new_t": n0(t["train_t"] - (t["base_sold_t"] - t["sold_t"])) if t else "n/a",
+              # the train's tonnes come from three places: sales given up, extra electrolysis, and hydrogen the
+              # turbine no longer burns (made = sold + train + burned closes in every plant)
+              f"{k}_new_t": n0(t["made_t"] - t["base_made_t"]) if t else "n/a",
+              f"{k}_unburned_t": n0(t["base_to_gt_t"] - t["to_gt_t"]) if t else "n/a",
+              f"{k}_train_t": n0(t["train_t"]) if t else "n/a",
+              # the LCOE break-even split: sales given up (at the sale price) and extra plant and operation
+              f"{k}_be_lost": num((t["base_sold_t"] - t["sold_t"]) * t["h2_price"] / t["train_t"], 2) if t else "n/a",
+              f"{k}_be_cost": num(t["breakeven_lcoe"] - (t["base_sold_t"] - t["sold_t"]) * t["h2_price"] / t["train_t"], 2) if t else "n/a",
+              f"{k}_prem": num(t["breakeven_lcoe"] - t["h2_price"], 2) if t else "n/a",
+              f"{k}_work_dt": signed(t["tariff_work"] - t["base_tariff"], 2) if t else "n/a",
               f"{k}_be_t": num(t["breakeven_tariff"], 2) if t and t.get("breakeven_tariff") is not None else "n/a",
               f"{k}_dcapex": n0(t["capex_m"] - t["base_capex_m"]) if t else "n/a"})
 for k in ("nbc", "ncav"):

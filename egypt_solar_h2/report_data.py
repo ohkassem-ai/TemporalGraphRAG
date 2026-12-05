@@ -1030,7 +1030,10 @@ def train_and_battery(cases: dict, R: dict) -> dict:
                                  base_spot_lcoe=rb["spot"]["lcoe"], sold_t=r["h2_sold_t"], base_sold_t=rb["h2_sold_t"],
                                  capex_m=r["capex_m"], base_capex_m=rb["capex_m"], d_design=dd,
                                  short_years=r["train_short_years"], years_short=r["years_short"], n_years=r["n_years"],
-                                 diesel_ml=r["diesel_ml"], base_diesel_ml=rb["diesel_ml"]))
+                                 diesel_ml=r["diesel_ml"], base_diesel_ml=rb["diesel_ml"],
+                                 # where the train's hydrogen comes from: taken from sales, made, or no longer burned
+                                 made_t=r["h2_made_t"], base_made_t=rb["h2_made_t"], to_gt_t=r["h2_to_gt_t"],
+                                 base_to_gt_t=rb["h2_to_gt_t"], h2_price=A.h2_price_per_kg))
     for k, b in NOBESS_BASE.items():
         if k not in R or b not in R:
             continue
