@@ -4,3 +4,17 @@ G_cavern_x80_robust                  ok=True max_rel_diff=0.0000
 G_diesel_x80_robust                  ok=True max_rel_diff=0.0000
 L_diesel_turbine_d100_robust         ok=True max_rel_diff=0.0000
 L_diesel_turbine_robust              ok=True max_rel_diff=0.0000
+L_diesel_two_turbines_robust         ok=True max_rel_diff=0.0000
+L_lean_300_robust                    ok=True max_rel_diff=0.0000
+L_lean_500_no_sales_robust           ok=True max_rel_diff=0.0000
+L_lean_500_robust                    ok=True max_rel_diff=0.0000
+L_lean_cavern_d100_robust            ok=True max_rel_diff=0.0000
+L_lean_cavern_no_sales_robust        ok=True max_rel_diff=0.0000
+L_lean_cavern_robust                 ok=True max_rel_diff=0.0000
+W_bb_cavern_no_sales_robust          ok=True max_rel_diff=0.0000
+W_bb_cavern_robust                   ok=True max_rel_diff=0.0000
+W_bb_cavern_w070_robust              ok=True max_rel_diff=0.0000
+W_bb_cavern_w078_robust              ok=True max_rel_diff=0.0000
+W_bb_cavern_w100_robust              ok=True max_rel_diff=0.0000
+W_bb_diesel_robust                   ok=True max_rel_diff=0.0000
+W_bb_diesel_w078_robust              ok=True max_rel_diff=0.0000
