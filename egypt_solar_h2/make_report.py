@@ -1788,11 +1788,17 @@ if WS and BBW in C and RGS in C:
       "the PV output without wind. At Ras Ghareb the wind's surplus comes in summer, on top of the solar surplus: the "
       "electrolyser is {rgs_ely_x} MW, the plant makes {rgs_h2_made_kt} kt a year and {rgs_re_curt_pct} of the PV and "
       "wind output is unused.")
-    P("bess_paragraph",
-      "The battery's best size falls when wind is added, but not to zero. Each curve below re-sizes the whole plant with "
-      "the battery fixed. Without a battery the plant has to carry every night on hydrogen at 25% round trip, and the "
-      "tariff rises steeply; past the optimum, extra battery costs more than the hydrogen it saves. The bottom is flat: "
-      "{bess_flat_text}")
+    if D.get("wind", {}).get("bess"):
+        P("bess_paragraph",
+          "The battery's best size falls when wind is added, but not to zero. Each curve below re-sizes the whole plant "
+          "with the battery fixed. Without a battery the plant has to carry every night on hydrogen at 25% round trip, and "
+          "the tariff rises steeply; past the optimum, extra battery costs more than the hydrogen it saves. The bottom is "
+          "flat: {bess_flat_text}")
+    else:   # the sweep did not finish: say only what the plants in the tables show
+        P("bess_paragraph",
+          "The battery's best size falls when wind is added, but not to zero: the optimiser chooses {bbw_bess_mwh} MWh for "
+          "the Benban hydrogen plant with wind against {cav_bess_mwh} MWh without it. A battery returns 86% of what it "
+          "stores against 25% for hydrogen burned in the turbine, so it still carries most nights.")
     P("ely_paragraph", "{ely_text}")
     P("salt_paragraph_1",
       "The Gulf of Suez rift holds thick Upper Miocene rock salt, the South Gharib and Zeit Formations, laid down as "
@@ -2418,8 +2424,23 @@ def results_md():
     open(os.path.join(HERE, "results", "RESULTS.md"), "w").write("\n".join(out))
 
 
+SWEEP_FIGS = {"fig-bess-sweep": "bess", "fig-bess-h2": "bess", "fig-wind-sweep": "wsweep", "fig-wind-h2": "wsweep",
+              "fig-ely-sweep": "ely", "fig-ely-h2": "ely", "fig-store-sweep": "store", "fig-contract-sweep": "contract"}
+
+
+def drop_empty_figures(body: str) -> str:
+    """Leave out a sweep chart whose sweep did not finish, rather than show an empty frame."""
+    for fid, key in SWEEP_FIGS.items():
+        if not D.get("wind", {}).get(key):
+            body, n = re.subn(r'\s*<figure class="chart" id="' + fid + r'">.*?</figure>', "", body, flags=re.S)
+            if n:
+                print("left out (no sweep):", fid)
+    return re.sub(r'\s*<div class="grid2">\s*</div>', "", body)
+
+
 def main():
     body = fill(open(os.path.join(SRC, "body.html")).read().replace("{{checks_html}}", F["checks_html"]))
+    body = drop_empty_figures(body)
     css = open(os.path.join(SRC, "style.css")).read()
     js = open(os.path.join(SRC, "charts.js")).read()
     page_js = open(os.path.join(SRC, "page.js")).read()

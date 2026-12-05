@@ -381,48 +381,12 @@ footer { color: var(--ink-2); font-size: 0.86rem; max-width: 46rem; display: fle
     <p></p>
     <p>So the best mix for the hydrogen plant is Benban PV with Benban wind, at USD 0.074 per kWh, but it rests on night wind at Benban that nobody has measured. On resources that have been measured the best is Benban PV with no wind, at USD 0.080. A year of mast or lidar measurement at Benban would settle which; until then wind there is an option to test, not a basis for the tariff.</p>
   </div>
-  <div class="grid2">
-    <figure class="chart" id="fig-wind-sweep">
-      <figcaption><h3>LCOE against the size of the wind farm</h3><p class="sub">LCOE, USD per MWh in 2026 prices, with the wind farm's size fixed and everything else re-sized. Design-year operation on each plant's sizing years; the marked point is the optimiser's own choice.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
-    <figure class="chart" id="fig-wind-h2">
-      <figcaption><h3>More wind makes more hydrogen</h3><p class="sub">Tonnes of hydrogen made a year at each fixed wind farm size, same plants.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
-  </div>
   <div class="prose">
     <h3 id="battery-size">The battery size</h3>
-    <p>The battery's best size falls when wind is added, but not to zero. Each curve below re-sizes the whole plant with the battery fixed. Without a battery the plant has to carry every night on hydrogen at 25% round trip, and the tariff rises steeply; past the optimum, extra battery costs more than the hydrogen it saves. The bottom is flat: the battery-size sweep had not been run when this page was built.</p>
-  </div>
-  <div class="grid2">
-    <figure class="chart" id="fig-bess-sweep">
-      <figcaption><h3>Battery size</h3><p class="sub">Tariff for a 14% equity return, USD per MWh in 2026 prices, with the battery's energy fixed and everything else re-sized. Design-year operation on each plant's sizing years; the marked optimum is the plant in the table.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
-    <figure class="chart" id="fig-bess-h2">
-      <figcaption><h3>Battery size</h3><p class="sub">Tonnes of hydrogen made a year at each fixed battery size, same plants.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
+    <p>The battery's best size falls when wind is added, but not to zero: the optimiser chooses 1,039 MWh for the Benban hydrogen plant with wind against 1,532 MWh without it. A battery returns 86% of what it stores against 25% for hydrogen burned in the turbine, so it still carries most nights.</p>
   </div>
   <div class="prose">
     <p></p>
-  </div>
-  <div class="grid2">
-    <figure class="chart" id="fig-ely-sweep">
-      <figcaption><h3>Tariff against the electrolyser's size</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the electrolyser's size fixed and everything else re-sized. The table gives the hydrogen made.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
-    <figure class="chart" id="fig-ely-h2">
-      <figcaption><h3>More electrolyser, more hydrogen</h3><p class="sub">Tonnes of hydrogen made a year at each fixed electrolyser size, same plants.</p></figcaption>
-      <div class="legend"></div><div class="plot"></div>
-      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-    </figure>
   </div>
   <div class="prose">
     <h3 id="salt">The salt cavern</h3>
@@ -434,11 +398,6 @@ footer { color: var(--ink-2); font-size: 0.86rem; max-width: 46rem; display: fle
   </div>
   <div class="tablecard"><h3>The plant with its hydrogen sold under a daily contract</h3><div class="tablewrap"><table class="wide"><thead><tr><th>Plant</th><th class="num">Wind<br>MW</th><th class="num">PV<br>MWac</th><th class="num">Battery<br>MWh</th><th class="num">Electro-<br>lyser, MW</th><th class="num">Hydrogen<br>store, t</th><th class="num">Contract<br>t/day</th><th class="num">H2 made<br>kt/yr</th><th class="num">H2 sold<br>kt/yr</th><th class="num">H2 burned<br>kt/yr</th><th class="num">Turbine<br>h/yr</th><th class="num">Capex<br>USD m</th><th class="num">Tariff for 14%<br>equity IRR, USD/kWh</th><th class="num">Against selling<br>as made, USD/MWh</th></tr></thead><tbody><tr><th scope="row">Same, contract fixed at 5 t a day</th><td class="num">30</td><td class="num">417</td><td class="num">1,435</td><td class="num">23</td><td class="num">1,137</td><td class="num key">5.0</td><td class="num">2.4</td><td class="num">1.8</td><td class="num">0.62</td><td class="num">180</td><td class="num">643</td><td class="num key">0.098</td><td class="num">+4.0</td></tr><tr><th scope="row">Benban, wind + PV, rock cavern (100 USD/kg): contract chosen</th><td class="num">53</td><td class="num">366</td><td class="num">1,301</td><td class="num">6</td><td class="num">299</td><td class="num key">0.0</td><td class="num">0.2</td><td class="num">0.0</td><td class="num">0.21</td><td class="num">65</td><td class="num">586</td><td class="num key">0.093</td><td class="num">+6.5</td></tr></tbody></table></div>
     <p class="meta">The contract is the tonnage delivered every day of every weather year, sized by the optimiser with the rest of the plant; a day's flow within the day is free. Each plant holds 100 MW in every hour and the contract on every day of 2005 to 2023, each year run on its own, and is costed on 19-year average operation. The last column compares the tariff with the same plant selling hydrogen as it is made.</p></div>
-  <figure class="chart" id="fig-contract-sweep">
-    <figcaption><h3>A level daily contract costs more the larger it is</h3><p class="sub">Tariff for a 14% equity return, USD per MWh in 2026 prices, with the daily contract fixed and everything else re-sized. Design-year operation on each plant's sizing years. The table gives the hydrogen made.</p></figcaption>
-    <div class="legend"></div><div class="plot"></div>
-    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-  </figure>
   <div class="prose">
     <p>What the plant does with hydrogen it cannot sell on the day is the point the contract turns on. It keeps what the store can hold, makes less of it, or burns it in the LM6000 in place of battery output; burning it returns only a quarter of the energy that made it, so the optimiser sizes the store and electrolyser so that little is burned for that reason. Without a buyer for surplus at the gate, all three plants above sit between their no-sales and sold-as-made designs.</p>
   </div>
@@ -458,11 +417,6 @@ footer { color: var(--ink-2); font-size: 0.86rem; max-width: 46rem; display: fle
       <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
     </figure>
   </div>
-  <figure class="chart" id="fig-store-sweep">
-    <figcaption><h3>Tariff against the size of the salt cavern</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the salt cavern's usable size fixed and everything else re-sized, at USD 30 per usable kg.</p></figcaption>
-    <div class="legend"></div><div class="plot"></div>
-    <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
-  </figure>
   <div class="prose">
     <p></p>
   </div>
