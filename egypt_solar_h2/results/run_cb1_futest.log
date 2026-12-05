@@ -1,0 +1,10 @@
+U_diesel_gx_robust: status Optimal obj 59.87/MWh polished True
+  design PV 364 wind 0 bess 213 MW/1343 MWh ely 0.0 store 290 t export 103 MW
+  curtailed 0.0 MWh of 1178 GWh; hours with charge+discharge 0
+  export 245 GWh; electrolyser 0 GWh; battery charge 536 GWh
+  re-dispatch 2010: status Optimal unserved 0.0 MWh curtailed 0 MWh of 1191 GWh
+U_diesel_h2_robust: status Optimal obj 90.71/MWh polished True
+  design PV 364 wind 0 bess 211 MW/1835 MWh ely 50.7 store 246 t export 0 MW
+  curtailed 0.0 MWh of 1178 GWh; hours with charge+discharge 0
+  export 0 GWh; electrolyser 212 GWh; battery charge 641 GWh
+  re-dispatch 2010: status Optimal unserved 0.0 MWh curtailed 5 MWh of 1191 GWh
