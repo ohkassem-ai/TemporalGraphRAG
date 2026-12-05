@@ -134,5 +134,73 @@
     "now": 103740.66928325128
    }
   }
+ },
+ "L_diesel_turbine_d100_robust": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 4.165989182348262e-07,
+    "now": 4.165989182348262e-07
+   },
+   "gt_mwh": {
+    "stored": 14445.142967329928,
+    "now": 14445.142967329928
+   },
+   "fuel_bought_t": {
+    "stored": 1155.727010087406,
+    "now": 1155.727010087406
+   },
+   "h2_prod_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_sold_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_to_gt_t": {
+    "stored": 1155.727010087403,
+    "now": 1155.727010087403
+   },
+   "pv_curtailed_mwh": {
+    "stored": 261795.607095476,
+    "now": 261795.607095476
+   }
+  }
+ },
+ "L_diesel_turbine_robust": {
+  "ok": true,
+  "max_rel_diff": 0.0,
+  "fields": {
+   "unserved_mwh": {
+    "stored": 1.3078780092631045e-06,
+    "now": 1.3078780092631045e-06
+   },
+   "gt_mwh": {
+    "stored": 18748.44846342388,
+    "now": 18748.44846342388
+   },
+   "fuel_bought_t": {
+    "stored": 1500.0258796618766,
+    "now": 1500.0258796618766
+   },
+   "h2_prod_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_sold_t": {
+    "stored": 0.0,
+    "now": 0.0
+   },
+   "h2_to_gt_t": {
+    "stored": 1500.0258796618766,
+    "now": 1500.0258796618766
+   },
+   "pv_curtailed_mwh": {
+    "stored": 236542.40202527167,
+    "now": 236542.40202527167
+   }
+  }
  }
 }
