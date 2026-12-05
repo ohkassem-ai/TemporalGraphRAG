@@ -266,7 +266,8 @@ P = dict(
     bbd="W_bb_diesel_w078_robust", bbc="W_bb_cavern_w078_robust", bbd70="W_bb_diesel_w070_robust",
     bbc70="W_bb_cavern_w070_robust", bbd89="W_bb_diesel_robust", bbc89="W_bb_cavern_robust",
     bbc100="W_bb_cavern_w100_robust", bbc_era5="W_bb_cavern_era5_robust",
-    bba="W_bb_h2asmade_w078_robust", bba20="W_bb_h2asmade_e20_w078_robust",
+    bba="W_bb_h2asmade_w078_robust", bba20="W_bb_h2asmade_e20_w078_robust", bbhyb="W_bb_hybrid_cap320_w078_robust",
+    rga="W_rg_h2asmade_robust", rga20="W_rg_h2asmade_e20_robust", rghyb="W_rg_hybrid_cap320_robust",
     spd="W_split_diesel_robust", spc="W_split_cavern_robust", spa="W_split_h2asmade_robust",
     sphyb="W_split_hybrid_cap320_robust",
     rgd="W_rg_diesel_robust", rgs="W_rg_salt_100_robust", rgs60="W_rg_salt_60_robust", rgs30="W_rg_salt_robust",
@@ -291,7 +292,7 @@ TWINS = dict(cav="cav_ns", pipe="pipe_ns", bbc="bbc_ns", bbc89="bbc89_ns", spc="
 # the diesel-backed plant on the same site and resource, for each plant
 SITE_DIESEL = dict(asm="dsl", asm20="dsl", asm20_e535="dsl", hyb="dsl", hyb130="dsl", hybp="dsl", cav="dsl", pipe="dsl",
                    s300="dsl", tube="dsl", cav_e535="dsl", cav_s200="dsl", bbc="bbd", bbc89="bbd89", bbc70="bbd70",
-                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
+                   spc="spd", spa="spd", sphyb="spd", bba="bbd", bba20="bbd", bbhyb="bbd", rga="rgd", rga20="rgd", rghyb="rgd", rgs="rgd", rgs60="rgd", rgs30="rgd", asm_d100="dsl_d100",
                    cav_d100="dsl_d100", hyb_d100="dsl_d100")
 # re-sized at the late-2026 diesel price (1.00 USD/L, hydrogen 3.34 USD/kg)
 RESIZED_D100 = dict(dsl="dsl_d100", cav="cav_d100", asm="asm_d100", hyb="hyb_d100", spc="spc_d100", bbc="bbc_d100")
