@@ -163,6 +163,7 @@ class Tech:
     fuel_buy_max_t_per_yr: float | None = None  # most fuel bought in each weather year, t of hydrogen-equivalent
     h2_sell_as_made: bool = False      # hydrogen made is sold in the same hour: never stored or burned
     no_curtail: bool = False           # every MWh of PV and wind available is used (see params.Assumptions.no_curtail)
+    h2_firm_tpd: float = 0.0           # firm hydrogen offtake every day, t/day (a freight train); 0 = none
 
 
 @dataclass
@@ -174,6 +175,7 @@ class Costs:
     ely_vom: float = 0.0                           # $/MWh of electrolyser input (stack wear, water)
     bess_vom: float = 0.0                          # $/MWh discharged
     h2_price_per_t: float = 0.0                    # $/tonne sold
+    h2_firm_price_per_t: float = 0.0               # $/tonne delivered to the firm daily offtake
     export_price: float = 0.0                      # $/MWh sold to the grid above the firm load (peak window only)
     wind_vom: float = 0.0                          # $/MWh of wind used (grid charge when the wind farm is elsewhere)
     fuel_buy_per_t: float | None = None            # $/tonne of hydrogen-equivalent liquid fuel bought for a dual-fuel
@@ -275,6 +277,11 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     hs = lp.var("hs", T)
     gt = lp.var("gt", T, cost=sc * costs.gt_vom)
     hx = lp.var("hx", T, cost=-sc * costs.h2_price_per_t)
+    firm_h2 = tech.h2_firm_tpd > 0.0
+    if firm_h2 and T % 24:
+        raise ValueError("a firm daily hydrogen offtake needs whole days in the horizon")
+    hf = lp.var("hf", T, cost=-sc * costs.h2_firm_price_per_t) if firm_h2 else None   # to the train, hourly
+    hf_out = [(hf, 1.0)] if firm_h2 else []
     buy = costs.fuel_buy_per_t is not None
     # bought fuel goes into the tank at no more than the delivery rate, so long turbine runs draw the tank down
     hb_max = (np.inf if tech.fuel_buy_max_t_per_h is None else tech.fuel_buy_max_t_per_h) if buy else 0.0
@@ -307,14 +314,14 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         # (bought fuel in; turbine on diesel out); gd is the turbine's output on diesel
         ds = lp.var("ds", T)
         gd = lp.var("gd", T)
-        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (gt, f_gt), (gd, -f_gt), (hx, 1.0)], 0.0, 0.0, T)
+        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (gt, f_gt), (gd, -f_gt), (hx, 1.0)] + hf_out, 0.0, 0.0, T)
         lp.rows([(ds[nxt], 1.0), (ds, -1.0), (hb, -1.0), (gd, f_gt)], 0.0, 0.0, T)
         lp.rows([(gd, 1.0), (gt, -1.0)], -np.inf, 0.0, T)
         lp.rows([(ds, 1.0), (cap["fuel_tank_t"], -1.0)], -np.inf, 0.0, T)
     else:
         # one fuel inventory in tonnes of hydrogen-equivalent: electrolysis and (if allowed) bought fuel in, turbine
         # and sales out
-        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (hb, -1.0), (gt, f_gt), (hx, 1.0)], 0.0, 0.0, T)
+        lp.rows([(hs[nxt], 1.0), (hs, -1.0), (el, -k_h2), (hb, -1.0), (gt, f_gt), (hx, 1.0)] + hf_out, 0.0, 0.0, T)
     if tech.h2_sell_as_made:
         lp.rows([(hx, 1.0), (el, -k_h2)], 0.0, 0.0, T)
     # --- capacity limits ---------------------------------------------------------------------------
@@ -367,6 +374,14 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
         # (1 - b) x contract <= sales + shortfall,  sales <= (1 + b) x contract
         lp.rows(day + [(hsh, 1.0), (cap["h2_sale_tpd"], -(1.0 - b))], 0.0, np.inf, nd)
         lp.rows(day + [(cap["h2_sale_tpd"], -(1.0 + b))], -np.inf, 0.0, nd)
+    hfs = None
+    if firm_h2:
+        # the train's tonnes every day: met in full when sizing; in a re-dispatch a missed tonne costs ten times the
+        # sale price (far below unserved power, so the firm 100 MW still comes first)
+        nd = T // 24
+        pen_f = 10.0 * max(costs.h2_firm_price_per_t, costs.h2_price_per_t, 1.0)
+        hfs = lp.var("hfs", nd, 0.0, np.inf if rel else 0.0, cost=w[::24] * pen_f)
+        lp.rows([(hf[k::24], 1.0) for k in range(24)] + [(hfs, 1.0)], tech.h2_firm_tpd, tech.h2_firm_tpd, nd)
 
     so = dict(solver_opts or {})
     if rel:
@@ -389,7 +404,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
                   qf=g(qf), qf_avail=design.csp_field_mwt * prof.csp_q,
                   qpb=g(qpb), csp_e=g(qpb) * prof.pb_eff, tes=g(tes), qh=g(qh), bc=g(bc), bd=g(bd), be=g(be),
                   el=g(el), hs=g(hs), gt=g(gt), hx=g(hx), hb=g(hb), ue=g(ue), load=prof.load,
-                  h2_short=np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero,
+                  h2_short=(np.repeat(g(hsh) / 24.0, 24) if hsh is not None else zero)
+                  + (np.repeat(g(hfs) / 24.0, 24) if hfs is not None else zero),
+                  hf=g(hf) if firm_h2 else zero,
                   gx=g(gx) if has_export else zero,
                   gd=g(gd) if sep else zero, ds=g(ds) if sep else zero)
     per_year = [annual_summary(design, {k: v[a:a + 8760] for k, v in hourly.items()}, tech)
@@ -428,6 +445,7 @@ def annual_summary(design: Design, h: dict, tech: Tech) -> dict:
         h2_short_t=s(h["h2_short"]) if "h2_short" in h else 0.0,
         h2_short_days=float(np.sum(h["h2_short"][::24] * 24.0 > 0.01)) * scale if "h2_short" in h else 0.0,
         export_mwh=s(h["gx"]) if "gx" in h else 0.0,
+        h2_train_t=s(h["hf"]) if "hf" in h else 0.0,
     )
     out["pv_curtailed_mwh"] = out["pv_avail_mwh"] - out["pv_used_mwh"]
     out["wind_curtailed_mwh"] = out["wind_avail_mwh"] - out["wind_used_mwh"]

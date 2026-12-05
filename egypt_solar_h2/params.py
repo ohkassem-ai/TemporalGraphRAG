@@ -275,6 +275,11 @@ class Assumptions:
     h2_sale_daily: bool = False          # sell under a daily contract: the same tonnage every day (sized by the optimiser)
     h2_sale_band: float = 0.0            # a day's sales may range within +/- this share of the contract
     h2_sale_flat: bool = False
+    # a separate, firm use: hydrogen delivered to a freight train every day, at the plant gate. Sizing meets it in full
+    # on every day of every sizing year; a re-dispatch that misses part of a day counts the shortfall like a missed
+    # contract day (the robust sizing then adds that year). The plant's other sales stay as they are.
+    h2_train_tpd: float = 0.0            # tonnes of hydrogen a day (0 = no train)
+    h2_train_price_per_kg: float | None = None   # what the train pays; None = diesel energy parity, like other sales
     ely_pv_only: bool = False            # electrolyser fed by concurrent PV surplus only: no forecast needed to operate
     # "existing LCOE" ladder for firm power in Egypt, USD/MWh (see README.md; estimates, not quoted tariffs). Every
     # comparison, IRR and sale is priced at what the state pays for imported fuel, before any subsidy it then gives
@@ -320,6 +325,11 @@ class Assumptions:
     def h2_price_per_kg(self) -> float:
         """Diesel-energy-parity hydrogen price (LHV basis)."""
         return self.diesel_price_per_l * H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L
+
+    @property
+    def h2_train_price(self) -> float:
+        """Plant-gate price of the train's hydrogen, USD/kg."""
+        return self.h2_price_per_kg if self.h2_train_price_per_kg is None else self.h2_train_price_per_kg
 
     @property
     def gt_kg_h2_per_mwh(self) -> float:

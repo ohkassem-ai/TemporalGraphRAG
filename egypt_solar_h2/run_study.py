@@ -336,6 +336,23 @@ def cases() -> dict:
     c["W_split_h2asmade_e20_robust"] = dict(arch=ARCH_PBH, over={**ASM, **SPLIT}, fixed=dict(ely_mw=20.0), **M6, **R)
     c["W_rg_salt_100_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, **RG, **SALT, "h2_store_per_kg": 100.0,
                                                                    "h2_sale_cap_t": 0.0}, **M6, **R)
+    # ---- a freight train fed with hydrogen every day, beside the plant's other sales ------------------------------
+    # One daily freight round trip of about 400 km with some 1,500 t of freight burns roughly 2,900 L of diesel
+    # (0.0049 L per net t-km, the US Class I average); a fuel-cell locomotive turns hydrogen into work about 1.3 times
+    # as efficiently as a diesel-electric one, so it needs about 0.7 t of hydrogen a day; 1 t/day is the central case
+    # (two trains, or a heavier service: 2 t/day). Delivered at the plant gate; a 350 bar refuelling station is the
+    # railway's cost. The train pays diesel energy parity, like every other sale (re-priced at work parity later).
+    TRAIN = lambda t: {"h2_train_tpd": t}
+    c["T_bb_cavern_train1_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB78, **TRAIN(1.0)}, hourly=True, **M6, **R)
+    c["T_bb_cavern_train2_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB78, **TRAIN(2.0)}, **M6, **R)
+    c["T_cavern_train1_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **TRAIN(1.0)}, **M6, **R)
+    c["T_bb_hybrid_train1_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **BB78, **TRAIN(1.0)}, **M6, **R)
+    # ---- the all-hydrogen plant with no battery: every night hour from the turbines (three LM6000 carry 100 MW in
+    # the hottest hour; one with the battery is the base) ---------------------------------------------------------
+    NOB = dict(bess_mw=0.0, bess_mwh=0.0)
+    c["N_bb_cavern_nobess_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB78, "gt_units": 3}, fixed=NOB, hourly=True,
+                                          **M6, **R)
+    c["N_cavern_nobess_robust"] = dict(arch=ARCH_PBH, over={**CAV1, "gt_units": 3}, fixed=NOB, **M6, **R)
     # priority 4, if cores are free
     c["W_split_hybrid_cap320_robust"] = dict(arch=ARCH_PBH, over={**HYBRID, **SPLIT}, hourly=True, **M6, **R)
     c["W_bb_cavern_era5_robust"] = dict(arch=ARCH_PBH, over={**CAV1, **BB, "wind_source": "era5"}, **M6, **R)

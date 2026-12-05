@@ -309,6 +309,7 @@ def variable_costs(A: Assumptions) -> dict:
     water = A.water_cost_per_kg_h2 * 1000.0 / A.ely_kwh_per_kg
     buy = None if A.gt_fuel_buy_diesel_per_l is None else A.gt_fuel_buy_diesel_per_l * H2_LHV_KWH_PER_KG / DIESEL_LHV_KWH_PER_L * 1000.0
     return dict(gt=A.gt_vom_per_mwh, pb=A.csp_vom_per_mwh, ely=stack + water, h2_price_per_t=A.h2_price_per_kg * 1000.0,
+                h2_train_price_per_t=A.h2_train_price * 1000.0,
                 wind=A.wind_grid_charge_per_mwh,
                 fuel_buy_per_t=buy)        # bought diesel, per tonne of hydrogen with the same energy
 
@@ -327,6 +328,7 @@ def lp_inputs(A: Assumptions):
     costs = O.Costs(cap=cap, gt_vom=vc["gt"] * lev, pb_vom=vc["pb"] * lev, ely_vom=vc["ely"] * lev,
                     export_price=A.export_price_lp * x_net, wind_vom=vc["wind"] * lev,
                     h2_price_per_t=vc["h2_price_per_t"] * lev_h2 * (1.0 - fin.revenue_shares()[1]),
+                    h2_firm_price_per_t=vc["h2_train_price_per_t"] * lev_h2 * (1.0 - fin.revenue_shares()[1]),
                     fuel_buy_per_t=None if vc["fuel_buy_per_t"] is None else vc["fuel_buy_per_t"] * lev)
     eta = math.sqrt(A.bess_rte)
     tech = O.Tech(ely_kwh_per_kg=A.ely_kwh_per_kg / (1.0 - A.h2_loss_frac), h2_comp_kwh_per_kg=A.h2_comp_kwh_per_kg,
@@ -335,7 +337,7 @@ def lp_inputs(A: Assumptions):
                   bess_min_hours=A.bess_min_hours, bess_max_hours=A.bess_max_hours, heater_eff=A.heater_eff,
                   pb_gross_eff_design=A.csp_pb_gross_eff, h2_reserve_hours=A.h2_reserve_hours,
                   ely_pv_only=A.ely_pv_only, bess_avail=A.bess_availability, ely_avail=A.ely_availability,
-                  site_aux_mw_per_mw_load=A.site_aux_frac,
+                  site_aux_mw_per_mw_load=A.site_aux_frac, h2_firm_tpd=A.h2_train_tpd,
                   fuel_tank_separate=A.fuel_tank_separate, h2_sell_as_made=A.h2_sell_as_made, no_curtail=A.no_curtail,
                   fuel_buy_max_t_per_yr=A.gt_fuel_buy_max_t_per_yr,
                   fuel_buy_max_t_per_h=None if A.gt_fuel_delivery_m3_per_day is None else
@@ -512,12 +514,16 @@ def streams(A: Assumptions, d: O.Design, ops: dict) -> F.Streams:
     var += vc["wind"] * ops.get("wind_used_mwh", 0.0)
     firm = ops["load_mwh"] - ops["unserved_mwh"]
     xm = ops.get("export_mwh", 0.0) if dd.get("grid_x_mw", 0.0) > 0.0 else 0.0
+    # hydrogen revenue: sales as available plus the train's daily tonnes, each at its own price (one blended price)
+    h2s, h2tr = ops["h2_sold_t"], ops.get("h2_train_t", 0.0)
+    h2_t = h2s + h2tr
+    h2_p = (vc["h2_price_per_t"] * h2s + vc["h2_train_price_per_t"] * h2tr) / h2_t if h2tr > 0.0 else vc["h2_price_per_t"]
     if A.export_price_per_mwh is None:
         # exports are paid the plant's own tariff: one price for every MWh, so the LCOE is over all of them
         return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital, lumpy=lumpy,
-                         energy_mwh=firm + xm, h2_t=ops["h2_sold_t"], h2_price=vc["h2_price_per_t"])
+                         energy_mwh=firm + xm, h2_t=h2_t, h2_price=h2_p)
     return F.Streams(capex=capex, fixed_opex=fom, var_opex=var, sustaining=sus, capital=capital, lumpy=lumpy, energy_mwh=firm,
-                     h2_t=ops["h2_sold_t"], h2_price=vc["h2_price_per_t"], export_mwh=xm, export_price=A.export_price_per_mwh)
+                     h2_t=h2_t, h2_price=h2_p, export_mwh=xm, export_price=A.export_price_per_mwh)
 
 
 def financials(A: Assumptions, d: O.Design, ops: dict, tariffs: dict | None = None) -> dict:
