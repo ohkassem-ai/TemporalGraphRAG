@@ -1,0 +1,193 @@
+{
+ "case": "F_recommended",
+ "design_sig": "9236d76a960f",
+ "windows": 18,
+ "windows_short": 0,
+ "hours_short": 0.0,
+ "unserved_mwh": 9.463329587090487e-05,
+ "min_served": 0.9999999999799729,
+ "gt_hours_mean": 3.611111111111111,
+ "h2_sold_t_mean": 9110.53575745174,
+ "rows": [
+  {
+   "case": "F_recommended",
+   "start_year": 2005,
+   "status": "Optimal",
+   "unserved_mwh": 7.432376661416261e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999915156,
+   "gt_hours": 0.0,
+   "h2_sold_t": 8995.228426996946
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2006,
+   "status": "Optimal",
+   "unserved_mwh": 2.323844501832518e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999997348,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9230.618595660293
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2007,
+   "status": "Optimal",
+   "unserved_mwh": 1.9882358991415042e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999977304,
+   "gt_hours": 8.0,
+   "h2_sold_t": 9125.87501593663
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2008,
+   "status": "Optimal",
+   "unserved_mwh": 1.0043929286385624e-05,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999885343,
+   "gt_hours": 19.0,
+   "h2_sold_t": 8982.815389993939
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2009,
+   "status": "Optimal",
+   "unserved_mwh": 1.093209388755219e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999998752,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9205.856263168951
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2010,
+   "status": "Optimal",
+   "unserved_mwh": 2.2784526048863486e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999997399,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9191.758413147996
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2011,
+   "status": "Optimal",
+   "unserved_mwh": 3.6872118581508253e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999957908,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9240.387762844404
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2012,
+   "status": "Optimal",
+   "unserved_mwh": 1.2010221601843399e-05,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999862897,
+   "gt_hours": 8.0,
+   "h2_sold_t": 9023.615206875184
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2013,
+   "status": "Optimal",
+   "unserved_mwh": 2.496804038112437e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999971497,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9152.923598231111
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2014,
+   "status": "Optimal",
+   "unserved_mwh": 1.8511302172341552e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999978868,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9140.155847955915
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2015,
+   "status": "Optimal",
+   "unserved_mwh": 1.0217831007447573e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999998833,
+   "gt_hours": 4.0,
+   "h2_sold_t": 9010.450328005953
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2016,
+   "status": "Optimal",
+   "unserved_mwh": 1.4321061290883814e-05,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999836517,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9129.989752626587
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2017,
+   "status": "Optimal",
+   "unserved_mwh": 1.4010731919461691e-08,
+   "hours_short": 0.0,
+   "served_frac": 0.999999999999984,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9082.145912275082
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2018,
+   "status": "Optimal",
+   "unserved_mwh": 3.7327376671070737e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999957389,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9032.837232234484
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2019,
+   "status": "Optimal",
+   "unserved_mwh": 5.484885674037447e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999937387,
+   "gt_hours": 19.0,
+   "h2_sold_t": 9066.514171594688
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2020,
+   "status": "Optimal",
+   "unserved_mwh": 9.005258079539876e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.999999999998972,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9184.306073771852
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2021,
+   "status": "Optimal",
+   "unserved_mwh": 1.7543683256960624e-05,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999799729,
+   "gt_hours": 7.0,
+   "h2_sold_t": 9063.436313524602
+  },
+  {
+   "case": "F_recommended",
+   "start_year": 2022,
+   "status": "Optimal",
+   "unserved_mwh": 1.2454752920136373e-05,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999857823,
+   "gt_hours": 0.0,
+   "h2_sold_t": 9130.729329286687
+  }
+ ]
+}

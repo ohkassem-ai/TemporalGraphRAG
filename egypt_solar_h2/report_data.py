@@ -22,7 +22,7 @@ CASES = os.path.join(HERE, "results", "cases")
 OPS_KEYS = None
 
 
-def _round(o, nd=4):
+def _round(o, nd=6):
     if isinstance(o, dict):
         return {k: _round(v, nd) for k, v in o.items()}
     if isinstance(o, np.ndarray):
@@ -175,7 +175,19 @@ def main():
                                          d, ops)["tariff"]
         # part load and starts on liquid fuel: 5 % more fuel than the flat heat rate
         row["fuel_plus5"] = fin_summary(A, d, dict(ops, fuel_bought_t=ops.get("fuel_bought_t", 0.0) * 1.05))["tariff"]
+        # the sensitivity ranges of the report's tornado chart, applied to this plant without re-sizing it
+        sens = RS.cases()
+        for k in ("S_bess_low", "S_bess_high", "S_pv_low", "S_pv_high", "S_equity_11", "S_equity_17", "S_debt_6", "S_debt_9"):
+            over = {kk: vv for kk, vv in sens[k]["over"].items() if kk not in RS.REC}
+            row[k] = fin_summary(A.with_(**over), d, ops)["tariff"]
         S["diesel_fixed"][name] = row
+    # a second LM6000 held purely as a spare: the one-turbine plant's PV, battery, tank and operation, two units paid for
+    if "L_diesel_turbine_robust" in cases and "L_diesel_two_turbines_robust" in cases:
+        name = "L_diesel_turbine_robust"
+        d = dict(cases[name]["design"], gt_mw_iso=2.0 * cases[name]["design"]["gt_mw_iso"])
+        ops = S["validation"].get(f"{name}|pvgis", {}).get("mean_ops") or cases[name]["ops"]
+        f = fin_summary(assumptions("L_diesel_two_turbines_robust"), d, ops)
+        S["diesel_fixed"][name]["spare_unit"] = dict(tariff=f["tariff"], tariff_flat=f["tariff_flat"], capex_total=f["capex_total"])
 
     # ---- hourly dispatch windows: the diesel-backed plant if its hourly file exists, else the hydrogen plant ----
     for shown in ("L_diesel_turbine_robust", "F_recommended"):
@@ -233,6 +245,11 @@ def main():
                 sp = hh["pv_avail"].astype(float) - hh["pv"].astype(float)
                 cap = {X: float(np.minimum(sp, X).sum()) for X in sizes}
                 tot, basis = float(sp.sum()), "2009 weather"
+            hpz = os.path.join(CASES, "L_diesel_turbine_robust_hourly.npz")
+            if os.path.exists(hpz) and "surplus_cap_mwh" in rows[0]:
+                hh = np.load(hpz)
+                sp = hh["pv_avail"].astype(float) - hh["pv"].astype(float)
+                S["turbine_months"]["surplus_hours"] = float((sp > 0.01).sum() * (cap[5] / 5.0) / (np.minimum(sp, 5.0).sum() / 5.0))
             ely_cost = M.lp_inputs(A0)[1].cap["ely_mw"]
             S["turbine_months"]["capture"] = dict(basis=basis, ely_annual_per_mw=ely_cost, kwh_per_kg=kwh_kg, rows=[
                 dict(mw=X, share=cap[X] / tot, flh=cap[X] / X,
@@ -252,6 +269,8 @@ def main():
         h2_per_l_diesel=a.h2_price_per_kg / a.diesel_price_per_l,
         unit_costs={k: dict(capex=v["capex"], fom=v["fom"]) for k, v in M.component_costs(a).items()},
         lp_annual_cost={k: v for k, v in M.lp_inputs(a)[1].cap.items()},
+        ely_vom_per_mwh=M.variable_costs(a)["ely"], csp_pb_gross_eff=a.csp_pb_gross_eff,
+        h2_loss_frac=a.h2_loss_frac, h2_comp_kwh_per_kg=a.h2_comp_kwh_per_kg,
     )
     json.dump(_round(S), open(os.path.join(HERE, "results", "summary.json"), "w"), indent=1)
     print("cases:", len(S["cases"]), " validation sets:", {k: v["n_years"] for k, v in S["validation"].items()})

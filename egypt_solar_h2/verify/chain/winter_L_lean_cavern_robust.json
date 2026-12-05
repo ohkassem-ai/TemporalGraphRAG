@@ -1,0 +1,193 @@
+{
+ "case": "L_lean_cavern_robust",
+ "design_sig": "ce74e83f8063",
+ "windows": 18,
+ "windows_short": 0,
+ "hours_short": 0.0,
+ "unserved_mwh": 1.1529298556183064e-05,
+ "min_served": 0.9999999999975377,
+ "gt_hours_mean": 70.88888888888889,
+ "h2_sold_t_mean": 2278.007961672302,
+ "rows": [
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2005,
+   "status": "Optimal",
+   "unserved_mwh": 5.939052660665279e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.999999999999322,
+   "gt_hours": 132.0,
+   "h2_sold_t": 1921.6104144770181
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2006,
+   "status": "Optimal",
+   "unserved_mwh": 2.156927117477347e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999975377,
+   "gt_hours": 8.0,
+   "h2_sold_t": 2598.7116548096956
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2007,
+   "status": "Optimal",
+   "unserved_mwh": 1.7144540567963163e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999998043,
+   "gt_hours": 87.0,
+   "h2_sold_t": 2241.179316457996
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2008,
+   "status": "Optimal",
+   "unserved_mwh": 4.1630411184777174e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999995247,
+   "gt_hours": 101.0,
+   "h2_sold_t": 2079.7692186860154
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2009,
+   "status": "Optimal",
+   "unserved_mwh": 1.0034105921545023e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999988546,
+   "gt_hours": 19.0,
+   "h2_sold_t": 2534.40395832234
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2010,
+   "status": "Optimal",
+   "unserved_mwh": 7.023933966295345e-08,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999999198,
+   "gt_hours": 24.0,
+   "h2_sold_t": 2506.418778494086
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2011,
+   "status": "Optimal",
+   "unserved_mwh": 1.2518949850762359e-08,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999999857,
+   "gt_hours": 17.0,
+   "h2_sold_t": 2573.298311826455
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2012,
+   "status": "Optimal",
+   "unserved_mwh": 7.169301396245956e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999991815,
+   "gt_hours": 127.0,
+   "h2_sold_t": 2051.742956851003
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2013,
+   "status": "Optimal",
+   "unserved_mwh": 2.0981166952724624e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999997605,
+   "gt_hours": 36.0,
+   "h2_sold_t": 2393.8968808977006
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2014,
+   "status": "Optimal",
+   "unserved_mwh": 9.329972965847065e-08,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999998935,
+   "gt_hours": 39.0,
+   "h2_sold_t": 2376.297289913933
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2015,
+   "status": "Optimal",
+   "unserved_mwh": 1.9386770169655814e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999977869,
+   "gt_hours": 113.0,
+   "h2_sold_t": 2116.7309936388087
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2016,
+   "status": "Optimal",
+   "unserved_mwh": 2.888254700833647e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999996703,
+   "gt_hours": 33.0,
+   "h2_sold_t": 2400.872447476703
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2017,
+   "status": "Optimal",
+   "unserved_mwh": 1.2579673811941325e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999985639,
+   "gt_hours": 102.0,
+   "h2_sold_t": 2125.106419073235
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2018,
+   "status": "Optimal",
+   "unserved_mwh": 1.8645566152633445e-09,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999999979,
+   "gt_hours": 131.0,
+   "h2_sold_t": 2027.3144012561181
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2019,
+   "status": "Optimal",
+   "unserved_mwh": 4.176277237661498e-08,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999999524,
+   "gt_hours": 88.0,
+   "h2_sold_t": 2267.96845806926
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2020,
+   "status": "Optimal",
+   "unserved_mwh": 2.1099237699734743e-06,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999975914,
+   "gt_hours": 18.0,
+   "h2_sold_t": 2503.126721787767
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2021,
+   "status": "Optimal",
+   "unserved_mwh": 3.2731592885934806e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999996263,
+   "gt_hours": 138.0,
+   "h2_sold_t": 1990.0187282478912
+  },
+  {
+   "case": "L_lean_cavern_robust",
+   "start_year": 2022,
+   "status": "Optimal",
+   "unserved_mwh": 1.181693385654758e-07,
+   "hours_short": 0.0,
+   "served_frac": 0.9999999999998651,
+   "gt_hours": 63.0,
+   "h2_sold_t": 2295.676359815405
+  }
+ ]
+}

@@ -173,7 +173,7 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
                  upper: dict | None = None, lower: dict | None = None, max_unserved_frac: float = 0.0,
                  h2_sale_cap_t: float | None = None, h2_sale_flat: bool = False,
                  objective: str = "cost", weights: np.ndarray | None = None, verbose=False, time_limit=1200.0,
-                 solver_opts: dict | None = None, tie_break: float | None = None):
+                 solver_opts: dict | None = None, tie_break: float | None = None, chain: bool = False):
     """Solve the joint sizing + dispatch LP.
 
     fixed / upper / lower: dicts keyed by CAP_KEYS to pin or bound capacities.
@@ -187,6 +187,9 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     tie_break: token cost in USD per MWh discharged from the battery. Where surplus PV is free an interior-point
                solution can charge and discharge in the same hour, or cycle for nothing; a token cost removes that
                without moving the economics. Default 0.01 when re-dispatching a fixed design, else 0.
+    chain: the years in the horizon follow one another as one continuous run: store and battery levels carry over
+           from 31 December to 1 January, and only the end of the last year wraps to the start of the first.
+           Default False: each year is a separate scenario that must balance on its own.
     Returns dict with design, hourly arrays and annual totals.
     """
     T = len(prof.load)
@@ -230,7 +233,7 @@ def solve_design(prof: Profiles, tech: Tech, costs: Costs, *, fixed: dict | None
     t = np.arange(T)
     # Stores are cyclic within each weather year: when several years are stacked as scenarios, every one of them
     # must balance on its own, so no year can lean on fuel or charge carried over from another.
-    blk = 8760 if T % 8760 == 0 else T
+    blk = T if chain else (8760 if T % 8760 == 0 else T)
     nxt = np.where((t + 1) % blk == 0, t + 1 - blk, t + 1)
     # --- electricity balance -------------------------------------------------------------------------
     aux = tech.site_aux_mw_per_mw_load * prof.load

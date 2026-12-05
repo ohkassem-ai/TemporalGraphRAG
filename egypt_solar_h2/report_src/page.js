@@ -114,7 +114,7 @@
       const cols = ['Year', 'Load served', 'Hours short', 'Turbine, h', 'Turbine, MWh'].concat(withFuel ? ['Diesel, thousand litres'] : ['H2 sold, t'])
         .concat(['NASA data: load served', 'NASA: turbine, h']);
       R.columns(fig, (rows || []).map((y) => ({
-        label: String(y.year).slice(2), title: 'Weather year ' + y.year, value: y.gt_hours, color: y.year === Y.design_year ? S(2) : color,
+        label: String(y.year).slice(2), rowLabel: String(y.year), title: 'Weather year ' + y.year, value: y.gt_hours, color: y.year === Y.design_year ? S(2) : color,
         tag: '', note: 'turbine running hours; ' + fmt(100 * y.served_frac, 2) + '% of load served',
         cells: [fmt(100 * y.served_frac, 3) + '%', fmt(y.hours_short), fmt(y.gt_hours), fmt(y.gt_mwh), withFuel ? fmt(y.gt_mwh * Y.litres_per_mwh / 1000) : fmt(y.h2_sold_t),
           nasa[y.year] ? fmt(100 * nasa[y.year].served_frac, 3) + '%' : '', nasa[y.year] ? fmt(nasa[y.year].gt_hours) : ''],

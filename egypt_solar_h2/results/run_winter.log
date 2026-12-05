@@ -1,0 +1,4 @@
+{'case': 'L_lean_cavern_robust', 'design_sig': 'ce74e83f8063', 'windows': 18, 'windows_short': 0, 'hours_short': 0.0, 'unserved_mwh': 1.1529298556183064e-05, 'min_served': 0.9999999999975377, 'gt_hours_mean': 70.88888888888889, 'h2_sold_t_mean': 2278.007961672302}
+{'case': 'L_lean_cavern_no_sales_robust', 'design_sig': '766beacd305f', 'windows': 18, 'windows_short': 0, 'hours_short': 0.0, 'unserved_mwh': 4.519767325085083e-08, 'min_served': 0.9999999999999819, 'gt_hours_mean': 65.61111111111111, 'h2_sold_t_mean': 0.0}
+{'case': 'F_recommended', 'design_sig': '9236d76a960f', 'windows': 18, 'windows_short': 0, 'hours_short': 0.0, 'unserved_mwh': 9.463329587090487e-05, 'min_served': 0.9999999999799729, 'gt_hours_mean': 3.611111111111111, 'h2_sold_t_mean': 9110.53575745174}
+WINTER_DONE

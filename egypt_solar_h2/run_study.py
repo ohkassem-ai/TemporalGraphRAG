@@ -124,6 +124,9 @@ def cases() -> dict:
         **REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
     c["L_diesel_two_turbines_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
         "gt_units": 2, "h2_reserve_hours": 8.0, **DSL, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
+    # the one-turbine diesel plant with a contracted 40 MW block on top, 18:00 to 22:00 every day
+    c["L_diesel_peak_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
+        **REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.65, "peak_mw": 40.0}, **R)
     # the same single machine buying diesel at the Egyptian pump price
     c["L_diesel_turbine_pump_robust"] = dict(arch=ARCH_PBH, fixed=dict(ely_mw=0.0), over={
         **REC, **DSL, "gt_fuel_buy_diesel_per_l": 0.37}, **R)

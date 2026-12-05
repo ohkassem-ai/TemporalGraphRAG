@@ -32,8 +32,9 @@ IRR, and project and equity IRR at benchmark tariffs.
    in 2026 money and comparable with today's benchmark costs; the equivalent price fixed for 25 years is about
    16 % higher and is reported next to it.
 6. **Checks**: `verify/` holds independent re-derivations of the optimiser, dispatch, finance and resource
-   models, an equipment-outage test, and an hour-by-hour simulation that runs the plant on a solar forecast
-   instead of the optimiser's perfect foresight (`verify/lean_rules/forecast_rule.py`).
+   models, an equipment-outage test, an hour-by-hour simulation that runs the plant on a solar forecast
+   instead of the optimiser's perfect foresight (`verify/lean_rules/forecast_rule.py`), and a continuous
+   19-year run in which hydrogen stores carry over each year boundary (`verify/chain/`).
 
 `params.py` holds every assumption; `model.py` joins the pieces; `run_study.py` defines and runs the cases.
 
@@ -45,7 +46,9 @@ IRR, and project and equity IRR at benchmark tariffs.
 - **Bought diesel** (`gt_fuel_buy_diesel_per_l`): the same LM6000 as a dual-fuel machine with a diesel tank. No
   electrolyser is needed. Diesel arrives by road at no more than `gt_fuel_delivery_m3_per_day` (100 m3/day,
   about three tankers), so the optimiser sizes the tank to ride through a dust spell; the tank costs
-  1.50 USD per litre of capacity plus its first fill. Cases `L_diesel_*`.
+  1.50 USD per litre of capacity plus its first fill. Cases `L_diesel_*`; `L_diesel_peak_robust` adds a
+  contracted 40 MW block from 18:00 to 22:00, and `L_diesel_h2_free_*` leave the optimiser free to add an
+  electrolyser (the hydrogen then shares the fuel tank in the model; a real plant would sell it as made).
 
 ## Fuel prices: long run and late 2026
 
@@ -64,6 +67,9 @@ python run_study.py only F_recommended       # one case; add --force to overwrit
 python run_study.py validate --workers 4     # re-dispatch the main designs on 2005-2023 and on NASA weather
 python dispatch_extra.py                     # hourly dispatch and monthly turbine hours of the diesel-backed plant
 python verify/outage/outage_check.py F_recommended B_pv_battery L_diesel_turbine_robust L_lean_cavern_robust
+python verify/outage/extra_checks.py         # two-turbine plant with one unit out; one-turbine plant at 48 MW
+python verify/chain/chained_years.py L_lean_cavern_robust F_recommended   # 2005-2023 as one continuous run
+python verify/chain/winter_years.py L_lean_cavern_robust F_recommended    # July-to-June years, each winter in one piece
 python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300   # horizon, skill, margin, buffer
 python verify/lean_rules/forecast_rule.py L_diesel_turbine_robust 48 0.8 0.15 300 1.0 0.02 24 1   # + start failures
 python report_data.py && python make_report.py   # results/summary.json, results/RESULTS.md, report/index.html
@@ -96,8 +102,8 @@ downloads (hosts `re.jrc.ec.europa.eu` and `power.larc.nasa.gov`).
 
 `results/pre_audit/` keeps the results of the first draft, before the audit changed inputs, price basis and
 sizing method. The audit scripts under `verify/dispatch`, `verify/finance`, `verify/lp`, `verify/resource`,
-`verify/inputs`, `verify/redteam` and `verify/check_*` were run against that snapshot; `verify/outage` and
-`verify/lean_rules/forecast_*.json` are for the current designs.
+`verify/inputs`, `verify/redteam` and `verify/check_*` were run against that snapshot; `verify/outage`,
+`verify/chain` and `verify/lean_rules/forecast_*.json` are for the current designs.
 
 ## Sources and their status
 
@@ -109,13 +115,14 @@ directly from FRED, the US Treasury, PwC tax summaries, Damodaran's country-risk
 | Input | Base | Basis | Status |
 |---|---|---|---|
 | Resource | GHI 2,370, DNI 2,500 kWh/m2/yr | PVGIS-SARAH3 scaled to ground measurements at Benban / Kom Ombo; NASA POWER cross-check | sourced online |
-| PV | 450 USD/kWdc, 8 USD/kWac-yr, 2,604 kWh/kWp | Egyptian projects 2024-26 at 0.41-0.49 USD/Wdc; the Benban park's reported output implies 2,100-2,500 kWh/kW | sourced online |
+| PV | 450 USD/kWdc, 8 USD/kWac-yr, 2,604 kWh/kWp | Egyptian projects 2024-26 at 0.41-0.49 USD/Wdc; the Benban park's reported output implies 2,100-2,500 kWh/kWp, so the yield used is above the park's | sourced online |
 | Battery | 110 USD/kWh + 150 USD/kW + 10 % owner's cost; 86 % round trip; 97.5 % available; cells replaced in year 20 at 55 USD/kWh | 2025-26 utility LFP pricing; 2025 world average system price about 120 USD/kWh | sourced online |
 | CSP tower | NREL SAM 2025 default cost set + 6 % for a 36-month build; 96 % available | SAM and PySAM runs at the site; towers outside China 7,150-8,860 USD/kW; Chinese towers about 58 % of SAM (not re-checked) | sourced online |
 | Egyptian diesel | EGP 20.50/L, about 0.37 USD/L | Regulated pump price, 2026 | sourced online in the first pass |
 | Electrolyser | 49 kWh/kg (owner's figure), 1,500 USD/kW installed, 97 % available | Published figures for working plants are 50-55 kWh/kg, so 49 is at the optimistic end; Chinese stack life quoted at 60,000 h against 80,000 h here | premise; cost recalled |
 | Hydrogen storage | 830 USD per usable kg (steel tubes) | Buried pipe about 500, lined rock cavern about 100 USD/kg | recalled |
 | LM6000 | 50 MW ISO, 37.5 % average efficiency, 1,515 USD/kW; 80 kg H2 or 267 L diesel per MWh | 50 MW needs spray intercooling (basic unit about 43 MW); about 48 MW at the site; no commercial 100 % H2 reference yet; diesel operation is standard | recalled |
+| Common facilities | 3 % added to the capital cost of every component | Allowance for shared buildings, plant controller, internal HV network and spares (`integration_adder`); capital costs in the report include it | allowance, not sourced |
 | Hydrogen and diesel price | 0.65 USD/L diesel, hydrogen 2.17 USD/kg at the gate | Owner's premise of diesel parity at a long-run price; scenarios at 0.37, 0.80 and 1.00 USD/L; spot 0.99 USD/L on 1 Dec 2026 | premise; spot checked |
 | Benchmarks | 50 / 93 / 120 / 138 / 212 USD/MWh long run; 199 / 259 / 304 at late-2026 prices | Regulated gas 4 USD/MMBtu, LNG 12.5 (long run) and 29 (Oct 2026) USD/MMBtu, diesel gensets at 0.37, 0.65 and 1.00 USD/L | spot prices checked; heat rates and regulated prices recalled |
 | Finance | 70 % debt at 7.5 % / 18 yr, 14 % equity hurdle, 22.5 % tax, 2.3 % inflation | 7.5 % is 2.4 points over the 10-year US Treasury (5.08 % on 3 Dec 2026): development-bank terms. Tax rate and health levy confirmed (PwC, Aug 2026) | tax and base rates checked; loan terms recalled |
@@ -126,6 +133,8 @@ August 2026 (about -0.1 %); tax losses expire after five years (no effect with s
 
 ## Limits
 
+- Sizing and validation close each weather year on itself (a store ends 31 December where it started on
+  1 January). `verify/chain/` re-runs the hydrogen plants with the years in sequence.
 - The optimiser has perfect foresight within each year. `verify/lean_rules/forecast_rule.py` shows what the
   diesel-backed plant does on a 48-hour forecast of limited skill: with one turbine it can fall short in a few
   tens of hours over 19 years on unforecast dust days; with two turbines it is never short. The same script
@@ -134,7 +143,8 @@ August 2026 (about -0.1 %); tax losses expire after five years (no effect with s
   outages are tested in `verify/outage` and by the start-failure simulation, but not costed.
 - Tariffs are in first-operating-year dollars with no inflation between the 2026 cost base and the start of
   operation, which overstates them by 2 to 5 % in 2026 money.
-- Hourly steps; no minimum loads, start costs or standby consumption for the electrolyser and turbine.
+- Hourly steps; no ramps, minimum loads, start-up fuel or standby consumption for the electrolyser and turbine
+  (start maintenance is in the turbine's variable O&M).
 - The hydrogen price is a premise of the brief (diesel energy parity at the plant gate). Lenders would want it
   under contract; `finance.bank_case` shows the tariff if debt is sized on electricity revenue alone.
 - A 100 % hydrogen LM6000 and a lined rock cavern for hydrogen are not yet commercially proven. Benban stands

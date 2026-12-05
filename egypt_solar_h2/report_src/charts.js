@@ -360,7 +360,7 @@
       hover(g, r.title || r.label, [{ color: r.color || o.color, value: fmt(r.value, o.digits || 0) + ' ' + (o.unit || ''), label: r.note || '' }]);
     });
     if (o.legend) legend(fig, o.legend);
-    table(fig, o.cols, rows.map((r) => [r.label].concat(r.cells || [fmt(r.value, o.digits || 0)])));
+    table(fig, o.cols, rows.map((r) => [r.rowLabel || r.label].concat(r.cells || [fmt(r.value, o.digits || 0)])));
   }
 
   window.Report = { D, register, hbars, stacked, ranges, lines, columns, legend, table, fmt, html };

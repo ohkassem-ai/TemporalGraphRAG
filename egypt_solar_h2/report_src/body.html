@@ -9,9 +9,9 @@
 <section aria-label="Headline figures">
   <div class="tiles">
     <div class="tile"><span class="label">Lowest-cost firm plant: PV, battery and one LM6000 on diesel</span><span class="value">${{dsl_tariff_kwh}}/kWh</span><span class="note">tariff for a 14% equity return, 2026 prices rising with inflation; ${{dsl_flat_kwh}} if fixed for 25 years</span></div>
-    <div class="tile"><span class="label">All solar: the same turbine on the plant's own hydrogen</span><span class="value">${{rec_tariff_kwh}}/kWh</span><span class="note">same basis, hydrogen kept in steel tubes and the surplus sold at USD {{h2_price}}/kg; ${{cav_tariff_kwh}} with a rock-cavern store</span></div>
+    <div class="tile"><span class="label">No diesel: PV, battery, electrolyser and one LM6000 on the plant's own hydrogen</span><span class="value">${{rec_tariff_kwh}}/kWh</span><span class="note">same basis, hydrogen kept in steel tubes, the turbine running {{v_rec_gt_h_mean}} hours a year and spare hydrogen sold at USD {{h2_price}}/kg; ${{cav_tariff_kwh}} with a rock-cavern store</span></div>
     <div class="tile"><span class="label">PV and battery with no turbine</span><span class="value">${{pvb_tariff_kwh}}/kWh</span><span class="note">same basis; ${{free_tariff_kwh}} with an electrolyser selling hydrogen</span></div>
-    <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">${{dsl_lcoe_kwh}} to {{rec_lcoe_kwh}}</span><span class="note">per kWh in 2026 prices at a {{wacc}} WACC, diesel-backed plant to hydrogen plant</span></div>
+    <div class="tile"><span class="label">Levelised cost of electricity</span><span class="value">${{dsl_lcoe_kwh}} to {{rec_lcoe_kwh}}</span><span class="note">per kWh in 2026 prices at an {{wacc}} weighted average cost of capital (WACC), diesel-backed plant to hydrogen plant</span></div>
     <div class="tile"><span class="label">Capital cost</span><span class="value">${{dsl_capex_bn}} to {{rec_capex_bn}} bn</span><span class="note">USD {{dsl_capex_per_kw}} to {{rec_capex_per_kw}} per firm kW, diesel-backed plant to hydrogen plant</span></div>
     <div class="tile"><span class="label">Equity IRR if paid the long-run cost of LNG power</span><span class="value">{{dsl_eq_lng}}</span><span class="note">diesel-backed plant at USD {{bm_lng_kwh}}/kWh, against a 14% hurdle; the hydrogen plant earns {{rec_eq_lng}} there, or {{cav_eq_lng}} with a rock cavern. At the late-2026 LNG cost of USD {{spot_ccgt_kwh}} the diesel-backed plant earns {{dsl100_eq_spot}}</span></div>
   </div>
@@ -21,24 +21,25 @@
   <h2>What to build</h2>
   <div class="prose">
     <p>{{plant_paragraph}}</p>
-    <p>Each row below is a complete plant that serves a flat 100 MW in every hour of 2005 to 2023. Costs are for the 19-year average operation.</p>
+    <p>Each row below is a complete plant sized to serve a flat 100 MW in every hour. All but the last two hold it in every hour of 2005 to 2023, each year run on its own, and are costed on 19-year average operation. The last two are sized and costed on the 2009 weather year alone.</p>
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_design_main}}</div>
-    <p class="meta">All money is in 2026 US dollars; costs are 2026 estimates and no inflation is counted before operation starts. LCOE is at a {{wacc}} after-tax WACC, net of hydrogen sales. The tariff is the price per kWh, rising 2.3% a year with inflation, that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years; the last column is the same price if held fixed in nominal dollars for 25 years. One LM6000 unit is 50 MW at ISO conditions. The last two rows are sized on the 2009 weather year only.</p></div>
+    <p class="meta">All money is in 2026 US dollars; costs are 2026 estimates and no inflation is counted before operation starts. LCOE is at an {{wacc}} after-tax WACC, net of hydrogen sales. The tariff is the price per kWh, rising 2.3% a year with inflation, that gives a 14% levered equity IRR with 70% debt at 7.5% over 18 years; the last column is the same price if held fixed in nominal dollars for 25 years. One LM6000 unit is 50 MW at ISO conditions. A hydrogen store is priced per kg of hydrogen it holds: USD 830 installed in steel tubes and about USD 100 expected for a lined rock cavern. The last two rows are sized on the 2009 weather year only.</p></div>
   <div class="callout">
     <p><strong>Three results drive the design.</strong></p>
     <ol>
-      <li><strong>Batteries carry the night.</strong> Solar power stored as hydrogen and burned in the LM6000 returns 25% of the energy; a battery returns 86%. The original concept, with no battery and the turbine running {{lit_gt_hours}} hours a year, needs USD {{lit_tariff_kwh}} per kWh.</li>
+      <li><strong>Batteries carry the night.</strong> For energy that has to be moved from day to night, hydrogen burned in the LM6000 returns 25% and a battery returns 86%. The original concept without a battery, with the turbine running {{lit_gt_hours}} hours a year, needs USD {{lit_tariff_kwh}} per kWh.</li>
       <li>{{result_2}}</li>
       <li>{{result_3}}</li>
     </ol>
+    <p>The battery does not take all the solar output. The diesel-backed plant leaves {{dsl_curtail_pct}} of its PV output unused, {{sur_gwh}} GWh a year, and the optimiser counts that surplus as free. Left free to turn it into hydrogen, it builds only a {{hyb_ely_x}} MW electrolyser at long-run prices and {{hyb100_ely_x}} MW at late-2026 prices: the surplus exists in about {{sur_hours}} hours a year and comes in summer, while the turbine is needed in winter. See <a href="#surplus">Surplus solar to hydrogen: how much of it pays</a>.</p>
   </div>
 </section>
 
 <section id="benchmarks">
   <h2>Cost against Egypt's existing power</h2>
   <div class="prose">
-    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD {{bm_grid}} per MWh. The level the country pays at the margin is set by imported LNG. At a long-run LNG price of USD 12.5 per MMBtu that is USD {{bm_lng}} per MWh for an efficient combined cycle and about USD {{bm_fleet}} for the thermal fleet as a whole. Diesel generation costs about USD {{bm_genset}} per MWh at the regulated pump price and USD {{bm_genset_ip}} at import-parity diesel of USD 0.65 per litre.</p>
+    <p>Egypt has two price levels for firm power. The regulated level, built on gas sold to power stations at USD 4 per MMBtu, is about USD {{bm_grid}} per MWh. The level the country pays at the margin is set by imported LNG. At a long-run LNG price of USD 12.5 per MMBtu that is USD {{bm_lng}} per MWh for an efficient combined-cycle gas turbine (CCGT) and about USD {{bm_fleet}} for the thermal fleet as a whole. Diesel generation costs about USD {{bm_genset}} per MWh at the regulated pump price and USD {{bm_genset_ip}} at import-parity diesel of USD 0.65 per litre.</p>
     <p>{{benchmark_paragraph}}</p>
     <p>{{spot_paragraph}}</p>
     <p>The comparison is made in the same money on both sides. The plant's tariff and the price of its hydrogen rise with inflation, as fuel-based costs would. A tariff fixed in nominal dollars for 25 years has to start {{flat_pct}} higher to give the same return.</p>
@@ -58,7 +59,7 @@
   <div class="tablecard"><h3>Returns if the plant is paid the benchmark price</h3><div class="tablewrap">{{table_irr}}</div>
     <p class="meta">Equity IRR is levered and after tax; project IRR is unlevered and after tax. The minimum acceptable levels used here are 14% for equity and about 10% for the project. Benchmark prices are at long-run fuel prices, rising with inflation.</p></div>
   <div class="tablecard"><h3>The same plants at late-2026 fuel prices</h3><div class="tablewrap">{{table_spot}}</div>
-    <p class="meta">Left: the central case of this report. Right: each plant re-optimised with diesel at USD 1.00 per litre, bought by the diesel-backed plant and setting a hydrogen price of USD {{spot_h2}} per kg, and paid the cost of power from LNG at USD 29 per MMBtu. Spot prices are from FRED: Brent and US Gulf Coast diesel on 1 December 2026, LNG in Asia and gas in Europe for October 2026. They are wholesale prices with no freight to Egypt, so the late-2026 benchmark costs are a floor.</p></div>
+    <p class="meta">Left: the central case of this report. Right: each plant re-optimised with diesel at USD 1.00 per litre, bought by the diesel-backed plant and setting a hydrogen price of USD {{spot_h2}} per kg, and paid the cost of power from LNG at USD 29 per MMBtu. Spot prices are from FRED, the data service of the Federal Reserve Bank of St. Louis: Brent and US Gulf Coast diesel on 1 December 2026, LNG in Asia and gas in Europe for October 2026. They are wholesale prices with no freight to Egypt, so the late-2026 benchmark costs are a floor.</p></div>
 </section>
 
 <section id="why-battery">
@@ -69,7 +70,7 @@
   </div>
   <figure class="chart" id="fig-capex">
     <figcaption><h3>Where the capital goes</h3>
-      <p class="sub">Overnight capital cost in USD million, before financing costs during construction.</p></figcaption>
+      <p class="sub">Overnight capital cost in USD million, before financing costs during construction. Each item includes a 3% allowance for common facilities, controls, the internal high-voltage network and spares.</p></figcaption>
     <div class="legend"></div><div class="plot"></div>
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
@@ -79,7 +80,7 @@
   <h2>How the plant runs</h2>
   <div class="prose">
     <p>{{operation_paragraph}}</p>
-    <p>The hardest single event is a four-day dust spell on 6 to 9 May 2009, when PV output fell to about a third of normal. Both satellite datasets show it. Other years are hard in other ways: 2019 has the worst single day and 2005 the poorest winter, so the plant is sized on several years together.</p>
+    <p>The hardest single event is a four-day dust spell on 6 to 9 May 2009, when PV output fell to about a third of normal. Both satellite datasets show it. Other years are hard in other ways: 2019 has the worst single day and 2005 the poorest winter, so the plant is sized on several years together. In {{stress_gt_to_bat_h}} daytime hours of the dust spell the turbine keeps running while PV covers the load, and about {{stress_gt_to_bat_mwh}} MWh of its output charges the battery; the first chart shows only what reaches the grid.</p>
   </div>
   <div class="controls" role="group" aria-label="Week shown">
     <span class="lab">Week shown</span>
@@ -119,7 +120,7 @@
   </div>
   <figure class="chart" id="fig-diesel">
     <figcaption><h3>{{diesel_title}}</h3>
-      <p class="sub">Tariff for a 14% equity return, USD per MWh in 2026 prices, with the plant re-optimised at each diesel price and sized to hold 100 MW in all 19 weather years. Horizontal lines are the LNG-parity benchmarks.</p></figcaption>
+      <p class="sub">Tariff for a 14% equity return, USD per MWh in 2026 prices, with the plant re-optimised at each diesel price and sized to hold 100 MW in all 19 weather years. Horizontal lines are the cost of power from LNG at the long-run price of USD 12.5 per MMBtu. At the late-2026 LNG price the combined cycle costs USD {{spot_ccgt}} per MWh and the thermal fleet USD {{spot_fleet}}, above the scale.</p></figcaption>
     <div class="legend"></div><div class="plot"></div>
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
@@ -132,12 +133,12 @@
   <div class="tablecard"><div class="tablewrap">{{table_bank}}</div>
     <p class="meta">Debt cover is cash available for debt service divided by debt service, averaged over the 18-year loan. The last two columns size the debt so that the present value of cash flow from electricity alone, over the loan's life, is 1.30 times the debt, capped at 70% of cost; equity still receives the hydrogen revenue.</p></div>
   <div class="prose">
-    <h3>Surplus solar to hydrogen: how much of it pays</h3>
+    <h3 id="surplus">Surplus solar to hydrogen: how much of it pays</h3>
     <p>{{surplus_paragraph_1}}</p>
     <p>{{surplus_paragraph_2}}</p>
   </div>
   <div class="tablecard"><h3>An electrolyser run only on the diesel-backed plant's surplus</h3><div class="tablewrap">{{table_capture}}</div>
-    <p class="meta">Surplus is PV output the plant can use neither for the load nor for the battery, {{capt_basis}}. The cost per kg is the electrolyser's yearly cost, USD {{ely_annual_k}},000 per MW, divided by its output. It leaves out storage and the turbine.</p></div>
+    <p class="meta">Surplus is PV output the plant can use neither for the load nor for the battery, {{capt_basis}}. The cost per kg is the electrolyser's yearly cost, USD {{ely_annual_k}},000 per MW, divided by its output. It leaves out stack replacement and water, about USD {{ely_vom_kg}} per kg, and storage and the turbine.</p></div>
   <div class="prose">
     <p>{{surplus_paragraph_3}}</p>
   </div>
@@ -152,7 +153,7 @@
     <p>{{surplus_paragraph_5}}</p>
   </div>
   <div class="tablecard"><h3>Surplus solar to hydrogen to the LM6000, nothing sold</h3><div class="tablewrap">{{table_design_concept}}</div>
-    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023 with one LM6000 and 8 hours of fuel in reserve. The electrolyser may also draw on spare battery output at night, which favours hydrogen.</p></div>
+    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023, each year run on its own, with one LM6000 and 8 hours of fuel in reserve. The electrolyser may also draw on spare battery output at night, which favours hydrogen.</p></div>
   <div class="prose">
     <h3>Where the turbine's fuel is kept decides whether the turbine pays</h3>
     <p>{{store_paragraph}}</p>
@@ -165,7 +166,7 @@
     <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
   </figure>
   <div class="tablecard"><h3>The turbine plant with cheaper fuel storage</h3><div class="tablewrap">{{table_design_store}}</div>
-    <p class="meta">Diesel rows: the tank costs USD 1.50 per litre of capacity plus its first fill, deliveries are limited to 100 m3 a day, and 8 hours of fuel stay untouched as reserve. At USD 0.65 per litre, diesel for the turbine costs the same per MWh as hydrogen that could have been sold.</p></div>
+    <p class="meta">Diesel rows: the tank costs USD 1.50 per litre of capacity plus its first fill, deliveries are limited to 100 m3 a day, and 8 hours of fuel stay untouched as reserve. At USD 0.65 per litre, diesel for the turbine costs the same per MWh as hydrogen that could have been sold. In the row with an electrolyser the model lets hydrogen share the diesel tank; a plant with only a diesel tank would sell all {{hyb_h2_prod_t}} t a year and burn bought diesel, at the same tariff.</p></div>
   <div class="prose">
     <h3>Selling the surplus as electricity</h3>
     <p>{{export_paragraph}}</p>
@@ -189,7 +190,7 @@
     <p>{{peak_paragraph_2}}</p>
   </div>
   <div class="tablecard"><div class="tablewrap">{{table_design_peak}}</div>
-    <p class="meta">Tariffs are per MWh of all energy delivered, including the peak block where there is one. Compare the last two rows with the 2009-only hydrogen plant above them.</p></div>
+    <p class="meta">Tariffs are per MWh of all energy delivered, including the peak block where there is one. The first six rows are 19-year averages. The last three are sized on the 2009 weather year and show that year; compare the last two with the 2009-only hydrogen plant above them.</p></div>
 </section>
 
 <section id="firmness">
@@ -246,12 +247,13 @@
     <thead><tr><th>Input</th><th>Base value</th><th>Basis</th><th>Status</th></tr></thead>
     <tbody>
       <tr><th scope="row">Site and resource</th><td>Benban / Kom Ombo, 24.45 N 32.72 E. GHI 2,370 and DNI 2,500 kWh/m² a year</td><td>PVGIS-SARAH3 hourly 2005 to 2023, scaled down to ground-measured long-term values; NASA POWER as an independent stress test. Aswan climate normals match the weather file to 0.4 °C</td><td><span class="pill ok">Sourced online</span></td></tr>
-      <tr><th scope="row">PV</th><td>USD 450 per kWdc, DC/AC 1.25, 2,604 kWh/kWp, fixed O&amp;M USD 8 per kWac-year</td><td>Recent Egyptian projects at USD 0.41 to 0.49 per Wdc; single-axis tracking, bifacial. The Benban park's reported output implies 2,100 to 2,500 kWh per kW, so this yield is above what the park achieves today</td><td><span class="pill ok">Sourced online</span></td></tr>
-      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost, about USD 145 per kWh all in; 86% round trip; 97.5% available; cells replaced in year 20 at USD 55 per kWh</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems. The 2025 world average system price was about USD 120 per kWh. Yearly augmentation holds capacity until the replacement</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">PV</th><td>USD 450 per kWdc, DC/AC 1.25, 2,604 kWh/kWp, fixed O&amp;M USD 8 per kWac-year</td><td>Recent Egyptian projects at USD 0.41 to 0.49 per Wdc; single-axis tracking, bifacial. The Benban park's reported output implies 2,100 to 2,500 kWh per kWp, so this yield is above the park's</td><td><span class="pill ok">Sourced online</span></td></tr>
+      <tr><th scope="row">Battery</th><td>USD 110 per kWh + USD 150 per kW + 10% owner's cost, about USD {{dsl_bess_kwh_allin}} per kWh all in for the diesel-backed plant's {{dsl_bess_h}}-hour battery, with the 3% allowance below; 86% round trip; 97.5% available; cells replaced in year 20 at USD 55 per kWh</td><td>2025 to 2026 utility LFP prices for 4-hour and longer systems. The 2025 world average system price was about USD 120 per kWh. Yearly augmentation holds capacity until the replacement</td><td><span class="pill ok">Sourced online</span></td></tr>
       <tr><th scope="row">CSP tower</th><td>NREL SAM 2025 default costs plus 6% for a 36-month build, about USD 6,500 per kW; 41.2% gross cycle, dry cooled; 96% available</td><td>SAM cost set and SAM runs at the site. Towers built outside China have cost USD 7,150 to 8,860 per kW (Redstone, Crescent Dunes). The Chinese cost level, about 58% of SAM, was not re-checked</td><td><span class="pill ok">Sourced online</span></td></tr>
       <tr><th scope="row">Electrolyser</th><td>49 kWh/kg, USD 1,500 per kW installed, 97% available, stack life 80,000 h</td><td>49 kWh/kg is the owner's figure. Published figures for working plants are 50 to 55, so it is at the optimistic end. Cost is the low end of published figures for Chinese pressurised alkaline units installed abroad; a 2022 trade report gives Chinese units a 60,000 h life, worth about USD 0.05/kg</td><td><span class="pill warn">Premise; cost recalled</span></td></tr>
       <tr><th scope="row">Compression and storage</th><td>1.4 kWh/kg; USD 830 per usable kg in steel tubes</td><td>Buried pipe about USD 500 per kg plus a booster compressor; lined rock cavern about USD 100 per kg, not yet commercial for hydrogen and with no pipeline to a granite site costed</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
       <tr><th scope="row">LM6000</th><td>50 MW per unit, 37.5% average efficiency, USD 1,515 per kW, 80 kg of hydrogen or 267 litres of diesel per MWh</td><td>50 MW is the rating with spray intercooling; the basic unit gives about 43 MW. The standard combustor with water injection is rated for 100% hydrogen, but no unit runs on it commercially yet. Diesel operation is standard</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
+      <tr><th scope="row">Common facilities</th><td>3% added to the capital cost of every component</td><td>An allowance for shared buildings, the plant controller, the high-voltage network inside the fence and spares. Capital costs in the charts and tables include it, so they are 3% above plant size times the unit costs in this table</td><td><span class="pill warn">Allowance, not sourced</span></td></tr>
       <tr><th scope="row">Hydrogen and diesel price</th><td>Diesel USD 0.65 per litre, so hydrogen USD 2.17/kg at the plant gate, rising with inflation; no sale limit</td><td>Owner's premise of diesel parity. USD 0.65 is a long-run planning price. US Gulf Coast diesel was USD 0.99 per litre on 1 December 2026, which gives USD 3.3/kg before freight. The Egyptian pump price, EGP 20.50 per litre, gives USD 1.24/kg</td><td><span class="pill warn">Premise; spot price checked</span></td></tr>
       <tr><th scope="row">Benchmarks</th><td>USD 50, 93, 120, 138 and 212 per MWh at long-run fuel prices; USD {{spot_ccgt}}, {{spot_fleet}} and {{spot_genset}} at late-2026 prices</td><td>Built from fuel prices, heat rates and a non-fuel adder, not from quoted tariffs. Long run: regulated gas at USD 4 per MMBtu, LNG at USD 12.5, diesel at USD 0.37 and 0.65 per litre. Late 2026: LNG in Asia and gas in Europe at USD 29 per MMBtu (October average) and diesel at USD 1.00 per litre</td><td><span class="pill warn">Spot prices checked; rest recalled</span></td></tr>
       <tr><th scope="row">Finance</th><td>70% debt at 7.5% over 18 years; equity hurdle 14%; tax 22.5%; inflation 2.3%; 25-year life; tariff and hydrogen price indexed to inflation</td><td>The debt rate is 2.4 points over the 10-year US Treasury (5.08% on 3 December 2026), which only development-bank lending gives a B-rated country; commercial debt would cost 8.5% or more. 14% equity is the low end of Damodaran's range for Egypt, 14 to 19%. Tax depreciation is straight line over 20 years, a cautious stand-in for Egypt's 25% declining balance. Includes 2% of electricity revenue for land, 0.25% of revenue for health insurance, upfront and commitment fees, a six-month debt-service reserve held as a letter of credit, 45 days of receivables and 2% of capital cost for decommissioning</td><td><span class="pill warn">Tax checked; loan terms recalled</span></td></tr>

@@ -1,0 +1,1 @@
+{'case': 'L_lean_cavern_robust', 'source': 'pvgis', 'design_sig': 'ce74e83f8063', 'seconds': 484, 'status': 'Optimal', 'hours_short': 0.0, 'unserved_mwh': 3.90286852874607e-05, 'years_short': 0, 'min_served': 0.9999999999975993, 'gt_hours_mean': 70.26315789473684, 'h2_sold_t_mean': 2277.4395642121563}

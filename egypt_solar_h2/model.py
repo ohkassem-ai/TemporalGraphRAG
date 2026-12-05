@@ -231,6 +231,24 @@ def simulate(A: Assumptions, design: O.Design, year: int, source: str = "pvgis",
     return out
 
 
+def simulate_chain(A: Assumptions, design: O.Design, years, source: str = "pvgis", keep_reserve: bool = True,
+                   time_limit: float = 5400.0) -> dict:
+    """Re-dispatch a fixed design on several weather years as one continuous run: store and battery levels carry
+    over from each 31 December to the next 1 January. simulate() instead closes every year on itself."""
+    prof = profiles(A, list(years), source)
+    tech, costs = lp_inputs(A)
+    if not keep_reserve:
+        tech = replace(tech, h2_reserve_hours=0.0)
+    r = O.solve_design(prof, tech, costs, fixed=design.as_dict(), objective="reliability", chain=True,
+                       h2_sale_cap_t=A.h2_sale_cap_t, h2_sale_flat=A.h2_sale_flat, time_limit=time_limit)
+    if "per_year" not in r:
+        return dict(status=r["status"], years=list(years), source=source)
+    hs = r["hourly"]["hs"]
+    return dict(status=r["status"], source=source, years=[
+        dict(a, year=y, store_start_t=float(hs[i * 8760]), store_min_t=float(hs[i * 8760:(i + 1) * 8760].min()),
+             store_max_t=float(hs[i * 8760:(i + 1) * 8760].max())) for i, (y, a) in enumerate(zip(years, r["per_year"]))])
+
+
 # ----------------------------------------------------------------------------------------------------------
 # finance
 # ----------------------------------------------------------------------------------------------------------
