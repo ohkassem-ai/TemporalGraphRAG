@@ -1406,7 +1406,9 @@ if WS:
     if _have(BBWPB, PVB):
         F["bbwpb_gain"] = n0(tar(PVB) - tar(BBWPB))
     if _have(RGS, CAV):
-        F["rgs_vs_cav"] = f"{tar(RGS) - tar(CAV):+.1f}"
+        _dd = tar(RGS) - tar(CAV)
+        F["rgs_vs_cav_text"] = (f"USD {abs(_dd):.1f} per MWh {'more than' if _dd > 0 else 'less than'}" if abs(_dd) >= 0.5
+                                else "about the same as")
     if _have(RGS, "W_rg_salt_no_wind_robust"):
         F["rgs_wind_gain"] = f"{tar('W_rg_salt_no_wind_robust') - tar(RGS):.1f}"
     if _have(RGS, RGS100):
@@ -1448,6 +1450,129 @@ if WS:
                     ("W_rg_salt_d100_robust", "Ras Ghareb, hydrogen at the late-2026 diesel price (USD 3.34/kg)")]),
     ])
 
+# ---- text from the sweeps (each point re-sizes the plant with one capacity fixed) ----
+def _sw(key, case):
+    for s_ in D.get("wind", {}).get(key, []):
+        if s_["case"] == case:
+            return s_["pts"]
+    return None
+
+
+def _near(pts, tol=1.0):
+    """Lowest tariff on the curve, and the span of x within tol USD/MWh of it."""
+    best = min(p["tariff"] for p in pts)
+    xs = [p["x"] for p in pts if p["tariff"] <= best + tol]
+    return best, min(xs), max(xs)
+
+
+def _at(pts, x):
+    for p in pts:
+        if abs(p["x"] - x) < 0.5 and not p["opt"]:
+            return p
+    return None
+
+
+def _opt(pts):
+    return next(p for p in pts if p["opt"])
+
+
+_bt = []
+for case, lab in ((BBW, "the Benban plant with wind"), (RGS, "the Ras Ghareb plant"), (CAV, "the Benban plant without wind")):
+    pts = _sw("bess", case)
+    if not pts:
+        continue
+    o, z = _opt(pts), _at(pts, 0)
+    best, lo, hi = _near(pts)
+    t = f"for {lab} any battery from {lo:,.0f} to {hi:,.0f} MWh is within USD 1 per MWh of the best, {o['x']:,.0f} MWh"
+    if z:
+        t += (f", and with no battery the tariff is USD {z['tariff'] - o['tariff']:.0f} per MWh higher while the plant makes "
+              f"{z['h2'] / 1000:.1f} kt of hydrogen a year instead of {o['h2'] / 1000:.1f}")
+    _bt.append(t)
+if _bt:
+    F["bess_flat_text"] = "; ".join(_bt) + "."
+    _b1, _b3 = _sw("bess", BBW), _sw("bess", CAV)
+    F["bess_title"] = ("With wind the best battery is smaller, and no battery at all costs the most"
+                       if _b1 and _b3 and _opt(_b1)["x"] < _opt(_b3)["x"] else "The battery's best size, with and without wind")
+    F["bess_h2_title"] = "A smaller battery leaves more surplus for hydrogen"
+for key in ("bess_title", "bess_h2_title"):
+    F.setdefault(key, "Battery size")
+F.setdefault("bess_flat_text", "the battery-size sweep had not been run when this page was built.")
+
+_wt = []
+for case, lab in ((BBW, "At Benban"), (RGS, "At Ras Ghareb")):
+    pts = _sw("wsweep", case)
+    if not pts:
+        continue
+    o, z = _opt(pts), _at(pts, 0)
+    best, lo, hi = _near(pts)
+    big = max(pts, key=lambda p: p["x"])
+    t = f"{lab} the best wind farm is {o['x']:,.0f} MW"
+    if z:
+        t += f"; without wind the tariff is USD {z['tariff'] - o['tariff']:.1f} per MWh higher"
+    t += (f", and with {big['x']:,.0f} MW it is USD {big['tariff'] - o['tariff']:.1f} higher while the plant makes "
+          f"{big['h2'] / 1000:.1f} kt of hydrogen a year")
+    _wt.append(t)
+F["wsweep_text"] = (". ".join(_wt) + ".") if _wt else ""
+_w1, _w2 = _sw("wsweep", BBW), _sw("wsweep", RGS)
+F["wsweep_title"] = ("More wind pays at Benban up to a point; at Ras Ghareb it barely moves the tariff" if _w1 and _w2
+                     else "Tariff against the size of the wind farm")
+
+_et = []
+for case, lab in ((BBW, "Benban with wind"), (RGS, "Ras Ghareb")):
+    pts = _sw("ely", case)
+    if not pts:
+        continue
+    o = _opt(pts)
+    big = max(pts, key=lambda p: p["x"])
+    _et.append(f"{lab}: best at {o['x']:,.0f} MW making {o['h2'] / 1000:.1f} kt a year; at {big['x']:,.0f} MW the plant makes "
+               f"{big['h2'] / 1000:.1f} kt and needs USD {big['tariff'] - o['tariff']:.1f} per MWh more")
+F["ely_text"] = (F["wsweep_text"] + " The electrolyser has the same kind of optimum. " + "; ".join(_et) + "."
+                 + " A larger electrolyser makes more hydrogen from the same surplus, but each added MW runs fewer hours, "
+                   "and below about {ely_breakeven_h} full-load hours a year it does not earn back its cost at USD {h2_price}/kg.") \
+    if _et else F["wsweep_text"]
+F["ely_text"] = F["ely_text"].format_map(_Safe(F))
+F["ely_title"] = "A bigger electrolyser makes more hydrogen and costs more" if _et else "Tariff against the electrolyser's size"
+
+_st = _sw("store", RGS)
+if _st:
+    o = _opt(_st)
+    big = max(_st, key=lambda p: p["x"])
+    best, lo, hi = _near(_st)
+    F["store_title"] = "A bigger cavern costs little at Ras Ghareb, but the plant has little use for it"
+    F["store_sweep_text"] = (f"With the cavern's size fixed and everything else re-sized, the tariff stays within USD 1 per MWh "
+                             f"of the best from {lo:,.0f} to {hi:,.0f} t; at {big['x']:,.0f} t it is USD "
+                             f"{big['tariff'] - o['tariff']:.1f} higher. A bigger cavern lets the turbine carry more of the "
+                             f"winter, but the battery and PV it saves are worth little more than the cavern costs.")
+else:
+    F["store_title"] = "Tariff against the size of the salt cavern"
+    F["store_sweep_text"] = ""
+
+_cv = D.get("wind", {}).get("cavern")
+if _cv:
+    _lab = "the plant with a full-size cavern" if _cv["case"] == RGBIG else "the Ras Ghareb hydrogen plant"
+    _wmon = max(range(12), key=lambda i: _cv["burned"][i])
+    F["cavern_flow_title"] = "Hydrogen is made all year and burned in winter"
+    F["cavern_flow_sub"] = (f"Tonnes of hydrogen a month, {_lab}, weather year {_cv['year']}, the year it was sized on: made by "
+                            f"the electrolyser, burned in the LM6000, and sold at the gate.")
+    F["cavern_level_title"] = "The cavern fills from spring to autumn and empties in winter"
+    F["cavern_burn_month"] = MON_NAME[_wmon]
+for k in ("cavern_flow_title", "cavern_flow_sub", "cavern_level_title"):
+    F.setdefault(k, "")
+if RGBIG in C and RGS in C:
+    _db, _ds = C[RGBIG]["design"], C[RGS]["design"]
+    _ob, _os = ops(RGBIG), ops(RGS)
+    F["bigcav_text"] = (
+        f"A full-size cavern changes less than one might expect. Held at {_db['h2_store_t']:,.0f} t or more, the size of the "
+        f"Clemens Dome cavern in Texas, at USD 30 per kg, the plant needs USD {kwh(tar(RGBIG))} per kWh, "
+        f"{tar(RGBIG) - tar(RGS):+.1f} per MWh against the plant that chose {_ds['h2_store_t']:,.0f} t. With the store paid "
+        f"for, the optimiser uses it: the battery goes from {_ds['bess_mwh']:,.0f} to {_db['bess_mwh']:,.0f} MWh, the "
+        f"electrolyser from {_ds['ely_mw']:,.0f} to {_db['ely_mw']:,.0f} MW and the turbine from {_os['gt_hours']:,.0f} to "
+        f"{_ob['gt_hours']:,.0f} hours a year, and the plant makes {_ob['h2_prod_t'] / 1000:.1f} kt of hydrogen against "
+        f"{_os['h2_prod_t'] / 1000:.1f}. Hydrogen from summer surplus burned in winter returns about a quarter of the energy, "
+        f"so the battery stays the cheaper way to carry the nights.")
+else:
+    F["bigcav_text"] = ""
+
 # ---- the wind section's text ----
 if WS and BBW in C and RGS in C:
     F["wind_hour_title"] = "Benban's wind blows at night; the Gulf of Suez wind barely changes over the day"
@@ -1461,8 +1586,8 @@ if WS and BBW in C and RGS in C:
       "{bbw_tariff_kwh} per kWh: {bbw_wind} MW of wind lets the battery shrink by {bbw_bess_cut} and the plant makes "
       "{bbw_h2_ratio} times as much hydrogen, {bbw_h2_made_kt} kt a year. That rests on a night-time wind that has not "
       "been measured at Benban. At Ras Ghareb, where the wind is proven, the optimiser builds only {rgs_wind} MW and the "
-      "plant needs USD {rgs_tariff_kwh} per kWh, {rgs_vs_cav} per MWh against the Benban plant without wind, even with a "
-      "salt cavern at a third of the rock cavern's cost per kg.")
+      "plant needs USD {rgs_tariff_kwh} per kWh, {rgs_vs_cav_text} the Benban plant without wind, even with a "
+      "salt cavern at under a third of the rock cavern's cost per kg.")
     P("wind_paragraph_2",
       "At Ras Ghareb a turbine with a 182 m rotor on a 110 m tower, the kind being built there, runs at a net capacity "
       "factor of {rg_wind_cf}, inside the 45 to 52% that developers expect for the farms beside the site. Its wind is "
@@ -1496,7 +1621,7 @@ if WS and BBW in C and RGS in C:
     P("ely_paragraph", "{ely_text}")
     P("salt_paragraph_1",
       "The Gulf of Suez rift holds thick Upper Miocene rock salt, the South Gharib and Zeit Formations, laid down as "
-      "the rift closed. Salt caverns have held hydrogen at Teesside since the 1970s and in Texas since the 1980s, "
+      "the rift closed. Salt caverns have held hydrogen at Teesside in England for decades and in Texas since the 1980s, "
       "and a large one costs about USD 20 to 60 per kg of usable hydrogen, a fraction of steel tubes. The hydrogen "
       "plant at Ras Ghareb wants only {rgs_store} t of usable storage, {rgs_store_days} days of the turbine at full "
       "load, because the battery carries the nights and the turbine runs only {rgs_gt_hours} hours a year. That is "
