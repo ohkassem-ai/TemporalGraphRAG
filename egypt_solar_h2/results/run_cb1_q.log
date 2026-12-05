@@ -32,3 +32,4 @@ L_lean_cavern_pv95_robust        Optimal    732s  PV    444  BESS   1533 MWh  EL
 W_rg_salt_100_no_sales_robust    Optimal (gap 1e-05)   1343s  PV    426  BESS   1452 MWh  ELY    11  GT   50  obj/MWh   99.5
 L_lean_cavern_h400_robust        Optimal    342s  PV    429  BESS   1776 MWh  ELY    47  GT   50  obj/MWh   83.5
 W_rg_h2asmade_robust             Optimal   2422s  PV    345  BESS   1251 MWh  ELY     8  GT   50  obj/MWh   83.4
+W_bb_cavern_w078_d100_robust     Optimal   1592s  PV    332  BESS   1131 MWh  ELY    53  GT   50  obj/MWh   82.7
