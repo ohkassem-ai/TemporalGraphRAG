@@ -157,19 +157,22 @@
       if (!WD[key] || !WD[key].length) return;
       R.register(id, (fig) => {
         R.lines(fig, WD[key].map((s) => ({ name: s.name, color: S(s.slot), points: s.pts.map((p) => ({ x: p.x, y: p[yKey] })) })),
-          Object.assign({ height: 300, markers: true, table: false, yDigits: yKey === 'tariff' ? 1 : 0 }, o));
-        R.table(fig, [o.xName].concat(WD[key].flatMap((s) => [s.name + ': tariff, USD/MWh', 'H2 made, t/yr'])),
+          Object.assign({ height: 300, markers: true, table: false, yDigits: yKey === 'h2' ? 0 : 1 }, o));
+        const yv = yKey === 'lcoe' ? 'lcoe' : 'tariff', yl = yKey === 'lcoe' ? 'LCOE' : 'tariff';
+        R.table(fig, [o.xName].concat(WD[key].flatMap((s) => [s.name + ': ' + yl + ', USD/MWh', 'H2 made, t/yr'])),
           Array.from(new Set(WD[key].flatMap((s) => s.pts.map((p) => p.x)))).sort((a, b) => a - b).map((x) => [fmt(x)].concat(WD[key].flatMap((s) => {
             const p = s.pts.find((q) => q.x === x);
-            return p ? [fmt(p.tariff, 1) + (p.opt ? ' (' + (s.mark || 'optimum') + ')' : ''), fmt(p.h2)] : ['', ''];
+            return p ? [fmt(p[yv], 1) + (p.opt ? ' (' + (s.mark || 'optimum') + ')' : ''), fmt(p.h2)] : ['', ''];
           }))));
       });
     };
     sweepChart('fig-bess-sweep', 'bess', 'tariff', { xName: 'Battery, MWh', xLabel: 'Battery energy fixed at, MWh (everything else re-optimised)', yUnit: 'USD/MWh',
       xMin: 0, yMin: WD.bess_range[0], yMax: WD.bess_range[1], xTitle: (x) => fmt(x) + ' MWh battery' });
     sweepChart('fig-bess-h2', 'bess', 'h2', { xName: 'Battery, MWh', xLabel: 'Battery energy fixed at, MWh', yUnit: 't/yr', xMin: 0, yMin: 0, xTitle: (x) => fmt(x) + ' MWh battery' });
-    sweepChart('fig-wind-sweep', 'wsweep', 'tariff', { xName: 'Wind, MW', xLabel: 'Wind capacity fixed at, MW (everything else re-optimised)', yUnit: 'USD/MWh',
-      xMin: 0, yMin: WD.wsweep_range[0], yMax: WD.wsweep_range[1], xTitle: (x) => fmt(x) + ' MW of wind' });
+    sweepChart('fig-wind-sweep', 'wsweep', 'lcoe', { xName: 'Wind, MW', xLabel: 'Wind capacity fixed at, MW (everything else re-optimised)', yUnit: 'USD/MWh',
+      xMin: 0, yMin: (WD.wsweep_lrange || [60, 140])[0], yMax: (WD.wsweep_lrange || [60, 140])[1], xTitle: (x) => fmt(x) + ' MW of wind' });
+    sweepChart('fig-wind-h2', 'wsweep', 'h2', { xName: 'Wind, MW', xLabel: 'Wind capacity fixed at, MW', yUnit: 't/yr', xMin: 0, yMin: 0,
+      xTitle: (x) => fmt(x) + ' MW of wind' });
     sweepChart('fig-ely-sweep', 'ely', 'tariff', { xName: 'Electrolyser, MW', xLabel: 'Electrolyser fixed at, MW (everything else re-optimised)', yUnit: 'USD/MWh',
       xMin: 0, yMin: (WD.ely_range || [60, 140])[0], yMax: (WD.ely_range || [60, 140])[1], xTitle: (x) => fmt(x) + ' MW electrolyser' });
     sweepChart('fig-ely-h2', 'ely', 'h2', { xName: 'Electrolyser, MW', xLabel: 'Electrolyser fixed at, MW', yUnit: 't/yr', xMin: 0, yMin: 0,

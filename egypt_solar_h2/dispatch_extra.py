@@ -17,7 +17,6 @@ import numpy as np
 import model as M
 import run_study as RS
 from optimize import Design
-from params import BASE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = [5, 10, 20, 30, 50, 75, 100, 150]
@@ -26,7 +25,7 @@ MONTH_END = np.cumsum([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) * 24
 
 def one(job):
     name, year = job
-    A = BASE.with_(**RS.cases()[name].get("over", {}))
+    A = RS.case_assumptions(name)          # carries the export price an own-tariff export case was sized at
     d = json.load(open(os.path.join(HERE, "results", "cases", name + ".json")))["design"]
     r = M.simulate(A, Design(**d), year, keep_hourly=True, keep_reserve=True)
     if "hourly" not in r:

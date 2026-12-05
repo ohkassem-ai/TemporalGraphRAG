@@ -26,7 +26,7 @@ from params import BASE      # noqa: E402
 
 def run(name, years=None, source="pvgis"):
     years = years or RS.YEARS
-    A = BASE.with_(**RS.cases()[name].get("over", {}))
+    A = RS.case_assumptions(name)
     d = json.load(open(os.path.join(ROOT, "results", "cases", name + ".json")))["design"]
     t0 = time.time()
     r = M.simulate_chain(A, Design(**d), years, source, keep_reserve=True)

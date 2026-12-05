@@ -30,7 +30,7 @@ START = 181 * 24             # 1 July
 
 def one(job):
     name, year = job
-    A = BASE.with_(**RS.cases()[name].get("over", {}))
+    A = RS.case_assumptions(name)
     d = json.load(open(os.path.join(ROOT, "results", "cases", name + ".json")))["design"]
     two = M.profiles(A, [year, year + 1])
     prof = O.Profiles(**{f: getattr(two, f)[START:START + 8760] for f in ("pv_cf", "csp_q", "t_amb", "load", "gt_avail", "pb_eff")},

@@ -1392,7 +1392,8 @@ if WS:
     # sweeps: tariff and hydrogen made against a fixed battery size or wind size, each point re-optimised
     SW_SERIES = {"bess_mwh": [(BBW, "Benban, wind + PV, rock cavern", 1), (RGS, "Ras Ghareb, wind + PV, salt cavern", 2),
                               (CAV, "Benban, PV only, rock cavern", 3)],
-                 "wind_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
+                 "wind_mw": [(BBW, "Benban PV + Benban wind", 1), (RGS, "Ras Ghareb PV + wind, salt cavern", 2),
+                             ("W_split_cavern_robust", "Benban PV + Gulf of Suez wind over the grid", 3)],
                  "ely_mw": [(BBW, "Benban, rock cavern", 1), (RGS, "Ras Ghareb, salt cavern", 2)],
                  "h2_store_t": [(RGS, "Ras Ghareb, salt cavern at 30 USD/kg", 2)],
                  "h2_sale_tpd": [("W_bb_cavern_daily10_robust", "Benban, wind + PV, rock cavern", 1),
@@ -1405,16 +1406,19 @@ if WS:
             sw = WS["sweeps"].get(f"{case}__{var}")
             if not sw or case not in C:
                 continue
-            pts = [dict(x=p["value"], tariff=p["tariff"], h2=p["ops"].get("h2_prod_t", 0.0), opt=False)
+            pts = [dict(x=p["value"], tariff=p["tariff"], lcoe=p["lcoe"], h2=p["ops"].get("h2_prod_t", 0.0), opt=False)
                    for p in sw["points"] if "tariff" in p]
             opt_x = C[case]["design"][var]           # the case's own optimum, on its design-year operation
-            pts.append(dict(x=round(opt_x), tariff=C[case]["fin"]["tariff"], h2=C[case]["ops"].get("h2_prod_t", 0.0), opt=True))
+            pts.append(dict(x=round(opt_x), tariff=C[case]["fin"]["tariff"], lcoe=C[case]["fin"]["lcoe"],
+                            h2=C[case]["ops"].get("h2_prod_t", 0.0), opt=True))
             pts.sort(key=lambda p: p["x"])
             series.append(dict(name=name, slot=slot, case=case, pts=pts,
                                mark="optimum" if var not in (spec_fixed(case)) else "the plant in the table"))
         D["wind"][key] = series
         ys = [p["tariff"] for s_ in series for p in s_["pts"]]
         D["wind"][key + "_range"] = [5 * math.floor(min(ys) / 5) - 5, 5 * math.ceil(max(ys) / 5) + 5] if ys else [60, 140]
+        ls = [p["lcoe"] for s_ in series for p in s_["pts"]]
+        D["wind"][key + "_lrange"] = [5 * math.floor(min(ls) / 5) - 5, 5 * math.ceil(max(ls) / 5) + 5] if ls else [60, 140]
 
     # the cavern through the year: monthly hydrogen made, burned and sold, and the level at month end
     def _contract_view(free, forced, site):
@@ -1621,10 +1625,10 @@ for case, lab in ((BBW, "Benban with wind"), (RGS, "Ras Ghareb")):
     big = max(pts, key=lambda p: p["x"])
     _et.append(f"{lab}: best at {o['x']:,.0f} MW making {o['h2'] / 1000:.1f} kt a year; at {big['x']:,.0f} MW the plant makes "
                f"{big['h2'] / 1000:.1f} kt and needs USD {big['tariff'] - o['tariff']:.1f} per MWh more")
-F["ely_text"] = (F["wsweep_text"] + " The electrolyser has the same kind of optimum. " + "; ".join(_et) + "."
+F["ely_text"] = ("The electrolyser's size has an optimum like the battery's. " + "; ".join(_et) + "."
                  + " A larger electrolyser makes more hydrogen from the same surplus, but each added MW runs fewer hours, "
                    "and below about {ely_breakeven_h} full-load hours a year it does not earn back its cost at USD {h2_price}/kg.") \
-    if _et else F["wsweep_text"]
+    if _et else ""
 F["ely_text"] = F["ely_text"].format_map(_Safe(F))
 F["ely_title"] = "A bigger electrolyser makes more hydrogen and costs more" if _et else "Tariff against the electrolyser's size"
 
@@ -1984,6 +1988,8 @@ if PD100 in C and PD in C:
                                 f"USD {kwh(lc_all(PD100))}, against {kwh(lc_all(PD))} with 50 MW.")
 
 # ---- every scheme by LCOE ----
+SPLIT, PSPLIT, SPLIT850 = "W_split_cavern_robust", "P_split_cavern_own_robust", "W_split_cavern_wc850_robust"
+BB850, RG850 = "W_bb_cavern_wc850_robust", "W_rg_salt_wc850_robust"
 RANK = [  # (case, label, note); life30 rows are marked with a trailing "+30"
     (DIESEL, "PV + battery + one LM6000 on diesel", "firm, 19 years"),
     (PD, "Same, selling up to 50 MW more at the evening peak", "firm, 19 years"),
@@ -2004,6 +2010,11 @@ RANK = [  # (case, label, note); life30 rows are marked with a trailing "+30"
     (PBC, "Same, selling up to 50 MW more at the peak", "firm, 19 years; Benban wind not measured"),
     ("W_rg_salt_robust", "Ras Ghareb hydrogen plant, wind + salt cavern", "firm, 19 years"),
     (PRG, "Same, selling up to 50 MW more at the peak", "firm, 19 years"),
+    (SPLIT, "Benban PV + Gulf of Suez wind over the grid, rock cavern", "firm, 19 years; grid charge assumed"),
+    (PSPLIT, "Same, selling up to 50 MW more at the peak", "firm, 19 years; grid charge assumed"),
+    (BB850, "Benban hydrogen plant with wind at USD 850 per kW", "firm, 19 years; Benban wind not measured; sensitivity"),
+    (SPLIT850, "Benban PV + Gulf of Suez wind at USD 850 per kW, rock cavern", "firm, 19 years; sensitivity"),
+    (RG850, "Ras Ghareb hydrogen plant, wind at USD 850 per kW", "firm, 19 years; sensitivity"),
     ("R_pv_battery_unserved_0.010", "PV + battery, grid covers 1% of the year's energy", "not firm; 2009 weather only"),
     ("R_h2_unserved_0.010", "Hydrogen plant, grid covers 1% of the year's energy", "not firm; 2009 weather only"),
 ]
@@ -2022,6 +2033,17 @@ def _rank_vals(key):
 
 
 _rk = [(v, lab, note) for key, lab, note in RANK if (v := _rank_vals(key))]
+
+
+def _full_label(n, lab):
+    """A "Same, ..." row's label written out in full from the row it follows in RANK."""
+    if not lab.startswith("Same"):
+        return lab
+    keys = [k for k, _, _ in RANK]
+    i = keys.index(n) if n in keys else -1
+    while i > 0 and RANK[i][1].startswith("Same"):
+        i -= 1
+    return RANK[i][1] + lab[4:] if i >= 0 else lab
 _firm = sorted([r for r in _rk if not r[2].startswith("not firm")], key=lambda r: r[0]["lcoe"])
 _nf = sorted([r for r in _rk if r[2].startswith("not firm")], key=lambda r: r[0]["lcoe"])
 
@@ -2047,11 +2069,10 @@ T["lcoe_rank"] = ("<table class=\"wide\">" + RANK_HEAD + "<tbody>"
                   + "</tbody></table>") if _firm else ""
 
 # the best firm scheme on measured resources and the standard 25-year life
-_ok = [r for r in _firm if "not measured" not in r[2] and "30-year" not in r[2]]
+_ok = [r for r in _firm if "not measured" not in r[2] and "30-year" not in r[2] and "sensitivity" not in r[2]]
 if _ok:
     b = _ok[0]
-    F["best_label"] = b[1] if not b[1].startswith("Same") else next(
-        lab for v, lab, note in _rk if v["n"] == DIESEL) + ", selling up to 50 MW more at the evening peak"
+    F["best_label"] = _full_label(b[0]["n"], b[1])
     F["best_lcoe_kwh"], F["best_tariff_kwh"] = kwh(b[0]["lcoe"]), kwh(b[0]["tariff"])
     _bn = b[0]["n"]
     F["best_capex_m"] = n0(fin(_bn)["capex_total"] / 1e6)
@@ -2059,10 +2080,8 @@ if _ok:
     F["best_h2_label"] = _h2best[0][1] if _h2best else ""
     if _h2best:
         hb = _h2best[0]
-        lab = hb[1]
-        if lab.startswith("Same"):
-            lab = "the rock-cavern hydrogen plant, selling up to 50 MW more at the evening peak"
-        lab = lab[0].lower() + lab[1:] if lab[:2] not in ("PV", "LM") else lab
+        lab = _full_label(hb[0]["n"], hb[1])
+        lab = lab[0].lower() + lab[1:] if lab.split()[0] not in ("PV", "LM6000", "Benban", "Ras") else lab
         F["best_h2_label"], F["best_h2_lcoe_kwh"], F["best_h2_tariff_kwh"] = lab, kwh(hb[0]["lcoe"]), kwh(hb[0]["tariff"])
 if DIESEL in L30 and DIESEL in C:
     F["life30_gain"] = f"{lc_all(DIESEL) - L30[DIESEL]['lcoe']:.1f}"
@@ -2090,6 +2109,185 @@ P("lcoe_paragraph_2",
   "second set of PV inverters and fresh battery augmentation, the diesel-backed plant's LCOE falls by USD "
   "{life30_gain} per MWh and the hydrogen plant's by {life30_gain_cav}; Egyptian power purchase agreements usually "
   "run 25 years, so the extra five need a longer contract or a sale at market prices.")
+
+# ---- the mix of wind and solar for the hydrogen plant ----
+def wshare(n):
+    """Wind's share of the renewable energy the plant could generate (before any is spilled), 19-year mean."""
+    o = ops(n)
+    w = o.get("wind_avail_mwh", 0.0) if C[n]["design"].get("wind_mw", 0.0) > 0.5 else 0.0
+    return w / max(w + o.get("pv_avail_mwh", 0.0), 1.0)
+
+
+MIX_HEAD = ("<thead><tr><th>Plant</th><th class=\"num\">Wind<br>MW</th><th class=\"num\">PV<br>MWac</th>"
+            "<th class=\"num\">Wind share of<br>generation</th><th class=\"num\">Battery<br>MWh</th>"
+            "<th class=\"num\">Electro-<br>lyser, MW</th><th class=\"num\">H2 sold<br>kt/yr</th>"
+            "<th class=\"num\">Peak sales<br>GWh/yr</th><th class=\"num\">Capex<br>USD m</th>"
+            "<th class=\"num\">LCOE<br>USD/kWh</th><th class=\"num\">Tariff for 14%<br>equity IRR</th></tr></thead>")
+
+
+def mix_row(n, label):
+    if n in NOT_FIRM:
+        label += " (short in some years)"
+    f, o, d = fin(n), ops(n), C[n]["design"]
+    ely = f"{d['ely_mw']:,.1f}" if 0.5 <= d["ely_mw"] < 9.5 else f"{d['ely_mw']:,.0f}"
+    sold = o["h2_sold_t"] / 1000 if d["ely_mw"] >= 0.5 else 0.0
+    return (f"<tr><th scope=\"row\">{esc(label)}</th><td class=\"num\">{d.get('wind_mw', 0.0):,.0f}</td>"
+            f"<td class=\"num\">{d['pv_mwac']:,.0f}</td><td class=\"num\">{pct(wshare(n), 0)}</td>"
+            f"<td class=\"num\">{d['bess_mwh']:,.0f}</td><td class=\"num\">{ely}</td><td class=\"num\">{sold:,.1f}</td>"
+            f"<td class=\"num\">{xgwh(n):,.0f}</td><td class=\"num\">{f['capex_total'] / 1e6:,.0f}</td>"
+            f"<td class=\"num key\">{kwh(lc_all(n))}</td><td class=\"num\">{kwh(f['tariff'])}</td></tr>")
+
+
+RGNW, RGWO = "W_rg_salt_no_wind_robust", "W_rg_salt_wind_only_robust"
+T["design_mix"] = grouped(MIX_HEAD, [
+    ("Benban: PV, battery, rock cavern and one LM6000, with wind from three places", [
+        (CAV, "No wind"), (BBW, "Wind next to the PV at Benban (not measured)"),
+        (SPLIT, "Wind on the Gulf of Suez, carried over the grid"),
+        (BB850, "Benban wind at USD 850 per kW"), (SPLIT850, "Gulf of Suez wind at USD 850 per kW"),
+        (PBC, "Benban wind, selling up to 50 MW more at the peak"),
+        (PSPLIT, "Gulf of Suez wind, selling up to 50 MW more at the peak")]),
+    ("Ras Ghareb: everything on the Gulf of Suez, salt cavern", [
+        (RGNW, "No wind"), (RGS, "Wind and PV, mix chosen by the optimiser"), (RG850, "Wind at USD 850 per kW"),
+        (RGWO, "Wind only, no PV"), (PRG, "Wind and PV, selling up to 50 MW more at the peak")]),
+    ("For comparison: the lowest-LCOE plants, which burn diesel", [
+        (DIESEL, "Benban PV + battery + one LM6000 on diesel"), (BBWD_, "Same with Benban wind (not measured)"),
+        (PBD, "Same with wind, selling up to 50 MW more at the peak")]),
+], mix_row, 11)
+
+
+def _lc(n):
+    return lc_all(n) if n in C else float("nan")
+
+
+if CAV in C and BBW in C:
+    F["mx_cav_lcoe"], F["mx_bbw_lcoe"] = kwh(_lc(CAV)), kwh(_lc(BBW))
+    F["mx_bbw_gain"] = f"{_lc(CAV) - _lc(BBW):.1f}"
+    _dc, _db = C[CAV]["design"], C[BBW]["design"]
+    F["mx_bbw_wind"], F["mx_bbw_pv"], F["mx_cav_pv"] = n0(_db["wind_mw"]), n0(_db["pv_mwac"]), n0(_dc["pv_mwac"])
+    F["mx_bbw_bess"], F["mx_cav_bess"] = n0(_db["bess_mwh"]), n0(_dc["bess_mwh"])
+    F["mx_bbw_share"] = pct(wshare(BBW), 0)
+    F["mx_bbw_h2"], F["mx_cav_h2"] = f"{ops(BBW)['h2_sold_t'] / 1000:.1f}", f"{ops(CAV)['h2_sold_t'] / 1000:.1f}"
+
+    def _chg(pairs):
+        """'cuts the PV from 422 to 315 MW and the battery from 1,532 to 1,039 MWh', verbs shared when they agree."""
+        out, last = [], None
+        for what, x0, x1, unit in pairs:
+            verb = "keeps" if abs(x0 - x1) < 1 else ("cuts" if x1 < x0 else "raises")
+            body = f"the {what} at {x0:,.0f} {unit}" if verb == "keeps" else f"the {what} from {x0:,.0f} to {x1:,.0f} {unit}"
+            out.append(body if verb == last else f"{verb} {body}")
+            last = verb
+        return " and ".join(out)
+    F["mx_bbw_how"] = _chg([("PV", _dc["pv_mwac"], _db["pv_mwac"], "MW"), ("battery", _dc["bess_mwh"], _db["bess_mwh"], "MWh")])
+if RGS in C and RGNW in C:
+    F["mx_rgs_wind"], F["mx_rgs_lcoe"], F["mx_rgnw_lcoe"] = n0(C[RGS]["design"]["wind_mw"]), kwh(_lc(RGS)), kwh(_lc(RGNW))
+    F["mx_rgs_gain"] = f"{_lc(RGNW) - _lc(RGS):.1f}"
+    F["mx_rgs_share"] = pct(wshare(RGS), 0)
+if RGWO in C:
+    F["mx_rgwo_lcoe"] = kwh(_lc(RGWO))
+_mx = []
+if SPLIT in C and CAV in C:
+    _ds = C[SPLIT]["design"]
+    F["mx_split_wind"], F["mx_split_pv"], F["mx_split_lcoe"] = n0(_ds["wind_mw"]), n0(_ds["pv_mwac"]), kwh(_lc(SPLIT))
+    F["mx_split_gain"] = f"{_lc(CAV) - _lc(SPLIT):.1f}"
+    F["mx_split_share"] = pct(wshare(SPLIT), 0)
+    _o = ops(SPLIT)
+    F["mx_split_spill"] = pct(_o.get("wind_curtailed_mwh", 0.0) / max(_o.get("wind_avail_mwh", 0.0), 1.0), 0)
+    _g = _lc(CAV) - _lc(SPLIT)
+    F["mx_split_vs"] = (f"USD {_g:.1f} per MWh below" if _g >= 0.05 else
+                        "the same as" if _g > -0.05 else f"USD {-_g:.1f} per MWh above")
+    # the reason, stated only when the numbers show it: less Gulf wind taken than Benban wind
+    F["mx_split_why"] = ("The Gulf's wind is plentiful, but most of it comes in summer and in the afternoon and evening, "
+                         "when Benban's PV and battery already have a surplus, and little in winter, when the plant needs it."
+                         if BBW in C and _ds["wind_mw"] < C[BBW]["design"]["wind_mw"] else "")
+for n, k in ((BB850, "bb850"), (SPLIT850, "split850"), (RG850, "rg850")):
+    if n in C:
+        F[f"mx_{k}_wind"], F[f"mx_{k}_lcoe"] = n0(C[n]["design"]["wind_mw"]), kwh(_lc(n))
+        F[f"mx_{k}_share"] = pct(wshare(n), 0)
+for n, k in ((PBC, "pbc"), (PSPLIT, "psplit"), (PRG, "prg")):
+    if n in C:
+        F[f"mx_{k}_lcoe"] = kwh(_lc(n))
+
+# the wind-size curves, now in LCOE
+_wt = []
+for case, lab in ((BBW, "with Benban wind"), (SPLIT, "with Gulf of Suez wind carried to Benban"), (RGS, "at Ras Ghareb")):
+    pts = _sw("wsweep", case)
+    if not pts:
+        continue
+    o, z = _opt(pts), _at(pts, 0)
+    bl = min(p["lcoe"] for p in pts)
+    near = [p["x"] for p in pts if p["lcoe"] <= bl + 1.0]
+    big = max(pts, key=lambda p: p["x"])
+    t = f"{lab[0].upper() + lab[1:]}, any wind farm from {min(near):,.0f} to {max(near):,.0f} MW keeps the LCOE within USD 1 per MWh of the best"
+    if z:
+        t += f"; with none it is USD {z['lcoe'] - o['lcoe']:.1f} per MWh higher"
+    if big["x"] > o["x"]:
+        t += (f", and with {big['x']:,.0f} MW it is USD {big['lcoe'] - o['lcoe']:.1f} higher while the plant makes "
+              f"{big['h2'] / 1000:.1f} kt of hydrogen a year against {o['h2'] / 1000:.1f}")
+    _wt.append(t)
+F["mx_sweep_text"] = ("On the design years, " + "; ".join(_wt[:1]) + ". " + ". ".join(_wt[1:]) + ".") if _wt else ""
+F["wsweep_title"] = "LCOE against the size of the wind farm"
+_w1, _w2 = _sw("wsweep", BBW), _sw("wsweep", RGS)
+if _w1 and _w2:
+    _g1 = (_at(_w1, 0) or {"lcoe": float("nan")})["lcoe"] - _opt(_w1)["lcoe"]
+    _g2 = (_at(_w2, 0) or {"lcoe": float("nan")})["lcoe"] - _opt(_w2)["lcoe"]
+    if _g1 == _g1 and _g2 == _g2:
+        F["wsweep_title"] = (f"Without wind the LCOE is USD {_g1:.1f} per MWh higher with Benban's night wind and "
+                             f"{_g2:.1f} higher at Ras Ghareb")
+
+if "mx_bbw_lcoe" in F and "mx_rgs_lcoe" in F:
+    P("mix_paragraph_1",
+      "Every wind case on this page lets the optimiser choose the wind farm, the PV, the battery, the electrolyser and "
+      "the store together, for the lowest cost of the firm 100 MW with hydrogen sold at diesel parity, so the mix in the "
+      "table is already the best one for each place. What decides it is when the wind blows, more than how much. "
+      "Benban's wind, as the reanalysis gives it, blows hardest at night ({bb_wind_night_cf} of capacity), when the PV is "
+      "off and the battery would otherwise carry the load. The optimiser takes {mx_bbw_wind} MW of it, {mx_bbw_how}, and "
+      "the LCOE goes from USD {mx_cav_lcoe} to {mx_bbw_lcoe} per kWh while hydrogen sold goes from {mx_cav_h2} to "
+      "{mx_bbw_h2} kt a year. Wind then gives {mx_bbw_share} of the energy generated. Ras Ghareb's wind is stronger over "
+      "the year, {rg_wind_cf} of capacity, but weak in winter ({rg_wind_worst_cf} in {rg_wind_worst_month}), when the "
+      "sun is also low, so it does little for the winter weeks that size the plant: the optimiser takes {mx_rgs_wind} "
+      "MW, {mx_rgs_share} of the energy, and the LCOE is USD {mx_rgs_lcoe} per kWh against {mx_rgnw_lcoe} with no wind.")
+if "mx_split_lcoe" in F:
+    P("mix_paragraph_2",
+      "Wind from the Gulf of Suez can also reach Benban over the national grid: the farm sits near Ras Ghareb, the PV, "
+      "battery, electrolyser and cavern stay at Benban, and the plant pays an assumed USD 5 per MWh to use the grid and "
+      "loses 3% of the wind on the way. The optimiser takes {mx_split_wind} MW, {mx_split_share} of the energy, and "
+      "spills {mx_split_spill} of what it makes; the LCOE is USD {mx_split_lcoe} per kWh, {mx_split_vs} the plant with no "
+      "wind. {mx_split_why}")
+_c850 = [f"{lab} {F[f'mx_{k}_wind']} MW (LCOE USD {F[f'mx_{k}_lcoe']} per kWh)"
+         for k, lab in (("bb850", "Benban wind"), ("split850", "Gulf of Suez wind carried to Benban"), ("rg850", "Ras Ghareb"))
+         if f"mx_{k}_lcoe" in F]
+F["mx_850_text"] = (("If wind costs USD 850 per kW, as the 900 MW Shadwan farm proposes, rather than 1,100, the optimiser "
+                     "takes " + "; ".join(_c850) + ".") if _c850 else "")
+_pk = [f"{lab} USD {F[f'mx_{k}_lcoe']}" for k, lab in (("pbc", "with Benban wind"), ("psplit", "with Gulf of Suez wind"),
+                                                        ("prg", "at Ras Ghareb")) if f"mx_{k}_lcoe" in F]
+F["mx_peak_text"] = (("Selling up to 50 MW more into the evening peak at the plant's own tariff lowers each mix further, "
+                      "to " + "; ".join(_pk) + " per kWh over every kWh sold.") if _pk else "")
+F["mix_paragraph_3"] = " ".join(t for t in (F["mx_850_text"], F["mx_sweep_text"], F["mx_peak_text"]) if t)
+_best_mix = min((n for n in (BBW, SPLIT, RGS, CAV, RGNW, PBC, PSPLIT, PRG) if n in C), key=_lc, default=None)
+_best_meas = min((n for n in (SPLIT, RGS, CAV, RGNW, PSPLIT, PRG, PC) if n in C), key=_lc, default=None)
+MIX_LAB = {BBW: "Benban PV with Benban wind", SPLIT: "Benban PV with Gulf of Suez wind over the grid",
+           RGS: "Ras Ghareb PV and wind", CAV: "Benban PV with no wind", RGNW: "Ras Ghareb PV with no wind",
+           PBC: "Benban PV with Benban wind, selling extra power at the peak",
+           PSPLIT: "Benban PV with Gulf of Suez wind over the grid, selling extra power at the peak",
+           PRG: "Ras Ghareb PV and wind, selling extra power at the peak",
+           PC: "Benban PV with no wind, selling extra power at the peak"}
+if _best_mix and _best_meas:
+    F["mx_best"], F["mx_best_lcoe"] = MIX_LAB[_best_mix], kwh(_lc(_best_mix))
+    F["mx_best_meas"], F["mx_best_meas_lcoe"] = MIX_LAB[_best_meas], kwh(_lc(_best_meas))
+    if _best_mix in (BBW, PBC):
+        P("mix_paragraph_4",
+          "So the best mix for the hydrogen plant is {mx_best}, at USD {mx_best_lcoe} per kWh, but it rests on night "
+          "wind at Benban that nobody has measured. On resources that have been measured the best is {mx_best_meas}, at "
+          "USD {mx_best_meas_lcoe}. A year of mast or lidar measurement at Benban would settle which; until then wind "
+          "there is an option to test, not a basis for the tariff.")
+    else:
+        P("mix_paragraph_4", "So the best mix for the hydrogen plant is {mx_best}, at USD {mx_best_lcoe} per kWh.")
+F["mix_title"] = ("Night wind cuts the battery and the LCOE; Gulf of Suez wind adds little to a firm plant"
+                  if "mx_split_gain" in F and "mx_bbw_gain" in F and float(F["mx_bbw_gain"]) > 2 * max(float(F["mx_split_gain"]), 0.0)
+                  else "The best mix of wind and solar for the hydrogen plant")
+for k in ("mix_paragraph_1", "mix_paragraph_2", "mix_paragraph_3", "mix_paragraph_4"):
+    F.setdefault(k, "")
+T.setdefault("design_mix", "")
 for k in ("export_paragraph_1", "export_paragraph_2", "export_paragraph_3", "lcoe_paragraph_1", "lcoe_paragraph_2",
           "best_label", "best_lcoe_kwh", "best_tariff_kwh", "export_title"):
     F.setdefault(k, "")

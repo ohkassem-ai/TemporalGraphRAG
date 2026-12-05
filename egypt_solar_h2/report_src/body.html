@@ -215,6 +215,29 @@
     <p>{{wind_paragraph_4}}</p>
   </div>
   <div class="prose">
+    <h3 id="mix">{{mix_title}}</h3>
+    <p>{{mix_paragraph_1}}</p>
+    <p>{{mix_paragraph_2}}</p>
+  </div>
+  <div class="tablecard"><h3>The mix of wind and solar, chosen by the optimiser for the lowest LCOE</h3><div class="tablewrap">{{table_design_mix}}</div>
+    <p class="meta">Each plant holds 100 MW in every hour of 2005 to 2023, each year run on its own, and is costed on 19-year average operation; the LCOE counts every kWh sold, firm and peak. Wind share is wind's part of the energy the wind farm and PV could generate before any is spilled. Gulf of Suez wind carried to Benban pays an assumed grid charge of USD 5 per MWh and loses 3% on the way. Wind costs USD 1,100 per kW unless the row says otherwise; hydrogen sells at USD {{h2_price}}/kg.</p></div>
+  <div class="prose">
+    <p>{{mix_paragraph_3}}</p>
+    <p>{{mix_paragraph_4}}</p>
+  </div>
+  <div class="grid2">
+    <figure class="chart" id="fig-wind-sweep">
+      <figcaption><h3>{{wsweep_title}}</h3><p class="sub">LCOE, USD per MWh in 2026 prices, with the wind farm's size fixed and everything else re-sized. Design-year operation on each plant's sizing years; the marked point is the optimiser's own choice.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+    <figure class="chart" id="fig-wind-h2">
+      <figcaption><h3>More wind makes more hydrogen</h3><p class="sub">Tonnes of hydrogen made a year at each fixed wind farm size, same plants.</p></figcaption>
+      <div class="legend"></div><div class="plot"></div>
+      <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
+    </figure>
+  </div>
+  <div class="prose">
     <h3 id="battery-size">The battery size</h3>
     <p>{{bess_paragraph}}</p>
   </div>
@@ -234,13 +257,13 @@
     <p>{{ely_paragraph}}</p>
   </div>
   <div class="grid2">
-    <figure class="chart" id="fig-wind-sweep">
-      <figcaption><h3>{{wsweep_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the wind farm's size fixed and everything else re-sized.</p></figcaption>
+    <figure class="chart" id="fig-ely-sweep">
+      <figcaption><h3>{{ely_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the electrolyser's size fixed and everything else re-sized. The table gives the hydrogen made.</p></figcaption>
       <div class="legend"></div><div class="plot"></div>
       <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
     </figure>
-    <figure class="chart" id="fig-ely-sweep">
-      <figcaption><h3>{{ely_title}}</h3><p class="sub">Tariff for a 14% equity return, USD per MWh, with the electrolyser's size fixed and everything else re-sized. The table gives the hydrogen made.</p></figcaption>
+    <figure class="chart" id="fig-ely-h2">
+      <figcaption><h3>More electrolyser, more hydrogen</h3><p class="sub">Tonnes of hydrogen made a year at each fixed electrolyser size, same plants.</p></figcaption>
       <div class="legend"></div><div class="plot"></div>
       <details class="tableview"><summary>Show the numbers</summary><div class="tbl"></div></details>
     </figure>
@@ -391,11 +414,14 @@
       <tr><th scope="row">Electrolyser</th><td>49 kWh/kg, USD 1,500 per kW installed, 97% available, stack life 80,000 h</td><td>49 kWh/kg is the owner's figure. Published figures for working plants are 50 to 55, so it is at the optimistic end. Cost is the low end of published figures for Chinese pressurised alkaline units installed abroad; a 2022 trade report gives Chinese units a 60,000 h life, worth about USD 0.05/kg</td><td><span class="pill warn">Premise; cost recalled</span></td></tr>
       <tr><th scope="row">Compression and storage</th><td>1.4 kWh/kg and USD 60 per kW of electrolyser for compressors; USD 830 per usable kg in steel tubes</td><td>Buried pipe about USD 500 per kg plus a booster compressor; lined rock cavern about USD 100 per kg, not yet commercial for hydrogen and with no pipeline to a granite site costed</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
       <tr><th scope="row">Wind</th><td>USD 1,100 per kW installed, O&amp;M USD 32 per kW-year plus 0.4% insurance. Ras Ghareb: 110 m hub, 300 W/m² of rotor, net capacity factor {{rg_wind_cf}}. Benban: 120 m hub, 230 W/m², {{bb_wind_cf}}</td><td>EBRD summaries for Gulf of Suez farms approved 2023 to 2026 give USD 1,041 to 1,289 per kW of total project cost, financing included (Suez Wind 1.1 GW 1,041; Masdar/Infinity 200 MW 1,084; Red Sea Wind 650 MW 1,283; Alcazar 2 x 250 MW 1,284 to 1,289); Shadwan, not yet approved, 802. Output is modelled from NASA POWER hourly reanalysis wind; developers expect 45 to 52% for the farms next to the Ras Ghareb site. No wind farm or public wind measurement exists near Benban</td><td><span class="pill warn">Gulf of Suez sourced online; Benban unvalidated</span></td></tr>
+      <tr><th scope="row">Wind carried from the Gulf of Suez</th><td>Grid use-of-system charge USD 5 per MWh delivered, rising with inflation; 3% transmission loss; wind farm near Ras Ghareb, everything else at Benban</td><td>Assumed. Egypt allows private renewable plants to wheel power over the national grid for a regulated charge, but the charge for this case was not checked; the two sites are about 440 km apart</td><td><span class="pill warn">Assumed</span></td></tr>
       <tr><th scope="row">Salt cavern</th><td>USD 30 per usable kg installed, 2% a year O&amp;M, 0.4 kg of cushion gas per usable kg bought once at the hydrogen price; tested at USD 60 and 100</td><td>About USD 20 to 60 per usable kg for a large cavern of 3,000 t or more, USD 80 to 200 for one cavern under 1,000 t, recalled from US and European studies; the only cost fetched, FERC's USD 10 to 25 million per billion cubic feet of natural-gas working capacity, is about USD 4 to 11 per kg of hydrogen in an unstated dollar year. Working caverns hold 30 to 50% of their maximum inventory as cushion gas; 0.4 kg per kg is 29%. Upper Miocene halite (South Gharib and Zeit Formations) is present in the Gulf of Suez rift, but no public source gives its depth, thickness or purity at a plot near Ras Ghareb</td><td><span class="pill warn">Geology sourced regionally; cost recalled</span></td></tr>
       <tr><th scope="row">LM6000</th><td>50 MW per unit, 37.5% average efficiency, USD 1,515 per kW, 80 kg of hydrogen or 267 litres of diesel per MWh</td><td>50 MW is the rating with spray intercooling; the basic unit gives about 43 MW. The standard combustor with water injection is rated for 100% hydrogen, but no unit runs on it commercially yet. Diesel operation is standard</td><td><span class="pill warn">Recalled, not re-checked</span></td></tr>
       <tr><th scope="row">Common facilities</th><td>3% added to the capital cost of every component</td><td>An allowance for shared buildings, the plant controller, the high-voltage network inside the fence and spares. Capital costs in the charts and tables include it, so they are 3% above plant size times the unit costs in this table</td><td><span class="pill warn">Allowance, not sourced</span></td></tr>
       <tr><th scope="row">Hydrogen and diesel price</th><td>Diesel USD 0.65 per litre, so hydrogen USD 2.17/kg at the plant gate, rising with inflation; no sale limit</td><td>Owner's premise of diesel parity. USD 0.65 is a long-run planning price. US Gulf Coast diesel was USD 0.99 per litre on 1 December 2026, which gives USD 3.3/kg before freight. The Egyptian pump price, EGP 20.50 per litre, gives USD 1.24/kg</td><td><span class="pill warn">Premise; spot price checked</span></td></tr>
       <tr><th scope="row">Benchmarks</th><td>USD 50, 93, 120, 138 and 212 per MWh at long-run fuel prices; USD {{spot_ccgt}}, {{spot_fleet}} and {{spot_genset}} at late-2026 prices</td><td>Built from fuel prices, heat rates and a non-fuel adder, not from quoted tariffs. Long run: regulated gas at USD 4 per MMBtu, LNG at USD 12.5, diesel at USD 0.37 and 0.65 per litre. Late 2026: LNG in Asia and gas in Europe at USD 29 per MMBtu (October average) and diesel at USD 1.00 per litre</td><td><span class="pill warn">Spot prices checked; rest recalled</span></td></tr>
+      <tr><th scope="row">Peak sales to the grid</th><td>Up to 50 MW above the firm 100 MW (100 MW tested) from 18:00 to 22:00, 19:00 to 23:00 in summer time; grid connection USD 60 per kW, 1% a year O&amp;M; paid the plant's own tariff, or a fixed USD 120, 200 or 260 per MWh</td><td>Egypt's evening peak runs on gas and oil-fired plant; whether EETC would buy extra peak energy from a private plant, and at what price, is not settled. The plant's own tariff is the conservative case</td><td><span class="pill warn">Assumed</span></td></tr>
+      <tr><th scope="row">Equipment lives</th><td>Plant costed over 25 years after a 2-year build. PV inverters replaced in year 14; modules topped up each year; battery cells topped up each year and replaced in year 20, battery inverters in year 15; electrolyser stacks every 80,000 h; LM6000 overhauls in its running cost. No value left at year 25; 2% of capex spent on decommissioning</td><td>Usual lives: PV modules 30 to 35 years, inverters 12 to 15, lithium-iron-phosphate cells 15 to 20 at one cycle a day, PEM or alkaline stacks 60,000 to 90,000 h. A 30-year life is tested separately</td><td><span class="pill warn">Recalled, not checked online</span></td></tr>
       <tr><th scope="row">Finance</th><td>70% debt at 7.5% over 18 years; equity hurdle 14%; tax 22.5%; inflation 2.3%; 25-year life; tariff and hydrogen price indexed to inflation</td><td>The debt rate is 2.4 points over the 10-year US Treasury (5.08% on 3 December 2026), which only development-bank lending gives a B-rated country; commercial debt would cost 8.5% or more. 14% equity is the low end of Damodaran's range for Egypt, 14 to 19%. Tax depreciation is straight line over 20 years, a cautious stand-in for Egypt's 25% declining balance. Includes 2% of electricity revenue for land, 0.25% of revenue for health insurance, upfront and commitment fees, a six-month debt-service reserve held as a letter of credit, 45 days of receivables and 2% of capital cost for decommissioning</td><td><span class="pill warn">Tax checked; loan terms recalled</span></td></tr>
     </tbody>
   </table></div></div>
