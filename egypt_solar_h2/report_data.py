@@ -170,7 +170,8 @@ def main():
         for p in (0.80, 1.00):
             row[f"diesel_{p:.2f}"] = fin_summary(A.with_(gt_fuel_buy_diesel_per_l=p), d, ops)["tariff"]
         # a 50 MW ISO machine gives about 48 MW at the site: buy 4 % more turbine for 50 MW at the fence
-        row["site_rating"] = fin_summary(A.with_(gt_capex_per_kw=A.gt_capex_per_kw / 0.96), d, ops)["tariff"]
+        row["site_rating"] = fin_summary(A.with_(gt_capex_per_kw=A.gt_capex_per_kw / 0.96, gt_fom_per_kw=A.gt_fom_per_kw / 0.96),
+                                         d, ops)["tariff"]
         # part load and starts on liquid fuel: 5 % more fuel than the flat heat rate
         row["fuel_plus5"] = fin_summary(A, d, dict(ops, fuel_bought_t=ops.get("fuel_bought_t", 0.0) * 1.05))["tariff"]
         S["diesel_fixed"][name] = row

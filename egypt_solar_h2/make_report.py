@@ -62,6 +62,7 @@ def esc(s):
 REF, FREE, PVB, LIT, CSP = ("F_recommended", "C_pv_battery_h2_free", "B_pv_battery", "A_pv_h2_no_battery", "D_csp_h2")
 REF09, FREE09, PVB09 = "F_recommended_2009", "C_pv_battery_h2_free_2009", "B_pv_battery_2009"
 DUAL, DUAL_NS = "L_dual_fuel_robust", "L_dual_fuel_no_sales_robust"
+HYB, HYB100 = "L_diesel_h2_free_robust", "L_diesel_h2_free_d100_robust"
 CAV, L300, L500, CAV_NS = "L_lean_cavern_robust", "L_lean_300_robust", "L_lean_500_robust", "L_lean_cavern_no_sales_robust"
 NOSALE, PUMP, PUMPF = "F_no_h2_sales", "S_diesel_0.37", "S_diesel_0.37_free"
 HI, HIF, HI5, D100, D100F = "S_diesel_0.80", "S_diesel_0.80_free", "S_diesel_0.80_cap5kt", "S_diesel_1.00", "S_diesel_1.00_free"
@@ -343,7 +344,8 @@ T["design_store"] = design_table([
     (DIESEL, "No hydrogen: one LM6000 on diesel bought at 0.65 USD/L"),
     (DIESEL2, "No hydrogen: two LM6000 on diesel bought at 0.65 USD/L"),
     (DIESELP, "No hydrogen: one LM6000 on diesel at the pump price, 0.37 USD/L"),
-    (DUAL, "One LM6000 on diesel plus an electrolyser selling hydrogen"),
+    (HYB, "One LM6000 on diesel, optimiser free to add an electrolyser"),
+    (DUAL, "A limit: hydrogen stored at the cost of a diesel tank, 5 USD/kg"),
 ])
 
 NS500, DUAL_NS_ = "L_lean_500_no_sales_robust", "L_dual_fuel_no_sales_robust"
@@ -402,7 +404,7 @@ T["bank"] = bank_rows()
 # facts used in the text
 # ------------------------------------------------------------------------------------------------------------
 F = {}
-KEYS = {REF: "rec", FREE: "free", PVB: "pvb", LIT: "lit", CSP: "csp", DUAL: "dual", DUAL_NS: "dual_ns", CAV: "cav", L300: "s300",
+KEYS = {REF: "rec", FREE: "free", PVB: "pvb", LIT: "lit", CSP: "csp", HYB: "hyb", HYB100: "hyb100", DUAL: "dual", DUAL_NS: "dual_ns", CAV: "cav", L300: "s300",
         L500: "pipe", CAV_NS: "cav_ns", NOSALE: "nosale", PUMP: "pump", PUMPF: "pumpf", HI: "hi", HIF: "hif", HI5: "hi5",
         D100: "d100", D100F: "d100f", EXPORT: "export", "L_lean_500_no_sales_robust": "pipe_ns", DIESEL: "dsl", DIESEL2: "dsl2", DIESELP: "dslp", REF09: "rec09", FREE09: "free09", PVB09: "pvb09",
         "F_peak_block": "peak", "F_two_turbines": "two", "E_one_tower_forced": "tower", "E_csp_china_cost": "china",
@@ -455,6 +457,8 @@ for nme, key in KEYS.items():
     F[f"{key}_pv_gwh"] = n0(o["pv_avail_mwh"] / 1e3)
     F[f"{key}_cycles"] = n0(o["bess_cycles"])
     F[f"{key}_ely_hours"] = n0(round(o["ely_hours_fl"], -1))
+    F[f"{key}_h2_prod_t"] = n0(round(o.get("h2_prod_t", 0.0), -1))
+    F[f"{key}_ely_x"] = f"{d['ely_mw']:.0f}" if d["ely_mw"] >= 9.5 else f"{d['ely_mw']:.1f}"
     F[f"{key}_litres_m"] = f"{o['gt_mwh'] * KG_MWH * L_PER_KG / 1e6:.1f}"
     F[f"{key}_gt_starts"] = n0(o.get("gt_starts", 0))
     F[f"{key}_solar_share"] = pct(1 - o["gt_mwh"] / o["load_mwh"], 1)
@@ -681,7 +685,7 @@ SPOT_PAIRS = [(DIESEL, DSL100, "Diesel-backed plant: PV + battery + one LM6000 o
               (CAV, CAV100, "Hydrogen plant with a rock-cavern store"),
               (REF, D100, "Hydrogen plant with a steel-tube store"),
               (FREE, D100F, "PV + battery + electrolyser, no turbine"),
-              (DUAL, DUAL100, "Diesel-backed plant plus an electrolyser selling hydrogen"),
+              (HYB, HYB100, "Diesel-backed plant, optimiser free to add an electrolyser"),
               (PVB, PVB, "PV + battery only")]
 if SPOT:
     sb = SPOT["benchmarks"]
@@ -706,7 +710,7 @@ if SPOT:
                  "<th class=\"num\">PV MW / battery MWh<br>/ electrolyser MW</th><th class=\"num\">H2 sold<br>kt/yr</th>"
                  "<th class=\"num\">Tariff for 14%<br>USD/kWh</th><th class=\"num\">Equity IRR if paid<br>LNG power cost, " + kwh(sb["CCGT on imported LNG"]) + "</th></tr></thead><tbody>"
                  + "".join(rows_) + "</tbody></table>")
-    for key, n_ in (("dsl100", DSL100), ("cav100", CAV100), ("dual100", DUAL100)):
+    for key, n_ in (("dsl100", DSL100), ("cav100", CAV100), ("dual100", DUAL100), ("hyb100", HYB100)):
         if n_ in C:
             F[f"{key}_tariff"], F[f"{key}_tariff_kwh"] = n0(tar(n_)), kwh(tar(n_))
             F[f"{key}_ely"], F[f"{key}_h2_kt"] = n0(C[n_]["design"]["ely_mw"]), f"{ops(n_)['h2_sold_t'] / 1000:.1f}"
@@ -743,7 +747,7 @@ if all(n in C for n in (PUMPF, FREE, HIF)):
     _h.append("At the Egyptian pump price " + (
         "no electrolyser is built." if C[PUMPF]["design"]["ely_mw"] < 2 else
         "the electrolyser shrinks to {pumpf_ely} MW and the tariff is USD {pumpf_tariff}."))
-    _h.append("At USD 0.80 per litre with no delivery cost the plant becomes a hydrogen exporter: a {hif_ely} MW "
+    _h.append("At USD 0.80 per litre the plant becomes a hydrogen exporter: a {hif_ely} MW "
               "electrolyser, {hif_h2_kt} thousand tonnes a year and a tariff of USD {hif_tariff} per MWh.")
     if D100F in C:
         _h.append("At USD 1.00 per litre, about the late-2026 spot price, the electrolyser is {d100f_ely} MW and the "
@@ -823,6 +827,36 @@ P("surplus_paragraph_4", "The table shows what the optimiser builds when all hyd
   "rock cavern the route works. A {cav_ely} MW electrolyser runs {cav_ely_hours} hours a year on surplus and spare "
   "battery output, fills a {cav_store} t cavern, and the plant needs USD {cav_tariff} per MWh with the spare hydrogen "
   "sold. That equals power from imported LNG and uses no fossil fuel.")
+_s5 = []
+if HYB in C:
+    _e = C[HYB]["design"]["ely_mw"]
+    if _e < 1.0:
+        _s5.append("Left free to add an electrolyser to the diesel-backed plant at long-run prices, the optimiser builds "
+                   "none: hydrogen from the surplus costs more than the diesel it would replace.")
+    else:
+        _gain = tar(DIESEL) - tar(HYB)
+        _s5.append("Left free to add an electrolyser to the diesel-backed plant, the optimiser builds {hyb_ely_x} MW at "
+                   "long-run prices. It runs {hyb_ely_hours} full-load hours a year, by day on surplus and at night on "
+                   "battery output that the surplus refills, and makes {hyb_h2_prod_t} t of hydrogen a year. The tariff "
+                   + (f"falls by USD {_gain:.1f} per MWh, to USD {{hyb_tariff}}." if _gain > 0.05 else
+                      "is unchanged at USD {hyb_tariff} per MWh." if _gain > -0.05 else
+                      f"is USD {{hyb_tariff}} per MWh, USD {-_gain:.1f} more than without it because the plant is sized on different weather years."))
+    if HYB100 in C:
+        _e1 = C[HYB100]["design"]["ely_mw"]
+        _s5.append("At late-2026 prices " + (
+            "it still builds none." if _e1 < 1.0 else
+            "it builds {hyb100_ely_x} MW, makes {hyb100_h2_prod_t} t a year and the tariff is USD {hyb100_tariff} per MWh"
+            + (", against USD {dsl100_tariff} without the electrolyser." if DSL100 in C else ".")))
+    if _e >= 1.0 or (HYB100 in C and C[HYB100]["design"]["ely_mw"] >= 1.0):
+        _s5.append("In this case the hydrogen is sold at the gate as it is made or burned in place of diesel, which at "
+                   "diesel parity is worth the same, so no hydrogen store is costed.")
+if DUAL in C and DIESEL in C:
+    _dd = tar(DUAL) - tar(DIESEL)
+    _s5.append("As a limit, if hydrogen could be kept for the cost of a diesel tank, a {dual_ely_x} MW electrolyser would "
+               "make all of the turbine's fuel and the plant would need USD {dual_tariff} per MWh, "
+               + (f"USD {_dd:.1f} more than on diesel." if _dd > 0.05 else f"USD {-_dd:.1f} less than on diesel." if _dd < -0.05
+                  else "the same as on diesel.") + " The gap to the cavern and steel-tube plants is the cost of storage.")
+P("surplus_paragraph_5", " ".join(_s5))
 F["season_title"] = "The surplus comes in summer; the turbine is needed in winter"
 P("store_paragraph", "The hydrogen plant keeps {rec_store} t in steel tubes at USD 830 per usable kg, {rec_store_h} hours "
   "of turbine fuel. More would cost more than the PV and battery it saves, so its turbine runs {v_rec_gt_h_mean} hours a "
@@ -837,6 +871,7 @@ if DIESEL in C:
     F["dsl_tank_tankers"] = n0(C[DIESEL]["over"].get("gt_fuel_delivery_m3_per_day", 0.0) / 33.0)
 if DF:
     F["dsl_d80_delta"] = f"{DF['diesel_0.80'] - DF['base']:.1f}"
+    F["dsl_haul_delta"] = f"{(DF['diesel_0.80'] - DF['base']) / 3.0:.1f}"       # per 0.05 USD/L on the diesel price
     F["dsl_d100_delta"] = f"{DF['diesel_1.00'] - DF['base']:.1f}"
     F["dsl_site_delta"] = f"{DF['site_rating'] - DF['base']:.1f}"
     F["dsl_fuel5_delta"] = f"{DF['fuel_plus5'] - DF['base']:.1f}"
@@ -845,8 +880,7 @@ P("dual_paragraph", "Diesel is the cheapest fuel to hold: a tank costs about USD
   "{dsl_tariff} per MWh. Fuel is about USD {dsl_fuel_m} million a year. The tank holds {dsl_tank_m3} m3, {dsl_tank_h} hours "
   "at full turbine output; the optimiser sized it so that {dsl_tank_tankers} road tankers a day keep it supplied through "
   "the longest dust spell. Diesel delivered at USD 0.80 per litre would add USD {dsl_d80_delta} per MWh and at USD 1.00, "
-  "USD {dsl_d100_delta}. A second LM6000 raises the tariff to USD {dsl2_tariff}. Adding an electrolyser to the "
-  "diesel-backed plant, to sell hydrogen at the central price, gives USD {dual_tariff} per MWh.")
+  "USD {dsl_d100_delta}. A second LM6000 raises the tariff to USD {dsl2_tariff}.")
 F["storage_title"] = "Cheap bulk storage is what makes a hydrogen turbine pay"
 if M_ and "surplus_mwh" in M_:
     # estimate with the design held fixed: revenue at 17 USD/MWh (indexed) after levies, less a 130 MW connection at 60 USD/kW

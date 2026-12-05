@@ -133,6 +133,14 @@ def cases() -> dict:
     c["L_dual_fuel_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0, "diesel_price_per_l": 1.00}, **R)
     c["L_lean_cavern_d100_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 100.0, "diesel_price_per_l": 1.00}, **R)
     c["L_dual_fuel_no_sales_robust"] = dict(arch=ARCH_PBH, over={**REC, "h2_store_per_kg": 5.0, "h2_sale_cap_t": 0.0}, **R)
+    # ---- the diesel-backed plant with the optimiser free to add an electrolyser on its surplus ------------------
+    # The turbine may burn bought diesel or the plant's own hydrogen, and hydrogen may be sold at the gate. The single
+    # fuel store stands for the diesel tank: at energy parity, hydrogen sold as it is made and diesel bought when
+    # needed cost the same as burning the plant's own hydrogen, so no hydrogen store is costed here.
+    HYB = {"h2_store_per_kg": 5.0, "gt_fuel_delivery_m3_per_day": 100.0}
+    c["L_diesel_h2_free_robust"] = dict(arch=ARCH_PBH, over={**REC, **HYB, "gt_fuel_buy_diesel_per_l": 0.65}, **R)
+    c["L_diesel_h2_free_d100_robust"] = dict(arch=ARCH_PBH, over={
+        **REC, **HYB, "gt_fuel_buy_diesel_per_l": 1.00, "diesel_price_per_l": 1.00}, **R)
     # ---- surplus sold to the grid instead of to an electrolyser ---------------------------------------------
     # Proxy: an "electrolyser" that is only a grid connection (60 USD/kW, no losses) whose product is worth
     # 20 USD/MWh flat in nominal terms, the level of recent Egyptian PV tariffs. No hydrogen, no turbine.

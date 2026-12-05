@@ -106,7 +106,8 @@ class Assumptions:
 
     # ---- prices and benchmarks -----------------------------------------------------------------------
     # Hydrogen is sold at the energy-equivalent price of diesel, measured at the plant gate. Central case 0.65
-    # USD/L: import-parity diesel, or equally 0.80 USD/L delivered less 0.50 USD/kg to compress and truck hydrogen.
+    # USD/L: a long-run import-parity price at the port, before inland haulage (each 0.05 USD/L of haulage adds
+    # about 0.26 USD/MWh to the diesel-backed plant). Late-2026 spot is about 1.00 USD/L, see spot_diesel_per_l.
     diesel_price_per_l: float = 0.65     # USD/L, see scenarios
     h2_sale_cap_t: float | None = None   # annual offtake cap; None = unlimited
     h2_sale_flat: bool = False

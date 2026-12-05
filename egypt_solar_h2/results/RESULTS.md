@@ -8,8 +8,10 @@ Each plant serves a flat 100 MW. Money is in 2026 US dollars. The tariff gives a
 | PV + battery + two LM6000 on diesel | 349 | 199 / 1,349 | 0 | 1,100 m3 | 2 | 402 | 0.0 | 563 | 0.083 | 0.094 | 0.109 | 13.6% | 22.2% | 9.9% |
 | PV + battery + one LM6000, diesel at the Egyptian pump price | 349 | 200 / 1,443 | 0 | 1,000 m3 | 1 | 509 | 0.0 | 496 | 0.071 | 0.081 | 0.094 | 18.6% | 28.0% | 9.9% |
 | PV + battery + electrolyser + one hydrogen LM6000, steel-tube store | 635 | 418 / 2,040 | 58 | 98 t | 1 | 4 | 9.1 | 948 | 0.109 | 0.127 | 0.148 | 6.8% | 12.6% | 9.9% |
+| Same, buried-pipe store (500 USD/kg) | 435 | 253 / 1,543 | 19 | 334 t | 1 | 57 | 2.4 | 768 | 0.099 | 0.114 | 0.132 | 8.7% | 15.5% | 9.9% |
 | Same, rock-cavern store (100 USD/kg) | 422 | 244 / 1,532 | 19 | 371 t | 1 | 70 | 2.3 | 624 | 0.080 | 0.093 | 0.107 | 14.1% | 21.9% | 9.9% |
 | Steel-tube plant, all hydrogen to the turbine, none sold | 533 | 315 / 1,521 | 1 | 245 t | 1 | 27 | 0.0 | 842 | 0.114 | 0.130 | 0.151 | 5.0% | 11.7% | 9.9% |
+| PV + battery + one LM6000 on diesel + electrolyser selling hydrogen (storage at 5 USD/kg as a stand-in for the diesel tank) | 375 | 216 / 1,451 | 12 | 1,255 t | 1 | 269 | 0.5 | 538 | 0.073 | 0.084 | 0.097 | 17.2% | 25.9% | 9.9% |
 | PV + battery only | 646 | 404 / 2,869 | 0 | 0 | 0 | 0 | 0.0 | 801 | 0.112 | 0.127 | 0.147 | 5.1% | 12.4% | 9.8% |
 | PV + battery + electrolyser selling hydrogen, no turbine | 652 | 395 / 2,861 | 101 | 0 | 0 | 0 | 16.1 | 964 | 0.097 | 0.115 | 0.134 | 9.4% | 14.9% | 9.9% |
 | Same, hydrogen at 0.80 USD/L diesel parity | 659 | 386 / 2,850 | 117 | 0 | 0 | 0 | 17.8 | 991 | 0.086 | 0.105 | 0.122 | 11.7% | 16.8% | 9.9% |
