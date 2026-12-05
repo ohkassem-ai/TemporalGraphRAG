@@ -757,7 +757,7 @@ if all(n in C for n in (PUMPF, FREE, HIF)):
                   "tariff is USD {d100f_tariff}.")
     P("h2_price_paragraph", " ".join(_h))
     _sl = (tar(FREE) - tar(D100F if D100F in C else HIF)) / ((1.00 if D100F in C else 0.80) - 0.65) / 10.0
-    F["diesel_title"] = f"Above import parity, each USD 0.10 per litre on diesel takes about USD {_sl:.0f} per MWh off the tariff"
+    F["diesel_title"] = f"Above USD 0.65 per litre, each USD 0.10 on the diesel price takes about USD {_sl:.0f} per MWh off the tariff"
 else:
     F["h2_price_paragraph"], F["diesel_title"] = "??", "Tariff against the diesel price that sets the hydrogen price"
 P("bank_paragraph", "Hydrogen brings {rec_h2_share} of the hydrogen plant's first-year revenue at the central price and "

@@ -19,3 +19,189 @@ S_h2_price_flat                  Optimal     58s  PV    527  BESS   1491 MWh  EL
 S_gearing_60                     Optimal     84s  PV    661  BESS   2097 MWh  ELY    59  GT   50  obj/MWh  130.6
 S_gearing_80                     Optimal    106s  PV    659  BESS   2307 MWh  ELY    79  GT   50  obj/MWh  115.1
 S_gt_combined_cycle              Optimal     50s  PV    419  BESS   1476 MWh  ELY    12  GT   65  obj/MWh  129.2
+S_diesel_1.00_free               Optimal    655s  PV    664  BESS   2842 MWh  ELY   128  GT    0  obj/MWh   89.0
+R_pv_battery_unserved_0.001      Optimal     16s  PV    643  BESS   2015 MWh  ELY     0  GT    0  obj/MWh  105.2
+R_pv_battery_unserved_0.005      Optimal     13s  PV    425  BESS   1530 MWh  ELY     0  GT    0  obj/MWh   73.0
+R_pv_battery_unserved_0.010      Optimal     13s  PV    386  BESS   1474 MWh  ELY     0  GT    0  obj/MWh   68.0
+R_pv_battery_unserved_0.030      Optimal     11s  PV    355  BESS   1373 MWh  ELY     0  GT    0  obj/MWh   62.8
+R_pv_battery_unserved_0.050      Optimal     11s  PV    330  BESS   1328 MWh  ELY     0  GT    0  obj/MWh   59.4
+R_h2_unserved_0.001              Optimal    199s  PV    634  BESS   2038 MWh  ELY    56  GT    0  obj/MWh   99.3
+R_h2_unserved_0.005              Optimal    205s  PV    421  BESS   1542 MWh  ELY    15  GT    0  obj/MWh   72.1
+S_diesel_1.00                    Optimal   1167s  PV    652  BESS   2767 MWh  ELY   123  GT   50  obj/MWh  104.2
+R_h2_unserved_0.010              Optimal    130s  PV    386  BESS   1475 MWh  ELY     9  GT    0  obj/MWh   67.7
+R_h2_unserved_0.030              Optimal    151s  PV    355  BESS   1373 MWh  ELY     1  GT    0  obj/MWh   62.8
+R_h2_unserved_0.050              Optimal    108s  PV    330  BESS   1328 MWh  ELY     0  GT    0  obj/MWh   59.4
+S_diesel_0.37_free               Optimal   2092s  PV    533  BESS   1521 MWh  ELY     1  GT   50  obj/MWh  122.2
+CASES_DONE
+validate B_pv_battery_2009        pvgis 2005  served 0.99985  short h 2  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2007  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2006  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2009  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2008  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2010  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2011  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2012  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2013  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2014  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2015  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2016  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2017  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2019  served 0.99974  short h 3  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2018  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2020  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2021  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2005  served 0.99985  short h 2  H2 sold   14823 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2022  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2006  served 1.00000  short h 0  H2 sold   15026 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2007  served 1.00000  short h 0  H2 sold   15274 t  GT       0 MWh
+validate B_pv_battery_2009        pvgis 2023  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2008  served 1.00000  short h 0  H2 sold   14838 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2009  served 1.00000  short h 0  H2 sold   14889 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2010  served 1.00000  short h 0  H2 sold   15182 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2011  served 1.00000  short h 0  H2 sold   15194 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2012  served 1.00000  short h 0  H2 sold   15080 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2013  served 1.00000  short h 0  H2 sold   14893 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2015  served 1.00000  short h 0  H2 sold   15183 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2014  served 1.00000  short h 0  H2 sold   14944 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2016  served 1.00000  short h 0  H2 sold   14854 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2017  served 1.00000  short h 0  H2 sold   14951 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2019  served 0.99974  short h 3  H2 sold   14810 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2018  served 1.00000  short h 0  H2 sold   15004 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2020  served 1.00000  short h 0  H2 sold   15114 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2021  served 1.00000  short h 0  H2 sold   14938 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2023  served 1.00000  short h 0  H2 sold   15003 t  GT       0 MWh
+validate C_pv_battery_h2_free_2009 pvgis 2022  served 1.00000  short h 0  H2 sold   14921 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2007  served 1.00000  short h 0  H2 sold    9957 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2005  served 0.99988  short h 3  H2 sold    9605 t  GT     532 MWh
+validate F_recommended_2009       pvgis 2008  served 1.00000  short h 0  H2 sold    9781 t  GT     282 MWh
+validate F_recommended_2009       pvgis 2006  served 1.00000  short h 0  H2 sold    9853 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2011  served 1.00000  short h 0  H2 sold    9908 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2009  served 1.00000  short h 0  H2 sold    9732 t  GT     584 MWh
+validate F_recommended_2009       pvgis 2010  served 1.00000  short h 0  H2 sold    9926 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2012  served 1.00000  short h 0  H2 sold    9894 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2013  served 1.00000  short h 0  H2 sold    9777 t  GT     194 MWh
+validate F_recommended_2009       pvgis 2014  served 1.00000  short h 0  H2 sold    9796 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2015  served 1.00000  short h 0  H2 sold    9843 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2016  served 1.00000  short h 0  H2 sold    9741 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2017  served 1.00000  short h 0  H2 sold    9805 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2018  served 1.00000  short h 0  H2 sold    9790 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2019  served 0.99977  short h 5  H2 sold    9691 t  GT     532 MWh
+validate F_recommended_2009       pvgis 2020  served 1.00000  short h 0  H2 sold    9859 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2022  served 1.00000  short h 0  H2 sold    9802 t  GT     219 MWh
+validate F_recommended_2009       pvgis 2021  served 1.00000  short h 0  H2 sold    9836 t  GT       0 MWh
+validate F_recommended            nasa 2005  served 1.00000  short h 0  H2 sold    9009 t  GT     678 MWh
+validate F_recommended            nasa 2007  served 1.00000  short h 0  H2 sold    9061 t  GT       0 MWh
+validate F_recommended            nasa 2006  served 1.00000  short h 0  H2 sold    8944 t  GT       0 MWh
+validate F_recommended_2009       pvgis 2023  served 1.00000  short h 0  H2 sold    9867 t  GT       0 MWh
+validate F_recommended            nasa 2010  served 1.00000  short h 0  H2 sold    9053 t  GT       0 MWh
+validate F_recommended            nasa 2008  served 1.00000  short h 0  H2 sold    8813 t  GT    1191 MWh
+validate F_recommended            nasa 2009  served 0.99959  short h 9  H2 sold    8771 t  GT    1226 MWh
+validate F_recommended            nasa 2011  served 1.00000  short h 0  H2 sold    9087 t  GT       0 MWh
+validate F_recommended            nasa 2012  served 1.00000  short h 0  H2 sold    8987 t  GT       0 MWh
+validate F_recommended            nasa 2015  served 1.00000  short h 0  H2 sold    9070 t  GT       0 MWh
+validate F_recommended            nasa 2013  served 0.99981  short h 4  H2 sold    8808 t  GT    1226 MWh
+validate F_recommended            nasa 2014  served 1.00000  short h 0  H2 sold    8924 t  GT    1053 MWh
+validate F_recommended            nasa 2016  served 1.00000  short h 0  H2 sold    8774 t  GT     980 MWh
+validate F_recommended            nasa 2017  served 1.00000  short h 0  H2 sold    8914 t  GT       0 MWh
+validate F_recommended            nasa 2018  served 1.00000  short h 0  H2 sold    8851 t  GT     295 MWh
+validate F_recommended            nasa 2020  served 1.00000  short h 0  H2 sold    8941 t  GT    1092 MWh
+validate F_recommended            nasa 2019  served 0.99982  short h 4  H2 sold    8432 t  GT    2653 MWh
+validate F_recommended            nasa 2021  served 1.00000  short h 0  H2 sold    8922 t  GT     368 MWh
+validate F_recommended            nasa 2022  served 1.00000  short h 0  H2 sold    8929 t  GT     281 MWh
+validate B_pv_battery             nasa 2005  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate F_recommended            nasa 2023  served 1.00000  short h 0  H2 sold    8883 t  GT       0 MWh
+validate B_pv_battery             nasa 2008  served 0.99972  short h 3  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2006  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2009  served 0.99926  short h 7  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2007  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2013  served 0.99949  short h 5  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2010  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2011  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2012  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2016  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2014  served 0.99978  short h 3  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2015  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2019  served 0.99930  short h 7  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2017  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2020  served 0.99974  short h 3  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2018  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2021  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2005  served 1.00000  short h 0  H2 sold   15893 t  GT       0 MWh
+validate B_pv_battery             nasa 2022  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate B_pv_battery             nasa 2023  served 1.00000  short h 0  H2 sold       0 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2006  served 1.00000  short h 0  H2 sold   15628 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2007  served 1.00000  short h 0  H2 sold   15958 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2008  served 0.99978  short h 2  H2 sold   15599 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2010  served 1.00000  short h 0  H2 sold   15711 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2009  served 0.99931  short h 7  H2 sold   15462 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2011  served 1.00000  short h 0  H2 sold   15984 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2012  served 1.00000  short h 0  H2 sold   15567 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2013  served 0.99955  short h 4  H2 sold   15567 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2014  served 0.99980  short h 2  H2 sold   15826 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2015  served 1.00000  short h 0  H2 sold   15757 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2016  served 1.00000  short h 0  H2 sold   15462 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2017  served 1.00000  short h 0  H2 sold   15651 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2020  served 0.99976  short h 3  H2 sold   16027 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2019  served 0.99934  short h 7  H2 sold   15075 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2018  served 1.00000  short h 0  H2 sold   15545 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2021  served 1.00000  short h 0  H2 sold   15711 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2022  served 1.00000  short h 0  H2 sold   15724 t  GT       0 MWh
+validate C_pv_battery_h2_free     nasa 2023  served 1.00000  short h 0  H2 sold   15252 t  GT       0 MWh
+validate L_dual_fuel_robust       nasa 2005  served 1.00000  short h 0  H2 sold      64 t  GT   15810 MWh
+validate L_dual_fuel_robust       nasa 2007  served 1.00000  short h 0  H2 sold     293 t  GT   12811 MWh
+validate L_dual_fuel_robust       nasa 2008  served 0.99301  short h 145  H2 sold       0 t  GT   15937 MWh
+validate L_dual_fuel_robust       nasa 2006  served 0.99520  short h 104  H2 sold       0 t  GT   15988 MWh
+validate L_dual_fuel_robust       nasa 2009  served 0.99164  short h 184  H2 sold       0 t  GT   15915 MWh
+validate L_dual_fuel_robust       nasa 2011  served 1.00000  short h 0  H2 sold     277 t  GT   13247 MWh
+validate L_dual_fuel_robust       nasa 2010  served 0.99985  short h 4  H2 sold       0 t  GT   15713 MWh
+validate L_dual_fuel_robust       nasa 2012  served 0.99620  short h 79  H2 sold       0 t  GT   15756 MWh
+validate L_dual_fuel_robust       nasa 2013  served 0.99241  short h 155  H2 sold       0 t  GT   16399 MWh
+validate L_dual_fuel_robust       nasa 2014  served 0.99879  short h 24  H2 sold       0 t  GT   16392 MWh
+validate L_dual_fuel_robust       nasa 2015  served 1.00000  short h 0  H2 sold     165 t  GT   13682 MWh
+validate L_dual_fuel_robust       nasa 2016  served 0.99076  short h 198  H2 sold       0 t  GT   16039 MWh
+validate L_dual_fuel_robust       nasa 2017  served 0.99247  short h 152  H2 sold       0 t  GT   16101 MWh
+validate L_dual_fuel_robust       nasa 2018  served 0.99367  short h 145  H2 sold       0 t  GT   15889 MWh
+validate L_dual_fuel_robust       nasa 2020  served 1.00000  short h 0  H2 sold     197 t  GT   14056 MWh
+validate L_dual_fuel_robust       nasa 2019  served 0.98059  short h 425  H2 sold       0 t  GT   15473 MWh
+validate L_dual_fuel_robust       nasa 2021  served 0.99600  short h 82  H2 sold       0 t  GT   16366 MWh
+validate L_dual_fuel_robust       nasa 2022  served 0.99595  short h 90  H2 sold       0 t  GT   16022 MWh
+validate L_lean_cavern_robust     nasa 2005  served 1.00000  short h 0  H2 sold    1994 t  GT    5853 MWh
+validate L_dual_fuel_robust       nasa 2023  served 0.98986  short h 239  H2 sold       0 t  GT   14813 MWh
+validate L_lean_cavern_robust     nasa 2006  served 1.00000  short h 0  H2 sold    1768 t  GT    7388 MWh
+validate L_lean_cavern_robust     nasa 2007  served 1.00000  short h 0  H2 sold    2177 t  GT    3296 MWh
+validate L_lean_cavern_robust     nasa 2008  served 0.99781  short h 45  H2 sold    1727 t  GT    7870 MWh
+validate L_lean_cavern_robust     nasa 2009  served 0.99983  short h 4  H2 sold    1525 t  GT   10397 MWh
+validate L_lean_cavern_robust     nasa 2010  served 1.00000  short h 0  H2 sold    2069 t  GT    4035 MWh
+validate L_lean_cavern_robust     nasa 2012  served 1.00000  short h 0  H2 sold    1846 t  GT    6622 MWh
+validate L_lean_cavern_robust     nasa 2011  served 1.00000  short h 0  H2 sold    2164 t  GT    3708 MWh
+validate L_lean_cavern_robust     nasa 2014  served 1.00000  short h 0  H2 sold    1918 t  GT    5999 MWh
+validate L_lean_cavern_robust     nasa 2013  served 0.99592  short h 84  H2 sold    1832 t  GT    7027 MWh
+validate L_lean_cavern_robust     nasa 2015  served 1.00000  short h 0  H2 sold    2190 t  GT    2776 MWh
+validate L_lean_cavern_robust     nasa 2016  served 0.99924  short h 15  H2 sold    1491 t  GT   11123 MWh
+validate L_lean_cavern_robust     nasa 2018  served 1.00000  short h 0  H2 sold    1607 t  GT    9336 MWh
+validate L_lean_cavern_robust     nasa 2017  served 0.99823  short h 40  H2 sold    1686 t  GT    8482 MWh
+validate L_lean_cavern_robust     nasa 2019  served 0.99301  short h 134  H2 sold    1320 t  GT   12281 MWh
+validate L_lean_cavern_robust     nasa 2020  served 1.00000  short h 0  H2 sold    2048 t  GT    5066 MWh
+validate L_lean_cavern_robust     nasa 2023  served 0.99986  short h 5  H2 sold    1592 t  GT    8657 MWh
+validate L_lean_cavern_robust     nasa 2021  served 0.99785  short h 44  H2 sold    1849 t  GT    6875 MWh
+validate L_diesel_turbine_robust  nasa 2005  served 1.00000  short h 0  H2 sold       0 t  GT   20992 MWh
+validate L_lean_cavern_robust     nasa 2022  served 0.99819  short h 35  H2 sold    1872 t  GT    6484 MWh
+validate L_diesel_turbine_robust  nasa 2006  served 1.00000  short h 0  H2 sold       0 t  GT   25853 MWh
+validate L_diesel_turbine_robust  nasa 2007  served 1.00000  short h 0  H2 sold       0 t  GT   18167 MWh
+validate L_diesel_turbine_robust  nasa 2008  served 1.00000  short h 0  H2 sold       0 t  GT   27907 MWh
+validate L_diesel_turbine_robust  nasa 2009  served 0.99968  short h 6  H2 sold       0 t  GT   28899 MWh
+validate L_diesel_turbine_robust  nasa 2010  served 1.00000  short h 0  H2 sold       0 t  GT   21540 MWh
+validate L_diesel_turbine_robust  nasa 2011  served 1.00000  short h 0  H2 sold       0 t  GT   18427 MWh
+validate L_diesel_turbine_robust  nasa 2012  served 1.00000  short h 0  H2 sold       0 t  GT   24748 MWh
+validate L_diesel_turbine_robust  nasa 2014  served 1.00000  short h 0  H2 sold       0 t  GT   22880 MWh
+validate L_diesel_turbine_robust  nasa 2013  served 0.99940  short h 14  H2 sold       0 t  GT   27959 MWh
+validate L_diesel_turbine_robust  nasa 2015  served 1.00000  short h 0  H2 sold       0 t  GT   19477 MWh
+validate L_diesel_turbine_robust  nasa 2016  served 1.00000  short h 0  H2 sold       0 t  GT   30061 MWh
+validate L_diesel_turbine_robust  nasa 2017  served 1.00000  short h 0  H2 sold       0 t  GT   28034 MWh
+validate L_diesel_turbine_robust  nasa 2018  served 1.00000  short h 0  H2 sold       0 t  GT   27149 MWh
+validate L_diesel_turbine_robust  nasa 2019  served 0.99979  short h 4  H2 sold       0 t  GT   38481 MWh
+validate L_diesel_turbine_robust  nasa 2020  served 1.00000  short h 0  H2 sold       0 t  GT   19297 MWh
+validate L_diesel_turbine_robust  nasa 2021  served 1.00000  short h 0  H2 sold       0 t  GT   25073 MWh
+validate L_diesel_turbine_robust  nasa 2022  served 1.00000  short h 0  H2 sold       0 t  GT   25091 MWh
+validate L_diesel_turbine_robust  nasa 2023  served 1.00000  short h 0  H2 sold       0 t  GT   30146 MWh
+ALL_DONE2
