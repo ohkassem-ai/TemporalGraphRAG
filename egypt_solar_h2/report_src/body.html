@@ -25,20 +25,20 @@
 <section id="summary" class="exec" aria-label="Executive summary">
   <h2>Executive summary</h2>
   <div class="prose">
-    <p class="verdict"><strong>Recommendation: build at Benban in two phases, and put up a wind mast now.</strong> Phase 1 is solar PV, a battery and one LM6000 turbine that can burn hydrogen, backed by diesel, with a {{ph1_ely}} MW electrolyser selling hydrogen as it is made. It needs a tariff of USD {{ph1_tariff}}/MWh, {{ph1_dt}} on the plain diesel-backed plant, and sells {{ph1_sold}} kt of hydrogen a year, breaking even at USD {{ph1_cost}}/kg. If a year of measurement confirms Benban's wind near the central estimate, phase 1 is built with {{bba20_wind}} MW of wind turbines on the same site. The tariff then falls to {{bba20_tariff}}, and the hydrogen breaks even at USD {{bba20_pfull}}/kg, below diesel parity ({{h2l}}). Phase 2 adds a hydrogen store, and the turbine then runs mainly on the plant's own hydrogen: tariff {{ph2_tariff}}, or {{bbhyb_tariff}} with Benban wind. If the plant goes all-hydrogen, solar and wind together at Benban is the cheapest way: {{bbc_tariff}}.</p>
-    <p><strong>Every MWh used.</strong> Each plant is sized for short December days, so it leaves {{unused_lo}}-{{unused_hi}} of its solar and wind unused, almost all at summer middays and none in December. Sold to the grid at the cost of the imported LNG it saves (80 USD/MWh, unsubsidised), that surplus cuts the diesel-backed plant's LCOE from {{dsl_lcoe}} to {{fu_dsl_gx_lcoe}}, with a {{fu_dsl_gx_grid}} MW grid link and a slightly larger battery. If EETC then paid nothing for the energy, the extra kit would add only {{fu_dsl_gx_unpaid_dt}} to the tariff. Turned into hydrogen at diesel parity instead, a MWh of surplus earns about {{h2_per_mwh}} USD, less than the extra electrolyser and battery cost: forcing all of it into hydrogen raises the LCOE to {{fu_dsl_h2_lcoe}}. The grid sale is the most profitable use, but it needs EETC to agree an as-available energy clause in the PPA, and lenders give it no credit until then.</p>
+    <p class="verdict"><strong>Recommendation: build at Benban in two phases, and put up a wind mast now.</strong> Phase 1 is solar PV, a battery and one LM6000 turbine that can burn hydrogen, backed by diesel, with a {{ph1_ely}} MW electrolyser selling hydrogen as it is made. It needs a tariff of USD {{ph1_tariff}}/MWh, {{ph1_dt}} on the plain diesel-backed plant, and sells {{ph1_sold}} kt of hydrogen a year, breaking even at USD {{ph1_cost}}/kg on the LCOE ({{ph1_ptar}}/kg for the 14% equity return). If a year of measurement confirms Benban's wind near the central estimate, phase 1 is built with {{bba20_wind}} MW of wind turbines on the same site. The tariff then falls to {{bba20_tariff}}. On the LCOE the hydrogen breaks even at USD {{bba20_pfull}}/kg, below diesel parity ({{h2l}}); for the equity return it needs {{bba20_ptar}}/kg, so at {{h2l}} the tariff is {{bba20_st}} on the diesel-backed plant on the same site ({{bbd_tariff}}). Phase 2 adds a hydrogen store, and the turbine then runs mainly on the plant's own hydrogen: tariff {{ph2_tariff}}, or {{bbhyb_tariff}} with Benban wind. If the plant goes all-hydrogen, solar and wind together at Benban is the cheapest way: {{bbc_tariff}}.</p>
+    <p><strong>Every MWh used.</strong> Each plant with a turbine is sized for short December days, so it leaves {{unused_lo}}-{{unused_hi}} of its solar and wind unused, mostly at middays from March to October and almost none in December. Sold to the grid at the cost of the imported LNG it saves (80 USD/MWh, unsubsidised), that surplus cuts the diesel-backed plant's LCOE from {{dsl_lcoe}} to {{fu_dsl_gx_lcoe}}, with a {{fu_dsl_gx_grid}} MW grid link and a slightly larger battery. If EETC then paid nothing for the energy, the extra kit would add only {{fu_dsl_gx_unpaid_dt}} to the tariff. Turned into hydrogen at diesel parity instead, a MWh of surplus earns about {{h2_per_mwh}} USD, less than the extra electrolyser and battery cost: forcing all of it into hydrogen raises the LCOE to {{fu_dsl_h2_lcoe}}. The grid sale is the most profitable use, but it needs EETC to agree an as-available energy clause in the PPA, and lenders give it no credit until then.</p>
   </div>
   <div class="tiles">
     <div class="tile"><span class="label">Phase 1 now: Benban PV + battery + LM6000 on diesel + {{ph1_ely}} MW electrolyser</span><span class="value">${{ph1_tariff}}</span><span class="note">per MWh, tariff for a 14% equity return, indexed to inflation; LCOE {{ph1_lcoe}}; capex USD {{ph1_capex}} m. Below CCGT on imported LNG ({{bm_ccgt}}) and the LNG-fired fleet ({{bm_fleet}}).</span></div>
     <div class="tile"><span class="label">Phase 1 with Benban wind on the same site, if the mast confirms it</span><span class="value">${{bba20_tariff}}</span><span class="note">per MWh; LCOE {{bba20_lcoe}}, the lowest of any plant paid for firm power alone at the central wind estimate. {{bba20_pv}} MWac PV + {{bba20_wind}} MW wind + {{bba20_bess}} GWh battery.</span></div>
-    <div class="tile"><span class="label">Hydrogen sold from phase 1</span><span class="value">{{ph1_sold}}-{{bba20_sold}} kt/yr</span><span class="note">Breaks even at USD {{ph1_cost}}/kg on solar alone and {{bba20_pfull}}/kg with Benban wind, against {{h2l}}/kg for the same energy as diesel at long-run import parity and {{h2s}}/kg at late-2026 prices.</span></div>
+    <div class="tile"><span class="label">Hydrogen sold from phase 1</span><span class="value">{{ph1_sold}}-{{bba20_sold}} kt/yr</span><span class="note">Breaks even at USD {{ph1_cost}}/kg on solar alone and {{bba20_pfull}}/kg with Benban wind on the LCOE ({{ph1_ptar}} and {{bba20_ptar}} for the equity return), against {{h2l}}/kg for the same energy as diesel at long-run import parity and {{h2s}}/kg at late-2026 prices.</span></div>
     <div class="tile"><span class="label">Phase 2: hydrogen-first hybrid</span><span class="value">${{ph2_tariff}}</span><span class="note">per MWh ({{ph2_dt}} on the diesel plant); {{bbhyb_tariff}} with Benban wind. {{ph2_share}} of turbine fuel from own hydrogen; diesel {{ph2_diesel}} ML/yr; {{ph2_sold}} kt/yr of hydrogen sold.</span></div>
     <div class="tile"><span class="label">All-hydrogen: Benban solar + wind, rock cavern</span><span class="value">${{bbc_tariff}}</span><span class="note">per MWh, the cheapest all-hydrogen plant; {{cav_tariff}} on solar alone. Sells {{bbc_sold}} kt/yr; extra hydrogen costs USD {{bbc_cost}}/kg at the margin.</span></div>
     <div class="tile"><span class="label">Every MWh used, surplus sold to the grid at 80</span><span class="value">{{fu_dsl_gx_lcoe}}</span><span class="note">USD/MWh LCOE of the diesel-backed plant ({{fu_dsl_gx_dl}}), selling {{fu_dsl_gx_export}} GWh/yr through a {{fu_dsl_gx_grid}} MW link. Not contracted: if the energy went unpaid the tariff would be {{fu_dsl_gx_unpaid}}.</span></div>
   </div>
 
   <div class="tablecard"><h3>The decision table</h3><div class="tablewrap">{{table_decision}}</div>
-    <p class="meta">USD per MWh in 2026 prices. Tariff: the price per MWh, rising with inflation (2.3%/yr), that gives a 14% equity return with 70% debt at 7.5% over 18 years. Flat: the same if fixed in nominal dollars for 25 years. LCOE at a {{wacc}} after-tax WACC, over the firm 876 GWh a year, net of hydrogen sold at USD {{h2l}}/kg (diesel energy parity at 0.65 USD/L). P90: hydrogen sold in the one-in-ten low year. Cost of hydrogen sold: <sup>m</sup> marginal, against the same plant selling none; <sup>s</sup> stand-alone, against the diesel-backed plant; <sup>f</sup> fully charged, every USD of the plant's premium over the diesel-backed plant put on the hydrogen sold. Late-2026 prices: diesel 1.00 USD/L, hydrogen {{h2s}}/kg, design held fixed. DSCR: lowest debt-service cover with revenue from power only (lenders give hydrogen sales no credit). Every plant is firm in all 19 weather years with its 8-hour fuel reserve untouched.</p></div>
+    <p class="meta">USD per MWh in 2026 prices. Tariff: the price per MWh, rising with inflation (2.3%/yr), that gives a 14% equity return with 70% debt at 7.5% over 18 years. Flat: the same if fixed in nominal dollars for 25 years. LCOE at a {{wacc}} after-tax WACC, over the firm 876 GWh a year, net of hydrogen sold at USD {{h2l}}/kg (diesel energy parity at 0.65 USD/L). P90: hydrogen sold in the one-in-ten low year. Cost of hydrogen sold: <sup>m</sup> marginal, against the same plant selling none; <sup>s</sup> stand-alone, the plant's whole premium over the diesel-backed plant on the same site charged to the hydrogen sold; <sup>f</sup> the same calculation on a plant whose premium also buys its own turbine fuel, so it overstates what the hydrogen costs. Late-2026 prices: diesel 1.00 USD/L, hydrogen {{h2s}}/kg, design held fixed. Every-MWh-used rows: grid sales credited at 80 USD/MWh (LCOE and tariff) and at 186 USD/MWh (late-2026 LNG) in the late-2026 column. DSCR: lowest debt-service cover with revenue from power only (lenders give hydrogen sales no credit). Every plant is firm in all 19 weather years with its 8-hour fuel reserve untouched.</p></div>
 
   <div class="grid2">
     <figure class="chart" id="fig-tariffs">
@@ -56,20 +56,20 @@
   <div class="prose">
     <h3>Why build hydrogen into this plant</h3>
     <ul>
-      <li><strong>It costs little to keep the option.</strong> Phase 1 adds {{ph1_dt}} USD/MWh to the tariff of the plain diesel-backed plant for a hydrogen-capable turbine and an electrolyser. Everything it builds is kept in phase 2, which adds {{stage_adds}} for about USD {{stage_capex}} m.</li>
-      <li><strong>Diesel is cheap today only on paper.</strong> At the long-run price of 0.65 USD/L the diesel-backed plant is cheaper than the all-hydrogen plant by {{cav_dt}} USD/MWh on solar alone and {{bbc_st}} with Benban wind. At late-2026 prices (1.00 USD/L), with both plants re-sized, the gap on solar alone narrows to {{x_gap_spot}}. Re-sized at each price, the all-hydrogen plant costs less than the diesel-backed one once diesel is above about {{x_diesel}} USD/L.</li>
+      <li><strong>It costs little to keep the option.</strong> Phase 1 adds {{ph1_dt}} USD/MWh to the tariff of the plain diesel-backed plant, for a {{ph1_ely}} MW electrolyser. Both plants are costed with the same dual-fuel LM6000; any premium for a hydrogen combustor is not included. Phase 2 keeps almost all of phase 1 (only {{stage_stranded}} go unused) and adds {{stage_adds}}: about USD {{stage_new}} m of new plant.</li>
+      <li><strong>Diesel is cheap today only on paper.</strong> At the long-run price of 0.65 USD/L the all-hydrogen plant's LCOE is {{cav_dl}} USD/MWh on the diesel-backed plant's on solar alone, and {{bbc_sl}} with Benban wind (tariff {{cav_dt}} and {{bbc_st}}). At late-2026 prices (1.00 USD/L), with both plants re-sized, the LCOE gap on solar alone narrows to {{x_gap_spot}} (tariff gap {{x_tgap_spot}}). A straight line through the two re-sized runs reaches parity at about {{x_diesel}} USD/L, {{x_extrap}} ({{x_diesel_fixed}} with both designs held fixed). The phase-2 hybrid matches the diesel-backed plant's LCOE at about {{x_diesel_hyb}} USD/L, design held fixed.</li>
       <li><strong>It cuts fuel imports and makes the plant independent of tankers.</strong> The diesel-backed plant burns {{dsl_diesel}} ML of imported diesel a year, about {{dsl_tankers}} road tankers, most of it in a few winter weeks. Phase 2 burns {{ph2_diesel}} ML. The hydrogen sold displaces more diesel elsewhere than the plant burns.</li>
-      <li><strong>It makes cheap hydrogen for sale.</strong> Once the plant makes hydrogen for its own turbine, extra hydrogen costs about USD {{bbc_cost}}-{{cav_pstar}}/kg at the margin. That is below grey hydrogen made from LNG at import parity, estimated at USD 2.0-2.5/kg (to verify).</li>
+      <li><strong>It makes cheap hydrogen for sale.</strong> Once an all-hydrogen plant makes hydrogen for its own turbine, extra hydrogen costs about USD {{pm_lo}}-{{pm_hi}}/kg at the margin. That is below grey hydrogen made from LNG at import parity, estimated at USD 2.0-2.5/kg (to verify).</li>
     </ul>
     <h3>Hydrogen sales at a cost-effective price</h3>
     <p>There are two ways to sell hydrogen, and they differ in cost.</p>
     <ul>
       <li><strong>Phase 1: an electrolyser on the diesel-backed plant.</strong> It runs on solar output the battery cannot store. A {{ph1_ely}} MW unit sells {{ph1_sold}} kt a year ({{ph1_p90}} kt in a one-in-ten low year) and breaks even at USD {{ph1_cost}}/kg. With Benban wind on the same site the same 20 MW unit sells {{bba20_sold}} kt and breaks even at {{bba20_pfull}}/kg, because wind keeps it running longer. Left to itself at {{h2l}}/kg, the optimiser builds only {{asm_ely}} MW on solar alone: hydrogen at diesel parity barely pays for itself.</li>
-      <li><strong>Phase 2: the plant already makes hydrogen for its turbine.</strong> Extra kilograms cost only USD {{bbc_cost}}-{{pipe_pstar}}/kg at the margin, because the power buyer already pays for the store.</li>
+      <li><strong>All-hydrogen plants: hydrogen is already made for the turbine.</strong> Extra kilograms cost only USD {{pm_lo}}-{{pm_hi}}/kg at the margin, because the power buyer already pays for the store. No marginal cost has been run for the phase-2 hybrid; charged with its whole premium over the diesel-backed plant, its hydrogen costs {{ph2_pfull}}/kg.</li>
     </ul>
     <p>The offer to a buyer is hydrogen as produced, with an annual floor at the one-in-ten volume. It would be priced between the plant's break-even and the buyer's alternative. That alternative is USD {{h2l}}/kg at diesel parity, about 2.0-2.5 for grey hydrogen at LNG import parity, or 1.0-1.4 for a buyer on regulated gas (both to verify). Lenders give these sales no credit, so they are upside for equity.</p>
     <h3>Solar and wind together, on one site</h3>
-    <p>Wind helps only if it blows at night and in winter, when the sun does not. Two sites were tested with the wind beside the PV. At Benban, with wind at the central estimate of 0.78 of the MERRA-2 reanalysis, wind cuts the LCOE of every plant: diesel-backed {{bbd_lcoe}} ({{bbd_dl}}), with 20 MW of hydrogen sales {{bba20_lcoe}} ({{bba20_dl}}), all-hydrogen {{bbc_lcoe}} ({{bbc_dl}}). That wind has never been measured; at the low bracket (0.70) the hydrogen plant builds almost none. At Ras Ghareb on the Gulf of Suez, the wind is stronger but blows as much by day as by night, and the sun is weaker in winter. Every plant there costs more than at Benban: {{rgd_lcoe}} diesel-backed, {{rgs_lcoe}} on hydrogen in salt. Buying Ras Ghareb wind over the grid for a Benban plant, the alternative, earns little ({{spd_wind}}-{{spc_wind}} MW is built). Benban wind is therefore an option to measure, and it becomes the base case if the mast confirms it.</p>
+    <p>Wind helps only if it blows at night and in winter, when the sun does not. Two sites were tested with the wind beside the PV. At Benban, with wind at the central estimate of 0.78 of the MERRA-2 reanalysis, wind cuts the LCOE of every plant: diesel-backed {{bbd_lcoe}} ({{bbd_dl}}), with 20 MW of hydrogen sales {{bba20_lcoe}} ({{bba20_dl}}), all-hydrogen {{bbc_lcoe}} ({{bbc_dl}}). That wind has never been measured; at the low bracket (0.70) the hydrogen plant builds almost none. At Ras Ghareb on the Gulf of Suez, the wind is stronger but blows as much by day as by night, and the sun is weaker in winter. Every plant there costs more than at Benban: {{rgd_lcoe}} diesel-backed, {{rgs_lcoe}} on hydrogen in salt. Buying Ras Ghareb wind over the grid for a Benban plant, the alternative, earns little ({{spd_wind}} MW is built for the diesel-backed plant, {{spc_wind}} MW for the hydrogen plant). Benban wind is therefore an option to measure, and it becomes the base case if the mast confirms it.</p>
     <h3>Before financial close</h3>
     <ul>
       <li>A power purchase agreement with EETC in US dollars, indexed or flat (flat costs about {{flat_pct}} more at the start), with an as-available clause for surplus energy priced at the LNG it saves.</li>
@@ -79,7 +79,7 @@
       <li>An independent energy-yield study: the modelled 2,604 kWh/kWp is above what the Benban park implies, and 5% less yield is tested below.</li>
       <li>A 12-month wind mast at the Benban site, started now, so the wind decision is ready by financial close.</li>
     </ul>
-    <p class="meta"><strong>What this report does not claim.</strong> At long-run import-parity prices, hydrogen is not the cheapest fuel for firming. It wins on fuel security, on late-2026 prices if they persist, and on a carbon price. Rock caverns for hydrogen are unproven in Benban's sandstone. Every grey-hydrogen and buyer price quoted here is a recalled estimate to verify.</p>
+    <p class="meta"><strong>What this report does not claim.</strong> At long-run import-parity prices, hydrogen is not the cheapest fuel for firming. It wins on fuel security and on a carbon price. At late-2026 prices, if they persist, the phase-2 hybrid and the hydrogen plants with Benban wind cost less than their diesel-backed plants on the LCOE, but on the tariff none of the hydrogen-fuelled plants is below its diesel-backed plant, and the all-hydrogen plant on solar alone is still {{x_gap_spot}} dearer on the LCOE re-sized. Rock caverns for hydrogen are unproven in Benban's sandstone. Every grey-hydrogen and buyer price quoted here is a recalled estimate to verify.</p>
   </div>
 </section>
 
@@ -99,7 +99,7 @@
       <p>{{ph2_label}}.</p>
       <ul>
         <li>Tariff USD {{ph2_tariff}}/MWh, {{ph2_vs_cav}} against the all-hydrogen cavern plant.</li>
-        <li>Adds {{stage_adds}}, about USD {{stage_capex}} m, and {{stage_tariff}} USD/MWh on the phase-1 tariff.</li>
+        <li>Adds {{stage_adds}}: about USD {{stage_new}} m of new plant (net capex {{stage_capex}} m), and {{stage_tariff}} USD/MWh on the phase-1 tariff.</li>
         <li>{{ph2_share}} of turbine fuel from own hydrogen; {{ph2_sold}} kt/yr sold.</li>
         <li>Left unused from phase 1: {{stage_stranded}}.</li>
         <li>With Benban wind: tariff {{bbhyb_tariff}}, {{bbhyb_sold}} kt/yr sold. Going all-hydrogen with wind: {{bbc_tariff}}.</li>
@@ -107,9 +107,9 @@
     <div><h3>Gates</h3>
       <ul>
         <li><strong>Wind measured</strong> (phase 1 design): 12 months at the Benban site. Build with wind if the night-time winter wind is close to the central case; otherwise build on solar alone.</li>
-        <li><strong>Storage proven</strong> (phase 2): a lined rock cavern near Aswan at no more than about USD 150 per kg held. Buried pipe at 500 is proven but costs {{pipe_tariff}} as an all-hydrogen plant. Salt caverns exist only near the Gulf of Suez, 430 km away, so they serve only a plant built at Ras Ghareb.</li>
+        <li><strong>Storage proven</strong> (phase 2): a lined rock cavern near Aswan at a cost close to the 100 USD/kg assumed (at 300 USD/kg the all-hydrogen plant needs {{s300_tariff}}; the phase-2 hybrid holds only {{ph2_store}} t, so each extra 100 USD/kg adds about USD {{ph2_store_100}} m). Buried pipe at 500 is proven but costs {{pipe_tariff}} as an all-hydrogen plant. Salt caverns exist only near the Gulf of Suez, 430 km away, so they serve only a plant built at Ras Ghareb.</li>
         <li><strong>Offtake signed</strong> for the larger hydrogen volume.</li>
-        <li><strong>Fuel or carbon:</strong> diesel at import parity above about {{x_diesel}} USD/L, or a carbon price of about USD {{x_co2}}/t, or a fuel-security payment.</li>
+        <li><strong>Fuel or carbon:</strong> for the phase-2 hybrid, diesel at import parity above about {{x_diesel_hyb}} USD/L or a carbon price of about USD {{x_co2_hyb}}/t (LCOE, design held fixed); about {{x_diesel}} USD/L or {{x_co2}}/t (extrapolated) to go all-hydrogen; or a fuel-security payment. Both carbon prices assume hydrogen buyers pay carbon-inclusive diesel parity.</li>
         <li><strong>Surplus sold</strong> (either phase): an EETC as-available clause at the LNG fuel saved lets the plant use every MWh.</li>
       </ul></div>
   </div>
@@ -119,7 +119,7 @@
       <li>Phase 1 adds {{ph1_dt}} USD/MWh to the tariff of the plain diesel-backed plant and can be financed on its power contract alone.</li>
       <li>The wind mast costs little and runs while the PPA and permits are negotiated. Wind changes the PV and battery sizes ({{bba20_pv}} MWac PV with wind against {{asm20_pv}} without), so the choice is made once, at financial close, rather than added later.</li>
       <li>Phase 1 starts hydrogen sales at once and builds the skills, permits and buyers that phase 2 needs.</li>
-      <li>The regret analysis below holds each design fixed across price, yield and wind outcomes. Of the designs and states run so far, the one with the smallest worst-case regret is <em>{{regret_choice}}</em>. The phase-1 plant's largest regret is {{regret_ph1}} USD/MWh, against {{regret_cav}} for the all-hydrogen cavern plant.</li>
+      <li>The regret analysis below holds each design fixed across outcomes. So far it covers {{regret_states}}; {{regret_pending}}. Across these, the design with the smallest worst-case regret is <em>{{regret_choice}}</em>. The phase-1 plant's largest regret is {{regret_ph1}} USD/MWh, against {{regret_cav}} for the all-hydrogen cavern plant.</li>
     </ul>
   </div>
 </section>
@@ -129,7 +129,7 @@
   <div class="prose">
     <p>Earlier reports grew case by case. Some numbers came from plants sized on 2009 alone, from proxies, from Benban wind at the top of its plausible range, or from salt-cavern costs that hold only for very large caverns. This report recomputes everything on one basis, called CB1:</p>
     <ul>
-      <li><strong>Firm in every year.</strong> Every plant in the main tables is sized on several weather years together. It is then re-run on each of the 19 years 2005-2023 on its own, with its fuel reserve held back, and is short by no more than 1 MWh in any year. {{n_excluded}} stored cases failed this test and are left out.</li>
+      <li><strong>Firm in every year.</strong> Every plant in the main tables is sized on 2009 plus each weather year in which it came up short, until none is (one to {{n_years_max}} years; the phase-1 plant needed only 2009). It is then re-run on each of the 19 years 2005-2023 on its own, with its fuel reserve held back, and is short by no more than 1 MWh in any year. {{n_excluded}} stored cases failed this test and are left out.</li>
       <li><strong>Average operation.</strong> Costs and hydrogen volumes are 19-year means. Hydrogen offered under contract uses the one-in-ten low year (P90).</li>
       <li><strong>Import-parity prices.</strong> Long run: diesel 0.65 USD/L, so hydrogen sells at {{h2l}} USD/kg (the same energy); LNG 12.5 USD/MMBtu, so CCGT power costs {{bm_ccgt}}/MWh and the fleet {{bm_fleet}}. Late 2026: diesel 1.00 USD/L, hydrogen {{h2s}}/kg, LNG 29, CCGT {{bm_ccgt_s}}, fleet {{bm_fleet_s}}. Subsidised prices appear only in Appendix D.</li>
       <li><strong>One finance case.</strong> 14% equity return; 70% debt at 7.5% over 18 years; 22.5% tax; 2.3% inflation; 25 years of operation after a 2-year build.</li>
@@ -146,7 +146,7 @@
       <tr><th>Hydrogen store</th><td>Lined rock cavern USD 100/kg; buried pipe 500; steel tubes 830; salt at Ras Ghareb 100 (30-60 tested)</td><td>Rock and salt caverns not yet proven for hydrogen here</td></tr>
       <tr><th>Diesel</th><td>0.65 USD/L at import parity; at most 100 m3 a day by road; tank USD 5 per kg of hydrogen-equivalent</td><td>Owner's import-parity convention</td></tr>
       <tr><th>Hydrogen sale price</th><td>{{h2l}} USD/kg at the gate (diesel energy parity), indexed</td><td>Owner's premise; buyer alternatives in section 6</td></tr>
-      <tr><th>Wind, co-located</th><td>USD 1,100/kW at both sites, 120 m hub, 14.7% losses. Benban at 0.78 of MERRA-2 speed (0.70-0.89 tested); Ras Ghareb at 1.00 (0.93 tested)</td><td>Neither site measured in this study; Benban cost may be higher inland (1,300 tested)</td></tr>
+      <tr><th>Wind, co-located</th><td>USD 1,100/kW at both sites; 120 m hub and a low-wind turbine (230 W/m2) at Benban, 110 m and the 300 W/m2 class at Ras Ghareb; 14.7% losses. Benban at 0.78 of MERRA-2 speed (0.70-0.89 tested); Ras Ghareb at 1.00 (0.93 tested)</td><td>Neither site measured in this study; Benban cost may be higher inland (1,300 tested)</td></tr>
       <tr><th>Sites</th><td>Benban PV {{bb_pv_yield}} kWh/kWp, lined rock cavern; Ras Ghareb PV {{rg_pv_yield}} kWh/kWp, salt cavern with 2%/yr O&amp;M and 0.4 kg cushion gas per kg</td><td>Ras Ghareb PV uses Benban's soiling losses</td></tr>
       <tr><th>Wheeled wind (alternative)</th><td>Ras Ghareb wind to Benban over the grid at 5 USD/MWh with 3% loss (10 and 15 tested; 6% loss tested)</td><td>Wheeling terms to agree with EETC</td></tr>
       <tr><th>Surplus to the grid</th><td>80 USD/MWh in any hour: a CCGT's 6.4 MMBtu/MWh at LNG 12.5 USD/MMBtu (186 at late-2026 LNG); export link USD 60/kW</td><td>Not contracted; needs an EETC as-available clause</td></tr>
@@ -158,7 +158,7 @@
 <section id="plants">
   <h2>The firm plants compared</h2>
   <div class="prose">
-    <p>The diesel-backed plant is the cost reference. It has {{dsl_pv}} MWac of tracking PV, a {{dsl_bmw}} MW / {{dsl_bmwh}} GWh battery and one LM6000. It costs USD {{dsl_capex}} m (USD {{dsl_capex_kw}} per firm kW). The turbine runs about {{dsl_gt_hours}} hours a year, mostly in winter spells of poor sun. The battery carries every ordinary night, because it returns 86% of the energy put in, against about 25% for hydrogen made and burned. The plant leaves {{dsl_curtail}} of its PV output unused. A hydrogen plant turns part of that surplus into fuel and into hydrogen for sale.</p>
+    <p>The diesel-backed plant is the cost reference. It has {{dsl_pv}} MWac of tracking PV, a {{dsl_bmw}} MW / {{dsl_bmwh}} GWh battery and one LM6000. It costs USD {{dsl_capex}} m (USD {{dsl_capex_kw}} per firm kW). The turbine runs about {{dsl_gt_hours}} hours a year, mostly in winter spells of poor sun. The battery carries every ordinary night, because it returns 86% of the energy put in, against about 25% for hydrogen made and burned. The plant leaves {{dsl_curtail}} of its PV output ({{dsl_unused_gwh}} GWh a year) unused. An electrolyser selling hydrogen as it is made puts part of it to use ({{ph1_ely}} MW cuts the share to {{asm20_curtail}}). The plants that make their own turbine fuel build more PV and still leave {{own_curtail}} unused.</p>
   </div>
   <div class="tablecard"><h3>Plant designs and operation</h3><div class="tablewrap">{{table_design}}</div>
     <p class="meta">Sizes chosen by the optimiser. Operation is the 19-year mean. Turbine hours count hours above 5% of rating. The diesel tank and the 8-hour reserve are sized by the optimiser within the 100 m3/day delivery limit.</p></div>
@@ -186,7 +186,7 @@
       <li>Less the diesel no longer bought: {{wf_fuel}}.</li>
       <li>Less the hydrogen sold: {{wf_credit}}.</li>
     </ul>
-    <p>Most of the premium is the cost of making fuel in summer and carrying it to winter. Making electricity costs little of it. So three things shrink the premium: a cheaper store, a cap on diesel that leaves the rare bad weeks to diesel, and night-time wind.</p>
+    <p>Most of the premium is the cost of making fuel in summer and carrying it to winter. Making electricity costs little of it. So two things shrink the premium: a cheaper store, and a cap on diesel that leaves the rare bad weeks to diesel. Night-time wind lowers the cost of the diesel-backed and hydrogen plants alike, so the hydrogen premium hardly changes ({{bbc_sl}} against {{cav_dl}} on the LCOE, {{bbc_st}} against {{cav_dt}} on the tariff).</p>
   </div>
   <div class="grid2">
     <figure class="chart" id="fig-waterfall">
@@ -207,13 +207,13 @@
     <h3>When hydrogen wins on its own</h3>
     <p>Hydrogen firming costs the same as diesel firming in any of three cases:</p>
     <ul>
-      <li><strong>Diesel at about {{x_diesel}} USD/L or more.</strong> This uses plants re-sized at each price; with designs held fixed the figure is {{x_diesel_fixed}}. At the late-2026 price of 1.00 the re-sized gap is only {{x_gap_spot}} USD/MWh. With Benban wind at 0.78, the crossover falls to about {{x_diesel_bbc}} USD/L.</li>
-      <li><strong>A carbon price of about USD {{x_co2}} per tonne of CO2</strong>, which raises the cost of diesel to that level.</li>
+      <li><strong>Diesel at about {{x_diesel}} USD/L or more.</strong> Re-sized plants were run at 0.65 and 1.00 USD/L; at 1.00 the all-hydrogen plant is still {{x_gap_spot}} USD/MWh dearer on the LCOE ({{x_tgap_spot}} on the tariff: {{cav_d100_tariff}} against {{dsl_d100_tariff}}), and a straight line through the two runs reaches parity at about {{x_diesel}} USD/L ({{x_extrap}}). With designs held fixed, parity is at {{x_diesel_fixed}}, and Benban wind at 0.78 brings it down to about {{x_diesel_bbc}} USD/L ({{x_diesel_bbc_basis}}).</li>
+      <li><strong>A carbon price of about USD {{x_co2}} per tonne of CO2</strong>, if it also lifts what buyers pay for hydrogen to carbon-inclusive diesel parity (about {{x_h2_co2}} USD/kg); this rests on the extrapolated re-sized crossover. If only the diesel the plant buys carries the carbon price and hydrogen still sells at {{h2l}}, parity needs about USD {{x_co2_dieselonly}}/t, design held fixed.</li>
       <li><strong>Every kilogram of hydrogen sold at about USD {{x_h2}}</strong>, with the design fixed and diesel at 0.65. Re-sized for a 4.00 USD/kg price, the cavern plant sells {{h400_sold}} kt a year at an LCOE of {{h400_lcoe}} ({{h400_gap}} against the diesel plant).</li>
     </ul>
   </div>
   <div class="tablecard"><h3>Late-2026 prices, if they persisted</h3><div class="tablewrap">{{table_spot}}</div>
-    <p class="meta">Diesel 1.00 USD/L and hydrogen {{h2s}}/kg instead of 0.65 and {{h2l}}. Re-priced: same design and operation. Re-sized: the optimiser re-sizes the plant at the new prices; it builds a larger electrolyser and sells more hydrogen. Equity returns are those earned if the plant is paid the late-2026 cost of LNG-fired power.</p></div>
+    <p class="meta">Diesel 1.00 USD/L and hydrogen {{h2s}}/kg instead of 0.65 and {{h2l}}. Re-priced: same design and operation. Re-sized: the optimiser re-sizes the plant at the new prices; the plants that sell hydrogen build a larger electrolyser and sell more of it. Re-priced, vs same-site diesel plant: against the diesel-backed plant on the same site, re-priced the same way. Equity returns are those earned if the plant is paid the late-2026 cost of LNG-fired power.</p></div>
 </section>
 
 <section id="product">
@@ -259,10 +259,10 @@
     <p>The alternative is to keep the plant at Benban and buy Ras Ghareb wind over the national grid, 430 km away, paying a wheeling charge and line losses. It is shown last, for comparison.</p>
     <p><strong>How the wind was estimated.</strong> Neither site has a public wind measurement in this study. Both are modelled from NASA's MERRA-2 reanalysis, hour by hour for 2005-2023.</p>
     <ul>
-      <li>Speeds are scaled to a 120 m hub and run through a modern low-wind turbine curve with 14.7% losses.</li>
+      <li>At Benban, speeds are scaled to a 120 m hub and run through a low-wind turbine curve (230 W/m2); at Ras Ghareb, to a 110 m hub and the 300 W/m2 class being built on the Gulf of Suez. Losses are 14.7% at both.</li>
       <li>At Ras Ghareb, MERRA-2 at full strength is close to the output the Gulf of Suez farms are reported to deliver (to verify against measured data). ERA5 and the Global Wind Atlas, held to that Ras Ghareb level, put Benban at 0.70-0.82 of MERRA-2.</li>
     </ul>
-    <p>Benban's central case is 0.78: a {{bb78_cf}} capacity factor, {{bb78_night}} at night and {{bb78_winter}} in December-February. The brackets are 0.70 ({{bb70_cf}}) and 0.89 ({{bb89_cf}}). ERA5's hourly shape gives {{era5_cf}}, with less wind at night ({{era5_night}}). Ras Ghareb wind runs at {{rg_cf}}, almost flat across the day ({{rg_night}} at night) and {{rg_winter}} in December-February. Ras Ghareb is tested 7% slower as its low case.</p>
+    <p>Benban's central case is 0.78: a {{bb78_cf}} capacity factor, {{bb78_night}} at night and {{bb78_winter}} in December-February. The brackets are 0.70 ({{bb70_cf}}) and 0.89 ({{bb89_cf}}). ERA5's hourly shape, held to the Ras Ghareb level (about {{era5_level}} of MERRA-2), gives {{era5_cf}}, against {{m2_at_era5_cf}} for MERRA-2's shape at that level, with much less wind at night ({{era5_night}}). Ras Ghareb wind runs at {{rg_cf}}, almost flat across the day ({{rg_night}} at night) and {{rg_winter}} in December-February. Ras Ghareb is tested 7% slower as its low case.</p>
   </div>
   <div class="grid2">
     <figure class="chart" id="fig-profiles">
@@ -286,7 +286,7 @@
     <ul>
       <li><strong>Co-located Benban is the cheapest site for every fuel.</strong> At 0.78 the diesel-backed plant costs {{bbd_lcoe}} ({{bbd_dl}} on PV alone), the plant with a 20 MW electrolyser {{bba20_lcoe}} ({{bba20_dl}}), and the all-hydrogen cavern plant {{bbc_lcoe}} ({{bbc_dl}}). Wind takes over part of the night, so the plant needs less PV and battery.</li>
       <li><strong>The value rests on wind no one has measured.</strong> At the 0.70 bracket the optimiser adds only {{bbc70_wind}} MW of wind to the hydrogen plant, which then costs the same as with no wind. The diesel-backed plant at 0.70 keeps {{bbd70_wind}} MW. At 0.89 the hydrogen plant falls to {{bbc89_lcoe}}.</li>
-      <li><strong>Wind brings more diesel with it.</strong> The diesel-backed Benban plant with wind burns {{bbd_diesel}} ML a year, against {{dsl_diesel}} ML with PV alone. The optimiser trades battery for turbine hours when wind covers most nights.</li>
+      <li><strong>Wind brings more diesel with it.</strong> The diesel-backed Benban plant with wind burns {{bbd_diesel}} ML a year, against {{dsl_diesel}} ML with PV alone. Wind carries part of each night (about {{bbd_night_mw}} MW of the 100 MW on average), so the optimiser builds less battery ({{bbd_bmw}} MW / {{bbd_bmwh}} GWh against {{dsl_bmw}} / {{dsl_bmwh}}) and runs the turbine more ({{bbd_gt_hours}} hours a year against {{dsl_gt_hours}}).</li>
       <li><strong>Ras Ghareb costs more than Benban for every fuel</strong>: {{rgd_lcoe}} diesel-backed, {{rga20_lcoe}} with a 20 MW electrolyser, {{rgs_lcoe}} on hydrogen in salt at 100 USD/kg. Its wind blows by day as well as night, which overlaps the PV, and its PV is weaker in winter. Cheap salt (30 USD/kg) brings the hydrogen plant to {{rgs30_lcoe}}, but only with a cavern several times larger than the plant uses.</li>
       <li><strong>Wheeled wind earns little.</strong> At Benban the optimiser buys only {{spd_wind}} MW of wheeled Ras Ghareb wind for the diesel-backed plant and {{spc_wind}} MW for the hydrogen plant. Flat wind adds little at night once the grid charge and losses are paid.</li>
     </ul>
@@ -312,12 +312,12 @@
 <section id="fulluse">
   <h2>Using every MWh: no solar or wind left unused</h2>
   <div class="prose">
-    <p>A firm plant sizes its PV for short December days, so in summer it makes far more than it can use. The diesel-backed plant leaves {{fu_dsl_unused}} GWh a year unused, {{fu_dsl_share}} of what its PV could make, almost all of it at summer middays. Here each base plant keeps its PV and wind, and the optimiser must put every MWh to work. It may enlarge the battery, the electrolyser and the hydrogen store, and build a grid link, choosing whichever outlet pays most:</p>
+    <p>A firm plant sizes its PV for short December days, so in summer it makes far more than it can use. The diesel-backed plant leaves {{fu_dsl_unused}} GWh a year unused, {{fu_dsl_share}} of what its PV could make, mostly at middays from March to October, peaking in June and July. Here each base plant keeps its PV and wind, and the optimiser must put every MWh to work. It may enlarge the battery, the electrolyser and the hydrogen store, and build a grid link, choosing whichever outlet pays most:</p>
     <ul>
       <li><strong>Hydrogen</strong> sold at diesel parity, 2.17 USD/kg at the long-run import price.</li>
       <li><strong>The grid</strong>, in any hour, at 80 USD/MWh: the gas a combined cycle saves at the long-run LNG import price of 12.5 USD/MMBtu. That is the unsubsidised value of energy that is not firm. At late-2026 LNG (29 USD/MMBtu) the same energy is worth about 186.</li>
     </ul>
-    <p>Each plant is run three ways: hydrogen as the only outlet, grid or hydrogen, and grid or hydrogen with curtailment allowed (to show whether using the last MWh pays). The LCOE credits hydrogen and grid sales; lenders count neither.</p>
+    <p>The diesel-backed plant is run three ways: hydrogen as the only outlet, grid or hydrogen, and grid or hydrogen with curtailment allowed (to show whether using the last MWh pays). The hybrid and the Benban wind plants are run with hydrogen only and with grid or hydrogen; Ras Ghareb with grid or hydrogen only. The LCOE credits hydrogen and grid sales; lenders count neither.</p>
   </div>
   <figure class="chart" id="fig-unused">
     <figcaption><h3>Solar and wind left unused, month by month</h3><p class="sub">GWh a month of PV and wind output the plant could make but does not use, as sized, in its last sizing year (shown after each name). The diesel-backed plant leaves {{mu_dsl_total}} GWh unused that year, {{mu_dsl_junjul}} of it in June and July and {{mu_dsl_dec}} GWh in December.</p></figcaption>
@@ -335,9 +335,9 @@
     <h3>What it shows</h3>
     <ul>
       <li><strong>The grid is the best outlet.</strong> On the diesel-backed plant the optimiser builds a {{fu_dsl_gx_grid}} MW grid link and sells {{fu_dsl_gx_export}} GWh a year, and the LCOE falls to {{fu_dsl_gx_lcoe}} ({{fu_dsl_gx_dl}}). Each recovered MWh saves the firm plant about {{fu_dsl_gx_worth}} USD. At 80 USD/MWh a MWh sold to the grid earns almost twice what it earns as hydrogen at {{h2l}}/kg (about {{h2_per_mwh}} USD), so the optimiser builds {{fu_dsl_gx_ely_text}} for sale. If EETC paid nothing, the link and the larger battery would add {{fu_dsl_gx_unpaid_dt}} to the tariff: a small downside against a large upside.</li>
-      <li><strong>Hydrogen alone can use it, at a cost.</strong> With no grid outlet, using every MWh takes a {{fu_dsl_h2_ely}} MW electrolyser and a {{fu_dsl_h2_bess}} GWh battery that run only on summer middays: LCOE {{fu_dsl_h2_lcoe}} ({{fu_dsl_h2_dl}}). Hydrogen at diesel parity does not pay for the last MWh of surplus. Left free, the optimiser builds only {{asm_ely}} MW of electrolyser; phase 1's 20 MW unit adds {{asm20_sl}} to the LCOE. It is sized for a useful sales volume at close to break-even, not for profit.</li>
+      <li><strong>Hydrogen alone can use it, at a cost.</strong> With no grid outlet, using every MWh takes a {{fu_dsl_h2_ely}} MW electrolyser and a {{fu_dsl_h2_bess}} GWh battery (the electrolyser runs about {{fu_dsl_h2_flh}} full-load hours a year, fed by the surplus and by the battery): LCOE {{fu_dsl_h2_lcoe}} ({{fu_dsl_h2_dl}}). Hydrogen at diesel parity does not pay for the last MWh of surplus. Left free, the optimiser builds only {{asm_ely}} MW of electrolyser; phase 1's 20 MW unit adds {{asm20_sl}} to the LCOE. It is sized for a useful sales volume at close to break-even, not for profit.</li>
       <li><strong>With solar and wind together</strong> (Benban, 0.78): grid or hydrogen gives {{fu_bbd_gx_lcoe}} ({{fu_bbd_gx_dl}}) on the diesel-backed plant and {{fu_bbc_gx_lcoe}} ({{fu_bbc_gx_dl}}) on the all-hydrogen plant; hydrogen only, {{fu_bbd_h2_lcoe}} ({{fu_bbd_h2_dl}}) and {{fu_bbc_h2_lcoe}} ({{fu_bbc_h2_dl}}). Ras Ghareb, grid or hydrogen: {{fu_rgd_gx_lcoe}} ({{fu_rgd_gx_dl}}). The hybrid: {{fu_hyb_gx_lcoe}} ({{fu_hyb_gx_dl}}) with the grid, {{fu_hyb_h2_lcoe}} ({{fu_hyb_h2_dl}}) on hydrogen alone.</li>
-      <li><strong>It is not bankable as it stands.</strong> The grid gain needs EETC to take energy whenever the plant has it, at a price tied to LNG, through a link of about {{fu_dsl_gx_grid}} MW in a region already crowded with the Benban park. Lenders give it no credit: the diesel-backed plant's tariff on power alone is {{fu_dsl_gx_bank}}, against {{fu_dsl_gx_tariff}} with the sales counted. It belongs in the PPA negotiation as an as-available energy clause.</li>
+      <li><strong>It is not bankable as it stands.</strong> The grid gain needs EETC to take energy whenever the plant has it, at a price tied to LNG, through a link of about {{fu_dsl_gx_grid}} MW in a region already crowded with the Benban park. Lenders give it no credit: with debt sized on power revenue alone the tariff rises to {{fu_dsl_gx_bank}} (from {{fu_dsl_gx_tariff}}), and if EETC paid nothing for the energy it would be {{fu_dsl_gx_unpaid}}. It belongs in the PPA negotiation as an as-available energy clause.</li>
     </ul>
   </div>
 </section>
@@ -371,11 +371,11 @@
 <section id="finance">
   <h2>Financing and bankability</h2>
   <div class="prose">
-    <p>Every plant here can be financed on its power contract alone at 70% debt, because the firm 100 MW is sold under an indexed PPA. Lenders give hydrogen and uncontracted grid sales no credit, and the debt sizing below follows that rule.</p>
+    <p>Every plant paid for firm power alone can be financed on its power contract at 70% debt, because the firm 100 MW is sold under an indexed PPA. The plants that rely on uncontracted grid sales cannot: at a 1.30 debt cover their gearing falls to about {{gx_gear_lo}}-{{gx_gear_hi}} unless EETC contracts the sales. Lenders give hydrogen and uncontracted grid sales no credit, and the debt sizing below follows that rule.</p>
     <ul>
       <li>The diesel-backed plant's lowest cover is {{dsl_dscr}}.</li>
       <li>Hydrogen plants carry more of their return in hydrogen sales, so their cover on power alone is lower ({{cav_dscr}} for the cavern plant).</li>
-      <li>Concessional debt narrows the gap: the last column gives the debt rate at which each hydrogen plant's tariff equals the diesel plant's.</li>
+      <li>Concessional debt narrows the gap: the last column gives the debt rate at which each hydrogen plant's tariff equals that of the diesel-backed plant on the same site ("none needed" where it is already at or below it at the market rate).</li>
     </ul>
   </div>
   <div class="tablecard"><h3>Lenders' view</h3><div class="tablewrap">{{table_lender}}</div>
@@ -395,11 +395,11 @@
   <div class="tablecard"><h3>Who carries which risk</h3><div class="tablewrap">
     <table class="wide"><thead><tr><th>Risk</th><th>Phase 1</th><th>Phase 2</th><th>Carried by</th></tr></thead><tbody>
       <tr><th>Solar yield below model</th><td>Turbine runs more; diesel cost passed through or capped</td><td>Less hydrogen sold; more diesel within the cap</td><td>Project, after an independent yield study</td></tr>
-      <tr><th>Diesel price and supply</th><td>About {{dsl_diesel}} ML/yr bought; 100 m3/day deliveries</td><td>{{ph2_diesel}} ML/yr</td><td>Fuel pass-through in the PPA, or the state</td></tr>
+      <tr><th>Diesel price and supply</th><td>About {{ph1_diesel}} ML/yr bought ({{bba20_diesel}} with Benban wind); 100 m3/day deliveries</td><td>{{ph2_diesel}} ML/yr</td><td>Fuel pass-through in the PPA, or the state</td></tr>
       <tr><th>Hydrogen offtake</th><td>{{ph1_sold}} kt/yr; take-if-delivered</td><td>{{ph2_sold}} kt/yr</td><td>Equity (lenders give no credit)</td></tr>
       <tr><th>Hydrogen store</th><td>None</td><td>Cavern first of a kind at Benban</td><td>Gate before phase 2; EPC guarantee</td></tr>
       <tr><th>Turbine on hydrogen</th><td>Dual-fuel; runs on diesel</td><td>Hydrogen combustor needed</td><td>OEM guarantee; diesel fallback</td></tr>
-      <tr><th>Turbine outage</th><td colspan="2">One unit: a long outage in winter leaves the plant short; a second unit costs {{dsl2_dt}} USD/MWh</td><td>Buyer chooses: availability penalty or N-1</td></tr>
+      <tr><th>Turbine outage</th><td colspan="2">One unit: a long outage in winter leaves the plant short; a plant with two units costs {{dsl2_dt}} USD/MWh as sized, but runs both together; a true N-1 design has not been costed</td><td>Buyer chooses: availability penalty or N-1</td></tr>
       <tr><th>Wind</th><td colspan="2">Only after a year of measurement</td><td>Project</td></tr>
     </tbody></table></div></div>
 </section>
@@ -428,11 +428,11 @@
       <li><strong>Lower solar yield.</strong> PV output 5% below the model.</li>
       <li><strong>Higher electrolyser consumption.</strong> 53.5 kWh/kg instead of 49.</li>
       <li><strong>Forecasting and failed starts</strong> (diesel-backed plant). Dispatched on a 48-hour forecast of 80% skill with a 300 MWh battery margin, it was short in {{fc_years_short}} of 19 years. With 2% of turbine starts failing, it averaged {{fs_hours}} short hours a year.</li>
-      <li><strong>Turbine outage.</strong> A single LM6000 out for a whole year would leave about {{out_turbine_hours}} hours a year unserved. A second unit removes that risk for {{dsl2_dt}} USD/MWh.</li>
+      <li><strong>Turbine outage.</strong> A single LM6000 out for a whole year would leave about {{out_turbine_hours}} hours a year unserved. A plant with two LM6000 costs {{dsl2_dt}} USD/MWh as the optimiser sizes it, but it runs both units together and was not tested with one out. A true N-1 design, firm with either unit out, has not been costed.</li>
     </ul>
   </div>
   <div class="tablecard"><h3>Finalists under stress</h3><div class="tablewrap">{{table_stress}}</div>
-    <p class="meta">Each design held fixed and re-run on all 19 years with its fuel reserve held. "Years short" counts years with more than 1 MWh unserved.</p></div>
+    <p class="meta">Each design held fixed and re-run on all 19 years with its fuel reserve held, except in the NASA POWER column, where the 8-hour reserve may be drawn (so a year short there is short even after the reserve is used). "Years short" counts years with more than 1 MWh unserved.</p></div>
 </section>
 
 <section id="egypt">
@@ -441,12 +441,12 @@
     <p>Every plant here replaces 876 GWh a year of LNG-fired power. At the fleet's heat rate that is about 7.4 million MMBtu of LNG imports a year. The plants differ in the diesel they burn and the diesel their hydrogen replaces.</p>
     <ul>
       <li>The diesel-backed plant emits {{dsl_co2}} kt of CO2 a year, {{dsl_co2_mwh}} kg/MWh.</li>
-      <li>The hydrogen plants emit nothing on site, and the hydrogen they sell replaces diesel or grey hydrogen elsewhere.</li>
-      <li>The state's saving against CCGT power is large for every plant, and several times larger at late-2026 prices.</li>
+      <li>The all-hydrogen plants emit nothing on site; the phase-2 hybrid emits about {{ph2_co2}} kt of CO2 a year and phase 1 about {{ph1_co2}} kt. The hydrogen they sell replaces diesel or grey hydrogen elsewhere.</li>
+      <li>At long-run prices the state saves at most about USD {{save_long_max}} m a year against CCGT power (with the diesel-backed Benban plants), close to nothing with the all-hydrogen cavern plants, and loses money with the buried-pipe and Ras Ghareb salt plants. At late-2026 prices it saves USD {{save_spot_lo}}-{{save_spot_hi}} m a year with every plant.</li>
     </ul>
   </div>
   <div class="tablecard"><h3>Fuel imports, CO2 and the state's saving</h3><div class="tablewrap">{{table_imports}}</div>
-    <p class="meta">Diesel at 2.68 kg CO2 per litre; 33 m3 per road tanker. Hydrogen sold is counted as replacing diesel of the same energy (3.34 L per kg). Abatement cost: the tariff above the diesel-backed plant's, times 876 GWh, over the net CO2 saved. State saving: the cost of CCGT power on imported LNG less the plant's tariff, times 876 GWh, year-1 dollars.</p></div>
+    <p class="meta">Diesel at 2.68 kg CO2 per litre; 33 m3 per road tanker. Hydrogen sold is counted as replacing diesel of the same energy (3.34 L per kg). Abatement cost: the tariff above that of the diesel-backed plant on the same site, times 876 GWh, over the net CO2 saved against it (so wind and site effects are not counted as abatement); '–' for the diesel-backed plants themselves and where too little CO2 is saved. State saving: the cost of CCGT power on imported LNG less the plant's tariff, times 876 GWh, year-1 dollars.</p></div>
 </section>
 
 <section id="appendix">
@@ -463,10 +463,10 @@
     <ul>
       <li><strong>Optimiser.</strong> An hourly linear programme (HiGHS) sizes and dispatches each plant for a full year at a time, with perfect foresight within the year. Each year closes on itself: stores end where they started. Robust sizing adds the worst weather year to the sizing set until no year is short.</li>
       <li><strong>Weather.</strong> PVGIS (SARAH) hourly solar 2005-2023, with NASA POWER as a cross-check. Wind from MERRA-2, scaled; ERA5 as a cross-check.</li>
-      <li><strong>Finance.</strong> Annual cash-flow model with debt sculpting, a debt-service reserve, receivables, tax-loss carry-forward and decommissioning.</li>
-      <li><strong>Site basis.</strong> Ras Ghareb's PV uses Benban's soiling losses and the same link between air temperature and module temperature; its coastal humidity and salt may soil panels differently, and its cooler air favours it slightly. Wind costs USD 1,100/kW at both sites; the inland Benban site has no wind supply chain nearby and may cost more (1,300 is tested). Ras Ghareb's salt store carries 2% a year of O&amp;M and cushion gas at 0.4 kg per kg of working gas, which the lined rock cavern at Benban does not. Benban is about 430 km from Ras Ghareb, so salt storage is open only to a plant built at Ras Ghareb.</li>
-      <li><strong>Sizing years.</strong> Wind plants are sized on up to six weather years together, PV-only plants on up to four; in every case the set stopped growing before its limit, and every plant is then checked on all 19 years.</li>
-      <li><strong>Hybrid diesel cap.</strong> The hybrids may burn at most 320 t of hydrogen-equivalent diesel a year (1.07 ML), a quarter of what the PV-only diesel-backed plant at Benban burns ({{dsl_diesel}} ML). The cap is the same at every site. The diesel-backed wind plants burn more ({{bbd_diesel}} ML at Benban, {{rgd_diesel}} ML at Ras Ghareb), so for them it is a tighter limit.</li>
+      <li><strong>Finance.</strong> Annual cash-flow model with level-annuity senior debt (debt capacity tested on a sculpted basis), a debt-service reserve, receivables, tax-loss carry-forward and decommissioning.</li>
+      <li><strong>Site basis.</strong> Ras Ghareb's PV uses Benban's soiling losses and the same link between air temperature and module temperature, and its satellite irradiance is scaled by Benban's dust-bias correction (about -10% DNI and -5% GHI at Benban), since Ras Ghareb has no ground data; its coastal humidity and salt may soil panels differently, and its cooler air favours it slightly. Wind costs USD 1,100/kW at both sites; the inland Benban site has no wind supply chain nearby and may cost more (1,300 is tested). Ras Ghareb's salt store carries 2% a year of O&amp;M and cushion gas at 0.4 kg per kg of working gas, which the lined rock cavern at Benban does not. Benban is about 430 km from Ras Ghareb, so salt storage is open only to a plant built at Ras Ghareb.</li>
+      <li><strong>Sizing years.</strong> Plants are sized on up to four weather years together (six for the hybrids, the every-MWh-used plants and some later wind cases). The Ras Ghareb diesel-backed plant and two supporting cases needed all four. Every plant was firm in all 19 years when its set stopped growing.</li>
+      <li><strong>Hybrid diesel cap.</strong> The phase-2 hybrids may burn at most 320 t of hydrogen-equivalent diesel a year (1.07 ML; one variant is capped at 130 t, 0.43 ML), a quarter of what the PV-only diesel-backed plant at Benban burns ({{dsl_diesel}} ML). The cap is the same at every site. The diesel-backed wind plants burn more ({{bbd_diesel}} ML at Benban, {{rgd_diesel}} ML at Ras Ghareb), so for them it is a tighter limit.</li>
       <li><strong>Not costed:</strong> grid reinforcement beyond the plant fence; hydrogen transport to a buyer; VAT; inflation before operation. Rock-cavern and salt-cavern costs are recalled estimates. Web sources could not be re-checked for this edition.</li>
     </ul>
     <h3>F. How this edition was checked</h3>

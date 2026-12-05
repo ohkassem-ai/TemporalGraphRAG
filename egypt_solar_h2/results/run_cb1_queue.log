@@ -13,3 +13,9 @@
 13:10:39 queue reordered: stress before minor sensitivities
 13:32:28 start U_bb_cavern_gx_robust
 13:32:46 queue reordered: train and no-battery cases first
+13:35:55 start T_bb_cavern_train1_robust
+13:35:57 start U_bb_cavern_gx_robust
+13:37:27 start N_bb_cavern_nobess_robust
+13:37:33 killed duplicate U_bb_cavern_gx_robust (already done at 13:37)
+13:37:41 stopped stale queue loops 15786 16452 (18771 remains)
+13:38:59 start U_rg_diesel_gx_robust

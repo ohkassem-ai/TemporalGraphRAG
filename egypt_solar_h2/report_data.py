@@ -420,7 +420,8 @@ def plant(cases: dict, name: str, full: bool = True) -> dict:
     wu, pu = mo.get("wind_used_mwh", 0.0), mo.get("pv_used_mwh", 0.0)
     r = dict(
         case=name, key=KEY.get(name), over=j.get("over", {}),
-        design={k: v for k, v in d.items() if v}, sizing_years=j.get("robust_years"),
+        # a store priced as a diesel tank (no separate tank) holds diesel: shown as the diesel tank, not a hydrogen store
+        design=tank_as_diesel(dict(case=name, design={k: v for k, v in d.items() if v})), sizing_years=j.get("robust_years"),
         lcoe=q["lcoe"], gross=q["gross"], tariff=q["tariff"],
         h2_made_t=mo.get("h2_prod_t", 0.0), h2_sold_t=float(sold.mean()), h2_sold_p90_t=float(np.percentile(sold, 10)),
         h2_sold_min_t=float(sold.min()), h2_sold_max_t=float(sold.max()), **fs,
@@ -441,7 +442,8 @@ def plant(cases: dict, name: str, full: bool = True) -> dict:
     )
     r["diesel_displaced_ml"] += r["h2_train_t"] * 1000.0 * L_PER_KG / 1e6
     if full:
-        r.update(capex_m=f["capex_total"] / 1e6, capex_per_kw=f["capex_total"] / 1e5, capex_parts=f["capex"],
+        r.update(capex_m=f["capex_total"] / 1e6, capex_per_kw=f["capex_total"] / 1e5,
+                 capex_parts=parts_as_diesel(dict(case=name, capex_parts=f["capex"])),
                  tariff_flat=f["tariff_flat"], bank_tariff=f["bank_tariff"], bank_gearing=f["bank_gearing"],
                  bank_constrained=f["bank_constrained"], min_dscr=f["min_dscr"], min_dscr_power=f["min_dscr_elec_only"],
                  avg_dscr_power=f["avg_dscr_elec_only"], h2_rev_share=f["h2_share_y1"], equity_m=f["equity"] / 1e6,
@@ -632,9 +634,9 @@ def regret(cases: dict, R: dict, ST: dict) -> dict:
     # the wind state is each site's own low case: Benban 0.70 of MERRA-2, Ras Ghareb 7 % slower, the wheeled split
     # 7 % slower with a 6 % line loss; PV-only plants are unaffected
     WLO = dict(bb="w070", rg="rgw93", sp="rg93")
-    states = [("base", "Long-run prices (diesel 0.65 USD/L)", LONG, None),
-              ("d100", "Late-2026 prices persist (diesel 1.00)", SPOT, None),
-              ("d120", "Diesel at 1.20 USD/L", 1.20, None),
+    states = [("base", "Long-run prices (diesel 0.65 USD/L, hydrogen sold at 2.17/kg)", LONG, None),
+              ("d100", "Late-2026 prices persist (diesel 1.00 USD/L, hydrogen 3.34/kg)", SPOT, None),
+              ("d120", "Diesel at 1.20 USD/L, hydrogen sold at 4.01/kg", 1.20, None),
               ("pv95", "PV yield 5% lower, long-run prices", LONG, "pv95"),
               ("pv95_d100", "PV yield 5% lower, late-2026 prices", SPOT, "pv95"),
               ("wlo", "Wind at the low end of each site's range, long-run prices", LONG, "wlo")]
@@ -714,8 +716,9 @@ def lender(cases: dict, R: dict, keys) -> dict:
                 fin = replace(A.fin, elec_revenue_levy=A.land_levy, debt_rate=rate)
                 return F.tariff_for_equity_irr(M.streams(A, d, mo), fin)
             lo, hi = 0.0, A.fin.debt_rate
-            if tar(hi) <= target:            # already at or below the diesel plant's tariff
+            if tar(hi) <= target:            # already at or below the diesel plant's tariff: no concession needed
                 out[k]["concessional_rate"] = hi
+                out[k]["concessional_none_needed"] = True
                 continue
             if tar(lo) > target:             # not reached even with interest-free debt
                 out[k]["concessional_rate"] = None
@@ -901,12 +904,15 @@ def imports_co2(R: dict, keys) -> dict:
                    lng_avoided_mmbtu=876000.0 * FLEET_MMBTU_PER_MWH,
                    saving_long={b: (p - r["tariff"]) * 876000.0 for b, p in BASE.benchmark_tariffs.items()},
                    saving_spot={b: (p - r["spot"]["tariff"]) * 876000.0 for b, p in BASE.benchmark_tariffs_spot.items()})
-        if dsl and k != "dsl":
-            dco2 = (dsl["diesel_ml"] - dsl["diesel_displaced_ml"]) * CO2_KG_PER_L * 1e3 - row["net_co2_kt"] * 1e3   # t/yr
+        # against the diesel-backed plant on the same site, so wind and site effects are not counted as abatement
+        ref = R.get(SITE_DIESEL.get(k, "dsl"))
+        if ref and ref is not r:
+            dco2 = (ref["diesel_ml"] - ref["diesel_displaced_ml"]) * CO2_KG_PER_L * 1e3 - row["net_co2_kt"] * 1e3   # t/yr
+            row["abatement_vs"] = SITE_DIESEL.get(k, "dsl")
             if dco2 > 100:
                 row["abated_t"] = dco2
-                row["abatement_long"] = (r["tariff"] - dsl["tariff"]) * 876000.0 / dco2
-                row["abatement_spot"] = (r["spot"]["tariff"] - dsl["spot"]["tariff"]) * 876000.0 / dco2
+                row["abatement_long"] = (r["tariff"] - ref["tariff"]) * 876000.0 / dco2
+                row["abatement_spot"] = (r["spot"]["tariff"] - ref["spot"]["tariff"]) * 876000.0 / dco2
         out[k] = row
     return out
 
@@ -926,8 +932,32 @@ def hybrid_curve(R: dict) -> dict:
                          own_h2_burned_t=r["own_h2_burned_t"], lcoe=r["lcoe"], tariff=r["tariff"],
                          d_tariff=r["tariff"] - dsl["tariff"] if dsl else None, h2_sold_t=r["h2_sold_t"],
                          store_t=r["design"].get("h2_store_t", 0.0), store_usd_kg=assumptions(r["case"]).h2_store_per_kg,
+                         tank_t=r["design"].get("fuel_tank_t", 0.0),
                          usd_per_l_avoided=(r["lcoe"] - dsl["lcoe"]) * 876000.0 / avoided if dsl and avoided > 1e5 else None))
     return dict(rows=rows)
+
+
+def diesel_only_store(r: dict) -> bool:
+    """A plant whose one store is priced as a diesel tank (no separate tank, store at <= 10 USD/kg H2-eq) keeps
+    diesel in it, not hydrogen: its h2_store_t is a diesel tank in hydrogen-equivalent tonnes."""
+    A = assumptions(r["case"])
+    return (not A.fuel_tank_separate) and A.h2_store_per_kg <= 10.0
+
+
+def tank_as_diesel(r: dict) -> dict:
+    """The design with a diesel-only store moved from h2_store_t to fuel_tank_t."""
+    d = dict(r["design"])
+    if diesel_only_store(r) and d.get("h2_store_t"):
+        d["fuel_tank_t"] = d.get("fuel_tank_t", 0.0) + d.pop("h2_store_t")
+    return d
+
+
+def parts_as_diesel(r: dict) -> dict:
+    """capex_parts with a diesel-only store's 'H2 storage' moved to 'Diesel tank'."""
+    c = dict(r.get("capex_parts") or {})
+    if diesel_only_store(r) and c.get("H2 storage"):
+        c["Diesel tank"] = c.get("Diesel tank", 0.0) + c.pop("H2 storage")
+    return c
 
 
 def staging(R: dict) -> dict:
@@ -937,11 +967,14 @@ def staging(R: dict) -> dict:
     for p1, p2 in (("asm20", "hyb"), ("dsl", "hyb"), ("dsl", "cav"), ("asm20", "cav")):
         if p1 not in R or p2 not in R:
             continue
-        d1, d2 = R[p1]["design"], R[p2]["design"]
+        d1, d2 = tank_as_diesel(R[p1]), tank_as_diesel(R[p2])
         keys = sorted(set(d1) | set(d2))
         add = {k: d2.get(k, 0.0) - d1.get(k, 0.0) for k in keys}
         stranded = {k: -v for k, v in add.items() if v < -0.5}
+        c1, c2 = parts_as_diesel(R[p1]), parts_as_diesel(R[p2])
+        new_m = sum(max(0.0, c2.get(k, 0.0) - c1.get(k, 0.0)) for k in set(c1) | set(c2)) / 1e6
         out[f"{p1}__{p2}"] = dict(add=add, stranded=stranded, capex_add_m=R[p2]["capex_m"] - R[p1]["capex_m"],
+                                  new_plant_m=new_m,
                                   tariff_step=R[p2]["tariff"] - R[p1]["tariff"], lcoe_step=R[p2]["lcoe"] - R[p1]["lcoe"])
     return out
 
@@ -1039,7 +1072,7 @@ def crosswalk(R: dict, reg: dict) -> list:
              why="Steel tubes at 830 USD/kg are the costliest store; the diesel-backed plant and the cavern plant replace it as references"),
         dict(old="Benban wind with a rock cavern (wind at 0.89 of MERRA-2)", old_value="LCOE 74.5",
              new="Same at the central wind level, 0.78", new_value=g("bbc"),
-             why="Cross-checks against ERA5 and the wind atlas put Benban at 0.70-0.82 once each source's Ras Ghareb error is removed; 0.89 is the top of the range"),
+             why="Cross-checks against ERA5 and the wind atlas put Benban at 0.70-0.82 once each source's Ras Ghareb error is removed; 0.89 is the wind atlas's uncorrected value, the top of the tested bracket"),
         dict(old="Benban wind, diesel-backed (0.89)", old_value="LCOE 68.0", new="Same at 0.78", new_value=g("bbd"),
              why="As above"),
         dict(old="Ras Ghareb, salt cavern at 30 USD/kg", old_value="LCOE 81.5", new="Salt cavern at 100 USD/kg",

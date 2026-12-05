@@ -4,3 +4,6 @@ U_diesel_gx_robust               Optimal    184s  PV    364  BESS   1493 MWh  EL
 W_bb_hybrid_cap320_w078_robust   Optimal   1376s  PV    399  BESS   1423 MWh  ELY    18  GT   50  obj/MWh   84.7
 U_diesel_h2_robust               Optimal     99s  PV    364  BESS   1835 MWh  ELY    51  GT   50  obj/MWh   90.7
 U_bb_diesel_gx_robust            Optimal    176s  PV    316  BESS   1251 MWh  ELY     0  GT   50  obj/MWh   62.9
+W_rg_hybrid_cap320_robust        Optimal   2950s  PV    414  BESS   1401 MWh  ELY    29  GT   50  obj/MWh   90.8
+U_hybrid_gx_robust               Optimal (gap 2e-05)   1645s  PV    419  BESS   1530 MWh  ELY     3  GT   50  obj/MWh   54.7
+U_bb_cavern_gx_robust            Optimal    293s  PV    367  BESS   1365 MWh  ELY     4  GT   50  obj/MWh   58.2
