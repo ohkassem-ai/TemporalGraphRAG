@@ -284,6 +284,11 @@
       if (!pts.length) return;
       let d = '';
       pts.forEach((p, i) => { d += (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1); });
+      if (se.dots) {     // markers only (e.g. re-sized results on a re-priced curve)
+        pts.forEach((p) => svg('circle', { cx: sx(p.x), cy: sy(p.y), r: 5, style: 'fill:' + se.color, class: 'dot' }, s));
+        ends.push({ se, x: sx(pts[pts.length - 1].x), y: sy(pts[pts.length - 1].y) });
+        return;
+      }
       if (se.wash) svg('path', { d: d + `L${sx(pts[pts.length - 1].x)},${sy(Math.max(yLo, 0))}L${sx(pts[0].x)},${sy(Math.max(yLo, 0))}z`, style: 'fill:' + se.color, class: 'wash' }, plotG);
       svg('path', { d: d, style: 'stroke:' + se.color, class: 'line' + (se.light ? ' light' : '') }, plotG);
       if (o.markers) pts.forEach((p) => svg('circle', { cx: sx(p.x), cy: sy(p.y), r: 4, style: 'fill:' + se.color, class: 'dot' }, s));
@@ -327,7 +332,7 @@
       const b = s.getBoundingClientRect(); at(sx(xs[kidx]), b.left + (sx(xs[kidx]) * b.width) / W, b.top + 40);
     });
     hit.addEventListener('blur', () => { cross.style.display = 'none'; hideTip(); });
-    if (series.length > 1 || o.forceLegend) legend(fig, series.map((se) => ({ name: se.name, color: se.color, kind: se.band ? 'rect' : 'line' })));
+    if (series.length > 1 || o.forceLegend) legend(fig, series.map((se) => ({ name: se.name, color: se.color, kind: se.band ? 'rect' : se.dots ? 'dot' : 'line' })));
     if (o.table !== false) {
       const step = o.tableStep || 1;
       table(fig, [o.xName || 'x'].concat(series.map((se) => se.name)), xs.filter((x, i) => i % step === 0).map((x) => [o.xTitle ? o.xTitle(x, xs.indexOf(x)) : String(x)].concat(series.map((se) => {
